@@ -28,8 +28,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 try:  # works both as `python -m pipelines.ingest` and when imported by the web server
+    from pipelines import enrich
     from pipelines.textclean import clean_text as clean_readable_text, clean_title, make_summary as make_clean_summary
 except ImportError:  # pragma: no cover - run from inside pipelines/
+    import enrich  # type: ignore
     from textclean import clean_text as clean_readable_text, clean_title, make_summary as make_clean_summary  # type: ignore
 
 LOGGER = logging.getLogger("leader_hub.ingest")
@@ -906,12 +908,19 @@ def run_pipeline(
     uploads_dir: Path | None = None,
     manual_categories: dict[str, list[str]] | None = None,
     classifier: Classifier | None = None,
+    enricher: enrich.Enricher | None = None,
+    ai_cache_dir: Path | None = None,
+    ai_upgrade: bool = False,
 ) -> dict[str, Any]:
     """Incrementally index new/changed files and reuse unchanged document records.
 
     Existing extracted content is reused when the source file hash is unchanged.
     Set ``force=True`` to re-extract every supported file, or ``retry_failed=True``
     to retry unchanged files whose previous extraction did not produce usable text.
+
+    AI results cached in ``ai_cache_dir`` are merged into every run. With an ``enricher``
+    (Claude), new and changed files are processed by AI too; ``ai_upgrade=True`` also
+    processes unchanged files that only have the Python result (or an older AI result).
     """
     raw_dir = raw_dir.resolve()
     output_dir = output_dir.resolve()
@@ -974,6 +983,8 @@ def run_pipeline(
     unchanged_count = 0
     retried_count = 0
     reclassified_count = 0
+    ai_processed_count = 0
+    ai_failed_count = 0
 
     for path, source_root, relative_path in supported:
         current_hash = sha256_file(path)
@@ -1028,6 +1039,21 @@ def run_pipeline(
             else:
                 LOGGER.debug("Skipping unchanged file: %s", relative_path)
         document = finalise_record(document)
+        entry = enrich.load_entry(ai_cache_dir, current_hash)
+        if enricher and ai_cache_dir and not enrich.is_current(entry) and (should_extract or ai_upgrade):
+            LOGGER.info("AI processing: %s", relative_path)
+            try:
+                fresh = enricher(enrich.material_for(document, path), categories)
+            except Exception as exc:  # the Python result stays
+                LOGGER.warning("AI processing failed for %s: %s", relative_path, exc)
+                fresh = None
+            if fresh:
+                enrich.save_entry(ai_cache_dir, current_hash, fresh)
+                entry = fresh
+                ai_processed_count += 1
+            else:
+                ai_failed_count += 1
+        document = enrich.apply_entry(document, entry, categories, segments, assign_segments, build_tags)
         if relative_path in manual_categories:
             document = apply_manual_categories(document, manual_categories[relative_path], segments)
         documents.append(document)
@@ -1111,6 +1137,12 @@ def run_pipeline(
         "documents_retried": retried_count,
         "documents_reclassified": reclassified_count,
         "documents_removed_since_last_run": len(removed_paths),
+        "documents_ai": sum(1 for doc in documents if enrich.ai_state(doc) == "ai"),
+        "documents_ai_outdated": sum(1 for doc in documents if enrich.ai_state(doc) == "outdated"),
+        "documents_python": sum(1 for doc in documents if enrich.ai_state(doc) == "python"),
+        "ai_prompt_version": enrich.AI_PROMPT_VERSION,
+        "ai_processed_this_run": ai_processed_count,
+        "ai_failed_this_run": ai_failed_count,
         "removed_files": removed_paths,
         "force_reprocess": force,
         "retry_failed": retry_failed,
@@ -1126,7 +1158,8 @@ def run_pipeline(
             "Raw source files were read but not modified.",
             "Files uploaded in the library are read from data/uploads (paths start with @uploads/).",
             "The text field is a cleaned reading version of content (no page markers, slide numbers or timestamps).",
-            "Topic assignment uses configurable content keyword rules; it is not semantic AI classification.",
+            "Topic assignment uses configurable content keyword rules, unless the document was processed by AI.",
+            "ingest_method is ai or python. AI results are cached per file hash in data/state/ai-ingest/ and merged into every run.",
             "Language detection uses langdetect when installed and a conservative fallback otherwise.",
             "Audio/video transcription requires faster-whisper; MP4/video audio extraction also requires FFmpeg.",
             "Documents marked review_required should be checked by an administrator.",
@@ -1169,12 +1202,39 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--verbose", action="store_true", help="Enable detailed logs")
     parser.add_argument("--force", action="store_true", help="Re-extract every supported file, even if unchanged")
     parser.add_argument("--retry-failed", action="store_true", help="Retry unchanged files whose previous extraction was unsuccessful")
+    parser.add_argument("--ai-cache", type=Path, default=project_root / "data" / "state" / "ai-ingest", help="Cached AI results (default: data/state/ai-ingest)")
+    parser.add_argument("--ai-upgrade", action="store_true", help="Also process unchanged Python documents with AI (needs LLM_API_KEY)")
+    parser.add_argument("--no-ai", action="store_true", help="Do not call Claude, even when LLM_API_KEY is set")
     return parser.parse_args(argv)
+
+
+def claude_enricher() -> enrich.Enricher | None:
+    """The Claude enricher from the web app's assistant, or None without LLM_API_KEY or the anthropic package."""
+    project_root = Path(__file__).resolve().parents[1]
+    if str(project_root / "src") not in sys.path:
+        sys.path.insert(0, str(project_root / "src"))
+    from leaderhub import assistant  # noqa: PLC0415
+    from leaderhub.config import load_settings  # noqa: PLC0415
+
+    settings = load_settings(project_root)
+    if not settings.llm_enabled:
+        return None
+    try:
+        import anthropic  # noqa: F401, PLC0415
+    except ImportError:
+        LOGGER.warning("LLM_API_KEY is set but the anthropic package is missing (run make setup); using Python only.")
+        return None
+    return lambda material, categories: assistant.enrich_document(settings, material, categories)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s: %(message)s")
+    enricher = None if args.no_ai else claude_enricher()
+    if args.ai_upgrade and not enricher:
+        LOGGER.error("--ai-upgrade needs LLM_API_KEY in .env and the anthropic package (make setup).")
+        return 1
+    LOGGER.info("Processing: %s", "Python + AI (Claude)" if enricher else "Python only (no LLM_API_KEY)")
     try:
         manifest = run_pipeline(
             args.raw, args.output, args.categories, args.segments,
@@ -1182,6 +1242,9 @@ def main(argv: list[str] | None = None) -> int:
             retry_failed=args.retry_failed,
             uploads_dir=args.uploads,
             manual_categories=load_manual_categories(args.uploads),
+            enricher=enricher,
+            ai_cache_dir=args.ai_cache,
+            ai_upgrade=args.ai_upgrade,
         )
     except Exception as exc:
         LOGGER.error("Pipeline failed: %s", exc)
@@ -1198,6 +1261,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Unchanged reused:           {manifest['documents_unchanged_reused']}")
     print(f"Retried:                    {manifest['documents_retried']}")
     print(f"Removed from index:         {manifest['documents_removed_since_last_run']}")
+    print(f"Processed by AI / Python:   {manifest['documents_ai'] + manifest['documents_ai_outdated']} / {manifest['documents_python']}")
+    print(f"AI this run (failed):       {manifest['ai_processed_this_run']} ({manifest['ai_failed_this_run']})")
     print(f"Output:                     {args.output}")
     return 0
 

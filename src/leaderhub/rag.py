@@ -120,6 +120,15 @@ def split_chunks(text: str, size: int = CHUNK_CHARS) -> list[str]:
     return chunks
 
 
+def ai_about(doc: dict[str, Any]) -> str:
+    """One extra passage for documents processed by AI (pipelines/enrich.py)."""
+    summaries = doc.get("summary_i18n") or {}
+    lines = [str(summaries.get(lang) or "") for lang in ("cs", "en")]
+    lines += [str(q) for q in doc.get("questions") or []]
+    lines = [line for line in dict.fromkeys(lines) if line.strip()]
+    return "\n\n".join(lines)
+
+
 class ChunkIndex:
     """BM25 index over document chunks. Titles count as part of every chunk."""
 
@@ -133,7 +142,11 @@ class ChunkIndex:
             title = str(doc.get("title") or "")
             self.languages[doc["id"]] = {str(code).upper() for code in doc.get("languages") or []}
             title_terms = tokens(title)
-            for number, part in enumerate(split_chunks(text)):
+            parts = split_chunks(text)
+            about = ai_about(doc)
+            if about:  # AI summaries in both languages and its questions: finds the document across languages
+                parts.append(about)
+            for number, part in enumerate(parts):
                 terms = Counter(tokens(part))
                 for term in title_terms:  # boost the title a little
                     terms[term] += 2

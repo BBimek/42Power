@@ -31,7 +31,8 @@
       "previousPage", "nextPage", "refreshButton", "retryLoadButton", "clearFilters",
       "emptyClearButton", "mobileFilterToggle", "filters-heading", "documentDialog",
       "detailTitle", "detailKicker", "detailBody", "detailActions", "closeDialog",
-      "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats", "libraryFilters"
+      "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats", "libraryFilters",
+      "methodFilter"
     ].forEach((id) => { elements[id] = byId(id); });
   }
 
@@ -102,8 +103,8 @@
     return response.json();
   }
 
-  async function loadData() {
-    showLoading(true);
+  async function loadData(keepPage) {
+    if (keepPage !== true) showLoading(true);
     elements.errorState.hidden = true;
     try {
       const [documentsPayload, filtersPayload, manifestPayload] = await Promise.all([
@@ -119,8 +120,10 @@
       populateFilters();
       updateStats();
       elements.lastUpdated.textContent = `Index generated ${formatDate(documentsPayload.generated_at)}`;
+      const page = state.page;
       state.page = 1;
       applyFilters();
+      if (keepPage === true) { state.page = page; renderDocuments(); }
       showLoading(false);
       openLinkedDocument();
     } catch (error) {
@@ -184,6 +187,7 @@
       category: elements.categoryFilter.value,
       format: elements.formatFilter.value,
       status: elements.statusFilter.value,
+      method: elements.methodFilter.value,
       tag: state.activeTag
     };
   }
@@ -199,12 +203,16 @@
     if (filters.category && !categories.includes(filters.category)) return false;
     if (filters.format && document.file_format !== filters.format) return false;
     if (filters.status && document.processing_status !== filters.status) return false;
+    if (filters.method && aiState(document) !== filters.method) return false;
     if (filters.tag && !tags.includes(filters.tag)) return false;
 
     if (filters.query) {
       const searchable = [
         document.title,
         document.summary,
+        ...Object.values(document.title_i18n || {}),
+        ...Object.values(document.summary_i18n || {}),
+        ...safeArray(document.questions),
         document.text || document.content,
         document.source && document.source.filename,
         document.source && document.source.relative_path,
@@ -280,6 +288,17 @@
     return String(format || "FILE").toUpperCase().replace("DOCX", "WORD").replace("PPTX", "SLIDES").replace("XLSX", "EXCEL");
   }
 
+  // AI-processed documents carry their title and summary in Czech and English: follow the app language.
+  const appLang = () => (window.LeaderHub && window.LeaderHub.S.lang) || "en";
+  const docTitle = (document) => (document.title_i18n && document.title_i18n[appLang()]) || document.title;
+  const docSummary = (document) => (document.summary_i18n && document.summary_i18n[appLang()]) || document.summary;
+  // "ai", "outdated" (AI with an older prompt) or "python"; the prompt version comes from the manifest.
+  function aiState(document) {
+    if (document.ingest_method !== "ai") return "python";
+    const current = (state.manifest && state.manifest.ai_prompt_version) || 1;
+    return ((document.ai && document.ai.prompt_version) || 0) >= current ? "ai" : "outdated";
+  }
+
   function createCard(document) {
     const card = createElement("article", "document-card");
     const top = createElement("div", "card-topline");
@@ -287,13 +306,21 @@
     kind.append(createElement("span", "file-kind-mark", shortFormat(document.file_format).slice(0, 5)));
     kind.append(createElement("span", "", document.file_type || "RESOURCE"));
     const status = createElement("span", `status-pill status-${document.processing_status || "needs_attention"}`, statusLabel(document.processing_status));
-    top.append(kind, status);
+    const pills = createElement("span", "card-pills");
+    if (aiState(document) !== "python") {
+      const ai = createElement("span", "ai-pill", "✦ AI");
+      ai.title = aiState(document) === "ai" ? "Processed by AI" : "Processed by an older AI version";
+      if (aiState(document) === "outdated") ai.classList.add("ai-pill-outdated");
+      pills.append(ai);
+    }
+    pills.append(status);
+    top.append(kind, pills);
 
     const source = document.source || {};
     // The whole card is one link (stretched over the card in CSS). A click opens the details here;
     // the href still works for "open in new tab" and for sharing.
     const title = createElement("h3", "");
-    const link = createElement("a", "card-link", document.title || source.filename || "Untitled resource");
+    const link = createElement("a", "card-link", docTitle(document) || source.filename || "Untitled resource");
     link.href = libraryHash(document.id);
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
@@ -310,7 +337,7 @@
     const fallback = readableText(document)
       ? readableText(document).slice(0, 190)
       : "Original file available. Text preview has not been generated for this resource.";
-    const summary = createElement("p", "card-summary", document.summary || fallback);
+    const summary = createElement("p", "card-summary", docSummary(document) || fallback);
 
     const categories = createElement("div", "card-categories");
     safeArray(document.categories).slice(0, 3).forEach((categoryId) => {
@@ -434,7 +461,7 @@
   function openDetails(document) {
     setHash(document.id);
     const source = document.source || {};
-    elements.detailTitle.textContent = document.title || source.filename || "Untitled resource";
+    elements.detailTitle.textContent = docTitle(document) || source.filename || "Untitled resource";
     elements.detailKicker.textContent = `${document.file_format || "FILE"} RESOURCE`;
     elements.detailBody.replaceChildren();
 
@@ -443,7 +470,15 @@
       .forEach((value) => meta.append(createElement("span", "detail-badge", value)));
     elements.detailBody.append(meta);
 
-    addDetailSection(elements.detailBody, "Summary", document.summary || "No summary is available. The original file can still be opened below.");
+    addDetailSection(elements.detailBody, "Summary", docSummary(document) || "No summary is available. The original file can still be opened below.");
+    if (safeArray(document.questions).length) {
+      const list = createElement("ul", "detail-questions");
+      safeArray(document.questions).forEach((question) => list.append(createElement("li", "", question)));
+      addDetailSection(elements.detailBody, "Questions it answers", list);
+    }
+    if (document.leader_relevant === false) {
+      addDetailSection(elements.detailBody, "Relevance", createElement("div", "warning-box", "AI thinks this file is not about leading people or working at the company."));
+    }
 
     const categories = safeArray(document.categories).map((id) => getCategoryLabel(id, document)).join(" · ");
     addDetailSection(elements.detailBody, "Topics", categories || "Not categorised yet");
@@ -477,6 +512,12 @@
       addDetailSection(elements.detailBody, "Review notes", warnings);
     }
 
+    const ai = document.ai || {};
+    const processed = aiState(document) === "python"
+      ? "Python rules (text extraction, keyword topics)"
+      : `AI · ${ai.model || "Claude"} · prompt version ${ai.prompt_version || "?"}${ai.processed_at ? ` · ${formatDate(ai.processed_at)}` : ""}${aiState(document) === "outdated" ? " · older version" : ""}`;
+    addDetailSection(elements.detailBody, "Processed by", processed);
+
     const sourceInfo = `${isUpload(document) ? `Uploaded file (data/uploads/${source.filename})` : (source.relative_path || source.filename || "Unknown path")}\n${formatBytes(source.size_bytes)}${source.sha256 ? ` · SHA-256 ${source.sha256.slice(0, 12)}…` : ""}`;
     addDetailSection(elements.detailBody, "File information", sourceInfo);
 
@@ -507,11 +548,118 @@
       remove.addEventListener("click", () => deleteUpload(document, remove));
       actions.append(remove);
     }
+    if (aiPanel.enabled) {
+      const label = { python: "✦ Improve with AI", outdated: "✦ Redo with AI", ai: "✦ Redo with AI" }[aiState(document)];
+      const improve = createElement("button", "secondary-button ai-button", label);
+      improve.type = "button";
+      improve.addEventListener("click", () => startAi([document.id], improve));
+      actions.append(improve);
+    }
     actions.hidden = !actions.childElementCount;
     elements.detailBody.scrollTop = 0;
 
     if (typeof elements.documentDialog.showModal === "function") elements.documentDialog.showModal();
     else elements.documentDialog.setAttribute("open", "");
+  }
+
+  // ------------------------------------------------------------------ AI processing (admins, with LLM_API_KEY)
+  // /api/library/ai: counts by method, and a job that redoes documents with AI one at a time.
+  const aiPanel = { enabled: false, timer: null, lastDone: -1, wasBusy: false };
+
+  async function aiRequest(method, path = "", body) {
+    const response = await fetch(`/api/library/ai${path}`, {
+      method, credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    return data;
+  }
+
+  function renderAiPanel(status) {
+    const panel = byId("aiPanel");
+    if (!panel) return;
+    const { counts } = status;
+    const waiting = counts.python + counts.outdated;
+    const busy = status.running || status.indexing;
+    const line = createElement("p", "ai-panel-text");
+    const strong = createElement("strong", "", "✦ AI processing");
+    line.append(strong, ` · ${counts.ai} by AI · ${counts.python} by Python`);
+    if (counts.outdated) line.append(` · ${counts.outdated} older AI version`);
+    const actions = createElement("div", "ai-panel-actions");
+    if (status.running) {
+      const progress = createElement("progress", "ai-progress");
+      progress.max = Math.max(status.total, 1);
+      progress.value = status.done + status.failed.length;
+      progress.setAttribute("aria-label", "AI processing progress");
+      const current = status.current && state.documents.find((d) => d.id === status.current);
+      const label = createElement("span", "ai-panel-progress",
+        `${status.stopping ? "Stopping after" : "Processing"} ${Math.min(status.done + status.failed.length + 1, status.total)} of ${status.total}${current ? `: ${docTitle(current)}` : ""}`);
+      const stop = createElement("button", "secondary-button", "Stop");
+      stop.type = "button";
+      stop.disabled = status.stopping;
+      stop.addEventListener("click", async () => { stop.disabled = true; renderAiPanel(await aiRequest("POST", "/stop", {})); });
+      actions.append(label, progress, stop);
+    } else {
+      if (status.failed.length) actions.append(createElement("span", "ai-panel-failed", `${status.failed.length} could not be processed`));
+      if (status.indexing) actions.append(createElement("span", "ai-panel-progress", "Updating the library…"));
+      if (waiting) {
+        const all = createElement("button", "primary-button ai-button", `✦ Improve ${waiting} with AI`);
+        all.type = "button";
+        all.disabled = busy;
+        all.addEventListener("click", () => startAi(null, all));
+        actions.append(all);
+      } else {
+        actions.append(createElement("span", "ai-panel-progress", "✓ Every document is processed by AI"));
+      }
+    }
+    panel.replaceChildren(line, actions);
+    panel.hidden = false;
+  }
+
+  async function pollAi() {
+    clearTimeout(aiPanel.timer);
+    let status;
+    try { status = await aiRequest("GET"); } catch { return; }
+    aiPanel.enabled = status.enabled;
+    if (!status.enabled) { const panel = byId("aiPanel"); if (panel) panel.hidden = true; return; }
+    const busy = status.running || status.indexing;
+    // A finished document is in the cards once the index has been rebuilt (indexing is false again).
+    if (aiPanel.lastDone !== -1 && status.done !== aiPanel.lastDone) aiPanel.reload = true;
+    if ((aiPanel.reload || (aiPanel.wasBusy && !busy)) && !status.indexing && state.loaded) {
+      aiPanel.reload = false;
+      await loadData(true);
+    }
+    aiPanel.lastDone = status.done;
+    aiPanel.wasBusy = busy;
+    renderAiPanel(status);
+    if (busy && byId("aiPanel")) aiPanel.timer = setTimeout(pollAi, 2000);
+  }
+
+  async function startAi(ids, button) {
+    if (button) button.disabled = true;
+    try {
+      const status = await aiRequest("POST", "", ids ? { ids } : {});
+      aiPanel.lastDone = status.done;
+      renderAiPanel(status);
+      if (ids && elements.documentDialog.open) elements.documentDialog.close();
+      aiPanel.timer = setTimeout(pollAi, 1500);
+    } catch (error) {
+      if (button) { button.disabled = false; button.textContent = error.message; }
+    }
+  }
+
+  function mountAiPanel(page) {
+    const session = window.LeaderHub && window.LeaderHub.S.session;
+    if (!session || session.role !== "admin" || session.assistant_mode !== "ai") return;
+    const panel = createElement("section", "ai-panel");
+    panel.id = "aiPanel";
+    panel.hidden = true;
+    panel.setAttribute("aria-live", "polite");
+    page.querySelector(".library-tabs").after(panel);
+    aiPanel.lastDone = -1;
+    pollAi();
   }
 
   // ------------------------------------------------------------------ uploads
@@ -704,6 +852,7 @@
     elements.categoryFilter.value = "";
     elements.formatFilter.value = "";
     elements.statusFilter.value = "";
+    elements.methodFilter.value = "";
     elements.searchInput.value = "";
     state.activeTag = "";
     state.page = 1;
@@ -711,14 +860,14 @@
   }
 
   function bindEvents() {
-    [elements.languageFilter, elements.segmentFilter, elements.categoryFilter, elements.formatFilter, elements.statusFilter]
+    [elements.languageFilter, elements.segmentFilter, elements.categoryFilter, elements.formatFilter, elements.statusFilter, elements.methodFilter]
       .forEach((select) => select.addEventListener("change", () => { state.activeTag = ""; state.page = 1; applyFilters(); }));
     elements.searchInput.addEventListener("input", () => { state.activeTag = ""; state.page = 1; applyFilters(); });
     elements.sortFilter.addEventListener("change", applyFilters);
     elements.clearFilters.addEventListener("click", clearFilters);
     elements.emptyClearButton.addEventListener("click", clearFilters);
-    elements.refreshButton.addEventListener("click", loadData);
-    elements.retryLoadButton.addEventListener("click", loadData);
+    elements.refreshButton.addEventListener("click", () => loadData());
+    elements.retryLoadButton.addEventListener("click", () => loadData());
     elements.previousPage.addEventListener("click", () => { state.page = Math.max(1, state.page - 1); renderDocuments(); });
     elements.nextPage.addEventListener("click", () => { state.page += 1; renderDocuments(); });
     elements.closeDialog.addEventListener("click", () => elements.documentDialog.close());
@@ -751,12 +900,14 @@
     const existing = document.querySelector(".library-page");
     if (existing && existing.isConnected) {
       document.querySelector(".library-tabs").replaceWith(L.libraryTabs("browse")); // language switch
+      if (state.loaded) renderDocuments(); // AI titles and summaries follow the language
       if (docId) { state.linkedId = docId; if (state.loaded) openLinkedDocument(); }
       return;
     }
     const page = document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true);
     page.querySelector(".page-intro").after(L.libraryTabs("browse")); // below the banner, where people look
     L.show(page);
+    mountAiPanel(page);
     cacheElements();
     bindEvents();
     bindUpload();

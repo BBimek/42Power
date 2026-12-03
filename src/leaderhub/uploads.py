@@ -3,7 +3,8 @@
 The pipeline (pipelines/ingest.py) runs in a background thread, one run at a time.
 Unchanged files reuse their cached text, so a run after an upload only extracts
 the new file. Topics come from the keyword rules, a topic chosen on upload, or
-Claude (when LLM_API_KEY is set and the rules were unsure).
+Claude (when LLM_API_KEY is set and the rules were unsure). With a key, a new upload is
+also processed by AI (pipelines/enrich.py).
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import Settings
-from .paths import UPLOAD_PREFIX, ingest
+from .paths import UPLOAD_PREFIX, enrich, ingest
 from .store import write_json_atomic
 
 LOGGER = logging.getLogger(__name__)
@@ -48,11 +49,12 @@ def safe_file_name(name: str) -> str:
 
 class UploadManager:
     def __init__(self, settings: Settings, categories: Callable[[], list[dict[str, Any]]],
-                 classifier: ingest.Classifier | None = None) -> None:
+                 classifier: ingest.Classifier | None = None, enricher: enrich.Enricher | None = None) -> None:
         self.settings = settings
         self.directory = settings.uploads_dir
         self.categories = categories
         self.classifier = classifier
+        self.enricher = enricher
         self.jobs: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
         self._pending = False
@@ -169,6 +171,8 @@ class UploadManager:
             uploads_dir=self.directory,
             manual_categories=ingest.load_manual_categories(self.directory),
             classifier=self.classifier,
+            enricher=self.enricher,  # new uploads are processed by AI when LLM_API_KEY is set
+            ai_cache_dir=s.ai_cache_dir,
         )
 
     def _finish(self, jobs: list[dict[str, Any]], error: str | None) -> None:

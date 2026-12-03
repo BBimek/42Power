@@ -13,8 +13,8 @@ from .config import PROJECT_ROOT
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.append(str(PROJECT_ROOT))
 
-from pipelines import ingest, textclean  # noqa: E402
+from pipelines import enrich, ingest, textclean  # noqa: E402
 
 UPLOAD_PREFIX = ingest.UPLOAD_PREFIX
 
-__all__ = ["ingest", "textclean", "UPLOAD_PREFIX"]
+__all__ = ["enrich", "ingest", "textclean", "UPLOAD_PREFIX"]

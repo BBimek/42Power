@@ -83,6 +83,11 @@ class Settings:
         return self.root / "data" / "state"
 
     @property
+    def ai_cache_dir(self) -> Path:
+        """AI results per file hash (pipelines/enrich.py); kept outside data/processed."""
+        return self.state_dir / "ai-ingest"
+
+    @property
     def llm_enabled(self) -> bool:
         return self.llm_api_key not in PLACEHOLDER_SECRETS
 

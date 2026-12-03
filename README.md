@@ -18,7 +18,7 @@ real-life actions, discovery tasks and questions to the knowledge library. The a
 - **Ask the library (`#/library/ask`, RAG):** a tab of the knowledge library (the old `#/assistant` address opens it). It splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
 - **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
-- **Knowledge library (`#/library`):** browse and filter all processed materials. Click anywhere on a card to see its details (a direct link is `#/library/<id>`; old `library.html` links redirect here). PDFs, video, audio, images and text open in a new browser tab; Word, PowerPoint and Excel files download with their original name (`/media/<id>?download=1` always downloads). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
+- **Knowledge library (`#/library`):** browse and filter all processed materials. With `LLM_API_KEY`, documents can be processed by AI (see Run pipeline). Click anywhere on a card to see its details (a direct link is `#/library/<id>`; old `library.html` links redirect here). PDFs, video, audio, images and text open in a new browser tab; Word, PowerPoint and Excel files download with their original name (`/media/<id>?download=1` always downloads). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
 - **Drive through time (`#/drive`):** a side-scrolling drive through 130 years of Škoda history, from the Slavia bicycle (1895) to the electric Enyaq and Elroq. Hold → / Gas to drive and ← / Brake to slow down; every event you pass goes into a logbook (a headline plus a few sentences), yellow safety zones reward slowing down, and each of the 11 eras ends with a question in a popup, with an explanation, a takeaway for leaders and links to read more. Each question is a milestone saved on the server for your account; the start screen shows your milestones and lets you continue from the first era you have not earned yet. Only full drives from 1895 count for the best score. The occupation years are a sober stage without a points race. Works with a keyboard or the on-screen pedals on a phone. Content: `config/game/history.json`.
 - **Leader on Duty (`#/duty`, by Alex and Denis):** run shifts on a plant map. Send team members with the right skills to incidents, meetings and requests, answer email quests, and make decisions by company rules; good and bad calls come back as bonus activities or follow-ups. Six levels with three stars each, a knowledge test that lets experienced leaders skip levels, a quiz for the third star, Who's who, a handbook and a demo Škoda Shop voucher. It uses the Leader Hub login and language, and progress is saved on the server for your account. The game runs directly in the Leader Hub page (no frame) and uses the Škoda look of the hub (`web/css/duty.css`); the old `/web/duty/` address opens `#/duty`. Best on a computer: on narrow screens the map scrolls sideways. Content: `config/duty/` (check it with `make check`, Node.js 18+); admins can edit it at `/web/duty/admin.html`.
 - **Škoda Training Academy (`#/academy`, by johtadro), hidden for now:** it is not on the Games page, but the code is kept and `#/academy` still opens it. Drive a car around a 2D campus to 100 checkpoints in 10 chapters. At each stop you make a leadership decision; wrong spending, low health or low team wellbeing gives a warning and a Crash Exam. The AI coach ("✨ AI coach", exam questions and chapter debriefs) uses Claude through Leader Hub when `LLM_API_KEY` is set, and a built-in rule-based coach otherwise. It uses the Leader Hub login and language (English and Czech), and progress is saved on the server for your account. Best on a computer (W A S D to drive). Game: `web/academy/`.
@@ -56,6 +56,17 @@ Reads every file in `data/raw/` and `data/uploads/` (documents, slides, PDFs, im
 detects language and topics, and writes the index to `data/processed/` (`documents.json`, `filters.json`, `manifest.json`).
 Unchanged files are reused, so later runs are fast. Do not edit generated data by hand. Details: `docs/ingestion.md`.
 
+There are two ways to process documents:
+
+- **Python only (no `LLM_API_KEY`):** text extraction, keyword topics, a title from the file name and the first sentences as summary.
+- **Python + AI (with `LLM_API_KEY`):** `make ingest` also sends every new or changed file to Claude once. Claude returns a clean title and summary in Czech and English, topics, questions the document answers and, for speech transcripts and scanned images, a corrected text. Images and image-only slides are sent as pictures, so they get content too. Older documents stay "Python" until you upgrade them:
+
+```sh
+make ingest-ai
+```
+
+`make ingest-ai` processes every document that is still done by Python (or by an older AI prompt), one at a time. Admins can do the same in the app: "Improve with AI" in a document's details, or "Improve all with AI" above the library. Each document records how it was processed (`ingest_method`: `ai` or `python`, plus the model and prompt version); the library shows a "✦ AI" mark and has a "Processed by" filter. AI results are cached per file in `data/state/ai-ingest/` (not committed), so a later run without a key keeps them and a changed file is processed again. If a call fails, the Python result stays.
+
 ## Run app
 
 ```sh
@@ -85,12 +96,12 @@ Progress and admin edits are stored in `data/state/` (ignored by Git). Delete th
 make test
 ```
 
-Runs the ingestion tests, the journey tests (game rules, storage, API security, media streaming) and the library tests (text cleaning, retrieval, assistant, uploads API) and the My people tests (`tests/test_people.py`: notes, topics, contacts, Drive through time, people API).
+Runs the ingestion tests, the journey tests (game rules, storage, API security, media streaming) and the library tests (text cleaning, retrieval, assistant, uploads API), the AI processing tests (`tests/test_enrich.py`, Claude mocked: cache, tracking, upgrades, admin API) and the My people tests (`tests/test_people.py`: notes, topics, contacts, Drive through time, people API).
 
 ## Architecture
 
 ```text
-data/raw/ + data/uploads/ ──make ingest (pipelines/ingest.py, textclean.py)──┐
+data/raw/ + data/uploads/ ──make ingest (pipelines/ingest.py, textclean.py, enrich.py)──┐
                          ──► data/processed/documents.json ─┐
 config/journeys/*.json (seed journey) ─────────────────────┤
 config/categories.json (topics) ───────────────────────────┤
@@ -107,6 +118,7 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                          ├─ rag.py        chunking + hybrid retrieval (BM25 + n-grams, RRF)
                          ├─ assistant.py  RAG answers with citations, optional Claude
                          ├─ uploads.py    library uploads, background indexing
+                         ├─ ai_jobs.py    redo documents with AI one by one (admins)
                          └─ paths.py      imports the pipeline for the server
                                                            ▼
                          web/ (vanilla JS, no build step)
@@ -129,7 +141,7 @@ prototypes/<id>/prototype.json ──► GET /api/prototypes (not linked in the 
 - Admin edits are saved to `data/state/journeys/<id>.json` and override the seed. "Reset to seed" removes the override.
 - The server only serves `web/`, the three processed JSON files and media files that are listed in the index.
 - On `127.0.0.1` the server only accepts `localhost`/`127.0.0.1` Host headers. To listen on another address (for example to show the app on a phone), create `.env` with your own passwords first; the server refuses to start with the `.env.example` passwords.
-- Library API: `GET /api/library/uploads` (jobs and status), `POST /api/library/uploads?name=<file>&topic=<id>` (body: the file as `application/octet-stream`), `DELETE /api/library/uploads/<doc_id>`. `documents.json` records have a `text` field with the cleaned full text.
+- Library API: `GET /api/library/uploads` (jobs and status), `POST /api/library/uploads?name=<file>&topic=<id>` (body: the file as `application/octet-stream`), `DELETE /api/library/uploads/<doc_id>`. `documents.json` records have a `text` field with the cleaned full text and `ingest_method` (`ai` or `python`). Admins: `GET /api/library/ai` (counts by method, job progress), `POST /api/library/ai` (`{ids: [...]}`, or `{}` for every document not yet done by the current AI prompt), `POST /api/library/ai/stop`.
 - Game API: `GET /api/people`, `PUT /api/people/<id>` (`{note, status, topics}`; `topics: null` resets them), `GET /api/directory`, `POST /api/people` (`{id}` from the directory), `DELETE /api/people/<id>` (added people only), `GET /api/history` (drive game content without answers, plus your milestones), `POST /api/history/answer` (`{era, choice}`; checked on the server), `POST /api/history/finish` (`{score, right, time, full}`). Quiz answers are not sent to the browser.
 - Leader on Duty API: `GET /api/duty/content/<file>` (`journey.json`, `levels/<id>.json`, …), `PUT /api/duty/content/<file>` (admins), `GET`/`PUT /api/duty/progress` (the game's progress object; the server keeps known fields only and caps values), `GET /api/duty/summary` (XP, stars and levels played for the Games tile). The game simulation runs in the browser, inside the Leader Hub page; `/web/duty/` redirects to `#/duty`.
 - Training Academy API: `GET`/`PUT /api/academy/progress` (the game's saves, `{campus, field}`, max 200 KB), `GET /api/academy/summary` (chapters and tasks done for the Games tile), `POST /api/academy/coach` (`{prompt, kind}` with `kind` `text` or `exam`; returns `{content}`, 503 without `LLM_API_KEY`, one call every 2 seconds per user, shared with the assistant). The system prompt is fixed on the server. `/web/academy/` may be framed by Leader Hub itself only.
@@ -154,7 +166,8 @@ To remove a prototype, delete its folder; see [prototypes/README.md](prototypes/
 - Topic tagging is keyword-based (plus Claude for uploads when a key is set); some documents need manual review.
 - Uploaded audio and video need FFmpeg and Whisper on the server, like `make ingest`.
 - Video text that is only shown on screen (not spoken) is not indexed.
-- The assistant without `LLM_API_KEY` returns the best matching sentences, not written answers. The Claude path is covered by mocked tests only.
+- The assistant without `LLM_API_KEY` returns the best matching sentences, not written answers. The Claude paths (answers and AI processing of documents) are covered by mocked tests only.
+- AI processing sends document text and pictures to the Anthropic API. Use it only with material you may send there (synthetic data in this project). The first `make ingest-ai` over all files takes a few minutes.
 
 ## Working with Git
 

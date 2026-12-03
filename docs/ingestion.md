@@ -133,6 +133,26 @@ Use `--verbose` to see detailed logs:
 python -m pipelines.ingest --verbose
 ```
 
+## Python or AI processing
+
+Without `LLM_API_KEY` the pipeline uses Python only. With a key in `.env` (and the `anthropic` package from `make setup`), new and changed files are also sent to Claude once (`pipelines/enrich.py`, the call is `enrich_document` in `src/leaderhub/assistant.py`):
+
+- clean title and 2–3 sentence summary in Czech and English (`title_i18n`, `summary_i18n`; `title` and `summary` use the document's own language);
+- topics from `config/categories.json` (`classification_method: "ai"`);
+- 3–5 questions the document answers (`questions`), also indexed for search so a Czech question finds an English document;
+- `leader_relevant: false` for files that are not about leading people or working at the company;
+- for audio, video, OCR and images: a corrected `text`. Images and slides without text are sent as pictures.
+
+Every record has `ingest_method` (`ai` or `python`); AI records also have `ai: {model, prompt_version, processed_at}`. Results are cached by file hash in `data/state/ai-ingest/` and merged into every run, also without a key. Raise `AI_PROMPT_VERSION` in `pipelines/enrich.py` after changing the prompt: older results then show as "AI, older version".
+
+```bash
+python -m pipelines.ingest                # new and changed files: Python + AI when a key is set
+python -m pipelines.ingest --ai-upgrade   # also every unchanged Python (or older AI) document, one at a time (make ingest-ai)
+python -m pipelines.ingest --no-ai        # never call Claude
+```
+
+A failed call keeps the Python result and is counted in `manifest.json` (`ai_failed_this_run`).
+
 ## How classification is organised
 
 ### Broad segments
@@ -232,6 +252,7 @@ Use `filters.json` to populate the website's dropdowns and show the number of do
 
 - `data/raw/` is ignored by Git. Each developer places the allowed files locally.
 - `data/processed/` is ignored because it can be regenerated from raw files.
+- `data/state/ai-ingest/` (cached AI results) is ignored too. Deleting it means documents are processed by AI again.
 - Source code, configuration, requirements and setup instructions belong in Git.
 - Use only the synthetic/mock data permitted by the hackathon. Do not commit real company information, personal data or secrets.
 

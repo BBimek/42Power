@@ -10,12 +10,14 @@ INGESTION_ARGS ?= --verbose
 INGESTION_REQUIREMENTS := requirements.txt requirements-media.txt requirements-ocr.txt
 
 .PHONY: ingest-help ingest-system-deps ingest-venv ingest-python-deps ingest-setup \
-        ingestion-requirements-check ingest-check ingest ingest-test ingest-clean ingest-legacy-doc-deps
+        ingestion-requirements-check ingest-check ingest ingest-ai ingest-test ingest-clean ingest-legacy-doc-deps
 
 ingest-help:
 	@echo "Leader Hub ingestion commands:"
 	@echo "  make ingest-setup       Install/check system tools, create .venv and install Python dependencies"
 	@echo "  make ingest             Set up dependencies, then incrementally process data/raw"
+	@echo "                          (new and changed files also by AI when LLM_API_KEY is set)"
+	@echo "  make ingest-ai          Process every document still done by Python with AI, one by one (needs LLM_API_KEY)"
 	@echo "  make ingest-test        Set up dependencies and run the ingestion unit tests"
 	@echo "  make ingest-check       Check installed Python and system dependencies (also installs missing dependencies)"
 	@echo "  make ingest-clean       Delete generated data/processed contents (keeps data/raw unchanged)"
@@ -87,6 +89,9 @@ ingest: ingest-setup
 		echo "ERROR: data/raw and data/uploads are empty. Add source files before running ingestion." >&2; exit 1; \
 	fi
 	@"$(INGESTION_PYTHON)" -m pipelines.ingest $(INGESTION_ARGS)
+
+ingest-ai: ingest-setup
+	@"$(INGESTION_PYTHON)" -m pipelines.ingest $(INGESTION_ARGS) --ai-upgrade
 
 ingest-test: ingest-setup
 	@"$(INGESTION_PYTHON)" -m unittest discover -s tests -v

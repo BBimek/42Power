@@ -20,6 +20,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from . import academy, assistant, duty, game, people, prototypes
+from .ai_jobs import AiUpgrader
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, PlayerStore, ProgressStore, safe_id
@@ -79,7 +80,11 @@ class App:
             if categories_path.is_file() else []
         classifier = (lambda text, cats: assistant.classify_topics(settings, text, cats)) \
             if settings.llm_enabled else None
-        self.uploads = UploadManager(settings, lambda: self.categories, classifier)
+        enricher = (lambda material, cats: assistant.enrich_document(settings, material, cats))             if settings.llm_enabled else None
+        self.uploads = UploadManager(settings, lambda: self.categories, classifier, enricher)
+        # Admins can redo documents with AI one by one; each finished document triggers a re-index.
+        self.ai = AiUpgrader(settings, self.documents, lambda: self.categories, self.uploads.schedule,
+                             lambda: self.uploads.busy)
 
     # ---------------------------------------------------------------- auth
     def users(self) -> dict[str, tuple[str, str]]:
@@ -480,6 +485,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
         if parts[:2] == ["library", "uploads"]:
             return self.route_uploads(method, parts[2:], session)
+        if parts[:2] == ["library", "ai"]:
+            return self.route_library_ai(method, parts[2:])
         if parts and parts[0] == "duty":
             return self.route_duty(method, parts[1:], session)
         if parts and parts[0] == "academy":
@@ -682,6 +689,26 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(HTTPStatus.NOT_FOUND, str(error)) from None
             return self.send_json({"ok": True})
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown upload endpoint.")
+
+    def route_library_ai(self, method: str, rest: list[str]) -> None:
+        """Admins: see how documents were processed (AI or Python) and redo them with AI one by one."""
+        self.require_user(admin=True)
+        ai = self.app.ai
+        if not rest and method == "GET":
+            return self.send_json(ai.status())
+        if not rest and method == "POST":
+            body = self.read_json()
+            ids = body.get("ids")
+            if ids is not None and (not isinstance(ids, list) or not all(isinstance(i, str) for i in ids)):
+                raise ApiError(HTTPStatus.BAD_REQUEST, "ids must be a list of document ids.")
+            try:
+                return self.send_json(ai.start(ids), HTTPStatus.ACCEPTED)
+            except ValueError as error:
+                raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+        if rest == ["stop"] and method == "POST":
+            self.read_json()
+            return self.send_json(ai.stop())
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown AI endpoint.")
 
     def route_admin(self, method: str, parts: list[str]) -> None:
         app = self.app
