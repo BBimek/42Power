@@ -1,0 +1,351 @@
+"""Gamification rules: step evaluation, unlocking, XP ranks, badges and streaks.
+
+Everything here is pure (no file access) so it is easy to test.
+"""
+
+from __future__ import annotations
+
+import unicodedata
+from datetime import date, timedelta
+from typing import Any, Iterator
+
+STEP_TYPES = {
+    "article", "video", "audio", "module", "quiz", "scenario",
+    "reflect", "real_life", "discovery", "assistant",
+}
+AUDIENCES = {"all", "first_time", "experienced"}
+EXPERIENCE_LEVELS = {"first_time", "experienced"}
+PERFECT_QUIZ_BONUS = 10
+DEFAULT_MIN_REFLECTION = 40
+MAX_TEXT = 4000
+
+RANKS = [
+    {"xp": 0, "title": {"cs": "Nováček", "en": "Newcomer"}},
+    {"xp": 150, "title": {"cs": "Průzkumník", "en": "Explorer"}},
+    {"xp": 400, "title": {"cs": "Kapitán týmu", "en": "Team captain"}},
+    {"xp": 800, "title": {"cs": "Navigátor", "en": "Navigator"}},
+    {"xp": 1300, "title": {"cs": "Sebevědomý lídr", "en": "Confident leader"}},
+]
+
+
+class StepError(ValueError):
+    """The submission does not complete the step."""
+
+
+# ---------------------------------------------------------------- journey helpers
+
+def iter_missions(journey: dict[str, Any]) -> Iterator[tuple[int, dict[str, Any], dict[str, Any]]]:
+    for level_index, level in enumerate(journey.get("levels", [])):
+        for mission in level.get("missions", []):
+            yield level_index, level, mission
+
+
+def mission_visible(mission: dict[str, Any], profile: dict[str, Any]) -> bool:
+    audience = mission.get("audience", "all")
+    experience = profile.get("experience")
+    return audience == "all" or not experience or audience == experience
+
+
+def find_step(journey: dict[str, Any], mission_id: str, step_id: str) -> tuple[dict, dict]:
+    for _, _, mission in iter_missions(journey):
+        if mission.get("id") == mission_id:
+            for step in mission.get("steps", []):
+                if step.get("id") == step_id:
+                    return mission, step
+            raise KeyError(f"Unknown step: {step_id}")
+    raise KeyError(f"Unknown mission: {mission_id}")
+
+
+def step_key(mission_id: str, step_id: str) -> str:
+    return f"{mission_id}/{step_id}"
+
+
+def normalise(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", str(text).lower())
+    return " ".join("".join(c for c in decomposed if not unicodedata.combining(c)).split())
+
+
+# ---------------------------------------------------------------- step evaluation
+
+def evaluate_step(step: dict[str, Any], submission: dict[str, Any]) -> dict[str, Any]:
+    """Check a submission and return {xp, score, max_score, perfect, data, feedback}."""
+    step_type = step.get("type")
+    base_xp = int(step.get("xp", 10))
+    result: dict[str, Any] = {"xp": base_xp, "score": None, "max_score": None,
+                              "perfect": False, "data": {}, "feedback": []}
+
+    if step_type in {"article", "video", "audio", "module", "assistant"}:
+        return result
+
+    if step_type == "quiz":
+        questions = step.get("questions", [])
+        answers = submission.get("answers")
+        if not isinstance(answers, list) or len(answers) != len(questions):
+            raise StepError("Answer every question.")
+        correct = 0
+        for question, answer in zip(questions, answers):
+            is_correct = isinstance(answer, int) and answer == question.get("correct")
+            correct += int(is_correct)
+            result["feedback"].append({"correct": is_correct, "correct_index": question.get("correct"),
+                                       "explanation": question.get("explanation")})
+        total = max(len(questions), 1)
+        result.update(score=correct, max_score=len(questions), perfect=correct == len(questions))
+        result["xp"] = round(base_xp * correct / total) + (PERFECT_QUIZ_BONUS if result["perfect"] else 0)
+        result["data"] = {"answers": answers}
+        return result
+
+    if step_type == "scenario":
+        choices = step.get("choices", [])
+        choice = submission.get("choice")
+        if not isinstance(choice, int) or not 0 <= choice < len(choices):
+            raise StepError("Pick one option.")
+        best = max((int(c.get("score", 0)) for c in choices), default=0) or 1
+        score = int(choices[choice].get("score", 0))
+        result.update(score=score, max_score=best, perfect=score == best)
+        result["xp"] = max(round(base_xp * score / best), 5)
+        result["feedback"] = [{"choice": choice, "feedback": choices[choice].get("feedback"),
+                               "best_index": max(range(len(choices)), key=lambda i: choices[i].get("score", 0))}]
+        result["data"] = {"choice": choice}
+        return result
+
+    if step_type == "reflect":
+        text = str(submission.get("text", "")).strip()
+        minimum = int(step.get("min_chars", DEFAULT_MIN_REFLECTION))
+        if len(text) < minimum:
+            raise StepError(f"Write at least {minimum} characters.")
+        result["data"] = {"text": text[:MAX_TEXT]}
+        return result
+
+    if step_type == "real_life":
+        if submission.get("confirmed") is not True:
+            raise StepError("Confirm that you have done the action.")
+        note = str(submission.get("note", "")).strip()
+        result["data"] = {"note": note[:MAX_TEXT]} if note else {}
+        return result
+
+    if step_type == "discovery":
+        answer = normalise(submission.get("answer", ""))
+        accepted = [normalise(a) for a in step.get("accepted_answers", []) if str(a).strip()]
+        if not answer:
+            raise StepError("Enter what you found.")
+        if accepted and not any(a in answer or answer in a for a in accepted if len(answer) >= 3):
+            raise StepError("Not quite. Use the hint or search the library.")
+        result["data"] = {"answer": str(submission.get("answer", ""))[:300]}
+        return result
+
+    raise StepError(f"Unsupported step type: {step_type}")
+
+
+# ---------------------------------------------------------------- progress
+
+def new_progress(user: str, journey_id: str) -> dict[str, Any]:
+    return {"user": user, "journey_id": journey_id, "profile": {}, "steps": {},
+            "missions_completed": {}, "xp": 0, "activity_days": [], "badges": {},
+            "feedback": [], "started_at": None}
+
+
+def record_activity(progress: dict[str, Any], today: date) -> None:
+    day = today.isoformat()
+    if day not in progress["activity_days"]:
+        progress["activity_days"].append(day)
+        progress["activity_days"].sort()
+
+
+def streak_days(activity_days: list[str], today: date) -> int:
+    days = {date.fromisoformat(d) for d in activity_days}
+    cursor = today if today in days else today - timedelta(days=1)
+    count = 0
+    while cursor in days:
+        count += 1
+        cursor -= timedelta(days=1)
+    return count
+
+
+def rank_for(xp: int) -> dict[str, Any]:
+    current = RANKS[0]
+    for rank in RANKS:
+        if xp >= rank["xp"]:
+            current = rank
+    index = RANKS.index(current)
+    following = RANKS[index + 1] if index + 1 < len(RANKS) else None
+    return {"index": index, "title": current["title"], "xp": current["xp"],
+            "next_xp": following["xp"] if following else None,
+            "next_title": following["title"] if following else None}
+
+
+def mission_complete(mission: dict[str, Any], progress: dict[str, Any]) -> bool:
+    steps = mission.get("steps", [])
+    return bool(steps) and all(step_key(mission["id"], s["id"]) in progress["steps"] for s in steps)
+
+
+def level_states(journey: dict[str, Any], progress: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return unlock and completion state for each level and its visible missions."""
+    profile = progress.get("profile", {})
+    priorities = set(profile.get("priorities", []))
+    states = []
+    previous_done = True
+    for level in journey.get("levels", []):
+        missions = [m for m in level.get("missions", []) if mission_visible(m, profile)]
+        unlocked = previous_done
+        mission_states = []
+        for mission in missions:
+            done_steps = sum(1 for s in mission.get("steps", [])
+                             if step_key(mission["id"], s["id"]) in progress["steps"])
+            complete = mission_complete(mission, progress)
+            mission_states.append({
+                "id": mission["id"],
+                "status": "completed" if complete else ("available" if unlocked else "locked"),
+                "steps_done": done_steps,
+                "steps_total": len(mission.get("steps", [])),
+                "recommended": mission.get("category") in priorities,
+            })
+        required = [s for s, m in zip(mission_states, missions) if m.get("required", True)]
+        completed = all(s["status"] == "completed" for s in required) if required else unlocked
+        states.append({"id": level["id"], "unlocked": unlocked, "completed": unlocked and completed,
+                       "missions": mission_states})
+        previous_done = unlocked and completed
+    return states
+
+
+def badge_earned(rule: dict[str, Any], journey: dict[str, Any], progress: dict[str, Any],
+                 levels: list[dict[str, Any]], today: date) -> bool:
+    kind = rule.get("type")
+    count = int(rule.get("count", 1))
+    if kind == "missions_completed":
+        return len(progress["missions_completed"]) >= count
+    if kind == "level_completed":
+        return any(l["id"] == rule.get("level") and l["completed"] for l in levels)
+    if kind == "perfect_quiz":
+        return sum(1 for s in progress["steps"].values() if s.get("type") == "quiz" and s.get("perfect")) >= count
+    if kind == "real_life_done":
+        return sum(1 for s in progress["steps"].values() if s.get("type") == "real_life") >= count
+    if kind == "reflections":
+        return sum(1 for s in progress["steps"].values() if s.get("type") == "reflect") >= count
+    if kind == "streak_days":
+        return streak_days(progress["activity_days"], today) >= count
+    if kind == "xp":
+        return progress["xp"] >= count
+    return False
+
+
+def complete_step(journey: dict[str, Any], progress: dict[str, Any], mission_id: str,
+                  step_id: str, submission: dict[str, Any], now_iso: str, today: date) -> dict[str, Any]:
+    """Apply a step submission to progress. Returns the outcome shown to the user."""
+    mission, step = find_step(journey, mission_id, step_id)
+    levels = level_states(journey, progress)
+    status = next((m["status"] for l in levels for m in l["missions"] if m["id"] == mission_id), None)
+    if status is None:
+        raise StepError("This mission is not part of your journey.")
+    if status == "locked":
+        raise StepError("Finish the previous level first.")
+
+    key = step_key(mission_id, step_id)
+    outcome = evaluate_step(step, submission)
+    previous = progress["steps"].get(key)
+    gained = 0 if previous else outcome["xp"]
+    if previous and outcome["xp"] > previous.get("xp", 0):
+        gained = outcome["xp"] - previous.get("xp", 0)  # a better retry earns the difference
+
+    progress["started_at"] = progress.get("started_at") or now_iso
+    progress["steps"][key] = {"type": step["type"], "xp": max(outcome["xp"], (previous or {}).get("xp", 0)),
+                              "score": outcome["score"], "perfect": outcome["perfect"] or bool((previous or {}).get("perfect")),
+                              "completed_at": now_iso, "data": outcome["data"]}
+    progress["xp"] += gained
+    record_activity(progress, today)
+
+    mission_done_now = False
+    if mission_complete(mission, progress) and mission_id not in progress["missions_completed"]:
+        progress["missions_completed"][mission_id] = now_iso
+        mission_done_now = True
+
+    levels_after = level_states(journey, progress)
+    new_badges = []
+    for badge in journey.get("badges", []):
+        if badge["id"] not in progress["badges"] and badge_earned(badge.get("rule", {}), journey, progress, levels_after, today):
+            progress["badges"][badge["id"]] = now_iso
+            new_badges.append(badge["id"])
+
+    unlocked_levels = [after["id"] for before, after in zip(levels, levels_after)
+                       if after["unlocked"] and not before["unlocked"]]
+    return {"xp_gained": gained, "mission_completed": mission_done_now, "new_badges": new_badges,
+            "levels_unlocked": unlocked_levels, "result": {k: outcome[k] for k in ("score", "max_score", "perfect", "feedback")}}
+
+
+def summary(journey: dict[str, Any], progress: dict[str, Any], today: date) -> dict[str, Any]:
+    levels = level_states(journey, progress)
+    visible = [m for l in levels for m in l["missions"]]
+    return {
+        "xp": progress["xp"],
+        "rank": rank_for(progress["xp"]),
+        "streak": streak_days(progress["activity_days"], today),
+        "levels": levels,
+        "missions_done": sum(1 for m in visible if m["status"] == "completed"),
+        "missions_total": len(visible),
+        "badges": progress["badges"],
+        "profile": progress.get("profile", {}),
+        "completed_steps": {k: {"xp": v.get("xp"), "score": v.get("score"), "perfect": v.get("perfect"),
+                                "data": v.get("data", {})} for k, v in progress["steps"].items()},
+    }
+
+
+# ---------------------------------------------------------------- validation
+
+def _check_text(value: Any, where: str, errors: list[str]) -> None:
+    if not isinstance(value, dict) or not str(value.get("en", "")).strip() or not str(value.get("cs", "")).strip():
+        errors.append(f"{where}: needs non-empty 'cs' and 'en' text")
+
+
+def validate_journey(journey: Any) -> list[str]:
+    """Return a list of problems. An empty list means the journey is valid."""
+    errors: list[str] = []
+    if not isinstance(journey, dict):
+        return ["Journey must be a JSON object"]
+    if not isinstance(journey.get("id"), str) or not journey["id"].strip():
+        errors.append("Journey needs an 'id'")
+    _check_text(journey.get("title"), "journey title", errors)
+    levels = journey.get("levels")
+    if not isinstance(levels, list) or not levels:
+        return errors + ["Journey needs at least one level"]
+    seen: set[str] = set()
+    for li, level in enumerate(levels):
+        where = f"level {li + 1}"
+        if not isinstance(level, dict) or not level.get("id"):
+            errors.append(f"{where}: needs an 'id'")
+            continue
+        if level["id"] in seen:
+            errors.append(f"{where}: duplicate id '{level['id']}'")
+        seen.add(level["id"])
+        _check_text(level.get("title"), f"{where} title", errors)
+        for mi, mission in enumerate(level.get("missions", [])):
+            mwhere = f"{where}, mission {mi + 1}"
+            if not isinstance(mission, dict) or not mission.get("id"):
+                errors.append(f"{mwhere}: needs an 'id'")
+                continue
+            if mission["id"] in seen:
+                errors.append(f"{mwhere}: duplicate id '{mission['id']}'")
+            seen.add(mission["id"])
+            _check_text(mission.get("title"), f"{mwhere} title", errors)
+            if mission.get("audience", "all") not in AUDIENCES:
+                errors.append(f"{mwhere}: audience must be one of {sorted(AUDIENCES)}")
+            step_ids: set[str] = set()
+            for si, step in enumerate(mission.get("steps", [])):
+                swhere = f"{mwhere}, step {si + 1}"
+                if not isinstance(step, dict) or not step.get("id"):
+                    errors.append(f"{swhere}: needs an 'id'")
+                    continue
+                if step["id"] in step_ids:
+                    errors.append(f"{swhere}: duplicate id '{step['id']}'")
+                step_ids.add(step["id"])
+                if step.get("type") not in STEP_TYPES:
+                    errors.append(f"{swhere}: type must be one of {sorted(STEP_TYPES)}")
+                _check_text(step.get("title"), f"{swhere} title", errors)
+                if step.get("type") == "quiz":
+                    for qi, question in enumerate(step.get("questions", [])):
+                        options = question.get("options", [])
+                        if not isinstance(question.get("correct"), int) or not 0 <= question["correct"] < len(options):
+                            errors.append(f"{swhere}, question {qi + 1}: 'correct' must point to an option")
+                    if not step.get("questions"):
+                        errors.append(f"{swhere}: quiz needs questions")
+                if step.get("type") == "scenario" and len(step.get("choices", [])) < 2:
+                    errors.append(f"{swhere}: scenario needs at least two choices")
+    return errors

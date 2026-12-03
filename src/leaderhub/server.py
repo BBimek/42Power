@@ -1,0 +1,438 @@
+"""HTTP server: static frontend, JSON API and media streaming. Standard library only."""
+
+from __future__ import annotations
+
+import hmac
+import json
+import logging
+import mimetypes
+import re
+import secrets
+import threading
+import time
+from datetime import date, datetime, timezone
+from http import HTTPStatus
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote, urlsplit
+
+from . import assistant, game
+from .config import Settings, load_settings
+from .store import DocumentIndex, JourneyStore, ProgressStore, safe_id
+
+LOGGER = logging.getLogger("leaderhub")
+SESSION_COOKIE = "leaderhub_session"
+SESSION_TTL = 12 * 3600
+MAX_BODY = 1_000_000
+PROCESSED_FILES = {"documents.json", "filters.json", "manifest.json"}
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; media-src 'self'; "
+                                "style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"),
+}
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+class App:
+    """Shared state for all requests."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self.journeys = JourneyStore(settings.journeys_dir, settings.state_dir / "journeys")
+        self.progress = ProgressStore(settings.state_dir / "progress")
+        self.documents = DocumentIndex(settings.processed_dir, settings.raw_dir)
+        self.sessions: dict[str, dict[str, Any]] = {}
+        self._session_lock = threading.Lock()
+        self._progress_lock = threading.Lock()
+        categories_path = settings.root / "config" / "categories.json"
+        self.categories = json.loads(categories_path.read_text(encoding="utf-8")).get("categories", []) \
+            if categories_path.is_file() else []
+
+    # ---------------------------------------------------------------- auth
+    def users(self) -> dict[str, tuple[str, str]]:
+        s = self.settings
+        return {s.admin_user: (s.admin_password, "admin"), s.demo_user: (s.demo_password, "leader")}
+
+    def login(self, username: str, password: str) -> tuple[str, dict[str, Any]]:
+        record = self.users().get(username)
+        if not record or not hmac.compare_digest(record[0].encode(), str(password).encode()):
+            time.sleep(0.5)  # slow down guessing
+            raise ApiError(HTTPStatus.UNAUTHORIZED, "Wrong username or password.")
+        token = secrets.token_urlsafe(32)
+        session = {"user": safe_id(username), "role": record[1], "expires": time.time() + SESSION_TTL}
+        with self._session_lock:
+            self.sessions[token] = session
+        return token, session
+
+    def session(self, token: str | None) -> dict[str, Any] | None:
+        if not token:
+            return None
+        with self._session_lock:
+            session = self.sessions.get(token)
+            if session and session["expires"] < time.time():
+                del self.sessions[token]
+                return None
+            return session
+
+    def logout(self, token: str | None) -> None:
+        with self._session_lock:
+            self.sessions.pop(token or "", None)
+
+    # ---------------------------------------------------------------- journeys
+    def journey_payload(self, journey_id: str) -> dict[str, Any]:
+        journey = self.get_journey(journey_id)
+        documents = {}
+        for _, _, mission in game.iter_missions(journey):
+            for step in mission.get("steps", []):
+                for name in step.get("sources", []):
+                    doc = self.documents.by_file_name(name)
+                    if doc:
+                        documents[name] = self.documents.public(doc)
+        journey["documents"] = documents
+        journey["ranks"] = game.RANKS
+        return journey
+
+    def get_journey(self, journey_id: str) -> dict[str, Any]:
+        try:
+            return self.journeys.get(journey_id)
+        except (KeyError, ValueError):
+            raise ApiError(HTTPStatus.NOT_FOUND, "Journey not found.") from None
+
+    def stats(self, journey_id: str) -> dict[str, Any]:
+        journey = self.get_journey(journey_id)
+        today = date.today()
+        users = []
+        ratings: dict[str, list[int]] = {}
+        for progress in self.progress.all_for(journey_id):
+            info = game.summary(journey, progress, today)
+            completed = sorted(progress["missions_completed"].values())
+            users.append({"user": progress["user"], "xp": info["xp"], "missions_done": info["missions_done"],
+                          "missions_total": info["missions_total"], "badges": len(info["badges"]),
+                          "streak": info["streak"], "started_at": progress.get("started_at"),
+                          "last_completed_at": completed[-1] if completed else None,
+                          "experience": progress.get("profile", {}).get("experience")})
+            for item in progress.get("feedback", []):
+                ratings.setdefault(item["mission_id"], []).append(item["rating"])
+        missions = []
+        for _, _, mission in game.iter_missions(journey):
+            done = sum(1 for p in self.progress.all_for(journey_id) if mission["id"] in p["missions_completed"])
+            scores = ratings.get(mission["id"], [])
+            missions.append({"id": mission["id"], "title": mission.get("title"), "completed_by": done,
+                             "rating": round(sum(scores) / len(scores), 2) if scores else None,
+                             "ratings": len(scores)})
+        return {"users": users, "missions": missions}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "LeaderHub/1.0"
+    app: App  # set by make_server
+
+    # ---------------------------------------------------------------- plumbing
+    def log_message(self, fmt: str, *args: Any) -> None:
+        LOGGER.info("%s %s", self.address_string(), fmt % args)
+
+    def _send_headers(self, status: int, content_type: str, length: int, extra: dict[str, str] | None = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(length))
+        for key, value in {**SECURITY_HEADERS, **(extra or {})}.items():
+            self.send_header(key, value)
+        self.end_headers()
+
+    def send_json(self, payload: Any, status: int = HTTPStatus.OK, extra: dict[str, str] | None = None) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._send_headers(status, "application/json; charset=utf-8", len(body),
+                           {"Cache-Control": "no-store", **(extra or {})})
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def read_json(self) -> dict[str, Any]:
+        if "application/json" not in self.headers.get("Content-Type", ""):
+            raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send JSON.")
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_BODY:
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request is too large.")
+        try:
+            payload = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Invalid JSON.") from None
+        if not isinstance(payload, dict):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Expected a JSON object.")
+        return payload
+
+    def token(self) -> str | None:
+        cookie = SimpleCookie(self.headers.get("Cookie", ""))
+        return cookie[SESSION_COOKIE].value if SESSION_COOKIE in cookie else None
+
+    def require_user(self, admin: bool = False) -> dict[str, Any]:
+        session = self.app.session(self.token())
+        if not session:
+            raise ApiError(HTTPStatus.UNAUTHORIZED, "Please log in.")
+        if admin and session["role"] != "admin":
+            raise ApiError(HTTPStatus.FORBIDDEN, "Admin access required.")
+        return session
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        self._dispatch("GET")
+
+    def do_POST(self) -> None:
+        self._dispatch("POST")
+
+    def do_PUT(self) -> None:
+        self._dispatch("PUT")
+
+    def do_DELETE(self) -> None:
+        self._dispatch("DELETE")
+
+    def _dispatch(self, method: str) -> None:
+        path = unquote(urlsplit(self.path).path)
+        try:
+            if path.startswith("/api/"):
+                self.route_api(method, path)
+            elif method in {"GET", "HEAD"}:
+                self.route_static(path)
+            else:
+                raise ApiError(HTTPStatus.METHOD_NOT_ALLOWED, "Method not allowed.")
+        except ApiError as error:
+            self.send_json({"error": error.message}, error.status)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:  # keep the server alive and do not leak details
+            LOGGER.exception("Unhandled error for %s %s", method, path)
+            self.send_json({"error": "Something went wrong."}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    # ---------------------------------------------------------------- static files
+    def route_static(self, path: str) -> None:
+        if path in {"/", "/web"}:
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", "/web/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path.startswith("/web/"):
+            relative = path[len("/web/"):] or "index.html"
+            return self.send_file(self.app.settings.web_dir, relative, cache="no-cache")
+        if path.startswith("/data/processed/"):
+            self.require_user()
+            name = path.rsplit("/", 1)[-1]
+            if name not in PROCESSED_FILES:
+                raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
+            return self.send_file(self.app.settings.processed_dir, name, cache="no-store")
+        match = re.fullmatch(r"/media/(doc_[0-9a-f]{16})", path)
+        if match:
+            self.require_user()
+            doc = self.app.documents.by_id(match.group(1))
+            raw = self.app.documents.raw_path(doc) if doc else None
+            if not raw:
+                raise ApiError(HTTPStatus.NOT_FOUND, "File not found.")
+            return self.send_media(raw)
+        raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
+
+    def send_file(self, base: Path, relative: str, cache: str) -> None:
+        base = base.resolve()
+        target = (base / relative).resolve()
+        if target.is_dir():
+            target = target / "index.html"
+        if base not in target.parents or not target.is_file():
+            raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
+        content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if content_type.startswith("text/") or content_type in {"application/javascript", "application/json"}:
+            content_type += "; charset=utf-8"
+        data = target.read_bytes()
+        self._send_headers(HTTPStatus.OK, content_type, len(data), {"Cache-Control": cache})
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def send_media(self, path: Path) -> None:
+        """Stream a raw file with HTTP Range support so video seeking works."""
+        size = path.stat().st_size
+        content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        start, end, status = 0, size - 1, HTTPStatus.OK
+        match = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+        if match and size:
+            first, last = match.groups()
+            if first:
+                start, end = int(first), min(int(last), size - 1) if last else size - 1
+            elif last:
+                start = max(size - int(last), 0)
+            if start > end or start >= size:
+                self._send_headers(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE, "text/plain", 0,
+                                   {"Content-Range": f"bytes */{size}"})
+                return
+            status = HTTPStatus.PARTIAL_CONTENT
+        length = end - start + 1 if size else 0
+        extra = {"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600",
+                 "Content-Disposition": "inline"}
+        if status == HTTPStatus.PARTIAL_CONTENT:
+            extra["Content-Range"] = f"bytes {start}-{end}/{size}"
+        self._send_headers(status, content_type, length, extra)
+        if self.command == "HEAD":
+            return
+        with path.open("rb") as handle:
+            handle.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = handle.read(min(256 * 1024, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
+    # ---------------------------------------------------------------- API
+    def route_api(self, method: str, path: str) -> None:
+        app = self.app
+        parts = [p for p in path.split("/")[2:] if p]
+
+        if parts == ["login"] and method == "POST":
+            body = self.read_json()
+            token, session = app.login(str(body.get("username", "")).strip(), body.get("password", ""))
+            cookie = f"{SESSION_COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_TTL}"
+            return self.send_json({"user": session["user"], "role": session["role"]}, extra={"Set-Cookie": cookie})
+        if parts == ["logout"] and method == "POST":
+            app.logout(self.token())
+            return self.send_json({"ok": True}, extra={"Set-Cookie": f"{SESSION_COOKIE}=; Max-Age=0; Path=/"})
+        if parts == ["session"] and method == "GET":
+            session = self.require_user()
+            return self.send_json({"user": session["user"], "role": session["role"],
+                                   "assistant_mode": "ai" if app.settings.llm_enabled else "search",
+                                   "documents_available": app.documents.available})
+
+        session = self.require_user()
+        user = session["user"]
+
+        if parts == ["categories"] and method == "GET":
+            return self.send_json([{"id": c["id"], "name": {"en": c.get("name"), "cs": c.get("name_cs") or c.get("name")}}
+                                   for c in app.categories])
+        if parts == ["journeys"] and method == "GET":
+            return self.send_json(app.journeys.list())
+        if parts == ["assistant"] and method == "POST":
+            body = self.read_json()
+            try:
+                return self.send_json(assistant.answer(app.settings, app.documents,
+                                                       body.get("question", ""), body.get("language", "en")))
+            except ValueError as error:
+                raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+        if parts == ["documents"] and method == "GET":
+            return self.send_json([app.documents.public(d) for d in app.documents.all()])
+
+        if len(parts) >= 2 and parts[0] == "journeys":
+            journey_id = parts[1]
+            rest = parts[2:]
+            if not rest and method == "GET":
+                return self.send_json(app.journey_payload(journey_id))
+            journey = app.get_journey(journey_id)
+            today = date.today()
+            now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            with app._progress_lock:
+                progress = app.progress.get(user, journey_id)
+                if rest == ["progress"] and method == "GET":
+                    return self.send_json(game.summary(journey, progress, today))
+                if rest == ["profile"] and method == "PUT":
+                    body = self.read_json()
+                    experience = body.get("experience")
+                    if experience not in game.EXPERIENCE_LEVELS:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "Choose your leadership experience.")
+                    known = {c["id"] for c in app.categories}
+                    priorities = [p for p in body.get("priorities", []) if p in known][:5]
+                    progress["profile"] = {"experience": experience, "priorities": priorities}
+                    app.progress.save(progress)
+                    return self.send_json(game.summary(journey, progress, today))
+                if rest == ["steps"] and method == "POST":
+                    body = self.read_json()
+                    if not progress.get("profile"):
+                        raise ApiError(HTTPStatus.CONFLICT, "Set up your profile first.")
+                    try:
+                        outcome = game.complete_step(journey, progress, str(body.get("mission_id")),
+                                                     str(body.get("step_id")), body.get("submission") or {},
+                                                     now_iso, today)
+                    except KeyError as error:
+                        raise ApiError(HTTPStatus.NOT_FOUND, str(error.args[0])) from None
+                    except game.StepError as error:
+                        raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
+                    app.progress.save(progress)
+                    return self.send_json({**outcome, "summary": game.summary(journey, progress, today)})
+                if rest == ["feedback"] and method == "POST":
+                    body = self.read_json()
+                    rating = body.get("rating")
+                    if not isinstance(rating, int) or not 1 <= rating <= 5:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "Rating must be 1-5.")
+                    progress.setdefault("feedback", []).append({
+                        "mission_id": str(body.get("mission_id"))[:64], "rating": rating,
+                        "comment": str(body.get("comment", ""))[:1000], "at": now_iso})
+                    app.progress.save(progress)
+                    return self.send_json({"ok": True})
+                if rest == ["progress"] and method == "DELETE":
+                    app.progress.reset(user, journey_id)
+                    return self.send_json(game.summary(journey, game.new_progress(user, journey_id), today))
+
+        if parts and parts[0] == "admin":
+            self.require_user(admin=True)
+            return self.route_admin(method, parts[1:])
+
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown API endpoint.")
+
+    def route_admin(self, method: str, parts: list[str]) -> None:
+        app = self.app
+        try:
+            if parts == ["journeys"] and method == "POST":
+                body = self.read_json()
+                title = body.get("title") or {}
+                if not isinstance(title, dict) or not title.get("en") or not title.get("cs"):
+                    raise ValueError("Give the journey a Czech and an English title.")
+                created = app.journeys.create(body.get("id", ""), title, body.get("copy_from") or None)
+                return self.send_json(created, HTTPStatus.CREATED)
+            if len(parts) == 2 and parts[0] == "journeys" and method == "PUT":
+                return self.send_json(app.journeys.save(safe_id(parts[1]), self.read_json()))
+            if len(parts) == 3 and parts[0] == "journeys" and parts[2] == "customisation" and method == "DELETE":
+                app.journeys.reset(parts[1])
+                return self.send_json(app.journey_payload(parts[1]))
+            if len(parts) == 3 and parts[0] == "journeys" and parts[2] == "stats" and method == "GET":
+                return self.send_json(app.stats(parts[1]))
+        except ValueError as error:
+            raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown admin endpoint.")
+
+
+def make_server(settings: Settings, host: str, port: int) -> ThreadingHTTPServer:
+    handler = type("BoundHandler", (Handler,), {"app": App(settings)})
+    return ThreadingHTTPServer((host, port), handler)
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run the Leader Hub web app.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    settings = load_settings()
+    server = make_server(settings, args.host, args.port)
+    print("Leader Hub is running.")
+    print(f"App:     http://{args.host}:{args.port}/web/")
+    print(f"Library: http://{args.host}:{args.port}/web/library.html")
+    if settings.using_example_env:
+        print("WARNING: .env not found, using the dummy values from .env.example.")
+    print(f"Assistant mode: {'Claude (LLM_API_KEY set)' if settings.llm_enabled else 'search only'}")
+    print("Press Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping Leader Hub...")
+    finally:
+        server.server_close()
+    return 0

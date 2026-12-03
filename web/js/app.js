@@ -90,6 +90,10 @@
 
   async function fetchJson(url) {
     const response = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
+    if (response.status === 401) {
+      window.location.href = "/web/";  // log in on the journey page first
+      throw new Error("Login required");
+    }
     if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
     return response.json();
   }
