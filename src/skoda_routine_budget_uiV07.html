@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKODA Leader Journey — 10 Unique Levels</title>
+  <style>
+    :root {
+      --bg: #08120e;
+      --card: #102019;
+      --card-2: #162b22;
+      --border: #244537;
+      --text: #eef8f3;
+      --muted: #98b8aa;
+      --green: #78faae;
+      --green-dark: #0a3521;
+      --warn: #ffc857;
+      --bad: #ff6b6b;
+      --blue: #69c0ff;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .app { width: 100%; max-width: 1140px; margin: 0 auto; display: grid; gap: 12px; }
+    .topbar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .title { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .pill {
+      background: var(--green-dark); color: var(--green); border: 1px solid var(--green);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .btn:hover { border-color: var(--green); color: var(--green); }
+    .btn.lang-active { background: var(--green); color: #052013; border-color: var(--green); }
+    .btn-primary {
+      background: var(--green); color: #052013; border: 1px solid var(--green);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 13px;
+    }
+    .btn-warn {
+      background: #332408; color: var(--warn); border: 1px solid var(--warn);
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 13px;
+    }
+    .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .stat .k { font-size: 11px; color: var(--muted); }
+    .stat .v { font-size: 18px; font-weight: 800; margin-top: 3px; }
+    .level-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .lvl-chip {
+      flex: 0 0 auto; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lvl-chip.active { background: var(--green); color: #052013; border-color: var(--green); }
+    .lvl-chip.done { border-color: var(--green); color: var(--green); }
+    .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .topic-tag { font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-dark); padding: 3px 9px; border-radius: 999px; }
+    .step-tag { font-size: 12px; font-weight: 700; color: var(--blue); }
+    .scene-title { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
+    .scene-story { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+    .choices { display: grid; gap: 9px; }
+    .choice {
+      text-align: inherit; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; color: var(--text); cursor: pointer; transition: 0.15s ease; width: 100%;
+    }
+    .choice:hover { border-color: var(--green); }
+    .choice-top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 13px; }
+    .choice-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .debrief {
+      background: #0c1914; border: 1px solid var(--green); border-radius: 12px;
+      padding: 14px; display: grid; gap: 10px;
+    }
+    .debrief.bust { border-color: var(--bad); background: #1d0e10; }
+    .ai-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 13px; line-height: 1.6;
+    }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--bad); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .info { color: var(--blue); font-weight: 700; }
+    .step-log { border-bottom: 1px solid var(--border); padding: 7px 0; font-size: 12px; }
+    .step-log:last-child { border-bottom: none; }
+    .api-input {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 175px;
+    }
+    [dir="rtl"] .choice-top { flex-direction: row-reverse; }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot" dir="ltr">
+    <div class="topbar">
+      <div>
+        <div class="title" id="uiTitle">SKODA LEADER JOURNEY — MONEY -> ACTIONS -> REWARD -> REPEAT</div>
+        <div class="sub" id="uiSub">10 Unique Levels x 10 Steps • CZ / EN / AR • End-of-Level AI Coach</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button class="btn lang-active" id="btnEn" onclick="setLang('en')">EN</button>
+        <button class="btn" id="btnCz" onclick="setLang('cz')">CZ</button>
+        <button class="btn" id="btnAr" onclick="setLang('ar')">AR</button>
+        <button class="btn" id="btnToggleAr" onclick="toggleArabic()">Hide AR</button>
+        <input id="apiKeyInput" class="api-input" type="password" placeholder="Gemini API Key" />
+        <button class="btn" id="btnReset" onclick="resetAll()">Reset</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="stat">
+        <div class="k" id="lblBudget">Leader Budget</div>
+        <div class="v pos" id="hudBudget">€1,200</div>
+      </div>
+      <div class="stat">
+        <div class="k" id="lblSaved">Company Saved</div>
+        <div class="v pos" id="hudSaved">€0</div>
+      </div>
+      <div class="stat">
+        <div class="k" id="lblSpend">Smart / Wrong Spend</div>
+        <div class="v" style="font-size:15px;"><span class="info" id="hudSmart">€0</span> / <span class="neg" id="hudWrong">€0</span></div>
+      </div>
+      <div class="stat">
+        <div class="k" id="lblHealth">Leader Health</div>
+        <div class="v warn" id="hudHealth">80%</div>
+      </div>
+      <div class="stat">
+        <div class="k" id="lblTeam">Team Wellbeing</div>
+        <div class="v pos" id="hudTeam">80%</div>
+      </div>
+    </div>
+
+    <div class="level-strip" id="levelStrip"></div>
+
+    <div class="grid">
+      <div class="card" id="stageCard"></div>
+      <div class="card">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;" id="lblLogTitle">Current Level Path & Step Log</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="lblLogSub">
+          10 branching steps per level. Watch budget, health & team.
+        </div>
+        <div id="stepHistory"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UI_TEXT = {
+      en: {
+        title: "SKODA LEADER JOURNEY — MONEY -> ACTIONS -> REWARD -> REPEAT",
+        sub: "10 Unique Levels x 10 Steps • CZ / EN / AR • End-of-Level AI Coach",
+        budget: "Leader Budget",
+        saved: "Company Saved",
+        spend: "Smart / Wrong Spend",
+        health: "Leader Health",
+        team: "Team Wellbeing",
+        logTitle: "Current Level Path & Step Log",
+        logSub: "10 branching steps per level. Watch budget, health & team.",
+        emptyLog: "Choose Step 1 to start this level.",
+        stepOf: (s) => "STEP " + s + " OF 10",
+        levelOf: (n, t) => "LEVEL " + n + "/10 • " + t,
+        bustedTitle: (n) => "LEVEL " + n + " — OUT OF BUDGET (MUST RETRY)",
+        doneTitle: (n) => "LEVEL " + n + " COMPLETED — AI EVALUATION",
+        retryBtn: (n) => "Retry Level " + n,
+        nextBtn: (n) => "Next Level " + n + " ->",
+        allDone: "ALL 10 LEVELS COMPLETED!",
+        reset: "Reset"
+      },
+      cz: {
+        title: "SKODA CESTA LIDRA — PENIZE -> AKCE -> ODMENA -> OPAKOVANI",
+        sub: "10 unikatnich urovni x 10 kroku • CZ / EN / AR • AI Coach na konci urovne",
+        budget: "Rozpocet lidra",
+        saved: "Usetreno pro firmu",
+        spend: "Chytre / Chybne vydaje",
+        health: "Zdravi lidra",
+        team: "Pohoda tymu",
+        logTitle: "Prubeh urovne a log kroku",
+        logSub: "10 kroku v urovni. Hlidejte rozpocet, zdravi i tym.",
+        emptyLog: "Vyberte krok 1 pro spusteni urovne.",
+        stepOf: (s) => "KROK " + s + " Z 10",
+        levelOf: (n, t) => "UROVEN " + n + "/10 • " + t,
+        bustedTitle: (n) => "UROVEN " + n + " — ROZPOCET VYCERPAN (OPAKOVAT)",
+        doneTitle: (n) => "UROVEN " + n + " DOKONCENA — AI HODNOCENI",
+        retryBtn: (n) => "Opakovat uroven " + n,
+        nextBtn: (n) => "Dalsi uroven " + n + " ->",
+        allDone: "VSECH 10 UROVNI DOKONCENO!",
+        reset: "Reset"
+      },
+      ar: {
+        title: "رحلة قائد سكودا — المال ← الأفعال ← المكافأة ← التكرار",
+        sub: "١٠ مستويات مختلفة × ١٠ خطوات • CZ / EN / AR • تقييم الذكاء الاصطناعي في نهاية المستوى",
+        budget: "ميزانية القائد",
+        saved: "وفّرت للشركة",
+        spend: "صرف صح / صرف غلط",
+        health: "صحة القائد",
+        team: "صحة وروح الفريق",
+        logTitle: "مسار المستوى الحالي وسجل الخطوات",
+        logSub: "١٠ خطوات متفرعة في كل مستوى. وازن بين الميزانية وصحتك وفريقك.",
+        emptyLog: "اختر الخطوة رقم ١ لبدء هذا المستوى.",
+        stepOf: (s) => "الخطوة " + s + " من ١٠",
+        levelOf: (n, t) => "المستوى " + n + "/١٠ • " + t,
+        bustedTitle: (n) => "المستوى " + n + " — نفدت الميزانية (يجب الإعادة)",
+        doneTitle: (n) => "اكتمل المستوى " + n + " — تقييم الذكاء الاصطناعي",
+        retryBtn: (n) => "إعادة المستوى " + n,
+        nextBtn: (n) => "المستوى التالي " + n + " ←",
+        allDone: "اكتملت جميع المستويات الـ ١٠!",
+        reset: "إعادة"
+      }
+    };
+
+    function tr(obj, lang) {
+      if (!obj) return "";
+      if (typeof obj === "string") return obj;
+      return obj[lang] || obj.en || obj.cz || "";
+    }
+
+    function makeBranchingLevel(num, topic, startId, specs) {
+      const nodes = {};
+      specs.forEach((sp, i) => {
+        const stepNum = i + 1;
+        const nextA = i < specs.length - 1 ? startId + "_s" + (stepNum + 1) + "_a" : null;
+        const nextB = i < specs.length - 1 ? startId + "_s" + (stepNum + 1) + "_b" : null;
+        const nextC = i < specs.length - 1 ? startId + "_s" + (stepNum + 1) + "_c" : null;
+        const ids = i === 0 ? [startId] : [
+          startId + "_s" + stepNum + "_a",
+          startId + "_s" + stepNum + "_b",
+          startId + "_s" + stepNum + "_c"
+        ];
+        ids.forEach((nid) => {
+          nodes[nid] = {
+            stepNum,
+            title: sp.title,
+            story: sp.story,
+            options: [
+              { ...sp.optA, next: nextA },
+              { ...sp.optB, next: nextB },
+              { ...sp.optC, next: nextC }
+            ]
+          };
+        });
+      });
+      return { num, topic, startNode: startId, nodes };
+    }
+
+    const LEVELS = [
+      // LEVEL 1: Night Before Day 1 -> First Shift -> Repeat
+      makeBranchingLevel(1,
+        { en: "Transition into New Leadership Role", cz: "Prechod do nove role", ar: "الانتقال لدور قيادي جديد" },
+        "l1_s1", [
+        {
+          title: { en: "22:30 — Night Before Day 1", cz: "22:30 — Vecer pred prvnim dnem", ar: "٢٢:٣٠ — ليلة قبل أول يوم عمل" },
+          story: { en: "22:30 before your first leadership shift. Alarm is set for 05:00.", cz: "22:30 vecer pred prvni smenou. Budik je na 05:00.", ar: "الساعة ٢٢:٣٠ ليلة أول يوم كقائد جديد. المنبه مضبوط على ٠٥:٠٠." },
+          optA: { label: { en: "Sleep by 22:45 & finish remaining prep calmly tomorrow", cz: "Spat ve 22:45 a zbytek doladit rano", ar: "تنام ٢٢:٤٥ وتكمل التحضير بهدوء الصبح" }, hint: "€0 | +10 Health | +2 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 10, teamDelta: 2, tag: "SLEPT_ON_TIME" },
+          optB: { label: { en: "Pack bag & lunch now, sleep at 23:15", cz: "Pripravit tasku a obed, spat ve 23:15", ar: "تجهز شنطتك وغداك وتنام ٢٣:١٥" }, hint: "-€6 | +8 Health | +4 Team", budgetDelta: -6, saved: 30, smartSpend: 6, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "PACKED_RESTED" },
+          optC: { label: { en: "Stay up until 01:30 reading notes", cz: "Zustat vzhuru do 01:30 nad poznamkami", ar: "تسهر لحد ٠١:٣٠ تراجع الملاحظات" }, hint: "€0 | -12 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -12, teamDelta: -2, tag: "STAYED_UP_LATE" }
+        },
+        {
+          title: { en: "Morning Wake-Up & Commute", cz: "Ranni probuzeni a doprava", ar: "الاستيقاظ والمواصلات" },
+          story: { en: "Morning arrives. How do you commute to the plant?", cz: "Je rano. Jak pojedete do zavodu?", ar: "جه الصبح. هتروح المصنع إزاي؟" },
+          optA: { label: { en: "Take scheduled bus/train calmly on time", cz: "Jet v klidu autobusem/vlakem vcas", ar: "تركب الباص/القطار في ميعادك بهدوء" }, hint: "-€3 | +4 Health | +3 Team", budgetDelta: -3, saved: 20, smartSpend: 3, wrongSpend: 0, healthDelta: 4, teamDelta: 3, tag: "CALM_TRANSIT" },
+          optB: { label: { en: "Take a taxi after sleeping late", cz: "Vzit si taxi po pozdnim vstavani", ar: "تاخد تاكسي بعد ما صحيت متأخر" }, hint: "-€36 | -3 Health | +2 Team", budgetDelta: -36, saved: 10, smartSpend: 0, wrongSpend: 36, healthDelta: -3, teamDelta: 2, tag: "TOOK_TAXI" },
+          optC: { label: { en: "Arrive late & skip breakfast", cz: "Prijit pozde a bez snidane", ar: "توصل متأخر ومن غير فطار" }, hint: "-€12 | -9 Health | -7 Team", budgetDelta: -12, saved: 0, smartSpend: 0, wrongSpend: 12, healthDelta: -9, teamDelta: -7, tag: "ARRIVED_LATE" }
+        },
+        {
+          title: { en: "06:00 — Shift Handover", cz: "06:00 — Predani smeny", ar: "٠٦:٠٠ — استلام الوردية" },
+          story: { en: "Outgoing leader reports a sensor flicker at Station 4.", cz: "Predchozi vedouci hlasi kolisani senzoru na stanici 4.", ar: "المشرف السابق بيبلغ عن تذبذب في حساس محطة ٤." },
+          optA: { label: { en: "Ask 2 factual questions & confirm owner", cz: "Polozit 2 vecne otazky a potvrdit majitele", ar: "تسأل سؤالين محددين وتأكد المسؤول" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "SHARP_HANDOVER" },
+          optB: { label: { en: "Log on shift card & check after huddle", cz: "Zapsat a zkontrolovat po porade", ar: "تسجلها وتفحصها بعد الاجتماع الصباحي" }, hint: "€0 | +2 Health | +3 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 2, teamDelta: 3, tag: "LOGGED_CHECK" },
+          optC: { label: { en: "Nod quickly without asking details", cz: "Rychle kyvnout bez dotazu", ar: "تهز راسك بسرعة من غير أسئلة" }, hint: "-€40 | -6 Health | -5 Team", budgetDelta: -40, saved: 0, smartSpend: 0, wrongSpend: 40, healthDelta: -6, teamDelta: -5, tag: "BLIND_NOD" }
+        },
+        {
+          title: { en: "Morning Team Huddle", cz: "Ranni porada tymu", ar: "الاجتماع الصباحي للفريق" },
+          story: { en: "You lead your first team huddle.", cz: "Vedete prvni ranni poradu s tymem.", ar: "بتقود أول اجتماع صباحي مع فريقك." },
+          optA: { label: { en: "Share focus & ask what slows the team down", cz: "Sdilet cil a zeptat se, co tym brzdi", ar: "توضح الهدف وتسأل إيه اللي بيعطلهم" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "OPEN_HUDDLE" },
+          optB: { label: { en: "Keep it under 5 mins with 2 priorities", cz: "Strucne do 5 minut se 2 prioritami", ar: "مختصر في ٥ دقايق بأولويتين" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "CONCISE_HUDDLE" },
+          optC: { label: { en: "Give a strict one-way lecture", cz: "Mlouvit jen o prikazech bez naslouchani", ar: "تدي محاضرة أوامر من طرف واحد" }, hint: "€0 | -4 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -8, tag: "MONOLOGUE" }
+        },
+        {
+          title: { en: "5S & Safety Check", cz: "5S a bezpecnost", ar: "فحص 5S والسلامة" },
+          story: { en: "You spot a loose cable cover during your walk.", cz: "Pri obhuzce vidite uvolneny kryt kabelu.", ar: "لاحظت غطا كابل مفكوك أثناء جولتك." },
+          optA: { label: { en: "Secure cover now & restore 5S order", cz: "Upevnit kryt hned a obnovit 5S", ar: "تثبّت الغطا فوراً وترتب المكان 5S" }, hint: "-€10 | +4 Health | +6 Team", budgetDelta: -10, saved: 85, smartSpend: 10, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "FIXED_5S" },
+          optB: { label: { en: "Mark zone & log maintenance request", cz: "Oznacit misto a zadat udrzbu", ar: "تحط علامة تحذير وتبلغ الصيانة" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "LOGGED_HAZARD" },
+          optC: { label: { en: "Walk past & ignore it", cz: "Prejit to bez povsimnuti", ar: "تعدي وتطنّش" }, hint: "-€65 | -6 Health | -6 Team", budgetDelta: -65, saved: 0, smartSpend: 0, wrongSpend: 65, healthDelta: -6, teamDelta: -6, tag: "IGNORED_5S" }
+        },
+        {
+          title: { en: "Mid-Shift Energy Reset", cz: "Obnoveni energie v pulce smeny", ar: "تجديد الطاقة في نص الوردية" },
+          story: { en: "Pace picks up mid-shift and energy dips.", cz: "V pulce smeny roste tempo a klesa energie.", ar: "في نص الوردية الريتم بيعلى وطاقتك بتقل." },
+          optA: { label: { en: "Drink water/tea, take 3-min reset & check S4", cz: "Napit se, 3 minuty pauza a kontrola S4", ar: "تشرب مياه/شاي، راحة ٣ دقايق وتفحص محطة ٤" }, hint: "-€3 | +6 Health | +4 Team", budgetDelta: -3, saved: 40, smartSpend: 3, wrongSpend: 0, healthDelta: 6, teamDelta: 4, tag: "MIDSHIFT_RESET" },
+          optB: { label: { en: "Stretch briefly & prioritize top 2 tasks", cz: "Protahnout se a urcit 2 hlavni ukoly", ar: "إطالة سريعة وترتيب أهم مهمتين" }, hint: "€0 | +4 Health | +3 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 3, tag: "PRIORITIZED_PM" },
+          optC: { label: { en: "Push nonstop without water or break", cz: "Jet bez prestavky a bez piti", ar: "تضغط نفسك من غير مياه أو راحة" }, hint: "-€30 | -9 Health | -5 Team", budgetDelta: -30, saved: 0, smartSpend: 0, wrongSpend: 30, healthDelta: -9, teamDelta: -5, tag: "DEHYDRATED" }
+        },
+        {
+          title: { en: "SKODA Space & SkoPilot Lookup", cz: "Hledani na SKODA Space / SkoPilot", ar: "البحث في SKODA Space و SkoPilot" },
+          story: { en: "You need to verify a reporting rule quickly.", cz: "Potrebujete rychle overit pravidlo hlaseni.", ar: "محتاج تتأكد بسرعة من قاعدة تسجيل التقرير." },
+          optA: { label: { en: "Check SKODA Space / SkoPilot & verify", cz: "Overit na SKODA Space / SkoPilot", ar: "تراجع SKODA Space أو SkoPilot وتأكد" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "VERIFIED_SPACE" },
+          optB: { label: { en: "Ask your peer buddy for direct guidance", cz: "Zeptat se buddyho na postup", ar: "تسأل زميلك المرشد (Buddy)" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "ASKED_BUDDY" },
+          optC: { label: { en: "Guess without checking", cz: "Odhadnout bez overeni", ar: "تخمن من غير مراجعة" }, hint: "-€45 | -5 Health | -4 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -5, teamDelta: -4, tag: "GUESSED_RULE" }
+        },
+        {
+          title: { en: "First 90-Day Expectations", cz: "Ocekavani prvnich 90 dnu", ar: "توقعات أول ٩٠ يوم" },
+          story: { en: "Your manager checks in on your first day.", cz: "Nadrizeny se zastavi na kratky check-in.", ar: "مديرك بيعدي يطمن على أول يوم." },
+          optA: { label: { en: "Align top 3 expectations & weekly 1:1", cz: "Ujasnit 3 ocekavani a tydenni 1:1", ar: "تحدد ٣ توقعات واجتماع أسبوعي ١:١" }, hint: "€0 | +5 Health | +5 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 5, tag: "CLARIFIED_90D" },
+          optB: { label: { en: "Share 1 observation & ask for feedback", cz: "Sdilet postreh a pozadat o zpetnou vazbu", ar: "تشارك ملاحظة وتطلب رأيه" }, hint: "€0 | +4 Health | +4 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 4, tag: "SOUGHT_FEEDBACK" },
+          optC: { label: { en: "Hide questions & say everything is fine", cz: "Skryt otazky a rict, ze je vse ok", ar: "تخبي أسئلتك وتقول كله تمام" }, hint: "€0 | -5 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -5, teamDelta: -3, tag: "HID_QUESTIONS" }
+        },
+        {
+          title: { en: "End-of-Shift Handover", cz: "Predani na konci smeny", ar: "تسليم نهاية الوردية" },
+          story: { en: "Shift ends. Next leader arrives.", cz: "Smena konci. Prichazi dalsi vedouci.", ar: "الوردية خلصت والمشرف اللي بعدك وصل." },
+          optA: { label: { en: "Clear handover notes & thank crew", cz: "Jasne predani a podekovani tymu", ar: "ملاحظات تسليم واضحة وشكر للفريق" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "CLEAN_DAY1_END" },
+          optB: { label: { en: "Log shift figures & wish safe trip", cz: "Zapsat udaje a poprat bezpecnou cestu", ar: "تسجيل الأرقام وتمني طريق آمن" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "ACCURATE_LOG" },
+          optC: { label: { en: "Leave abruptly without notes", cz: "Odejit bez zaznamu pro predani", ar: "تمشي فجأة من غير ملاحظات" }, hint: "-€30 | -4 Health | -6 Team", budgetDelta: -30, saved: 0, smartSpend: 0, wrongSpend: 30, healthDelta: -4, teamDelta: -6, tag: "ABRUPT_EXIT" }
+        },
+        {
+          title: { en: "Evening Recovery & Repeat", cz: "Vecerni odpocinek a opakovani", ar: "راحة المساء وتكرار الدورة" },
+          story: { en: "Day 1 is complete. How do you close your evening?", cz: "Prvni den je za vami. Jak zakoncite vecer?", ar: "أول يوم خلص. هتقفل يومك إزاي؟" },
+          optA: { label: { en: "Eat dinner, unplug chat & sleep on time", cz: "Vecere, vypnout chat a spat vcas", ar: "تتعشى، تفصل عن الشات وتنام بدري" }, hint: "-€9 | +10 Health | +4 Team", budgetDelta: -9, saved: 30, smartSpend: 9, wrongSpend: 0, healthDelta: 10, teamDelta: 4, tag: "HEALTHY_REPEAT" },
+          optB: { label: { en: "Note 3 learnings in notebook & rest", cz: "Zapsat 3 poznatky a odpocivat", ar: "تكتب ٣ دروس في نوتة وترتاح" }, hint: "€0 | +7 Health | +3 Team", budgetDelta: 0, saved: 20, smartSpend: 0, wrongSpend: 0, healthDelta: 7, teamDelta: 3, tag: "REFLECTED_SLEEP" },
+          optC: { label: { en: "Check work messages until late", cz: "Kontrolovat zpravy dlouho do noci", ar: "تتابع رسايل الشغل لآخر الليل" }, hint: "€0 | -9 Health | -4 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -9, teamDelta: -4, tag: "MIDNIGHT_MESSAGES" }
+        }
+      ]),
+
+      // LEVEL 2: HR Processes & Vacation (eAbsence / KOVO / Shutdown / Restart)
+      makeBranchingLevel(2,
+        { en: "HR & Vacation (eAbsence / KOVO)", cz: "HR a dovolena (eNepritomnost / KOVO)", ar: "الإجازات و eAbsence ونقابة KOVO" },
+        "l2_s1", [
+        {
+          title: { en: "January Vacation Plan in eAbsence", cz: "Lednovy plan dovolenych v eNepritomnost", ar: "خطة إجازات يناير في eAbsence" },
+          story: { en: "Collective agreement grants 5 weeks (in hours) & 14 consecutive calendar days once a year.", cz: "Kolektivni smlouva dava 5 tydnu (v hodinach) a 14 dnu v kuse rocne.", ar: "الاتفاقية الجماعية تمنح ٥ أسابيع إجازة و١٤ يوم متواصلة سنوياً." },
+          optA: { label: { en: "Coordinate dates in eAbsence & approve by Jan end", cz: "Sladit terminy v eNepritomnost a schvalit do konce ledna", ar: "تنسيق المواعيد في eAbsence واعتمادها قبل نهاية يناير" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "JAN_PLAN_OK" },
+          optB: { label: { en: "Plan blue-collar dates mutually with line capacity", cz: "Rozplanovat terminy po dohode s ohledem na provoz", ar: "توزيع المواعيد بالاتفاق مع الحفاظ على تشغيل الخط" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "MUTUAL_DATES" },
+          optC: { label: { en: "Ignore January deadline & guess later", cz: "Ignorovat lednovy termin a hadat pozdeji", ar: "تجاهل ميعاد يناير والتخمين لاحقاً" }, hint: "-€95 | -7 Health | -8 Team", budgetDelta: -95, saved: 0, smartSpend: 0, wrongSpend: 95, healthDelta: -7, teamDelta: -8, tag: "MISSED_JAN" }
+        },
+        {
+          title: { en: "Shift Change Leave Balance Check", cz: "Kontrola zustatku po zmene smennosti", ar: "فحص رصيد الإجازة بعد تغيير الوردية" },
+          story: { en: "An operator switched shifts and asks about individual leave days (~6 days / 6/5 weekly hours).", cz: "Operator zmenil smennost a pta se na zbyvajici dny (~6 dnu).", ar: "عامل غيّر نظام ورديته ويسأل عن أيامه الفردية المتبقية (~٦ أيام)." },
+          optA: { label: { en: "Check ON.1.020 on SKODA Space & verify hours", cz: "Overit v ON.1.020 na SKODA Space a zkontrolovat hodiny", ar: "مراجعة ON.1.020 على SKODA Space والتحقق من الساعات" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "ON1020_CHECKED" },
+          optB: { label: { en: "Confirm remaining hours with HR support", cz: "Potvrdit zbyvajici hodiny s podporou HR", ar: "تأكيد الساعات المتبقية مع دعم الـ HR" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "HR_HOURS_OK" },
+          optC: { label: { en: "Guess leave balance from memory", cz: "Odhadnout zustatek z pameti", ar: "تخمين الرصيد من الذاكرة" }, hint: "-€55 | -5 Health | -6 Team", budgetDelta: -55, saved: 0, smartSpend: 0, wrongSpend: 55, healthDelta: -5, teamDelta: -6, tag: "GUESSED_HOURS" }
+        },
+        {
+          title: { en: "Q1/Q2 Capacity & KOVO Shutdown Date", cz: "Kapacity Q1/Q2 a termin KOVO odstavky", ar: "السعة في Q1/Q2 وموعد توقف KOVO" },
+          story: { en: "Summer shutdown date is agreed with KOVO Union; two staff have low leave balance.", cz: "Termin odstavky je dohodnut s KOVO; dva lide maji nizky fond.", ar: "موعد التوقف الصيفي متفق عليه مع KOVO وعاملين رصيدهما قليل." },
+          optA: { label: { en: "Resolve shortfall early & sync KOVO dates in HR", cz: "Resit nedostatek vcas a zanest KOVO termin do HR", ar: "معالجة العجز مبكراً وتحديث مواعيد KOVO في الـ HR" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "EARLY_Q2_FIX" },
+          optB: { label: { en: "Discuss lawful coverage options with HRBP", cz: "Probrat zakonne moznosti pokryti s HRBP", ar: "مناقشة بدائل التغطية القانونية مع HRBP" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "HRBP_PLAN" },
+          optC: { label: { en: "Leave low balance unresolved until summer", cz: "Nechat nizky fond nereseny az do leta", ar: "ترك العجز من غير حل حتى الصيف" }, hint: "-€110 | -7 Health | -8 Team", budgetDelta: -110, saved: 0, smartSpend: 0, wrongSpend: 110, healthDelta: -7, teamDelta: -8, tag: "LATE_DEFICIT" }
+        },
+        {
+          title: { en: "On-Call Duty & External Contractors", cz: "Pohotovost a externi dodavatele", ar: "فريق الطوارئ والمقاولون الخارجيون" },
+          story: { en: "On-call IT/logistics staff need 14 continuous days elsewhere; contractors enter during shutdown.", cz: "Pohotovost potrebuje 14 dnu v kuse jindy; dodavatele prijdou pri odstavce.", ar: "فريق الطوارئ يحتاج ١٤ يوم متواصلة في وقت آخر والمقاولون يدخلون وقت التوقف." },
+          optA: { label: { en: "Schedule 14-day block for on-call & pre-approve site access", cz: "Naplanovat 14 dnu pohotovosti a schvalit pristupy predem", ar: "جدولة ١٤ يوم للطوارئ واعتماد تصاريح الموقع مسبقاً" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 110, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "ONCALL_READY" },
+          optB: { label: { en: "Verify contractor badges & emergency roster", cz: "Overit pristupy dodavatelu a rozpis pohotovosti", ar: "التحقق من تصاريح المقاولين وجدول الطوارئ" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "ACCESS_VERIFIED" },
+          optC: { label: { en: "Wait until shutdown morning for approvals", cz: "Cekat na schvaleni az rano pri odstavce", ar: "انتظار التصاريح حتى صباح يوم التوقف" }, hint: "-€120 | -7 Health | -5 Team", budgetDelta: -120, saved: 0, smartSpend: 0, wrongSpend: 120, healthDelta: -7, teamDelta: -5, tag: "BLOCKED_ENTRY" }
+        },
+        {
+          title: { en: "Pre-Shutdown 5S, Handover & OOO", cz: "Pred odstavkou: 5S, predani a OOO", ar: "قبل التوقف: 5S والتسليم والرد التلقائي" },
+          story: { en: "Final week before shutdown: clean workplace, lock sensitive data, hand over tasks, set OOO.", cz: "Posledni tyden pred odstavkou: 5S, data, predani ukolu a OOO.", ar: "الأسبوع الأخير قبل التوقف: ترتيب 5S، تأمين البيانات، تسليم المهام، وتفعيل OOO." },
+          optA: { label: { en: "Run 5S, power off idle gear, hand over & set Outlook/Teams OOO", cz: "5S, vypnout spotrebice, predat ukoly a nastavit OOO v Outlook/Teams", ar: "تنفيذ 5S وفصل الأجهزة وتسليم المهام وتفعيل OOO في Outlook وTeams" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 130, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "CLEAN_SHUTDOWN" },
+          optB: { label: { en: "Hand over open tasks with deputy contacts & 5S check", cz: "Predat ukoly s kontakty na zastupce a 5S", ar: "تسليم المهام مع أرقام البدلاء وفحص 5S" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "DEPUTY_HANDOVER" },
+          optC: { label: { en: "Leave equipment on & no Out-of-Office reply", cz: "Nechat stroje zapnute a bez OOO", ar: "ترك الأجهزة شغالة ومن غير OOO" }, hint: "-€95 | -6 Health | -6 Team", budgetDelta: -95, saved: 0, smartSpend: 0, wrongSpend: 95, healthDelta: -6, teamDelta: -6, tag: "NO_OOO" }
+        },
+        {
+          title: { en: "Post-Shutdown Safe Ramp-Up", cz: "Bezpecny nabeh po odstavce", ar: "التشغيل التدريجي الآمن بعد التوقف" },
+          story: { en: "First 2-3 days after return are critical for safe ramp-up.", cz: "Prvni 2-3 dny po navratu jsou klicove pro bezpecny nabeh.", ar: "أول يومين أو تلاتة بعد العودة حرجون للتشغيل الآمن." },
+          optA: { label: { en: "Short morning check-in, review incidents & skip heavy meetings 2-3d", cz: "Kratka ranni porada, incidenty a 2-3 dny bez tezkych porad", ar: "اجتماع صباحي قصير، مراجعة الحوادث وتأجيل الاجتماعات التقيلة" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "SAFE_RAMPUP" },
+          optB: { label: { en: "Confirm safe team return & set top 3 immediate tasks", cz: "Overit navrat tymu a urcit 3 nejblizsi priority", ar: "التأكد من عودة الفريق بسلام وتحديد أهم ٣ مهام" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "RETURN_CHECKIN" },
+          optC: { label: { en: "Schedule a 3-hour strategy marathon on Day 1 morning", cz: "Naplanovat 3hodinovou strategii hned rano prvni den", ar: "حجز اجتماع استراتيجي ٣ ساعات صباح أول يوم رجوع" }, hint: "-€60 | -7 Health | -8 Team", budgetDelta: -60, saved: 0, smartSpend: 0, wrongSpend: 60, healthDelta: -7, teamDelta: -8, tag: "HEAVY_DAY1" }
+        },
+        {
+          title: { en: "Manager Summer Restart Booking", cz: "Rezervace manazerskeho letniho restartu", ar: "حجز وقت إعادة الشحن الصيفية للمدير" },
+          story: { en: "Reserve 1 full day or 2 half-days ~1 month ahead to prevent burnout.", cz: "Rezervovat 1 cely den nebo 2 puldny ~1 mesic predem proti vyhoreni.", ar: "حجز يوم كامل أو نصفي يوم قبلها بشهر تقريباً لتجنب الإرهاق." },
+          optA: { label: { en: "Book 1 month ahead, name deputy, turn off email/Teams away", cz: "Rezervovat mesic predem, urcit zastupce, mimo kancelar a Teams", ar: "الحجز قبلها بشهر وتعيين بديل وقفل الإيميل وTeams أثناء الراحة" }, hint: "-€20 | +10 Health | +6 Team", budgetDelta: -20, saved: 70, smartSpend: 20, wrongSpend: 0, healthDelta: 10, teamDelta: 6, tag: "RESTART_BOOKED" },
+          optB: { label: { en: "Take two half-days off-site with clear substitute", cz: "Vzit dva puldny mimo pracoviste s jasnym zastupem", ar: "أخذ نصفي يوم خارج المكتب مع بديل واضح" }, hint: "-€10 | +8 Health | +5 Team", budgetDelta: -10, saved: 50, smartSpend: 10, wrongSpend: 0, healthDelta: 8, teamDelta: 5, tag: "HALFDAY_RESTART" },
+          optC: { label: { en: "Answer Teams at your desk & call it a restart", cz: "Odpovidat na Teams u stolu a rikat tomu restart", ar: "الرد على Teams على مكتبك واعتباره راحة" }, hint: "€0 | -7 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -7, teamDelta: -2, tag: "FAKE_RESTART" }
+        },
+        {
+          title: { en: "3-Phase Restart Day Structure", cz: "Trifazovy program dne restartu", ar: "مراحل يوم إعادة الشحن الثلاث" },
+          story: { en: "Morning movement without phone, afternoon paper role audit & 1 H2 skill.", cz: "Rano pohyb bez telefonu, po obede audit role na papir a 1 dovednost.", ar: "حركة صباحية بلا هاتف، مراجعة الدور على ورق بعد الغداء، ومهارة للنصف الثاني." },
+          optA: { label: { en: "Complete all 3 phases & write 3 daily changes on a card", cz: "Projit vsechny 3 faze a napsat 3 zmeny na karticku", ar: "إتمام المراحل الثلاث وكتابة ٣ تغييرات عملية على بطاقة" }, hint: "€0 | +9 Health | +5 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 9, teamDelta: 5, tag: "THREE_PHASES_OK" },
+          optB: { label: { en: "Do paper audit & pick 1 skill for next 1:1 with manager", cz: "Audit role na papir a 1 dovednost na dalsi 1:1", ar: "مراجعة ورقية واختيار مهارة لاجتماع ١:١ القادم" }, hint: "€0 | +6 Health | +4 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 6, teamDelta: 4, tag: "SKILL_PICKED" },
+          optC: { label: { en: "Spend the day stressing over unread inbox", cz: "Stravit den stresem nad neprectenou postou", ar: "قضاء اليوم في قلق مستمر من البريد الوارد" }, hint: "€0 | -7 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -7, teamDelta: -2, tag: "INBOX_STRESS" }
+        },
+        {
+          title: { en: "Winter Restart & Focus Ritual", cz: "Zimni restart a cas na soustredeni", ar: "جدولة الريستارت الشتوي ووقت التركيز" },
+          story: { en: "Lock in sustainable habits with your manager.", cz: "Nastavte udrzitelne navyky spolecne s nadrizenym.", ar: "تثبيت عادات مستدامة مع مديرك المباشر." },
+          optA: { label: { en: "Schedule January winter restart & weekly focus block", cz: "Naplanovat lednovy restart a tydenni blok na soustredeni", ar: "جدولة ريستارت يناير ووقت تركيز أسبوعي ثابت" }, hint: "€0 | +5 Health | +4 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 4, tag: "WINTER_RITUAL" },
+          optB: { label: { en: "Share development priorities at next 1:1", cz: "Sdilet rozvojove priority na dalsim 1:1", ar: "مشاركة أولويات التطوير في اجتماع ١:١" }, hint: "€0 | +4 Health | +3 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 3, tag: "SHARED_1ON1" },
+          optC: { label: { en: "Leave habits unscheduled in calendar", cz: "Nechat navyky bez zapisu v kalendari", ar: "ترك العادات من غير تسجيل في التقويم" }, hint: "€0 | -4 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -2, tag: "UNSCHEDULED" }
+        },
+        {
+          title: { en: "Evening Disconnect After Planning", cz: "Vecerni odpojeni po planovani", ar: "الفصلان المسائي بعد التخطيط" },
+          story: { en: "Leave and restart plans are set cleanly.", cz: "Plany dovolenych i restartu jsou pripraveny.", ar: "خطط الإجازات وإعادة الشحن أصبحت جاهزة." },
+          optA: { label: { en: "Unplug completely and sleep well", cz: "Uplne se odpojit a dobre se vyspat", ar: "الفصل التام عن العمل والنوم جيداً" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "CLEAN_SLEEP" },
+          optB: { label: { en: "Have a calm dinner and relax", cz: "Dat si klidnou veceri a odpocivat", ar: "تناول عشاء هادئ والاسترخاء" }, hint: "-€8 | +7 Health | +2 Team", budgetDelta: -8, saved: 15, smartSpend: 8, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "CALM_DINNER" },
+          optC: { label: { en: "Stay up re-checking approved plans", cz: "Zustat vzhuru a znovu kontrolovat schvalene plany", ar: "السهر في إعادة فحص الخطط المعتمدة" }, hint: "€0 | -8 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -2, tag: "OVERCHECKING" }
+        }
+      ]),
+
+      // LEVEL 3: New Hire & SAP SuccessFactors
+      makeBranchingLevel(3,
+        { en: "New Hire & SAP SuccessFactors", cz: "Nabor a SAP SuccessFactors", ar: "التعيين الجديد و SAP SuccessFactors" },
+        "l3_s1", [
+        {
+          title: { en: "Who Does the Team Really Need?", cz: "Koho tym skutecne potrebuje?", ar: "من يحتاجه الفريق فعلاً؟" },
+          story: { en: "Long vacancies cause overload & errors; focus on genuine team need.", cz: "Dlouho neobsazene misto zpusobuje pretizeni; zamerte se na skutecnou potrebu.", ar: "بقاء الشاغر طويلاً يزيد الضغط والأخطاء؛ ركز على الاحتياج الحقيقي." },
+          optA: { label: { en: "Define real need & separate must-haves from extras", cz: "Určit skutecnou potrebu a oddelit nutne pozadavky od vyhod", ar: "تحديد الاحتياج الفعلي وفصل المتطلبات الأساسية عن الإضافية" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "REAL_NEED" },
+          optB: { label: { en: "Check if full-time, part-time or job sharing fits", cz: "Overit plny uvazek, zkraceny uvazek nebo sdilene misto", ar: "دراسة ملاءمة الدوام الكامل أو الجزئي أو المشاركة الوظيفية" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "RIGHT_FORMAT" },
+          optC: { label: { en: "Hire fastest option without mapping tasks", cz: "Vzit nejrychlejsiho bez vyjasneni ukolu", ar: "تعيين أسرع مرشح دون تحديد المهام" }, hint: "-€110 | -6 Health | -8 Team", budgetDelta: -110, saved: 0, smartSpend: 0, wrongSpend: 110, healthDelta: -6, teamDelta: -8, tag: "RUSHED_HIRE" }
+        },
+        {
+          title: { en: "Internal Priority & SAP SuccessFactors", cz: "Interni priorita a SAP SuccessFactors", ar: "الأولوية الداخلية و SAP SuccessFactors" },
+          story: { en: "Prioritize internal rotation, trainees, or SKODA Vocational School before creating SuccessFactors requisition.", cz: "Prioritou je interni rotace, trainee nebo SOU SKODA pred pozadavkem v SuccessFactors.", ar: "الأولوية للتدوير الداخلي أو المتدربين أو خريجي مدرسة سكودا المهنية قبل طلب SuccessFactors." },
+          optA: { label: { en: "Align with manager & HRBP, then open SAP SuccessFactors requisition", cz: "Sladit s nadrizenym a HRBP, pak zalozit pozadavek v SAP SuccessFactors", ar: "التنسيق مع المدير وHRBP ثم إنشاء طلب التوظيف في SAP SuccessFactors" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "SF_REQUISITION" },
+          optB: { label: { en: "Check internal rotation & vocational graduates first", cz: "Nejprve proverit interni rotaci a absolventy SOU", ar: "فحص التدوير الداخلي وخريجي المدرسة المهنية أولاً" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "INTERNAL_FIRST" },
+          optC: { label: { en: "Promise role informally bypassing HRBP & SuccessFactors", cz: "Slibit misto neformalne mimo HRBP a SuccessFactors", ar: "وعد مرشح بالوظيفة شفهياً خارج HRBP وSuccessFactors" }, hint: "-€80 | -6 Health | -5 Team", budgetDelta: -80, saved: 0, smartSpend: 0, wrongSpend: 80, healthDelta: -6, teamDelta: -5, tag: "BYPASSED_HR" }
+        },
+        {
+          title: { en: "Accurate Job Description", cz: "Presny popis pozice", ar: "وصف وظيفي دقيق" },
+          story: { en: "Avoid vague labels like 'flexible/capable'; specify shift pattern, place & salary.", cz: "Vyhnete se obecnym frázim; uvedte smennost, misto a mzdu.", ar: "تجنب العبارات العامة وحدد نظام الورديات والموقع والراتب." },
+          optA: { label: { en: "Spend 10 mins updating real duties, shift & salary", cz: "Venovat 10 min aktualizaci ukolu, smennosti a mzdy", ar: "تخصيص ١٠ دقائق لتحديث المهام الفعلية والوردية والراتب" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "UPDATED_SPEC" },
+          optB: { label: { en: "Match ad text to actual floor responsibilities", cz: "Sladit inzerat se skutecnou praci na lince", ar: "مطابقة نص الإعلان مع واقع العمل على الخط" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "REAL_AD" },
+          optC: { label: { en: "Reuse outdated generic job ad unchanged", cz: "Pouzit stary obecny inzerat beze zmeny", ar: "إعادة استخدام إعلان قديم عام دون تعديل" }, hint: "-€65 | -5 Health | -4 Team", budgetDelta: -65, saved: 0, smartSpend: 0, wrongSpend: 65, healthDelta: -5, teamDelta: -4, tag: "OLD_AD" }
+        },
+        {
+          title: { en: "Criteria-Based Selection & Realistic Expectations", cz: "Vyber dle kriterii a realisticka ocekavani", ar: "اختيار بمعايير وتوقعات واقعية" },
+          story: { en: "Use predefined criteria, ask situational examples, and set realistic expectations.", cz: "Pouzijte predem dana kriteria, ptejte se na konkretni situace a nastavte realna ocekavani.", ar: "اعتمد معايير محددة مسبقاً واسأل عن مواقف فعلية وحدد توقعات واقعية." },
+          optA: { label: { en: "Score on criteria & ask how they handled real mistakes", cz: "Hodnotit dle kriterii a ptat se na praxi pri chybach", ar: "التقييم وفق المعايير والسؤال عن أمثلة واقعية لمعالجة الأخطاء" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 80, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "CRITERIA_USED" },
+          optB: { label: { en: "Set clear expectations on pay, shifts & growth", cz: "Nastavit jasna ocekavani ohledne mzdy, smen a rustu", ar: "توضيح توقعات الراتب والورديات والتطور بوضوح" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "CLEAR_EXPECTATIONS" },
+          optC: { label: { en: "Choose on personal sympathy & overpromise", cz: "Vybrat jen dle sympatii a slibovat nereelne", ar: "الاختيار بالمجاملة وتقديم وعود مبالغ فيها" }, hint: "-€95 | -6 Health | -7 Team", budgetDelta: -95, saved: 0, smartSpend: 0, wrongSpend: 95, healthDelta: -6, teamDelta: -7, tag: "BIAS_HIRE" }
+        },
+        {
+          title: { en: "Reference Verification", cz: "Overeni referenci", ar: "التحقق من المراجع" },
+          story: { en: "Compare reference checks against interview evidence per policy.", cz: "Porovnejte reference s dojmy z pohovoru dle pravidel.", ar: "قارن مراجع المرشح بأدلة المقابلة وفق القواعد." },
+          optA: { label: { en: "Check references per rules & compare with interview", cz: "Overit reference dle pravidel a porovnat s pohovorem", ar: "التحقق من المراجع حسب القواعد ومقارنتها بالمقابلة" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "REFS_VERIFIED" },
+          optB: { label: { en: "Confirm start date & readiness with HRBP", cz: "Potvrdit nastup a pripravenost s HRBP", ar: "تأكيد موعد المباشرة والجاهزية مع HRBP" }, hint: "€0 | +2 Health | +4 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 2, teamDelta: 4, tag: "START_CONFIRMED" },
+          optC: { label: { en: "Skip verification & trust CV blindly", cz: "Preskocit overeni a verit zivotopisu slepe", ar: "تجاهل التحقق وتصديق السيرة الذاتية دون مراجعة" }, hint: "-€50 | -4 Health | -4 Team", budgetDelta: -50, saved: 0, smartSpend: 0, wrongSpend: 50, healthDelta: -4, teamDelta: -4, tag: "SKIPPED_REFS" }
+        },
+        {
+          title: { en: "Onboarding a New Colleague", cz: "Zapracovani noveho kolegy", ar: "تهيئة الزميل الجديد" },
+          story: { en: "Selection is just the start; help the new colleague understand role, team & manuals.", cz: "Vyber je jen zacatek; pomozte novackovi pochopit roli, tym a manualy.", ar: "الاختيار مجرد بداية؛ ساعد الزميل الجديد على فهم الدور والفريق وأدلة العمل." },
+          optA: { label: { en: "Share team manuals, assign buddy & clarify expectations", cz: "Sdilet tymove manualy, priradit buddyho a vyjasnit ocekavani", ar: "مشاركة أدلة الفريق وتعيين مرشد (Buddy) وتوضيح التوقعات" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "BUDDY_ONBOARD" },
+          optB: { label: { en: "Introduce key contacts & interfaces on Day 1", cz: "Predstavit klicove kontakty a vazby prvni den", ar: "تعريفه بجهات الاتصال الرئيسية والتنسيق في اليوم الأول" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "CONTACTS_INTRO" },
+          optC: { label: { en: "Leave newcomer alone without orientation", cz: "Nechat novacka samotneho bez uvedeni", ar: "ترك الموظف الجديد دون توجيه أو تعريف" }, hint: "-€65 | -5 Health | -8 Team", budgetDelta: -65, saved: 0, smartSpend: 0, wrongSpend: 65, healthDelta: -5, teamDelta: -8, tag: "NO_ORIENTATION" }
+        },
+        {
+          title: { en: "Rebalancing Senior Workload", cz: "Vyvazeni zateze zkusenych kolegu", ar: "إعادة توازن عبء العمل عن القدامى" },
+          story: { en: "Existing colleagues carried extra tasks while the position was open.", cz: "Stavajici kolegove nesli ukoly navic, dokud bylo misto volne.", ar: "الزملاء الحاليون تحملوا أعباء إضافية أثناء شغور الوظيفة." },
+          optA: { label: { en: "Shift routine load gradually as newcomer gains skill", cz: "Postupne predavat rutinu podle zapracovani novacka", ar: "نقل المهام الروتينية تدريجياً مع تحسن أداء الجديد" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "LOAD_BALANCED" },
+          optB: { label: { en: "Thank experienced staff for covering the gap", cz: "Podekovat zkusenym za pokryti obdobi", ar: "شكر القدامى على تغطية الفترة السابقة" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "THANKED_STAFF" },
+          optC: { label: { en: "Keep same seniors overloaded out of habit", cz: "Dale pretěžovat stejne lidi ze zvyku", ar: "إبقاء نفس القدامى تحت ضغط زائد بالعادة" }, hint: "-€45 | -5 Health | -8 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -5, teamDelta: -8, tag: "OVERLOADED_SENIORS" }
+        },
+        {
+          title: { en: "Early Check-In & Feedback", cz: "Brzka kontrola a zpetna vazba", ar: "متابعة مبكرة وتبادل الفيدباك" },
+          story: { en: "Check how the new hire is adapting after two weeks.", cz: "Overte po dvou tydnech, jak se novacek adaptuje.", ar: "اطمئن بعد أسبوعين على مدى تأقلم الزميل الجديد." },
+          optA: { label: { en: "Ask what is clear/unclear & adjust support", cz: "Zeptat se, co je jasne/nejasne, a upravit podporu", ar: "السؤال عما هو واضح أو غامض وتعديل الدعم" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "TWO_WK_CHECK" },
+          optB: { label: { en: "Sync feedback with the assigned buddy", cz: "Sladit zpetnou vazbu s prirazenym buddym", ar: "مراجعة الملاحظات مع المرشد المعين" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "BUDDY_FEEDBACK" },
+          optC: { label: { en: "Wait until end of probation without check-ins", cz: "Cekat az do konce zkusebni doby", ar: "الانتظار حتى نهاية فترة الاختبار دون متابعة" }, hint: "-€40 | -4 Health | -6 Team", budgetDelta: -40, saved: 0, smartSpend: 0, wrongSpend: 40, healthDelta: -4, teamDelta: -6, tag: "LATE_CHECK" }
+        },
+        {
+          title: { en: "Fresh Ideas From Newcomers", cz: "Cerstve napady novacku", ar: "استثمار الأفكار الجديدة للوافدين" },
+          story: { en: "New colleague notices an unclear sign that veterans stopped seeing.", cz: "Novacek vidi nejasny napis, ktery si ostatni uz neuvedomuji.", ar: "الزميل الجديد يلاحظ إشارة غير واضحة اعتاد عليها الآخرون." },
+          optA: { label: { en: "Welcome fresh eyes & clarify the sign immediately", cz: "Ocenit cerstvy pohled a napis hned upresnit", ar: "تقدير الرؤية الجديدة وتوضيح الإشارة فوراً" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "FRESH_PERSPECTIVE" },
+          optB: { label: { en: "Add note to next 5S improvement round", cz: "Zapsat do dalsiho zlepseni 5S", ar: "إضافتها إلى جولة تحسين 5S القادمة" }, hint: "€0 | +2 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 2, teamDelta: 4, tag: "QUEUED_5S" },
+          optC: { label: { en: "Dismiss because they are new", cz: "Odmitnout, protoze jsou novi", ar: "رفض الملاحظة بحجة حداثة العهد" }, hint: "€0 | -4 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -8, tag: "DISMISSED_NEWBIE" }
+        },
+        {
+          title: { en: "Evening Wind-Down", cz: "Vecerni klid po naboru", ar: "راحة المساء بعد التوظيف" },
+          story: { en: "Team capacity is healthier now.", cz: "Kapacita tymu je nyni vyrovnanejsi.", ar: "أصبحت قدرة الفريق أكثر توازناً الآن." },
+          optA: { label: { en: "Disconnect & get restorative sleep", cz: "Odpojit se a kvalitne se vyspat", ar: "الفصل عن العمل والنوم المريح" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "RESTED_END" },
+          optB: { label: { en: "Enjoy a calm dinner & rest early", cz: "Klidna vecere a brzy spat", ar: "عشاء هادئ ونوم مبكر" }, hint: "-€8 | +7 Health | +2 Team", budgetDelta: -8, saved: 15, smartSpend: 8, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "CALM_END" },
+          optC: { label: { en: "Stay awake second-guessing interviews", cz: "Zustat vzhuru a pochybovat o pohovorech", ar: "السهر في مراجعة الشكوك حول المقابلات" }, hint: "€0 | -8 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -2, tag: "NIGHT_DOUBT" }
+        }
+      ]),
+
+      // LEVEL 4: Problem & Conflict Resolution in the Team
+      makeBranchingLevel(4,
+        { en: "Problem & Conflict Resolution", cz: "Reseni problemu a konfliktu", ar: "حل المشاكل والنزاعات" },
+        "l4_s1", [
+        {
+          title: { en: "Problem vs. Conflict", cz: "Problem vs. konflikt", ar: "الفرق بين المشكلة والنزاع" },
+          story: { en: "A process quality issue (facts) differs from interpersonal friction (cooperation strain).", cz: "Vecny problem (fakta) je neco jineho nez mezilidsky konflikt (spoluprace).", ar: "مشكلة العمل (وقائع وأثر) تختلف عن النزاع الشخصي (تأثر التعاون)." },
+          optA: { label: { en: "Address early: separate facts from assumptions & blame", cz: "Resit vcas: oddelit fakta od domnenek a obviňovani", ar: "التدخل المبكر وفصل الحقائق عن الافتراضات واللوم" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "FACTS_FIRST" },
+          optB: { label: { en: "Define situation, real impact & controllable steps", cz: "Pojmenovat situaci, dopad a co tym ovlivni", ar: "تحديد الموقف والأثر الفعلي وما يمكن للفريق تغييره" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "FACT_SCOPE" },
+          optC: { label: { en: "Wait & hope it solves itself", cz: "Cekat, zda se to vyresi samo", ar: "الانتظار أملاً في الحل التلقائي" }, hint: "-€85 | -7 Health | -10 Team", budgetDelta: -85, saved: 0, smartSpend: 0, wrongSpend: 85, healthDelta: -7, teamDelta: -10, tag: "WAITED_LONG" }
+        },
+        {
+          title: { en: "Root Cause, Plan & Priority", cz: "Pricina, plan a priorita", ar: "السبب والخطة والأولوية" },
+          story: { en: "Prioritize safety, quality & smooth team flow; involve specialists when needed.", cz: "Prioritou je bezpecnost, kvalita a chod tymu; zapojte odborniky.", ar: "الأولوية للسلامة والجودة وسير العمل، مع إشراك المختصين عند اللزوم." },
+          optA: { label: { en: "Agree clear action plan, owner & effectiveness check", cz: "Dohodnout akcni plan, odpovednost a overeni ucinku", ar: "الاتفاق على خطة عمل ومسؤول وموعد للتحقق من الفاعلية" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "ACTION_PLAN" },
+          optB: { label: { en: "Bring in specialist department for technical cause", cz: "Zapojit odborny utvar na technickou pricinu", ar: "استدعاء القسم الفني المتخصص للسبب التقني" }, hint: "-€15 | +3 Health | +6 Team", budgetDelta: -15, saved: 80, smartSpend: 15, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "SPECIALIST_USED" },
+          optC: { label: { en: "Blame a person without checking root cause", cz: "Hledat vinika bez zjisteni priciny", ar: "إلقاء اللوم على شخص دون فحص السبب" }, hint: "-€70 | -6 Health | -11 Team", budgetDelta: -70, saved: 0, smartSpend: 0, wrongSpend: 70, healthDelta: -6, teamDelta: -11, tag: "BLAME_GAME" }
+        },
+        {
+          title: { en: "Impartial Conflict Interview", cz: "Nestranny rozhovor pri konfliktu", ar: "إدارة حوار النزاع بحيادية" },
+          story: { en: "Keep calm, impartial & respectful; focus on facts, rules & shared next steps.", cz: "Postupujte klidne, nestranne a s respektem; vratte se k faktum a pravidlum.", ar: "حافظ على الهدوء والحياد والاحترام؛ ركز على الحقائق والقواعد والخطوة التالية." },
+          optA: { label: { en: "Hear both sides calmly & agree constructive next steps", cz: "Vyslechnout obe strany v klidu a dohodnout dalsi kroky", ar: "الاستماع للطرفين بهدوء والاتفاق على خطوات بنّاءة" }, hint: "€0 | +4 Health | +10 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 10, tag: "CALM_MEDIATION" },
+          optB: { label: { en: "Aim to restore cooperation rather than pick a winner", cz: "Cil je obnovit spolupraci, ne urcit viteze", ar: "الهدف استعادة التعاون وليس تحديد منتصر" }, hint: "€0 | +3 Health | +8 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 8, tag: "COOPERATION_GOAL" },
+          optC: { label: { en: "Argue loudly in front of the team", cz: "Hadat se hlasite pred tymem", ar: "الجدال بصوت مرتفع أمام الفريق" }, hint: "-€60 | -8 Health | -12 Team", budgetDelta: -60, saved: 0, smartSpend: 0, wrongSpend: 60, healthDelta: -8, teamDelta: -12, tag: "LOUD_CLASH" }
+        },
+        {
+          title: { en: "Foreman vs. Team Coordinator", cz: "Mistr vs. tymovy koordinator", ar: "المشرف ومنسق الفريق" },
+          story: { en: "Coordinator helps everyday disagreements; foreman leads when safety, performance or conditions are hit.", cz: "Koordinator pomaha bezne neshody; mistr vede pri dopadu na bezpecnost a vykon.", ar: "المنسق يساعد في الخلافات اليومية، والمشرف يتولى القيادة عند تأثر السلامة أو الأداء." },
+          optA: { label: { en: "Foreman leads safety/performance conflicts; coordinator aids daily sync", cz: "Mistr vede spory s dopadem na vykon/bezpecnost; koordinator pomaha bezne", ar: "المشرف يقود النزاعات المؤثرة على الأداء/السلامة والمنسق يدعم اليوميات" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "ROLE_BOUNDARY" },
+          optB: { label: { en: "Engage expert support when issue exceeds team", cz: "Zapojit odbornou podporu, kdyz vec presahuje tym", ar: "الاستعانة بدعم متخصص عندما يتجاوز الأمر الفريق" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "EXPERT_HELP" },
+          optC: { label: { en: "Leave safety conflicts to coordinator alone", cz: "Nechat bezpecnostni konflikty jen na koordinatorovi", ar: "ترك نزاعات السلامة للمنسق وحده" }, hint: "-€75 | -6 Health | -8 Team", budgetDelta: -75, saved: 0, smartSpend: 0, wrongSpend: 75, healthDelta: -6, teamDelta: -8, tag: "MISSED_LEAD" }
+        },
+        {
+          title: { en: "Verifying Solution Effectiveness", cz: "Overeni ucinnosti reseni", ar: "التحقق من فاعلية الحل" },
+          story: { en: "Follow up later to verify whether the agreement worked in practice.", cz: "Pozdeji overte, zda dohoda v praxi funguje.", ar: "المتابعة لاحقاً للتحقق من نجاح الاتفاق عملياً." },
+          optA: { label: { en: "Check line results & recognize mature cooperation", cz: "Overit vysledky na lince a ocenit spolupraci", ar: "فحص النتائج على الخط وتقدير التعاون الناضج" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "VERIFIED_FIX" },
+          optB: { label: { en: "Confirm zero repeat issue & log takeaway", cz: "Potvrdit, ze se odchylka nevraci, a zapsat", ar: "تأكيد عدم تكرار الانحراف وتسجيل الخلاصة" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "TAKEAWAY_LOG" },
+          optC: { label: { en: "Never follow up after making a plan", cz: "Po dohode uz nikdy nekontrolovat vysledek", ar: "عدم المتابعة بعد الاتفاق على الخطة" }, hint: "-€40 | -4 Health | -5 Team", budgetDelta: -40, saved: 0, smartSpend: 0, wrongSpend: 40, healthDelta: -4, teamDelta: -5, tag: "NO_FOLLOWUP" }
+        },
+        {
+          title: { en: "Team Manuals for Friction Prevention", cz: "Tymove manualy jako prevence treni", ar: "أدلة الفريق لمنع الاحتكاك" },
+          story: { en: "Refer two colleagues to their Team Manuals to meet halfway on communication.", cz: "Odkazte dva kolegy na tymove manualy, aby upravili komunikaci na pul cesty.", ar: "إحالة زميلين إلى أدلة الفريق لتعديل التواصل في منتصف الطريق." },
+          optA: { label: { en: "Use Team Manuals to adjust communication halfway", cz: "Vyuzit tymove manualy pro sladeni komunikace na pul cesty", ar: "الاستعانة بأدلة الفريق لمواءمة التواصل في منتصف الطريق" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "MANUAL_BRIDGE" },
+          optB: { label: { en: "Clarify urgent call vs. routine Teams message", cz: "Vyjasnit urgentni hovor vs. bezna zprava v Teams", ar: "توضيح الفرق بين المكالمة العاجلة ورسالة Teams الروتينية" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "CHANNEL_CLARITY" },
+          optC: { label: { en: "Let tension simmer quietly", cz: "Nechat napeti potichu narustat", ar: "ترك التوتر يتراكم بصمت" }, hint: "€0 | -4 Health | -7 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -7, tag: "QUIET_TENSION" }
+        },
+        {
+          title: { en: "Constructive Pushback Handling", cz: "Konstruktivni prace s odporem", ar: "التعامل البنّاء مع الاعتراض" },
+          story: { en: "Turn 'why it won't work' into 'how can we make it work'.", cz: "Proměnte ‚proc to nejde‘ v ‚jak to muzeme udelat, aby to fungovalo‘.", ar: "تحويل 'لماذا لا ينجح' إلى 'كيف نجعله يعمل'." },
+          optA: { label: { en: "Ask 'How can we make this work smoothly?'", cz: "Zeptat se ‚Jak to muzeme udelat, aby to fungovalo?‘", ar: "السؤال: كيف نجعل هذه الخطوة تعمل بسلاسة؟" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "HOW_MINDSET" },
+          optB: { label: { en: "Explain customer impact clearly", cz: "Jasne vysvetlit dopad na zakaznika", ar: "توضيح الأثر المباشر على العميل بوضوح" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "CUSTOMER_IMPACT" },
+          optC: { label: { en: "Snap 'because I said so'", cz: "Odseknout ‚protoze jsem to rekl‘", ar: "الرد بعبارة لأنني قلت ذلك" }, hint: "€0 | -5 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -5, teamDelta: -8, tag: "RIGID_REPLY" }
+        },
+        {
+          title: { en: "Owning Leader Misunderstanding", cz: "Prevzeti odpovednosti za nedorozumeni", ar: "تحمل مسؤولية سوء الفهم" },
+          story: { en: "Own mistakes or unclear instructions directly without shifting blame.", cz: "Priznejte nejasny pokyn primo a neprehazujte vinu.", ar: "الاعتراف بوضوح بأي عدم وضوح في التعليمات دون إلقاء اللوم." },
+          optA: { label: { en: "Own the unclear instruction & state exact standard", cz: "Priznat nejasnost pokynu a uvest presny postup", ar: "الإقرار بعدم وضوح التوجيه وتحديد المعيار الدقيق" }, hint: "€0 | +5 Health | +10 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 10, tag: "OWNED_CLARITY" },
+          optB: { label: { en: "Clarify calmly right away", cz: "Ihned v klidu upresnit", ar: "التوضيح بهدوء على الفور" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "FAST_CLARIFY" },
+          optC: { label: { en: "Blame team for not reading your mind", cz: "Obvinit tym, ze necetl myslenky", ar: "لوم الفريق لعدم قراءة الأفكار" }, hint: "-€30 | -6 Health | -10 Team", budgetDelta: -30, saved: 0, smartSpend: 0, wrongSpend: 30, healthDelta: -6, teamDelta: -10, tag: "BLAMED_TEAM" }
+        },
+        {
+          title: { en: "Cross-Shift Alignment", cz: "Sladeni mezi smenami", ar: "التنسيق بين الورديات" },
+          story: { en: "Share root cause & agreed rules at shift handover so issues don't return.", cz: "Predajte pricinu a dohodnuta pravidla pri stridani smen.", ar: "مشاركة السبب الجذري والقواعد المتفق عليها عند تسليم الوردية." },
+          optA: { label: { en: "Share root cause & rule clearly at handover", cz: "Jasne predat pricinu a pravidlo pri predani", ar: "توضيح السبب والقاعدة بوضوح أثناء التسليم" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "HANDOVER_RULE" },
+          optB: { label: { en: "Update the visual team board", cz: "Aktualizovat vizualni tabuli tymu", ar: "تحديث لوحة الفريق المرئية" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "BOARD_UPDATED" },
+          optC: { label: { en: "Keep solution hidden from other shifts", cz: "Nechat reseni skryte pred dalsimi smenami", ar: "إبقاء الحل بعيداً عن الورديات الأخرى" }, hint: "-€40 | -4 Health | -6 Team", budgetDelta: -40, saved: 0, smartSpend: 0, wrongSpend: 40, healthDelta: -4, teamDelta: -6, tag: "HIDDEN_FIX" }
+        },
+        {
+          title: { en: "Evening Mental Reset", cz: "Vecerni zklidneni mysli", ar: "تصفية الذهن مساءً" },
+          story: { en: "Step away from conflict tension before resting.", cz: "Pred odpocinkem pustte napeti ze sporu.", ar: "اترك توتر الخلاف خلفك قبل الراحة." },
+          optA: { label: { en: "Walk outdoors without phone & sleep well", cz: "Prochazka venku bez telefonu a dobry spanek", ar: "مشي في الخارج بلا هاتف ونوم مريح" }, hint: "€0 | +9 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 9, teamDelta: 4, tag: "WALK_RESET" },
+          optB: { label: { en: "Eat calm dinner & unplug from work", cz: "Klidna vecere a vypnuti prace", ar: "عشاء هادئ وفصل عن العمل" }, hint: "-€8 | +7 Health | +2 Team", budgetDelta: -8, saved: 15, smartSpend: 8, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "EVENING_CALM" },
+          optC: { label: { en: "Replay arguments angrily in your head", cz: "V hlave si znovu prehravat spory", ar: "إعادة استرجاع الخلافات في الذهن" }, hint: "€0 | -8 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -3, tag: "REPLAY_STRESS" }
+        }
+      ]),
+
+      // LEVEL 5: Culture & Human Touch Behavioural Model
+      makeBranchingLevel(5,
+        { en: "Culture & Human Touch", cz: "Kultura a Human Touch", ar: "الثقافة و Human Touch" },
+        "l5_s1", [
+        {
+          title: { en: "Human: Breaking Silos ('We Over I')", cz: "Human: Bourani sil (‚My nad Ja‘)", ar: "Human: كسر الحواجز (نحن قبل الأنا)" },
+          story: { en: "Share knowledge across teams and build bridges instead of working in isolation.", cz: "Sdilejte znalosti napric tymy a stavte mosty misto izolace.", ar: "شارك المعرفة بين الفرق وابنِ جسور التعاون بدلاً من العمل المنعزل." },
+          optA: { label: { en: "Proactively share know-how & connect people", cz: "Proaktivne sdilet know-how a propojit lidi", ar: "مشاركة الخبرة بمبادرة وربط الزملاء" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 80, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "BRIDGES_BUILT" },
+          optB: { label: { en: "Send concise 1-page setup notes", cz: "Poslat strucny jednostrankovy postup", ar: "إرسال ملخص ضبط مختصر من صفحة واحدة" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "NOTES_SHARED" },
+          optC: { label: { en: "Withhold info to protect silo metrics", cz: "Zdrzet informace kvuli vlastnim metrikam", ar: "حجب المعلومة لحماية مؤشرات القسم فقط" }, hint: "-€70 | -6 Health | -9 Team", budgetDelta: -70, saved: 0, smartSpend: 0, wrongSpend: 70, healthDelta: -6, teamDelta: -9, tag: "SILO_LOCK" }
+        },
+        {
+          title: { en: "Simplifying: Focus on 'How'", cz: "Simplifying: Zamereni na ‚jak‘", ar: "Simplifying: التركيز على الحل والتبسيط" },
+          story: { en: "Remove unnecessary steps and focus on solutions rather than rigid old habits.", cz: "Odstrante zbytecne kroky a hledejte reseni misto strnulych navyku.", ar: "إزالة الخطوات غير الضرورية والتركيز على الحلول لا العادات الجامدة." },
+          optA: { label: { en: "Merge duplicate forms into one clear step", cz: "Sloucit duplicitni formulare do jednoho kroku", ar: "دمج النماذج المكررة في خطوة واحدة واضحة" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "SIMPLIFIED_FLOW" },
+          optB: { label: { en: "Test streamlined step with two operators", cz: "Vyzkouset zjednoduseni se dvema operatory", ar: "تجربة الخطوة المبسطة مع عاملين" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "TESTED_SIMPLIFY" },
+          optC: { label: { en: "Say 'we always did it this way'", cz: "Rict ‚vzdycky jsme to tak delali‘", ar: "القول إن هذه هي الطريقة المعتادة دائماً" }, hint: "-€45 | -5 Health | -8 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -5, teamDelta: -8, tag: "OLD_WAY" }
+        },
+        {
+          title: { en: "Surprising: Curiosity & 'What If'", cz: "Surprising: Zvedavost a ‚Co kdyby‘", ar: "Surprising: الفضول وتساؤل ماذا لو" },
+          story: { en: "Explore 'What if' with quick low-effort prototypes to test ideas.", cz: "Zkuste ‚Co kdyby‘ s rychlymi prototypy pro overeni napadu.", ar: "اختبار فكرة ماذا لو بنماذج أولية سريعة ومنخفضة التكلفة." },
+          optA: { label: { en: "Build a quick low-cost prototype & test", cz: "Vytvorit rychly levny prototyp a otestovat", ar: "تنفيذ نموذج أولي سريع منخفض التكلفة واختباره" }, hint: "-€12 | +4 Health | +10 Team", budgetDelta: -12, saved: 135, smartSpend: 12, wrongSpend: 0, healthDelta: 4, teamDelta: 10, tag: "QUICK_PROTO" },
+          optB: { label: { en: "Ask sharp questions to shape the idea", cz: "Polozit presne otazky k rozpracovani napadu", ar: "طرح أسئلة دقيقة لصياغة الفكرة" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "SHARP_QUESTIONS" },
+          optC: { label: { en: "Reject immediately with 'won't work'", cz: "Odmitnout hned slovy ‚to nepujde‘", ar: "الرفض الفوري بعبارة لن تنجح" }, hint: "-€50 | -5 Health | -9 Team", budgetDelta: -50, saved: 0, smartSpend: 0, wrongSpend: 50, healthDelta: -5, teamDelta: -9, tag: "REJECTED_IDEA" }
+        },
+        {
+          title: { en: "Courage & Learning From Trials", cz: "Odvaha a uceni ze zkusebnich kroku", ar: "الشجاعة والتعلم من التجارب" },
+          story: { en: "Openly share learnings from trials without blaming people.", cz: "Otevrene sdilejte pouceni ze zkusebnich kroku bez obviňovani.", ar: "مشاركة الدروس المستفادة من التجارب بصراحة دون لوم." },
+          optA: { label: { en: "Review learnings openly & refine next try", cz: "Otevrene vyhodnotit a upravit dalsi pokus", ar: "مراجعة الدروس بصراحة وتحسين المحاولة التالية" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "LEARNING_LOOP" },
+          optB: { label: { en: "Thank team for testing a new step", cz: "Podekovat tymu za odvahu vyzkouset novy krok", ar: "شكر الفريق على تجربة خطوة جديدة" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "THANKED_TEST" },
+          optC: { label: { en: "Ridicule a trial that needed adjustment", cz: "Vysmat se pokusu, ktery chtel upravu", ar: "السخرية من تجربة احتاجت إلى تعديل" }, hint: "€0 | -6 Health | -12 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -6, teamDelta: -12, tag: "RIDICULED_TRY" }
+        },
+        {
+          title: { en: "Sustainability & Resource Care", cz: "Udrzitelnost a pece o zdroje", ar: "الاستدامة والعناية بالموارد" },
+          story: { en: "Connect efficiency with sustainability—cut air leaks and packaging waste.", cz: "Spojte efektivitu s udrzitelnosti – uniky vzduchu a odpady.", ar: "الربط بين الكفاءة والاستدامة بتقليل تسرب الهواء وهدر التغليف." },
+          optA: { label: { en: "Fix air leak & use reusable returnable totes", cz: "Opravit unik vzduchu a pouzit vratne boxy", ar: "إصلاح تسرب الهواء واستخدام صناديق قابلة للإرجاع" }, hint: "-€15 | +4 Health | +7 Team", budgetDelta: -15, saved: 110, smartSpend: 15, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "ECO_SAVING" },
+          optB: { label: { en: "Ask team for 1 waste-cutting idea", cz: "Zeptat se tymu na 1 napad na snizeni odpadu", ar: "طلب فكرة واحدة من الفريق لتقليل الهدر" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "WASTE_IDEA" },
+          optC: { label: { en: "Ignore waste because company covers it", cz: "Ignorovat plytvani, protoze to hradi firma", ar: "تجاهل الهدر لأن الشركة تتحمله" }, hint: "-€75 | -4 Health | -4 Team", budgetDelta: -75, saved: 0, smartSpend: 0, wrongSpend: 75, healthDelta: -4, teamDelta: -4, tag: "IGNORED_WASTE" }
+        },
+        {
+          title: { en: "Empowerment & Accountability", cz: "Zmocneni a zodpovednost", ar: "التمكين والمسؤولية" },
+          story: { en: "Empower qualified operators instead of escalating every tiny step.", cz: "Podporte samostatnost kvalifikovanych lidi misto zbytecne eskalace.", ar: "تمكين المؤهلين لاتخاذ القرار بدلاً من تصعيد كل تفصيلة." },
+          optA: { label: { en: "Let qualified operator own routine decision", cz: "Nechat kvalifikovaneho rozhodnout v ramci pravidel", ar: "ترك القرار الروتيني للمؤهل ضمن الحدود الواضحة" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "EMPOWERED_CREW" },
+          optB: { label: { en: "Confirm rule briefly & back their judgment", cz: "Strucne potvrdit pravidlo a podpořit jejich usudek", ar: "تأكيد القاعدة باختصار ودعم تقديرهم" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "BACKED_JUDGMENT" },
+          optC: { label: { en: "Require permission for every tiny move", cz: "Vyzadovat souhlas na kazdy drobny pohyb", ar: "اشتراط الإذن في كل حركة صغيرة" }, hint: "€0 | -7 Health | -9 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -7, teamDelta: -9, tag: "OVER_CONTROL" }
+        },
+        {
+          title: { en: "Customer Centricity on Every Detail", cz: "Zamereni na zakaznika v kazdem detailu", ar: "التركيز على العميل في كل تفصيلة" },
+          story: { en: "Treat every internal or external customer like a long-time friend.", cz: "Ke kazdemu zakaznikovi pristupujte jako k dlouholetemu priteli.", ar: "التعامل مع كل عميل داخلي أو خارجي كصديق قديم." },
+          optA: { label: { en: "Fix minor rattle now to protect customer trust", cz: "Odstranit drobne drnceni hned pro duveru zakaznika", ar: "إصلاح الصوت البسيط فوراً لحماية ثقة العميل" }, hint: "-€10 | +4 Health | +8 Team", budgetDelta: -10, saved: 120, smartSpend: 10, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "CUSTOMER_TRUST" },
+          optB: { label: { en: "Alert upstream batch to stop repeat cause", cz: "Upozornit predchozi krok na opakovani priciny", ar: "تنبيه المرحلة السابقة لمنع تكرار السبب" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 80, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "UPSTREAM_FIX" },
+          optC: { label: { en: "Pass it along once outside your zone", cz: "Poslat dal, jakmile to opusti vas usek", ar: "تمريرها بمجرد خروجها من المنطقة" }, hint: "-€110 | -5 Health | -6 Team", budgetDelta: -110, saved: 0, smartSpend: 0, wrongSpend: 110, healthDelta: -5, teamDelta: -6, tag: "PASSED_DEFECT" }
+        },
+        {
+          title: { en: "Positive Motivation & Recognition", cz: "Pozitivni motivace a ocenen", ar: "التحفيز الإيجابي والتقدير" },
+          story: { en: "Celebrate small wins together with positive motivation.", cz: "Slavte male uspechy spolecne s pozitivni motivaci.", ar: "الاحتفال بالنجاحات الصغيرة بروح إيجابية." },
+          optA: { label: { en: "Highlight specific contributions of the team", cz: "Vyzdvihnout konkretni prinos clenu tymu", ar: "إبراز المساهمات المحددة لأفراد الفريق" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "TEAM_PRAISE" },
+          optB: { label: { en: "Post a clear win note on team board", cz: "Napsat zpravu o uspechu na tymovou tabuli", ar: "تدوين ملاحظة الإنجاز على لوحة الفريق" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "WIN_NOTE" },
+          optC: { label: { en: "Say nothing & raise pressure immediately", cz: "Nic neric a hned zvysit tlak", ar: "عدم قول شيء ورفع الضغط فوراً" }, hint: "€0 | -4 Health | -7 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -7, tag: "NO_PRAISE" }
+        },
+        {
+          title: { en: "Keeping Your Word", cz: "Dodrzeni slova", ar: "الوفاء بالوعد" },
+          story: { en: "Consistency builds lasting trust on the shop floor.", cz: "Duslednost buduje trvalou duveru v provozu.", ar: "الاتساق في الوفاء بالوعود يبني ثقة دائمة." },
+          optA: { label: { en: "Deliver follow-up on time as promised", cz: "Splnit domluveny termin podle slibu", ar: "إنجاز المتابعة في الموعد المتفق عليه" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "KEPT_PROMISE" },
+          optB: { label: { en: "Give early heads-up if external delay occurs", cz: "Dat vcas vedet pri vnejsim zdrzeni", ar: "إبلاغ مبكر في حال وجود تأخير خارجي" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "EARLY_HEADSUP" },
+          optC: { label: { en: "Forget commitment & leave unanswered", cz: "Zapomenout na slib a nechat bez odpovedi", ar: "نسيان الوعد وترك السؤال بلا رد" }, hint: "€0 | -4 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -8, tag: "FORGOT_PROMISE" }
+        },
+        {
+          title: { en: "Evening Reflection & Rest", cz: "Vecerni reflexe a odpocinek", ar: "تأمل المساء والراحة" },
+          story: { en: "End the day grounded and well rested.", cz: "Ukoncete den v klidu a s dobrou regeneraci.", ar: "اختم اليوم بهدوء وراحة جيدة." },
+          optA: { label: { en: "Unwind fully & get solid sleep", cz: "Uplne si odpocinout a kvalitne spat", ar: "الاسترخاء الكامل ونوم عميق" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "SOLID_SLEEP" },
+          optB: { label: { en: "Spend relaxed time with family/friends", cz: "Klidny cas s rodinou nebo prateli", ar: "قضاء وقت هادئ مع الأسرة أو الأصدقاء" }, hint: "-€8 | +7 Health | +3 Team", budgetDelta: -8, saved: 15, smartSpend: 8, wrongSpend: 0, healthDelta: 7, teamDelta: 3, tag: "SOCIAL_REST" },
+          optC: { label: { en: "Carry work stress late into night", cz: "Nest pracovni stres hluboko do noci", ar: "حمل ضغط العمل حتى وقت متأخر" }, hint: "€0 | -8 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -3, tag: "NIGHT_TENSION" }
+        }
+      ]),
+
+      // LEVEL 6: Team Workshops & Rituals (Team Manual WS, Summer WS + SE/2, Pre-Christmas)
+      makeBranchingLevel(6,
+        { en: "Workshops & Team Rituals", cz: "Workshopy a tymove ritualy", ar: "ورش العمل وطقوس الفريق" },
+        "l6_s1", [
+        {
+          title: { en: "Team Manual Template (5-7 Questions)", cz: "Sablona tymoveho manualu (5-7 otazek)", ar: "نموذج دليل الفريق (٥-٧ أسئلة)" },
+          story: { en: "Prepare 5-7 practical questions on 1 page and fill yours out first.", cz: "Pripravte 5-7 praktickych otazek na 1 stranu a vyplňte svuj jako prvni.", ar: "إعداد ٥-٧ أسئلة عملية في صفحة واحدة وتعبئة دليلك أولاً." },
+          optA: { label: { en: "Complete your manual first & give 1 week prep", cz: "Vyplnit svuj manual prvni a dat tyden na pripravu", ar: "تعبئة دليلك أولاً ومنح الفريق أسبوعاً للتحضير" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "MANUAL_FIRST" },
+          optB: { label: { en: "Keep sharing voluntary & work-focused", cz: "Nechat sdileni dobrovolne a pracovni", ar: "جعل المشاركة طوعية ومركزة على العمل" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "VOLUNTARY_MANUAL" },
+          optC: { label: { en: "Force private details with zero prep time", cz: "Nutit soukrome udaje bez casu na pripravu", ar: "فرض تفاصيل شخصية دون وقت للتحضير" }, hint: "€0 | -5 Health | -9 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -5, teamDelta: -9, tag: "FORCED_MANUAL" }
+        },
+        {
+          title: { en: "Speed Dating Format for Larger Teams (>6)", cz: "Format Speed Dating pro vetsi tymy (>6)", ar: "أسلوب Speed Dating للفرق الأكبر من ٦" },
+          story: { en: "For teams over 6 people, short pair rotations keep everyone active.", cz: "U tymu nad 6 lidi zapoji vsechny kratke stridani ve dvojicich.", ar: "في الفرق الأكبر من ٦ أشخاص، التبادل الثنائي القصير يشرك الجميع." },
+          optA: { label: { en: "Run 7-min pair rotations & summarize common rules", cz: "7min stridani ve dvojicich a shrnuti dohod", ar: "تبادل ثنائي ٧ دقائق وتلخيص الاتفاقات المشتركة" }, hint: "-€25 | +4 Health | +10 Team", budgetDelta: -25, saved: 75, smartSpend: 25, wrongSpend: 0, healthDelta: 4, teamDelta: 10, tag: "SPEED_DATING" },
+          optB: { label: { en: "Store manuals in shared Teams library & review yearly", cz: "Ulozit do sdilene knihovny Teams a 1x rocne revidovat", ar: "حفظ الأدلة في مكتبة Teams المشتركة ومراجعتها سنوياً" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "TEAM_LIBRARY" },
+          optC: { label: { en: "Let each person talk 20 mins while others wait", cz: "Nechat kazdeho mluvit 20 min a ostatni cekat", ar: "ترك كل شخص يتحدث ٢٠ دقيقة والبقية تنتظر" }, hint: "-€40 | -4 Health | -6 Team", budgetDelta: -40, saved: 0, smartSpend: 0, wrongSpend: 40, healthDelta: -4, teamDelta: -6, tag: "LONG_MONOLOGUE" }
+        },
+        {
+          title: { en: "Summer Team Workshop Prep (3 Months + SE/2)", cz: "Priprava letniho WS (3 mesice + SE/2)", ar: "تحضير ورشة الصيف (قبلها بـ ٣ أشهر + SE/2)" },
+          story: { en: "Plan July/August mid-year restart 3 months ahead; department SE/2 can support.", cz: "Planujte letni restart 3 mesice predem; muze pomoci oddeleni SE/2.", ar: "التخطيط لورشة الصيف قبلها بـ ٣ أشهر ويمكن الاستعانة بقسم SE/2." },
+          optA: { label: { en: "Start 3m early, set budget/venue, ask SE/2 & moderator", cz: "Zacit 3 mesice predem, rozpocet/misto, SE/2 a moderator", ar: "البدء قبلها بـ ٣ أشهر وتحديد الميزانية والمكان وSE/2 والميسّر" }, hint: "-€60 | +5 Health | +9 Team", budgetDelta: -60, saved: 95, smartSpend: 60, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "SE2_WS_PLAN" },
+          optB: { label: { en: "Balance H1/H2 review with relaxed team activity", cz: "Vyvazit zhodnoceni pololeti s uvolnenym programem", ar: "موازنة مراجعة النصف الأول والثاني مع نشاط خفيف" }, hint: "-€45 | +4 Health | +8 Team", budgetDelta: -45, saved: 75, smartSpend: 45, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "BALANCED_WS" },
+          optC: { label: { en: "Plan 2 days ahead with overloaded slides", cz: "Planovat 2 dny predem s preplnenym programem", ar: "التخطيط قبلها بيومين بجدول مزدحم جداً" }, hint: "-€90 | -6 Health | -7 Team", budgetDelta: -90, saved: 0, smartSpend: 0, wrongSpend: 90, healthDelta: -6, teamDelta: -7, tag: "OVERLOADED_WS" }
+        },
+        {
+          title: { en: "48-Hour Summary & Monthly Check", cz: "Zapis do 48 hodin a mesicni kontrola", ar: "ملخص خلال ٤٨ ساعة ومتابعة شهرية" },
+          story: { en: "Capture a concise visual summary within 48 hours and review progress monthly.", cz: "Pripravte strucny vizualni zapis do 48 hodin a kontrolujte mesicne.", ar: "إعداد ملخص مرئي مختصر خلال ٤٨ ساعة ومتابعة التنفيذ شهرياً." },
+          optA: { label: { en: "Send visual summary in 48h, set owners & brief manager", cz: "Poslat vizualni zapis do 48h, terminy a informovat nadrizeneho", ar: "إرسال ملخص مرئي خلال ٤٨ ساعة وتحديد المسؤولين وإبلاغ المدير" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "48H_SUMMARY" },
+          optB: { label: { en: "Track top H2 action steps monthly", cz: "Sledovat hlavni kroky H2 kazdy mesic", ar: "متابعة خطوات النصف الثاني شهرياً" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "MONTHLY_CHECK" },
+          optC: { label: { en: "Write no summary so agreements fade", cz: "Nenapsat zadny zapis a nechat dohody vyprchat", ar: "عدم كتابة ملخص فتضيع الاتفاقات" }, hint: "-€50 | -4 Health | -5 Team", budgetDelta: -50, saved: 0, smartSpend: 0, wrongSpend: 50, healthDelta: -4, teamDelta: -5, tag: "NO_SUMMARY" }
+        },
+        {
+          title: { en: "Pre-Christmas Meeting Timing", cz: "Termin predvanocniho setkani", ar: "توقيت لقاء ما قبل الكريسماس" },
+          story: { en: "Hold it around late November or first week of December before peak deadlines.", cz: "Poradejte na prelomu listopadu/prosince nebo v prvnim tydnu prosince.", ar: "عقده أواخر نوفمبر أو الأسبوع الأول من ديسمبر قبل ذروة الإغلاق." },
+          optA: { label: { en: "Host sincere breakfast/walk in early Dec within budget", cz: "Usporadat uprimnou snidani/prochazku zacatkem prosince dle rozpoctu", ar: "إقامة إفطار أو لقاء صادق أوائل ديسمبر ضمن الميزانية" }, hint: "-€30 | +4 Health | +9 Team", budgetDelta: -30, saved: 60, smartSpend: 30, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "DEC_GATHERING" },
+          optB: { label: { en: "Keep it warm & low/zero cost at workplace", cz: "Udelat mile setkani na pracovisti s minimalnimi naklady", ar: "جعله لقاءً دافئاً في مكان العمل بأقل تكلفة" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "WARM_LOWCOST" },
+          optC: { label: { en: "Turn gathering into a problem complaint session", cz: "Promenit setkani v reseni vsech stiznosti", ar: "تحويل اللقاء إلى جلسة شكاوى ومشاكل" }, hint: "-€55 | -7 Health | -11 Team", budgetDelta: -55, saved: 0, smartSpend: 0, wrongSpend: 55, healthDelta: -7, teamDelta: -11, tag: "COMPLAINT_PARTY" }
+        },
+        {
+          title: { en: "Specific Individual Recognition", cz: "Konkretni ocenen kazdeho clena", ar: "تقدير محدد لكل عضو في الفريق" },
+          story: { en: "Prepare one specific example of contribution or reliability for each team member.", cz: "Pripravte pro kazdeho clena tymu jeden konkretni priklad prinosu.", ar: "تحضير مثال واحد محدد لإسهام أو التزام كل عضو في الفريق." },
+          optA: { label: { en: "Give tailored thanks to each person for real impact", cz: "Pripavit adresne podekovani kazdemu za konkretni prinos", ar: "تقديم شكر مخصص لكل شخص على أثره الفعلي" }, hint: "€0 | +5 Health | +11 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 11, tag: "TAILORED_THANKS" },
+          optB: { label: { en: "Note open issues to revisit after holidays", cz: "Zaznamenat otevrena temata na obdobi po svatcich", ar: "تسجيل القضايا المفتوحة لمناقشتها بعد العطلات" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "DEFERRED_ISSUES" },
+          optC: { label: { en: "Give only a rushed generic 'thanks all'", cz: "Rict jen rychle obecne ‚dekuji vsem‘", ar: "الاكتفاء بعبارة سريعة عامة شكراً للجميع" }, hint: "€0 | -3 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -3, teamDelta: -8, tag: "GENERIC_THANKS" }
+        },
+        {
+          title: { en: "Meeting-Free Focus Agreements", cz: "Dohody o casech bez porad", ar: "اتفاقات أوقات بلا اجتماعات" },
+          story: { en: "Turn recurring team preferences into practical agreements like no Friday afternoon meetings.", cz: "Prevedte opakovane potreby do dohod, napr. zadne porady v patek odpoledne.", ar: "تحويل الاحتياجات المتكررة لاتفاقات عملية مثل منع اجتماعات الجمعة عصراً." },
+          optA: { label: { en: "Agree on no routine Friday afternoon meetings", cz: "Dohodnout zadne bezne porady v patek odpoledne", ar: "الاتفاق على عدم عقد اجتماعات روتينية بعد ظهر الجمعة" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "NO_FRI_MEETINGS" },
+          optB: { label: { en: "Respect morning vs. afternoon work styles", cz: "Respektovat ranni a odpoledni preferenci", ar: "احترام تفضيلات العمل الصباحية والمسائية" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "STYLE_RESPECT" },
+          optC: { label: { en: "Book Friday late call anyway", cz: "Stejne naplanovat poradu v patek pozde", ar: "جدولة اجتماع متأخر يوم الجمعة رغم الاتفاق" }, hint: "€0 | -5 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -5, teamDelta: -8, tag: "BROKE_AGREEMENT" }
+        },
+        {
+          title: { en: "Year-End Closure for Real Rest", cz: "Uzavreni roku pro skutecny odpocinek", ar: "إغلاق العام لراحة حقيقية" },
+          story: { en: "Help the team close the working year cleanly so they can truly disconnect.", cz: "Pomozte tymu uzavrit pracovni rok, aby si pres svatky odpocinul.", ar: "مساعدة الفريق على إغلاق عام العمل بوضوح للراحة خلال العطلة." },
+          optA: { label: { en: "Review year wins & confirm holiday coverage clearly", cz: "Shrnout uspechy roku a potvrdit zastupy", ar: "تلخيص نجاحات العام وتأكيد تغطية الإجازات" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "CLEAN_CLOSURE" },
+          optB: { label: { en: "Share a brief 1-page highlight of the year", cz: "Sdilet strucny prehled roku na 1 strane", ar: "مشاركة ملخص سريع من صفحة واحدة للعام" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "YEAR_HIGHLIGHT" },
+          optC: { label: { en: "Push non-urgent tasks right before holidays", cz: "Tlacit neurgentni ukoly tesne pred svatky", ar: "دفع مهام غير عاجلة قبل العطلة مباشرة" }, hint: "€0 | -6 Health | -9 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -6, teamDelta: -9, tag: "PRE_HOLIDAY_PUSH" }
+        },
+        {
+          title: { en: "Logging Post-Holiday Follow-Ups", cz: "Zapis tematu na obdobi po svatcich", ar: "تسجيل متابعات ما بعد العطلة" },
+          story: { en: "Capture important topics and return to them after the holidays.", cz: "Zaznamenejte dulezita temata a vratte se k nim po svatcich.", ar: "تسجيل الموضوعات المهمة والعودة إليها بعد العطلة." },
+          optA: { label: { en: "Log action items with January dates & owners", cz: "Zapsat ukoly s lednovymi terminy a odpovednostmi", ar: "تسجيل المهام بمواعيد ومسؤولين في يناير" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "JAN_FOLLOWUP" },
+          optB: { label: { en: "Confirm first-week January owner", cz: "Potvrdit odpovednou osobu pro prvni tyden v lednu", ar: "تأكيد المسؤول عن الأسبوع الأول في يناير" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "OWNER_SET" },
+          optC: { label: { en: "Leave notes unrecorded in memory", cz: "Nechat poznamky jen v pameti", ar: "ترك الملاحظات في الذاكرة دون تدوين" }, hint: "€0 | -3 Health | -5 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -3, teamDelta: -5, tag: "UNRECORDED_NOTES" }
+        },
+        {
+          title: { en: "Evening Disconnect", cz: "Vecerni odpocinek", ar: "راحة المساء" },
+          story: { en: "Enjoy calm evening recovery after team rituals.", cz: "Doprejte si klidny vecerni odpocinek po setkani.", ar: "استمتع براحة مسائية هادئة بعد لقاءات الفريق." },
+          optA: { label: { en: "Disconnect completely & sleep well", cz: "Uplne se odpojit a dobre se vyspat", ar: "الفصل التام والنوم الجيد" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "EVENING_REST" },
+          optB: { label: { en: "Take a quiet evening walk", cz: "Klidna vecerni prochazka", ar: "مشي هادئ في المساء" }, hint: "€0 | +7 Health | +2 Team", budgetDelta: 0, saved: 15, smartSpend: 0, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "EVENING_WALK" },
+          optC: { label: { en: "Check work email late at night", cz: "Kontrolovat pracovni e-mail pozde v noci", ar: "تفقد البريد الإلكتروني في وقت متأخر" }, hint: "€0 | -8 Health | -2 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -2, tag: "LATE_EMAIL" }
+        }
+      ]),
+
+      // LEVEL 7: Team Development & Management Career Path (SE/1, Predvyber, SDM/SDL, Management Check)
+      makeBranchingLevel(7,
+        { en: "Development & Career Path (SE/1)", cz: "Rozvoj a karierni cesta (SE/1)", ar: "التطوير والمسار الإداري (SE/1)" },
+        "l7_s1", [
+        {
+          title: { en: "Spotting Management Potential", cz: "Rozpoznani potencialu pro management", ar: "اكتشاف الإمكانيات الإدارية" },
+          story: { en: "Support candidates meeting standards (B2 English, performance, experience) with on-the-job growth.", cz: "Podporte kandidaty splnujici standardy (AJ B2, vykon, praxe) rozvojem v praxi.", ar: "دعم المرشحين المستوفين للمعايير (إنجليزية B2، أداء، خبرة) بالتطوير العملي." },
+          optA: { label: { en: "Nominate with HRBP & offer Manager Shadowing", cz: "Nominovat s HRBP a nabidnout Manager Shadowing", ar: "الترشيح مع HRBP وإتاحة المعايشة الإدارية (Shadowing)" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "SHADOWING_SET" },
+          optB: { label: { en: "Assign project lead or trainee mentoring", cz: "Sverit vedeni projektu nebo mentorstvi trainee", ar: "إسناد قيادة مشروع أو إرشاد متدرب" }, hint: "€0 | +3 Health | +8 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 8, tag: "MENTOR_ROLE" },
+          optC: { label: { en: "Hold back talent to keep team unchanged", cz: "Brzdit talent, aby se tym nezmenil", ar: "تعطيل الموهوبين للإبقاء على الوضع الحالي" }, hint: "-€80 | -6 Health | -10 Team", budgetDelta: -80, saved: 0, smartSpend: 0, wrongSpend: 80, healthDelta: -6, teamDelta: -10, tag: "HELD_BACK" }
+        },
+        {
+          title: { en: "Predvyber Tools (360° / Situace / Ukol / Interview)", cz: "Nastroje Predvyberu (360° / Situace / Ukol / Interview)", ar: "أدوات التقييم المبدئي (٣٦٠° / مواقف / مهمة / مقابلة)" },
+          story: { en: "Choose min. 1 of 4 Predvyber tools with SE/1 and allow time to reflect on feedback.", cz: "Vyberte min. 1 ze 4 nastroju Predvyberu se SE/1 a nechte cas na reflexi.", ar: "اختيار أداة من ٤ في مرحلة التقييم المبدئي مع SE/1 وإتاحة وقت للمراجعة." },
+          optA: { label: { en: "Pick tool matching candidate gap & allow reflection time", cz: "Zvolit nastroj dle potreby a nechat cas na zpetnou vazbu", ar: "اختيار الأداة المناسبة لاحتياج المرشح وإتاحة وقت للمراجعة" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "TOOL_MATCHED" },
+          optB: { label: { en: "Start with 360° feedback mapping", cz: "Zacit zpetnou vazbou 360°", ar: "البدء بتقييم ٣٦٠° الشامل" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "360_START" },
+          optC: { label: { en: "Treat role as automatic entitlement without readiness", cz: "Brat roli jako narok bez pripravenosti", ar: "اعتبار المنصب استحقاقاً دون جاهزية" }, hint: "-€55 | -5 Health | -5 Team", budgetDelta: -55, saved: 0, smartSpend: 0, wrongSpend: 55, healthDelta: -5, teamDelta: -5, tag: "FALSE_ENTITLEMENT" }
+        },
+        {
+          title: { en: "Screening Day (SDM/SDL) & Mandatory Modules", cz: "Screening Day (SDM/SDL) a povinne moduly", ar: "يوم التقييم (SDM/SDL) والوحدات الإلزامية" },
+          story: { en: "After Screening Day & Speexx B2, complete required modules (MAP / Prakticky Leadership).", cz: "Po Screening Day a Speexx B2 nasleduji povinne moduly (MAP / Prakticky Leadership).", ar: "بعد يوم التقييم واختبار Speexx B2 تأتي الوحدات الإلزامية (MAP / القيادة العملية)." },
+          optA: { label: { en: "Support MAP Module 1 (Integrity & Diversity) & Prakticky Leadership", cz: "Podporit 1. modul MAP a Prakticky Leadership", ar: "دعم حضور الوحدة الأولى من MAP والقيادة العملية" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "MAP_SUPPORTED" },
+          optB: { label: { en: "Run a mock presentation & role-play prep", cz: "Pripravit nacvik prezentace a simulace rozhovoru", ar: "إجراء تدريب عملي على العرض ومحاكاة الحوار" }, hint: "€0 | +3 Health | +8 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 8, tag: "MOCK_PREP" },
+          optC: { label: { en: "Block training time so deadlines are missed", cz: "Blokovat cas na vzdelavani a promeškat terminy", ar: "منع وقت التدريب فتفوت المواعيد الإلزامية" }, hint: "-€75 | -6 Health | -8 Team", budgetDelta: -75, saved: 0, smartSpend: 0, wrongSpend: 75, healthDelta: -6, teamDelta: -8, tag: "MISSED_MODULE" }
+        },
+        {
+          title: { en: "6-Month Management / Leadership Check", cz: "Management / Leadership Check po 6 mesicich", ar: "تقييم الـ ٦ أشهر متعدد الأطراف" },
+          story: { en: "Multi-rater feedback after 6 months from manager, peers, process partners & direct reports.", cz: "Viceperspektivni zpetna vazba po 6 mesicich od nadrizeneho, kolegu, partneru a podrizenych.", ar: "تقييم متعدد الأطراف بعد ٦ أشهر من المدير والزملاء وشركاء العمليات والمرؤوسين." },
+          optA: { label: { en: "Give honest multi-rater feedback & use interpretation chat", cz: "Dat uprimny feedback a vyuzit interpretacni rozhovor", ar: "تقديم تقييم صادق من كافة الأطراف والاستفادة من جلسة التحليل" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "SIX_MO_CHECK" },
+          optB: { label: { en: "Turn report insights into 2 concrete habits", cz: "Prevest poznatky ze zpravy do 2 navyku", ar: "تحويل نتائج التقرير إلى عادتين عمليتين" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "TWO_HABITS" },
+          optC: { label: { en: "Treat 6-month check as an empty formality", cz: "Brat 6mesicni kontrolu jen jako formalitu", ar: "التعامل مع تقييم الـ ٦ أشهر كإجراء شكلي" }, hint: "€0 | -4 Health | -6 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -6, tag: "FORMALITY_ONLY" }
+        },
+        {
+          title: { en: "Cross-Training Critical Stations", cz: "Zastupitelnost na klicovych stanicich", ar: "تدريب بدلاء للمحطات الحرجة" },
+          story: { en: "Avoid single-point-of-failure bottlenecks when someone is absent.", cz: "Predchazejte uzkym mistum pri nepritomnosti klicoveho cloveka.", ar: "تجنب نقاط الاختناق عند غياب عنصر رئيسي." },
+          optA: { label: { en: "Pair buddy for 30-min structured cross-training", cz: "30min strukturovany zacvik ve dvojici na smene", ar: "تدريب مزدوج منظم ٣٠ دقيقة في الوردية" }, hint: "-€15 | +4 Health | +9 Team", budgetDelta: -15, saved: 120, smartSpend: 15, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "CROSS_TRAIN" },
+          optB: { label: { en: "Create a 1-page visual setup guide together", cz: "Spolecne vytvorit 1strankovy vizualni navod", ar: "إعداد دليل مرئي من صفحة واحدة معاً" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 80, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "VISUAL_GUIDE" },
+          optC: { label: { en: "Leave zero backup because today feels faster", cz: "Nechat nulovou zastupitelnost pro rychlost dnes", ar: "ترك العمل بلا بديل لسرعة اليوم فقط" }, hint: "-€95 | -6 Health | -6 Team", budgetDelta: -95, saved: 0, smartSpend: 0, wrongSpend: 95, healthDelta: -6, teamDelta: -6, tag: "NO_BACKUP" }
+        },
+        {
+          title: { en: "Preparing a Shift Deputy", cz: "Priprava zastupce vedouciho", ar: "تأهيل نائب للمشرف" },
+          story: { en: "Build a reliable deputy with clear escalation rules.", cz: "Pripravte spolehliveho zastupce s jasnymi hranicemi eskalace.", ar: "إعداد نائب موثوق بحدود واضحة للتصعيد." },
+          optA: { label: { en: "Coach deputy on escalation & let them lead huddles", cz: "Zacvičit zastupce na eskalaci a rizeni porad", ar: "تدريب النائب على التصعيد وإدارة الاجتماعات" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "DEPUTY_COACHED" },
+          optB: { label: { en: "Use a written handover card when stepping away", cz: "Pouzit pisemnou predavaci kartu pri odchodu", ar: "استخدام بطاقة تسليم مكتوبة عند المغادرة" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "HANDOVER_CARD" },
+          optC: { label: { en: "Refuse to delegate anything at all", cz: "Nikdy nic nedelegovat", ar: "رفض تفويض أي مهمة نهائياً" }, hint: "-€45 | -8 Health | -7 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -8, teamDelta: -7, tag: "NO_DELEGATION" }
+        },
+        {
+          title: { en: "SKODA Space Career Paths & Academy", cz: "Karierni drahy na SKODA Space a Akademie", ar: "المسارات المهنية في SKODA Space والأكاديمية" },
+          story: { en: "Guide people toward SKODA Space career paths, Academy courses, and IBO.", cz: "Nasmerujte lidi na karierni drahy SKODA Space, Akademii a IBO.", ar: "توجيه الزملاء لمسارات SKODA Space المهنية والأكاديمية والتوجيه الفردي." },
+          optA: { label: { en: "Share SKODA Space career & Academy options", cz: "Sdilet nabidku SKODA Space a SKODA Akademie", ar: "مشاركة خيارات SKODA Space والأكاديمية" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "ACADEMY_SHARED" },
+          optB: { label: { en: "Connect with HRBP for career orientation (IBO)", cz: "Propojit s HRBP na profesni orientaci (IBO)", ar: "التنسيق مع HRBP للتوجيه المهني الفردي" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "IBO_LINK" },
+          optC: { label: { en: "Tell them to search on their own without help", cz: "Rict jim, at si vse najdou sami", ar: "إحالتهم للبحث بأنفسهم دون مساعدة" }, hint: "€0 | -3 Health | -7 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -3, teamDelta: -7, tag: "NO_GUIDANCE" }
+        },
+        {
+          title: { en: "Coaching After a Stretch Task", cz: "Zpetna vazba po rozvojovem ukolu", ar: "المتابعة بعد مهمة تطويرية" },
+          story: { en: "Give balanced feedback after someone takes on a stretch task.", cz: "Dejte vyvazenou zpetnou vazbu po rozvojovem ukolu.", ar: "تقديم تغذية راجعة متوازنة بعد تكليف تطويري." },
+          optA: { label: { en: "Share 2 strengths + 1 practical tip privately", cz: "Sdelit 2 silne stranky + 1 tip mezi ctyrma ocima", ar: "مشاركة نقطتي قوة ونصيحة عملية على انفراد" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "PRIVATE_COACH" },
+          optB: { label: { en: "Ask their self-reflection first", cz: "Zeptat se nejprve na vlastni reflexi", ar: "السؤال عن تقييمهم الذاتي أولاً" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "SELF_REFLECT" },
+          optC: { label: { en: "Criticize minor wording publicly", cz: "Kritizovat drobnosti pred vsemi", ar: "انتقاد التفاصيل البسيطة علناً" }, hint: "€0 | -4 Health | -9 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -9, tag: "PUBLIC_CRIT" }
+        },
+        {
+          title: { en: "Updating Team Skill Matrix", cz: "Aktualizace matice dovednosti", ar: "تحديث مصفوفة مهارات الفريق" },
+          story: { en: "Keep skill visibility clear as operators learn new stations.", cz: "Udrzujte prehled dovednosti aktualni pri zacviku.", ar: "إبقاء سجل المهارات محدثاً مع اكتساب مهارات جديدة." },
+          optA: { label: { en: "Update skill matrix visibly & plan next step", cz: "Aktualizovat matici dovednosti a naplanovat dalsi krok", ar: "تحديث المصفوفة بوضوح وتخطيط الخطوة التالية" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "MATRIX_UPDATED" },
+          optB: { label: { en: "Acknowledge learners at shift wrap-up", cz: "Ocenit zacvicovane na konci smeny", ar: "تقدير المتدربين في نهاية الوردية" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "LEARNERS_PRAISED" },
+          optC: { label: { en: "Forget to record completed training", cz: "Zapomenout zapsat dokonceny zacvik", ar: "نسيان تسجيل التدريب المكتمل" }, hint: "€0 | -3 Health | -4 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -3, teamDelta: -4, tag: "UNLOGGED_SKILL" }
+        },
+        {
+          title: { en: "Evening Rest After Coaching", cz: "Vecerni odpocinek po rozvoji", ar: "راحة المساء بعد التطوير" },
+          story: { en: "Recharge to keep steady energy for your team.", cz: "Nacertete sily pro stabilni energii tymu.", ar: "استعادة الطاقة للحفاظ على ثبات الفريق." },
+          optA: { label: { en: "Rest well & keep steady energy", cz: "Dobre si odpocinout a udrzet energii", ar: "الراحة الجيدة والحفاظ على الطاقة" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "STEADY_REST" },
+          optB: { label: { en: "Read a few pages of a book & sleep", cz: "Precist par stranek knihy a spat", ar: "قراءة صفحات قليلة ثم النوم" }, hint: "€0 | +7 Health | +3 Team", budgetDelta: 0, saved: 20, smartSpend: 0, wrongSpend: 0, healthDelta: 7, teamDelta: 3, tag: "BOOK_REST" },
+          optC: { label: { en: "Stay up worrying about tomorrow", cz: "Zustat vzhuru a stresovat se zitrejskem", ar: "السهر في قلق بشأن الغد" }, hint: "€0 | -8 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -3, tag: "LATE_WORRY" }
+        }
+      ]),
+
+      // LEVEL 8: Digital Tools, SkoPilot & Microsoft Power Platform
+      makeBranchingLevel(8,
+        { en: "Digital, AI & Power Platform", cz: "Digital, AI a Power Platform", ar: "الرقمنة والذكاء الاصطناعي و Power Platform" },
+        "l8_s1", [
+        {
+          title: { en: "Digitalizing Paper Checks (Power Apps)", cz: "Digitalizace papirů (Power Apps)", ar: "رقمنة النماذج الورقية (Power Apps)" },
+          story: { en: "Power Platform (Power Apps, Power Automate, Power BI, Power Pages, Copilot Studio) speeds digitalization within IT governance.", cz: "Power Platform zrychluje digitalizaci v ramci IT governance.", ar: "منصة Power Platform تسرّع الرقمنة ضمن حوكمة تقنية المعلومات." },
+          optA: { label: { en: "Build simple Power App + sync under IT governance", cz: "Vytvorit jednoduchy Power App v ramci IT governance", ar: "بناء تطبيق Power Apps بسيط ضمن حوكمة تقنية المعلومات" }, hint: "€0 | +5 Health | +8 Team", budgetDelta: 0, saved: 120, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 8, tag: "POWERAPP_OK" },
+          optB: { label: { en: "Check SharePoint/Teams/Excel setup with IT first", cz: "Overit nastaveni SharePoint/Teams/Excel s IT", ar: "مراجعة ربط SharePoint وTeams وExcel مع IT أولاً" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "IT_SYNC" },
+          optC: { label: { en: "Put sensitive data into unapproved external tool", cz: "Vlozit citliva data do neschvaleneho nastroje", ar: "إدخال بيانات حساسة في أداة خارجية غير معتمدة" }, hint: "-€150 | -9 Health | -6 Team", budgetDelta: -150, saved: 0, smartSpend: 0, wrongSpend: 150, healthDelta: -9, teamDelta: -6, tag: "SHADOW_TOOL" }
+        },
+        {
+          title: { en: "Automating Routine Alerts (Power Automate)", cz: "Automatizace hlaseni (Power Automate)", ar: "أتمتة التنبيهات الروتينية (Power Automate)" },
+          story: { en: "Automate repetitive routine updates and notifications into Teams cleanly.", cz: "Automatizujte opakujici se ukoly a zpravy do Teams.", ar: "أتمتة التحديثات والإشعارات الروتينية إلى Teams بشكل منظم." },
+          optA: { label: { en: "Schedule Power Automate flow to post clear summary", cz: "Naplanovat tok v Power Automate pro jasny souhrn", ar: "جدولة مسار Power Automate لإرسال ملخص واضح" }, hint: "€0 | +5 Health | +7 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 7, tag: "FLOW_OK" },
+          optB: { label: { en: "Test flow with sample data before enabling", cz: "Otestovat tok na vzorkovych datech pred spustenim", ar: "اختبار المسار ببيانات تجريبية قبل التفعيل" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 65, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "FLOW_TESTED" },
+          optC: { label: { en: "Spam channels with unformatted alerts", cz: "Spamovat kanaly neformatovanymi zpravami", ar: "إغراق القنوات بتنبيهات غير منسقة" }, hint: "-€45 | -6 Health | -7 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -6, teamDelta: -7, tag: "SPAM_FLOW" }
+        },
+        {
+          title: { en: "SkoPilot & Copilot Studio Verification", cz: "Overeni vystupu SkoPilot a Copilot Studio", ar: "التحقق من مخرجات SkoPilot وCopilot Studio" },
+          story: { en: "Use SkoPilot/Copilot to save search & draft time, always verifying facts.", cz: "Vyuzijte SkoPilot / Copilot ke zrychleni a vzdy overte fakta.", ar: "استخدام SkoPilot / Copilot لتسريع البحث والصياغة مع التحقق الدائم." },
+          optA: { label: { en: "Draft with SkoPilot & verify exact source/numbers", cz: "Navrhnout se SkoPilot a overit zdroj i cisla", ar: "الصياغة بمساعدة SkoPilot ومراجعة المصدر والأرقام" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "VERIFIED_AI" },
+          optB: { label: { en: "Check controlled document on SKODA Space", cz: "Overit rizeny dokument na SKODA Space", ar: "مراجعة الوثيقة المعتمدة على SKODA Space" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "DOC_CHECKED" },
+          optC: { label: { en: "Send unverified AI numbers to leadership", cz: "Poslat neoverena cisla z AI vedeni", ar: "إرسال أرقام غير مراجعة للإدارة" }, hint: "-€65 | -6 Health | -5 Team", budgetDelta: -65, saved: 0, smartSpend: 0, wrongSpend: 65, healthDelta: -6, teamDelta: -5, tag: "BLIND_AI" }
+        },
+        {
+          title: { en: "Actionable Insights in Power BI", cz: "Prakticke poznatky v Power BI", ar: "مؤشرات عملية في Power BI" },
+          story: { en: "Use Power BI views to spot trends and fix root causes constructively.", cz: "Vyuzijte Power BI k odhaleni trendu a reseni pricin.", ar: "استخدام لوحات Power BI لاكتشاف الأنماط ومعالجة الأسباب." },
+          optA: { label: { en: "Review clear trend with team & pick 1 fix", cz: "Probrat jasny trend s tymem a vybrat 1 krok", ar: "مراجعة الاتجاه الواضح مع الفريق واختيار خطوة واحدة" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "BI_ACTION" },
+          optB: { label: { en: "Keep view focused on key operational metrics", cz: "Drzet prehled zamereny na klicove metriky", ar: "التركيز على المؤشرات التشغيلية الأساسية" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "FOCUSED_BI" },
+          optC: { label: { en: "Use metrics to publicly embarrass individuals", cz: "Pouzit cisla k verejnemu zahanbovani", ar: "استخدام الأرقام لإحراج الأفراد علناً" }, hint: "-€45 | -5 Health | -11 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -5, teamDelta: -11, tag: "SHAMED_BI" }
+        },
+        {
+          title: { en: "Managing Digital Notifications", cz: "Zvladani digitalnich notifikaci", ar: "إدارة الإشعارات الرقمية" },
+          story: { en: "Protect focus while staying responsive to genuine emergencies.", cz: "Chran te soustredeni a budte dostupni pro skutecne naléhavosti.", ar: "حماية التركيز مع البقاء متاحاً للحالات الطارئة." },
+          optA: { label: { en: "Batch routine updates & keep urgent calls open", cz: "Bezne zpravy v blocich a urgentni hovory otevrene", ar: "تجميع التحديثات العادية وإبقاء المكالمات العاجلة" }, hint: "€0 | +6 Health | +6 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 6, teamDelta: 6, tag: "BATCHED_ALERTS" },
+          optB: { label: { en: "Set clear Teams status when on the line", cz: "Nastavit jasny stav v Teams pri praci na lince", ar: "تحديد حالة واضحة على Teams أثناء العمل على الخط" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "STATUS_SET" },
+          optC: { label: { en: "Stop every minute for non-urgent pings", cz: "Zastavovat kazdou minutu kvuli beznych zpravam", ar: "التوقف كل دقيقة لرسائل غير عاجلة" }, hint: "-€35 | -7 Health | -5 Team", budgetDelta: -35, saved: 0, smartSpend: 0, wrongSpend: 35, healthDelta: -7, teamDelta: -5, tag: "PING_DISTRACT" }
+        },
+        {
+          title: { en: "Supporting Digital Adoption", cz: "Podpora pri pouzivani nastroju", ar: "دعم تبني الأدوات الرقمية" },
+          story: { en: "Help colleagues who find new tools or terminals unfamiliar.", cz: "Pomozte kolegum, kterym jsou nove nastroje mene zname.", ar: "مساعدة الزملاء الذين يجدون الأدوات أو الشاشات الجديدة صعبة." },
+          optA: { label: { en: "Guide patiently & leave a simple visual card", cz: "Trpelive ukazat a nechat jednoduchou karticku", ar: "الشرح بصبر وترك بطاقة إرشادية مبسطة" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "PATIENT_GUIDE" },
+          optB: { label: { en: "Pair with a helpful digital peer", cz: "Propojit s ochotnym kolegou na digital", ar: "الإقران بزميل متمكن لمساعدتهم" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "PEER_AID" },
+          optC: { label: { en: "Click through impatiently without explaining", cz: "Netrpelive to naklikat bez vysvetleni", ar: "النقر بسرعة دون شرح ودون صبر" }, hint: "€0 | -4 Health | -8 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -8, tag: "RUSHED_HELP" }
+        },
+        {
+          title: { en: "Connecting Systems & Data", cz: "Propojeni systemu a dat", ar: "ربط الأنظمة والبيانات" },
+          story: { en: "Connect separate tracking steps so teams don't duplicate work.", cz: "Propojte oddelene kroky, aby se prace nedublovala.", ar: "ربط خطوات المتابعة المنفصلة لمنع تكرار العمل." },
+          optA: { label: { en: "Align shared codes across partner teams", cz: "Sladit sdilene kody s partnerskymi tymy", ar: "توحيد الأكواد المشتركة مع الفرق الشريكة" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "SHARED_CODES" },
+          optB: { label: { en: "Run a quick weekly alignment check", cz: "Udelat kratke tydenni sladeni", ar: "إجراء مطابقة أسبوعية سريعة" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "WEEKLY_ALIGN" },
+          optC: { label: { en: "Re-enter duplicate data manually every day", cz: "Rucne prepisovat stejna data kazdy den", ar: "إدخال نفس البيانات يدوياً كل يوم" }, hint: "-€50 | -4 Health | -4 Team", budgetDelta: -50, saved: 0, smartSpend: 0, wrongSpend: 50, healthDelta: -4, teamDelta: -4, tag: "DUP_ENTRY" }
+        },
+        {
+          title: { en: "Maintainable & Governed Setup", cz: "Udrzitelne nastaveni pod spravou", ar: "إعداد مستدام وقابل للصيانة" },
+          story: { en: "Keep simple documentation & shared ownership so tools stay reliable.", cz: "Udrzujte jednoduchou dokumentaci a sdilene vlastnictvi.", ar: "الاحتفاظ بتوثيق بسيط وملكية مشتركة لاستمرارية الأداة." },
+          optA: { label: { en: "Document steps & share admin ownership", cz: "Zdokumentovat kroky a sdilet spravu", ar: "توثيق الخطوات وتقاسم مسؤولية الإدارة" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "SHARED_ADMIN" },
+          optB: { label: { en: "Keep setup clear and easy to maintain", cz: "Udrzet reseni prehledne a snadno udrzovatelne", ar: "إبقاء الإعداد واضحاً وسهل الصيانة" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 35, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "CLEAR_SETUP" },
+          optC: { label: { en: "Build an undocumented script only you know", cz: "Vytvorit nedokumentovany skript jen pro sebe", ar: "بناء سكربت غير موثق لا يعرفه سواك" }, hint: "-€45 | -4 Health | -4 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -4, teamDelta: -4, tag: "BLACKBOX_RISK" }
+        },
+        {
+          title: { en: "Sharing Useful Digital Templates", cz: "Sdileni uzitecnych sablon", ar: "مشاركة النماذج الرقمية المفيدة" },
+          story: { en: "Share helpful templates that save time for peers.", cz: "Sdilejte uzitecne sablony, ktere setri cas ostatnim.", ar: "مشاركة النماذج المفيدة التي توفر الوقت للزملاء." },
+          optA: { label: { en: "Share working template with peer leaders", cz: "Sdilet funkcni sablonu s dalsimi vedoucimi", ar: "مشاركة النموذج العملي مع المشرفين الآخرين" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "TEMPLATE_SHARED" },
+          optB: { label: { en: "Bring it up at the leader sync", cz: "Zminit to na porade vedoucich", ar: "طرحه في اجتماع المشرفين" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "SYNC_MENTION" },
+          optC: { label: { en: "Keep useful templates strictly private", cz: "Nechat uzitecne sablony jen pro sebe", ar: "الاحتفاظ بالنماذج المفيدة لنفسك فقط" }, hint: "€0 | -2 Health | -4 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -2, teamDelta: -4, tag: "PRIVATE_ONLY" }
+        },
+        {
+          title: { en: "Evening Screen Break", cz: "Vecerni pauza od obrazovek", ar: "راحة مسائية من الشاشات" },
+          story: { en: "Step away from screens before sleep for better recovery.", cz: "Pred spanim odlozte obrazovky pro lepsi regeneraci.", ar: "الابتعاد عن الشاشات قبل النوم لتحسين الاستشفاء." },
+          optA: { label: { en: "Put screens away 1h before sleep", cz: "Odlozit obrazovky hodinu pred spanim", ar: "إبعاد الشاشات قبل النوم بساعة" }, hint: "€0 | +9 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 9, teamDelta: 4, tag: "SCREEN_OFF" },
+          optB: { label: { en: "Stretch & unwind calmly", cz: "Protahnout se a v klidu uvolnit", ar: "إطالة خفيفة واسترخاء هادئ" }, hint: "€0 | +7 Health | +2 Team", budgetDelta: 0, saved: 15, smartSpend: 0, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "UNWIND_OK" },
+          optC: { label: { en: "Check dashboards late at night", cz: "Kontrolovat dashboardy hluboko v noci", ar: "متابعة المؤشرات في ساعة متأخرة" }, hint: "€0 | -9 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -9, teamDelta: -3, tag: "LATE_SCREENS" }
+        }
+      ]),
+
+      // LEVEL 9: Finance, Budget & Act as an Owner
+      makeBranchingLevel(9,
+        { en: "Budget & Acting as an Owner", cz: "Rozpocet a podnikatelske jednani", ar: "الميزانية وعقلية المالك" },
+        "l9_s1", [
+        {
+          title: { en: "Whole Company Over Single Silo", cz: "Zajem cele firmy nad vlastnim usekem", ar: "مصلحة الشركة الكاملة فوق القسم الواحد" },
+          story: { en: "Put company-wide interest above isolated department metrics.", cz: "Postavte zajem cele firmy nad izolovane ukazatele useku.", ar: "تقديم مصلحة الشركة ككل على مؤشرات القسم المعزولة." },
+          optA: { label: { en: "Release needed stock to support whole flow", cz: "Uvolnit potrebne zasoby pro plynuly celek", ar: "إتاحة المخزون المطلوب لدعم انسيابية العمل الكاملة" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 130, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "WHOLE_FLOW" },
+          optB: { label: { en: "Share buffer transparently by real demand", cz: "Rozdelit zasobu ferove dle skutecne potreby", ar: "تقسيم المخزون بشفافية حسب الاحتياج الفعلي" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "FAIR_SPLIT" },
+          optC: { label: { en: "Hoard stock while partner line stalls", cz: "Hromadit zasoby, zatimco jina linka stoji", ar: "احتكار المخزون بينما يتعطل خط آخر" }, hint: "-€120 | -5 Health | -7 Team", budgetDelta: -120, saved: 0, smartSpend: 0, wrongSpend: 120, healthDelta: -5, teamDelta: -7, tag: "HOARDED" }
+        },
+        {
+          title: { en: "Preventive Spend vs. Breakdown Cost", cz: "Preventivni vydaj vs. naklady poruchy", ar: "الإنفاق الوقائي مقابل تكلفة العطل" },
+          story: { en: "A small timely preventive fix prevents a costly stoppage.", cz: "Vcasny drobny zasah zabrani drahe odstavce.", ar: "إجراء وقائي صغير في وقته يمنع توقفاً مكلفاً." },
+          optA: { label: { en: "Replace worn seal early & log savings", cz: "Vymenit tesneni vcas a zapsat usporu", ar: "تغيير الجوان مبكراً وتسجيل الوفر" }, hint: "-€25 | +4 Health | +6 Team", budgetDelta: -25, saved: 155, smartSpend: 25, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "PREVENTIVE_FIX" },
+          optB: { label: { en: "Schedule fix in planned break window", cz: "Naplanovat opravu v planovane prestavce", ar: "جدولة الإصلاح في فترة راحة مخططة" }, hint: "-€25 | +3 Health | +5 Team", budgetDelta: -25, saved: 140, smartSpend: 25, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "PLANNED_FIX" },
+          optC: { label: { en: "Skip small fix until line stops mid-shift", cz: "Odlozit opravu, az linka uprostred smeny zastavi", ar: "تأجيل الإصلاح حتى يتوقف الخط أثناء الوردية" }, hint: "-€180 | -8 Health | -7 Team", budgetDelta: -180, saved: 0, smartSpend: 0, wrongSpend: 180, healthDelta: -8, teamDelta: -7, tag: "STOPPAGE_COST" }
+        },
+        {
+          title: { en: "Smart Overtime & Balancing", cz: "Chytre prescasy a vyvazeni", ar: "ضبط العمل الإضافي وتوازن الأحمال" },
+          story: { en: "Balance bottleneck flow before approving broad overtime.", cz: "Nejprve vyvazte uzke misto, nez schvalite plosne prescasy.", ar: "موازنة عنق الزجاجة قبل اعتماد عمل إضافي شامل." },
+          optA: { label: { en: "Balance bottleneck & approve targeted 1h OT", cz: "Vyvazit uzke misto a schvalit cilene prescasy", ar: "موازنة عنق الزجاجة واعتماد ساعة إضافية مستهدفة" }, hint: "-€30 | +4 Health | +6 Team", budgetDelta: -30, saved: 120, smartSpend: 30, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "TARGETED_OT" },
+          optB: { label: { en: "Finish cleanly within normal shift sequence", cz: "Stihnout v ramci bezne smeny bez prescasu", ar: "الإنجاز ضمن الوردية العادية دون إضافي" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 150, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "ZERO_OT" },
+          optC: { label: { en: "Approve wide overtime for everyone automatically", cz: "Automaticky schvalit siroke prescasy pro vsechny", ar: "اعتماد عمل إضافي واسع للجميع تلقائياً" }, hint: "-€150 | -7 Health | -2 Team", budgetDelta: -150, saved: 0, smartSpend: 0, wrongSpend: 150, healthDelta: -7, teamDelta: -2, tag: "WIDE_OT" }
+        },
+        {
+          title: { en: "Clean Rework vs. Waste", cz: "Cista oprava vs. zbytecny odpad", ar: "إعادة المعالجة الدقيقة مقابل الهدر" },
+          story: { en: "Fix root cause and salvageable items cleanly instead of wasteful scrap.", cz: "Odstrante pricinu a opravitelne kusy res te bez zbytecneho odpadu.", ar: "معالجة السبب وإصلاح القطع القابلة للمعالجة دون هدر." },
+          optA: { label: { en: "Fix root cause, rework cleanly & verify 100%", cz: "Odstranit pricinu, ciste opravit a 100% overit", ar: "معالجة السبب وإصلاح دقيق وفحص كامل" }, hint: "-€20 | +3 Health | +6 Team", budgetDelta: -20, saved: 140, smartSpend: 20, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "CLEAN_REWORK" },
+          optB: { label: { en: "Coach fixture seating to stop repeat", cz: "Zacvičit usazeni v pripravku proti opakovani", ar: "تدريب التثبيت الصحيح لمنع التكرار" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "SEATING_FIX" },
+          optC: { label: { en: "Scrap salvageable parts out of frustration", cz: "Vyhodit opravitelne dily do srotu", ar: "إتلاف قطع قابلة للإصلاح بدافع الضيق" }, hint: "-€160 | -6 Health | -5 Team", budgetDelta: -160, saved: 0, smartSpend: 0, wrongSpend: 160, healthDelta: -6, teamDelta: -5, tag: "SCRAP_LOSS" }
+        },
+        {
+          title: { en: "Avoiding Rush Fees", cz: "Prevence expresnich priplatku", ar: "تجنب رسوم الاستعجال" },
+          story: { en: "Reorder on time so normal delivery covers demand.", cz: "Objednavejte vcas, aby stacil bezny termin dodani.", ar: "الطلب في الوقت المناسب ليغطي التوريد العادي الحاجة." },
+          optA: { label: { en: "Place standard replenishment order on time", cz: "Zadat bezne doplneni zasob vcas", ar: "إصدار طلب التوريد المعتاد في وقته" }, hint: "-€30 | +3 Health | +5 Team", budgetDelta: -30, saved: 85, smartSpend: 30, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "TIMELY_ORDER" },
+          optB: { label: { en: "Check nearby station surplus first", cz: "Overit prebytek na okolnich stanicich", ar: "فحص الفائض في المحطات القريبة أولاً" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "SURPLUS_CHECK" },
+          optC: { label: { en: "Wait until empty & pay rush courier", cz: "Cekat na nulu a platit expresni doruceni", ar: "الانتظار حتى النفاد ودفع رسوم استعجال" }, hint: "-€115 | -5 Health | -4 Team", budgetDelta: -115, saved: 0, smartSpend: 0, wrongSpend: 115, healthDelta: -5, teamDelta: -4, tag: "RUSH_FEE" }
+        },
+        {
+          title: { en: "Clear Cost Variance Reporting", cz: "Jasny prehled odchylek nakladu", ar: "وضوح تقارير فروقات التكلفة" },
+          story: { en: "Present spend, savings, and next actions transparently.", cz: "Prezentujte vydaje, usporu a dalsi kroky transparentne.", ar: "عرض الإنفاق والوفورات والخطوات التالية بشفافية." },
+          optA: { label: { en: "Share exact spend, savings & next step", cz: "Sdilet presne vydaje, usporu a dalsi krok", ar: "مشاركة الإنفاق الدقيق والوفورات والخطوة التالية" }, hint: "€0 | +4 Health | +4 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 4, tag: "CLEAR_REPORT" },
+          optB: { label: { en: "Show how preventive spend avoided larger loss", cz: "Ukazat, jak prevence zabranila vetsi ztrate", ar: "توضيح كيف منع الإنفاق الوقائي خسارة أكبر" }, hint: "€0 | +3 Health | +4 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 4, tag: "ROI_SHOWN" },
+          optC: { label: { en: "Hide variances until quarter end", cz: "Skryvat odchylky az do konce ctvrtleti", ar: "إخفاء الفروقات حتى نهاية الربع" }, hint: "-€45 | -6 Health | -3 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -6, teamDelta: -3, tag: "HIDDEN_COST" }
+        },
+        {
+          title: { en: "Sustaining Savings Over Time", cz: "Udrzeni uspor v case", ar: "استدامة الوفورات مع الوقت" },
+          story: { en: "Evaluate lasting effectiveness of measures and keep ergonomics intact.", cz: "Overujte trvalou ucinnost opatreni a ergonomii prace.", ar: "التحقق من استمرار فاعلية الإجراءات وراحة العمل." },
+          optA: { label: { en: "Verify lasting savings & standardize rule", cz: "Overit trvalou usporu a standardizovat", ar: "التحقق من استمرار الوفر وتثبيت المعيار" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 60, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "LASTING_SAVE" },
+          optB: { label: { en: "Check ergonomic comfort with operators", cz: "Overit ergonomii s operatory", ar: "التأكد من ملاءمة العمل للعمال" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "ERGO_OK" },
+          optC: { label: { en: "Never check if savings held up", cz: "Nikdy neoverit, zda uspora vydrzela", ar: "عدم متابعة استمرار الوفر مطلقاً" }, hint: "-€35 | -3 Health | -3 Team", budgetDelta: -35, saved: 0, smartSpend: 0, wrongSpend: 35, healthDelta: -3, teamDelta: -3, tag: "UNCHECKED_SAVE" }
+        },
+        {
+          title: { en: "Team Ideas for Savings", cz: "Napady tymu na uspory", ar: "أفكار الفريق للتوفير" },
+          story: { en: "Recognize team members who spot practical savings.", cz: "Ocenne cleny tymu, kteri navrhnou prakticke uspory.", ar: "تقدير أعضاء الفريق الذين يقترحون وفورات عملية." },
+          optA: { label: { en: "Run short idea check & credit contributors", cz: "Krátke kolo napadu a ocenit autory", ar: "جولة أفكار قصيرة وتقدير أصحابها" }, hint: "€0 | +4 Health | +9 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 9, tag: "CREDIT_TEAM" },
+          optB: { label: { en: "Acknowledge the operator who found saving", cz: "Ocenit operatora za usporny napad", ar: "تقدير العامل صاحب فكرة التوفير" }, hint: "€0 | +3 Health | +7 Team", budgetDelta: 0, saved: 45, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 7, tag: "OPERATOR_CREDIT" },
+          optC: { label: { en: "Claim team saving idea as yours alone", cz: "Privlastnit si napad tymu jen sobe", ar: "نسب فكرة الفريق لنفسك وحدك" }, hint: "€0 | -4 Health | -11 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -4, teamDelta: -11, tag: "CLAIMED_IDEA" }
+        },
+        {
+          title: { en: "Closing Shift Budget Log", cz: "Uzavreni prehledu smeny", ar: "إغلاق سجل ميزانية الوردية" },
+          story: { en: "Record clean shift figures before handover.", cz: "Zapiste presne udaje smeny pred predanim.", ar: "تسجيل أرقام الوردية بدقة قبل التسليم." },
+          optA: { label: { en: "Log clean numbers & confirm next plan", cz: "Zapsat presna cisla a potvrdit dalsi plan", ar: "تسجيل الأرقام بدقة وتأكيد الخطة التالية" }, hint: "€0 | +4 Health | +4 Team", budgetDelta: 0, saved: 40, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 4, tag: "CLEAN_LOG" },
+          optB: { label: { en: "Share concise budget note at handover", cz: "Predat kratkou zpravu o rozpoctu", ar: "مشاركة ملاحظة موجزة عن الميزانية" }, hint: "€0 | +3 Health | +3 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 3, tag: "BUDGET_NOTE" },
+          optC: { label: { en: "Leave rough estimates unrecorded", cz: "Nechat odhady bez zaznamu", ar: "ترك التقديرات دون تسجيل" }, hint: "-€30 | -4 Health | -3 Team", budgetDelta: -30, saved: 0, smartSpend: 0, wrongSpend: 30, healthDelta: -4, teamDelta: -3, tag: "ROUGH_LOG" }
+        },
+        {
+          title: { en: "Evening Calm & Balance", cz: "Vecerni klid a rovnovaha", ar: "الهدوء والتوازن مساءً" },
+          story: { en: "Protect your own stamina alongside smart resource use.", cz: "Chran te vlastni energii spolu s chytrym vyuzitim zdroju.", ar: "حافظ على طاقتك الشخصية إلى جانب إدارة الموارد." },
+          optA: { label: { en: "Disconnect & get restorative sleep", cz: "Odpojit se a kvalitne spat", ar: "الفصل عن العمل والنوم المريح" }, hint: "€0 | +8 Health | +4 Team", budgetDelta: 0, saved: 25, smartSpend: 0, wrongSpend: 0, healthDelta: 8, teamDelta: 4, tag: "OWNER_CALM" },
+          optB: { label: { en: "Eat a balanced meal & relax", cz: "Vyvazene jidlo a klidny odpocinek", ar: "وجبة متوازنة واسترخاء هادئ" }, hint: "-€8 | +7 Health | +2 Team", budgetDelta: -8, saved: 15, smartSpend: 8, wrongSpend: 0, healthDelta: 7, teamDelta: 2, tag: "MEAL_CALM" },
+          optC: { label: { en: "Stress over figures late at night", cz: "Stresovat se cisly pozde v noci", ar: "القلق بسبب الأرقام في وقت متأخر" }, hint: "€0 | -8 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -8, teamDelta: -3, tag: "FIGURE_STRESS" }
+        }
+      ]),
+
+      // LEVEL 10: Legal, Safety & Integrity (K.O. Criteria)
+      makeBranchingLevel(10,
+        { en: "Legal, Safety & Integrity (K.O.)", cz: "Pravo, bezpecnost a integrita (K.O.)", ar: "القانون والسلامة والنزاهة (K.O.)" },
+        "l10_s1", [
+        {
+          title: { en: "Zero-Bypass Safety Guard (K.O.)", cz: "Zakaz obchazeni bezpecnosti (K.O.)", ar: "منع تجاوز وسائل الأمان (K.O.)" },
+          story: { en: "Never bypass safety guards or rules even under deadline pressure.", cz: "Nikdy neobchazejte bezpecnostni prvky ani pod casovym tlakem.", ar: "عدم تجاوز وسائل الأمان أو اللوائح حتى تحت ضغط المواعيد." },
+          optA: { label: { en: "Lock out safely & call maintenance—zero bypass", cz: "Bezpecne odstavit a volat udrzbu – zadne obejiti", ar: "إيقاف آمن واستدعاء الصيانة دون أي تجاوز" }, hint: "-€20 | +6 Health | +11 Team", budgetDelta: -20, saved: 260, smartSpend: 20, wrongSpend: 0, healthDelta: 6, teamDelta: 11, tag: "ZERO_BYPASS" },
+          optB: { label: { en: "Reassign crew safely during repair", cz: "Bezpecne presunout tym behem opravy", ar: "نقل الفريق بأمان أثناء الإصلاح" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 190, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "SAFE_MOVE" },
+          optC: { label: { en: "Allow a temporary bypass to finish batch", cz: "Povolit docasne obejiti kvuli dokonceni davky", ar: "السماح بتجاوز مؤقت لإنهاء الدفعة" }, hint: "-€280 | -16 Health | -16 Team", budgetDelta: -280, saved: 0, smartSpend: 0, wrongSpend: 280, healthDelta: -16, teamDelta: -16, tag: "BYPASSED_GUARD" }
+        },
+        {
+          title: { en: "Labour Law & Rest Breaks", cz: "Zakonik prace a prestavky", ar: "قانون العمل وفترات الراحة" },
+          story: { en: "Respect working time & mandatory rest rules consistently.", cz: "Dodrzujte pracovni dobu a povinne prestavky.", ar: "الالتزام بقواعد ساعات العمل والراحات الإلزامية." },
+          optA: { label: { en: "Enforce mandatory breaks & plan relief", cz: "Dodrzet povinne prestavky a zajistit stridani", ar: "تطبيق الراحات الإلزامية وتنظيم البدلاء" }, hint: "€0 | +6 Health | +10 Team", budgetDelta: 0, saved: 140, smartSpend: 0, wrongSpend: 0, healthDelta: 6, teamDelta: 10, tag: "BREAK_RULES" },
+          optB: { label: { en: "Hand over remaining batch cleanly to next shift", cz: "Jasne predat zbytek davky dalsi smene", ar: "تسليم المتبقي بوضوح للوردية التالية" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "CLEAN_CARRY" },
+          optC: { label: { en: "Push staff past legal break limits", cz: "Tlacit lidi pres zakonne limity prestavek", ar: "الضغط على الموظفين لتجاوز حدود الراحة" }, hint: "-€160 | -12 Health | -13 Team", budgetDelta: -160, saved: 0, smartSpend: 0, wrongSpend: 160, healthDelta: -12, teamDelta: -13, tag: "BROKE_LIMITS" }
+        },
+        {
+          title: { en: "Integrity & Seeking Advice (K.O.)", cz: "Integrita a hledani rady (K.O.)", ar: "النزاهة وطلب المشورة (K.O.)" },
+          story: { en: "Act with integrity, follow rules, and seek advice whenever in doubt.", cz: "Jednejte cestne, dodrzujte pravidla a pri pochybnostech hledejte radu.", ar: "التصرف بنزاهة والالتزام بالقواعد وطلب المشورة عند الشك." },
+          optA: { label: { en: "Decline gift politely & consult Compliance", cz: "Zdvorile odmitnout a konzultovat Compliance", ar: "الرفض اللطيف واستشارة الامتثال" }, hint: "€0 | +5 Health | +6 Team", budgetDelta: 0, saved: 150, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 6, tag: "COMPLIANCE_OK" },
+          optB: { label: { en: "Follow Ethical Codex & report transparently", cz: "Postupovat dle Etickeho kodexu a hlasit", ar: "اتباع ميثاق الأخلاقيات والإبلاغ بشفافية" }, hint: "€0 | +4 Health | +5 Team", budgetDelta: 0, saved: 110, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 5, tag: "CODEX_OK" },
+          optC: { label: { en: "Accept gift quietly without disclosure", cz: "Prijmout dar potichu bez ohlaseni", ar: "قبول الهدية سراً دون إبلاغ" }, hint: "-€220 | -12 Health | -8 Team", budgetDelta: -220, saved: 0, smartSpend: 0, wrongSpend: 220, healthDelta: -12, teamDelta: -8, tag: "SECRET_GIFT" }
+        },
+        {
+          title: { en: "PPE & Chemical Labels", cz: "OOPP a oznaceni latek", ar: "معدات الوقاية وملصقات المواد" },
+          story: { en: "Ensure proper PPE and clear hazard labeling before handling.", cz: "Zajistete spravne OOPP a citelne oznaceni pred praci.", ar: "التأكد من معدات الوقاية ووضوح الملصقات قبل التعامل." },
+          optA: { label: { en: "Isolate unlabeled item & check safety sheet", cz: "Izolovat neoznacenou latku a overit list", ar: "عزل العبوة غير المعلمة ومراجعة النشرة" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 145, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "CHEM_SAFE" },
+          optB: { label: { en: "Verify protective gear fit with crew", cz: "Overit spravne OOPP u tymu predem", ar: "التحقق من ملاءمة معدات الوقاية مع الفريق" }, hint: "€0 | +4 Health | +7 Team", budgetDelta: 0, saved: 95, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 7, tag: "PPE_VERIFIED" },
+          optC: { label: { en: "Guess liquid by smell & use anyway", cz: "Odhadnout latku po cichu a pouzit", ar: "تخمين المادة بالرائحة واستخدامها" }, hint: "-€190 | -14 Health | -12 Team", budgetDelta: -190, saved: 0, smartSpend: 0, wrongSpend: 190, healthDelta: -14, teamDelta: -12, tag: "SMELL_GUESS" }
+        },
+        {
+          title: { en: "Ergonomics & Early Strain", cz: "Ergonomie a vcasne hlaseni zateze", ar: "بيئة العمل والإجهاد المبكر" },
+          story: { en: "Address early discomfort promptly to prevent injury.", cz: "Res te vcasny diskomfort, abyste predešli urazu.", ar: "معالجة أي إجهاد مبكر فوراً لتفادي الإصابة." },
+          optA: { label: { en: "Rotate task & log ergonomic adjustment", cz: "Prostridat ukon a zapsat ergonomii", ar: "تبديل المهمة وتسجيل التعديل المريح" }, hint: "€0 | +5 Health | +10 Team", budgetDelta: 0, saved: 130, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 10, tag: "ERGO_ROTATE" },
+          optB: { label: { en: "Use lifting aid & coach posture", cz: "Pouzit pomucku a spravne drzani tela", ar: "استخدام أداة الرفع وتوجيه الوضعية" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 85, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "SAFE_LIFT" },
+          optC: { label: { en: "Tell worker to ignore pain till shift end", cz: "Rict, at bolest ignoruje do konce smeny", ar: "مطالبة العامل بتجاهل الألم حتى النهاية" }, hint: "-€130 | -9 Health | -11 Team", budgetDelta: -130, saved: 0, smartSpend: 0, wrongSpend: 130, healthDelta: -9, teamDelta: -11, tag: "IGNORED_PAIN" }
+        },
+        {
+          title: { en: "Clear Walkways & Exits", cz: "Volne pruchody a uniko ve cesty", ar: "خلو الممرات ومخارج الطوارئ" },
+          story: { en: "Keep walkways and emergency routes completely clear.", cz: "Udrzujte pruchody a unikove cesty zcela volne.", ar: "إبقاء الممرات ومسارات الطوارئ خالية تماماً." },
+          optA: { label: { en: "Clear walkway immediately to marked bay", cz: "Ihned uvolnit pruchod na vyznacene misto", ar: "إخلاء الممر فوراً إلى المنطقة المحددة" }, hint: "€0 | +4 Health | +8 Team", budgetDelta: 0, saved: 100, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 8, tag: "CLEAR_AISLE" },
+          optB: { label: { en: "Align staging rule with logistics/forklift", cz: "Sladit pravidlo odkladani s logistikou", ar: "تنسيق قاعدة التخزين المؤقت مع اللوجستيات" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 70, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "STAGING_RULE" },
+          optC: { label: { en: "Leave items partially blocking walkway", cz: "Nechat veci castecne blokovat pruchod", ar: "ترك أغراض تعيق الممر جزئياً" }, hint: "-€95 | -7 Health | -7 Team", budgetDelta: -95, saved: 0, smartSpend: 0, wrongSpend: 95, healthDelta: -7, teamDelta: -7, tag: "BLOCKED_PATH" }
+        },
+        {
+          title: { en: "Confidential Data Protection", cz: "Ochrana duvernych udaju", ar: "حماية البيانات السرية" },
+          story: { en: "Protect sensitive personal and operational records.", cz: "Chran te citlive osobni i provozni udaje.", ar: "حماية السجلات الشخصية والتشغيلية الحساسة." },
+          optA: { label: { en: "Lock confidential documents immediately", cz: "Ihned uzamknout duverne dokumenty", ar: "حفظ المستندات السرية في مكان مغلق فوراً" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "LOCKED_DOCS" },
+          optB: { label: { en: "Remind team on clean desk privacy", cz: "Pripomenout cisty stul a ochranu udaju", ar: "تذكير الفريق بخصوصية المكتب النظيف" }, hint: "€0 | +3 Health | +5 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 5, tag: "PRIVACY_OK" },
+          optC: { label: { en: "Leave sensitive notes exposed on desk", cz: "Nechat citlive poznamky volne na stole", ar: "ترك ملاحظات حساسة مكشوفة على المكتب" }, hint: "-€120 | -6 Health | -7 Team", budgetDelta: -120, saved: 0, smartSpend: 0, wrongSpend: 120, healthDelta: -6, teamDelta: -7, tag: "EXPOSED_DATA" }
+        },
+        {
+          title: { en: "Safety Briefing for Special Work", cz: "Instruktaz pred mimoradnou praci", ar: "إيجاز السلامة للأعمال الخاصة" },
+          story: { en: "Brief affected staff and verify permits before special work.", cz: "Poucte dotcene lidi a overte povoleni pred praci.", ar: "إطلاع المعنيين والتحقق من التصاريح قبل الأعمال الخاصة." },
+          optA: { label: { en: "Verify permit, secure zone & brief crew", cz: "Overit povoleni, zajistit zonu a poucit tym", ar: "التحقق من التصريح وتأمين المنطقة وإيجاز الفريق" }, hint: "€0 | +5 Health | +9 Team", budgetDelta: 0, saved: 125, smartSpend: 0, wrongSpend: 0, healthDelta: 5, teamDelta: 9, tag: "BRIEFED_WORK" },
+          optB: { label: { en: "Assign point of contact until sign-out", cz: "Urcit kontaktni osobu az do odchodu", ar: "تعيين جهة اتصال حتى انتهاء العمل" }, hint: "€0 | +3 Health | +6 Team", budgetDelta: 0, saved: 75, smartSpend: 0, wrongSpend: 0, healthDelta: 3, teamDelta: 6, tag: "CONTACT_SET" },
+          optC: { label: { en: "Start special work without safety briefing", cz: "Zacit praci bez bezpecnostni instruktaze", ar: "بدء العمل الخاص دون إيجاز سلامة" }, hint: "-€175 | -12 Health | -12 Team", budgetDelta: -175, saved: 0, smartSpend: 0, wrongSpend: 175, healthDelta: -12, teamDelta: -12, tag: "NO_BRIEFING" }
+        },
+        {
+          title: { en: "Final Safety & Compliance Sign-Off", cz: "Zaverecna kontrola bezpecnosti", ar: "الختام النهائي للسلامة والامتثال" },
+          story: { en: "Complete the 10th level with disciplined safety and care.", cz: "Dokoncete 10. uroven s bezpecnosti a peci.", ar: "إنهاء المستوى العاشر بانضباط وسلامة." },
+          optA: { label: { en: "Finish clean 5S & safety sign-off", cz: "Dokoncit ciste predani 5S a bezpecnosti", ar: "إتمام تسليم 5S والسلامة بدقة" }, hint: "€0 | +6 Health | +9 Team", budgetDelta: 0, saved: 90, smartSpend: 0, wrongSpend: 0, healthDelta: 6, teamDelta: 9, tag: "FINAL_SIGNOFF" },
+          optB: { label: { en: "Record safety lessons for next leader", cz: "Zapsat bezpecnostni poznatky pro dalsiho", ar: "تسجيل دروس السلامة للقائد التالي" }, hint: "€0 | +4 Health | +6 Team", budgetDelta: 0, saved: 55, smartSpend: 0, wrongSpend: 0, healthDelta: 4, teamDelta: 6, tag: "SAFETY_NOTES" },
+          optC: { label: { en: "Rush final check at the finish", cz: "Ukvapena zaverecna kontrola v cili", ar: "استعجال الفحص النهائي في الختام" }, hint: "-€45 | -6 Health | -5 Team", budgetDelta: -45, saved: 0, smartSpend: 0, wrongSpend: 45, healthDelta: -6, teamDelta: -5, tag: "RUSHED_FINAL" }
+        },
+        {
+          title: { en: "Confident Leader & Repeat Cycle", cz: "Sebevedomy lidr a opakovani cyklu", ar: "قائد واثق وتكرار الدورة" },
+          story: { en: "From an overwhelming start to confident, sustainable leadership.", cz: "Od narocneho zacatku k sebevedomemu vedeni.", ar: "من بداية مربكة إلى قيادة واثقة ومستدامة." },
+          optA: { label: { en: "Rest well & repeat the cycle with calm", cz: "Dobre se vyspat a pokracovat v klidu", ar: "الراحة الجيدة ومواصلة الدورة بهدوء" }, hint: "€0 | +10 Health | +5 Team", budgetDelta: 0, saved: 50, smartSpend: 0, wrongSpend: 0, healthDelta: 10, teamDelta: 5, tag: "CONFIDENT_END" },
+          optB: { label: { en: "Review savings, spend & health balance", cz: "Zhodnotit uspory, vydaje a zdravi", ar: "مراجعة الوفورات والإنفاق وتوازن الصحة" }, hint: "€0 | +6 Health | +3 Team", budgetDelta: 0, saved: 30, smartSpend: 0, wrongSpend: 0, healthDelta: 6, teamDelta: 3, tag: "BALANCED_END" },
+          optC: { label: { en: "Carry unnecessary stress even after finishing", cz: "Nest zbytecny stres i po dokonceni", ar: "الاستمرار في قلق لا داعي له بعد الإتمام" }, hint: "€0 | -7 Health | -3 Team", budgetDelta: 0, saved: 0, smartSpend: 0, wrongSpend: 0, healthDelta: -7, teamDelta: -3, tag: "EXTRA_STRESS" }
+        }
+      ])
+    ];
+
+    function createLevelRuntime(lvlIdx) {
+      return {
+        nodeId: LEVELS[lvlIdx].startNode,
+        stepsTaken: [],
+        levelSaved: 0,
+        levelSmart: 0,
+        levelWrong: 0,
+        completed: false,
+        busted: false,
+        aiEvaluation: ""
+      };
+    }
+
+    const state = {
+      lang: "en",
+      showArabic: true,
+      currentLevelIdx: 0,
+      budget: 1200,
+      totalSaved: 0,
+      totalSmart: 0,
+      totalWrong: 0,
+      health: 80,
+      team: 80,
+      runtimes: LEVELS.map((_, i) => createLevelRuntime(i))
+    };
+
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+    function setLang(l) {
+      if (l === "ar" && !state.showArabic) return;
+      state.lang = l;
+      render();
+    }
+
+    function toggleArabic() {
+      state.showArabic = !state.showArabic;
+      if (!state.showArabic && state.lang === "ar") state.lang = "en";
+      render();
+    }
+
+    function buildLocalAiEvaluation(lvl, rt, note) {
+      const l = state.lang;
+      const good = rt.stepsTaken.filter(s => s.budgetDelta >= -25 && s.healthDelta >= 0);
+      const risk = rt.stepsTaken.filter(s => s.budgetDelta < -25 || s.healthDelta < 0);
+      const posList = good.length ? good.slice(-3).map(s => "#" + s.step + " (" + tr(s.choiceObj, l) + ")").join(" • ") : "-";
+      const negList = risk.length ? risk.slice(-3).map(s => "#" + s.step + " (" + tr(s.choiceObj, l) + ", " + s.budgetDelta + "€)").join(" • ") : "-";
+
+      if (l === "cz") {
+        return (note ? note + "<br>" : "") +
+          "<strong>AI Coach — Uroven " + lvl.num + " (" + tr(lvl.topic, "cz") + ")</strong><br>" +
+          "• Usetreno: <strong>" + rt.levelSaved + " €</strong> | Chytre: <strong>" + rt.levelSmart + " €</strong> | Chybne: <strong>" + rt.levelWrong + " €</strong> | Zdravi: " + state.health + "% | Tym: " + state.team + "%<br>" +
+          "• Silne kroky: " + posList + "<br>" +
+          "• Prilezitost ke zlepseni: " + negList;
+      }
+      if (l === "ar") {
+        return (note ? note + "<br>" : "") +
+          "<strong>تقييم الكوتش الذكي — المستوى " + lvl.num + " (" + tr(lvl.topic, "ar") + ")</strong><br>" +
+          "• وفّرت للشركة: <strong>" + rt.levelSaved + " €</strong> | صرف صح: <strong>" + rt.levelSmart + " €</strong> | صرف غلط: <strong>" + rt.levelWrong + " €</strong> | صحتك: " + state.health + "% | الفريق: " + state.team + "%<br>" +
+          "• قرارات موفقة: " + posList + "<br>" +
+          "• ملاحظات وفرص توفير: " + negList;
+      }
+      return (note ? note + "<br>" : "") +
+        "<strong>AI Coach — Level " + lvl.num + " (" + tr(lvl.topic, "en") + ")</strong><br>" +
+        "• Saved: <strong>€" + rt.levelSaved + "</strong> | Smart: <strong>€" + rt.levelSmart + "</strong> | Wrong: <strong>€" + rt.levelWrong + "</strong> | Health: " + state.health + "% | Team: " + state.team + "%<br>" +
+        "• Strong steps: " + posList + "<br>" +
+        "• Watchouts: " + negList;
+    }
+
+    async function generateAiDebrief(lvl, rt) {
+      const fallback = buildLocalAiEvaluation(lvl, rt, "");
+      const keyEl = document.getElementById("apiKeyInput");
+      const key = keyEl ? keyEl.value.trim() : "";
+      if (!key) return fallback;
+
+      const langLabel = state.lang === "cz" ? "Czech" : state.lang === "ar" ? "Arabic" : "English";
+      const choices = rt.stepsTaken.map(s => ({
+        step: s.step,
+        choice: tr(s.choiceObj, state.lang),
+        budgetDelta: s.budgetDelta,
+        healthDelta: s.healthDelta,
+        teamDelta: s.teamDelta
+      }));
+
+      try {
+        const prompt = "Evaluate this new leader's 10 choices in Level " + lvl.num + " (" + tr(lvl.topic, "en") + ") in " + langLabel +
+          ". Metrics: Saved €" + rt.levelSaved + ", Smart €" + rt.levelSmart + ", Wrong €" + rt.levelWrong +
+          ", Health " + state.health + "%, Team " + state.team + "%, Budget €" + state.budget +
+          ". Choices: " + JSON.stringify(choices) +
+          ". Give 4 concise bullet lines on savings, good moves, trade-offs, and next-level tip.";
+
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        return text ? text.trim().replace(/\n/g, "<br>") : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    async function chooseOption(optIdx) {
+      const lvl = LEVELS[state.currentLevelIdx];
+      const rt = state.runtimes[state.currentLevelIdx];
+      if (rt.completed || rt.busted) return;
+
+      const node = lvl.nodes[rt.nodeId];
+      const opt = node.options[optIdx];
+
+      state.budget += opt.budgetDelta;
+      state.health = clamp(state.health + opt.healthDelta);
+      state.team = clamp(state.team + opt.teamDelta);
+
+      rt.levelSaved += opt.saved;
+      rt.levelSmart += opt.smartSpend;
+      rt.levelWrong += opt.wrongSpend;
+
+      state.totalSaved += opt.saved;
+      state.totalSmart += opt.smartSpend;
+      state.totalWrong += opt.wrongSpend;
+
+      rt.stepsTaken.push({
+        step: node.stepNum,
+        choiceObj: opt.label,
+        budgetDelta: opt.budgetDelta,
+        healthDelta: opt.healthDelta,
+        teamDelta: opt.teamDelta,
+        tag: opt.tag
+      });
+
+      if (state.budget <= 0) {
+        state.budget = 0;
+        rt.busted = true;
+        rt.aiEvaluation = buildLocalAiEvaluation(lvl, rt, "<span class='neg'>Budget hit €0 — retry this level.</span>");
+        render();
+        return;
+      }
+
+      if (opt.next) {
+        rt.nodeId = opt.next;
+        render();
+      } else {
+        rt.completed = true;
+        rt.aiEvaluation = "Evaluating...";
+        render();
+        rt.aiEvaluation = await generateAiDebrief(lvl, rt);
+        render();
+      }
+    }
+
+    function retryCurrentLevel() {
+      const idx = state.currentLevelIdx;
+      const rt = state.runtimes[idx];
+      state.totalSaved -= rt.levelSaved;
+      state.totalSmart -= rt.levelSmart;
+      state.totalWrong -= rt.levelWrong;
+      const netUsed = rt.stepsTaken.reduce((acc, s) => acc + s.budgetDelta, 0);
+      state.budget -= netUsed;
+      if (state.budget <= 0) state.budget = 600;
+      state.runtimes[idx] = createLevelRuntime(idx);
+      render();
+    }
+
+    function nextLevel() {
+      if (state.currentLevelIdx < LEVELS.length - 1) {
+        state.currentLevelIdx += 1;
+        render();
+      }
+    }
+
+    function resetAll() {
+      state.currentLevelIdx = 0;
+      state.budget = 1200;
+      state.totalSaved = 0;
+      state.totalSmart = 0;
+      state.totalWrong = 0;
+      state.health = 80;
+      state.team = 80;
+      state.runtimes = LEVELS.map((_, i) => createLevelRuntime(i));
+      render();
+    }
+
+    function render() {
+      try {
+        const ui = UI_TEXT[state.lang];
+        const root = document.getElementById("appRoot");
+        root.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+
+        document.getElementById("uiTitle").textContent = ui.title;
+        document.getElementById("uiSub").textContent = ui.sub;
+        document.getElementById("lblBudget").textContent = ui.budget;
+        document.getElementById("lblSaved").textContent = ui.saved;
+        document.getElementById("lblSpend").textContent = ui.spend;
+        document.getElementById("lblHealth").textContent = ui.health;
+        document.getElementById("lblTeam").textContent = ui.team;
+        document.getElementById("lblLogTitle").textContent = ui.logTitle;
+        document.getElementById("lblLogSub").textContent = ui.logSub;
+        document.getElementById("btnReset").textContent = ui.reset;
+
+        document.getElementById("btnEn").className = "btn" + (state.lang === "en" ? " lang-active" : "");
+        document.getElementById("btnCz").className = "btn" + (state.lang === "cz" ? " lang-active" : "");
+        const btnAr = document.getElementById("btnAr");
+        btnAr.style.display = state.showArabic ? "inline-block" : "none";
+        btnAr.className = "btn" + (state.lang === "ar" ? " lang-active" : "");
+        document.getElementById("btnToggleAr").textContent = state.showArabic ? "Hide AR" : "Show AR";
+
+        document.getElementById("hudBudget").textContent = "€" + state.budget.toLocaleString();
+        document.getElementById("hudSaved").textContent = "€" + state.totalSaved.toLocaleString();
+        document.getElementById("hudSmart").textContent = "€" + state.totalSmart.toLocaleString();
+        document.getElementById("hudWrong").textContent = "€" + state.totalWrong.toLocaleString();
+        document.getElementById("hudHealth").textContent = state.health + "%";
+        document.getElementById("hudTeam").textContent = state.team + "%";
+
+        const strip = document.getElementById("levelStrip");
+        strip.innerHTML = "";
+        LEVELS.forEach((lvl, idx) => {
+          const rt = state.runtimes[idx];
+          const chip = document.createElement("button");
+          chip.className = "lvl-chip" + (idx === state.currentLevelIdx ? " active" : "") + (rt.completed && idx !== state.currentLevelIdx ? " done" : "");
+          const shortName = tr(lvl.topic, state.lang).split(" ").slice(0, 2).join(" ");
+          chip.textContent = "L" + lvl.num + ": " + shortName + (rt.completed ? " ✓" : "");
+          chip.onclick = () => { state.currentLevelIdx = idx; render(); };
+          strip.appendChild(chip);
+        });
+
+        const lvl = LEVELS[state.currentLevelIdx];
+        const rt = state.runtimes[state.currentLevelIdx];
+        const stage = document.getElementById("stageCard");
+
+        if (rt.busted || rt.completed) {
+          stage.innerHTML =
+            "<div class='debrief " + (rt.busted ? "bust" : "") + "'>" +
+              "<div style='font-size:16px;font-weight:800;color:" + (rt.busted ? "var(--bad)" : "var(--green)") + "'>" +
+                (rt.busted ? ui.bustedTitle(lvl.num) : ui.doneTitle(lvl.num)) +
+              "</div>" +
+              "<div>" +
+                "<span class='pos'>" + ui.saved + ": €" + rt.levelSaved + "</span> • " +
+                "<span class='info'>Smart: €" + rt.levelSmart + "</span> • " +
+                "<span class='neg'>Wrong: €" + rt.levelWrong + "</span> • " +
+                "<span class='warn'>Health: " + state.health + "%</span> • " +
+                "<span class='pos'>Team: " + state.team + "%</span>" +
+              "</div>" +
+              "<div class='ai-box'>" + rt.aiEvaluation + "</div>" +
+              "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;'>" +
+                "<button class='btn-warn' onclick='retryCurrentLevel()'>" + ui.retryBtn(lvl.num) + "</button>" +
+                (!rt.busted && state.currentLevelIdx < LEVELS.length - 1
+                  ? "<button class='btn-primary' onclick='nextLevel()'>" + ui.nextBtn(lvl.num + 1) + "</button>"
+                  : (!rt.busted ? "<span class='pill'>" + ui.allDone + "</span>" : "")) +
+              "</div>" +
+            "</div>";
+        } else {
+          const node = lvl.nodes[rt.nodeId];
+          stage.innerHTML =
+            "<div class='meta-row'>" +
+              "<span class='topic-tag'>" + ui.levelOf(lvl.num, tr(lvl.topic, state.lang)) + "</span>" +
+              "<span class='step-tag'>" + ui.stepOf(node.stepNum) + "</span>" +
+            "</div>" +
+            "<h2 class='scene-title'>" + tr(node.title, state.lang) + "</h2>" +
+            "<p class='scene-story'>" + tr(node.story, state.lang) + "</p>" +
+            "<div class='choices'>" +
+              node.options.map((opt, idx) =>
+                "<button class='choice' onclick='chooseOption(" + idx + ")'>" +
+                  "<div class='choice-top'>" +
+                    "<span>" + tr(opt.label, state.lang) + "</span>" +
+                    "<span class='" + (opt.budgetDelta >= 0 ? "pos" : "neg") + "'>" + (opt.budgetDelta >= 0 ? "+" : "") + "€" + opt.budgetDelta + "</span>" +
+                  "</div>" +
+                  "<div class='choice-sub'>" + opt.hint + "</div>" +
+                "</button>"
+              ).join("") +
+            "</div>";
+        }
+
+        const histEl = document.getElementById("stepHistory");
+        if (!rt.stepsTaken.length) {
+          histEl.innerHTML = "<div style='color:var(--muted);font-size:13px;'>" + ui.emptyLog + "</div>";
+        } else {
+          histEl.innerHTML = rt.stepsTaken.slice().reverse().map(s =>
+            "<div class='step-log'>" +
+              "<div><strong>#" + s.step + ":</strong> " + tr(s.choiceObj, state.lang) + "</div>" +
+              "<div style='color:var(--muted);'>Budget: <span class='" + (s.budgetDelta >= 0 ? "pos" : "neg") + "'>" + (s.budgetDelta >= 0 ? "+" : "") + "€" + s.budgetDelta + "</span> • Health " + (s.healthDelta >= 0 ? "+" : "") + s.healthDelta + "% • Team " + (s.teamDelta >= 0 ? "+" : "") + s.teamDelta + "%</div>" +
+            "</div>"
+          ).join("");
+        }
+      } catch (e) {
+        document.getElementById("stageCard").innerHTML = "<div class='neg'>Render error: " + e.message + "</div>";
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
