@@ -1,0 +1,242 @@
+// App shell: login, journey map of levels, contacts and handbook, and level start.
+import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
+import { loadContent, login, currentSession, logout, loadProgress, saveLevelResult, saveTestResult, isUnlocked, totalStars, totalXp } from './data.js';
+import { LevelSession } from './game-ui.js';
+import { TestSession, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
+
+const $ = (sel) => document.querySelector(sel);
+let content = null;
+let session = null;
+let current = null; // active LevelSession
+let currentTest = null; // active TestSession
+let screen = 'login';
+let libraryKind = 'contacts';
+
+function show(name) {
+  screen = name;
+  document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
+  translateStatic();
+  if (name === 'journey') renderJourney();
+  if (name === 'library') renderLibrary();
+  window.scrollTo(0, 0);
+}
+
+function translateStatic() {
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
+  document.querySelectorAll('.lang-toggle').forEach((b) => { b.textContent = `🌐 ${t('lang')}`; });
+}
+
+function renderJourney() {
+  const progress = loadProgress(session.user);
+  $('#journey-title').textContent = tc(content.journey.title);
+  $('#journey-subtitle').textContent = tc(content.journey.subtitle);
+  $('#admin-link').hidden = session.role !== 'admin';
+  $('#level-path').innerHTML = content.levels.map((lv, i) => {
+    const rec = progress.levels[lv.id];
+    const open = isUnlocked(progress, content.levels, i);
+    const cls = rec?.stars ? 'done' : open ? 'unlocked' : 'locked';
+    const stars = [0, 1, 2].map((s) => `<span class="${s < (rec?.stars || 0) ? '' : 'off'}">★</span>`).join('');
+    const minutes = Math.round((toMinutes(lv.end) - toMinutes(lv.start)) / 60 * 1.4);
+    return `<li class="level-node ${cls}">
+      <div class="level-orb" aria-hidden="true">${open ? lv.badge?.icon || '⭐' : '🔒'}</div>
+      <div class="level-info">
+        <span class="tag">${i + 1} · ⏱ ~${minutes} ${t('minutes')}</span>
+        <h3>${esc(tc(lv.title))}</h3>
+        <p class="muted small">${esc(tc(lv.subtitle))}</p>
+        <div class="level-meta">
+          <span class="stars">${stars}</span>
+          ${open ? `<button class="btn primary small" data-level="${i}">${rec ? t('replay') : t('play')}</button>` : `<span class="muted small">🔒 ${t('locked')}</span>`}
+        </div>
+      </div></li>`;
+  }).join('');
+  document.querySelectorAll('[data-level]').forEach((b) => { b.onclick = () => startLevel(Number(b.dataset.level)); });
+
+  renderXpGoal(progress);
+  renderTestCard(progress);
+
+  const tips = t('duckTips');
+  $('#duck-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
+  $('#badge-list').innerHTML = content.levels.filter((l) => l.badge).map((l) =>
+    `<span class="badge ${progress.badges.includes(l.badge.id) ? '' : 'off'}">${l.badge.icon} ${esc(tc(l.badge.name))}</span>`).join('')
+    + `<span class="badge ${progress.certified ? '' : 'off'}">🎓 ${t('certifiedBadge')}</span>`
+    + `<span class="badge ${totalXp(progress) >= xpGoal() ? '' : 'off'}">🏁 ${t('onboardedBadge')}</span>`;
+  $('#progress-mini').innerHTML = `
+    <div><b>${totalXp(progress)}</b>XP</div>
+    <div><b>${totalStars(progress)}/${content.levels.length * 3}</b>★</div>
+    <div><b>${progress.contacts.length}/${content.contacts.contacts.length}</b>${t('contacts')}</div>
+    <div><b>${progress.policies.length}/${content.policies.policies.length}</b>${t('handbook')}</div>`;
+}
+
+const xpGoal = () => content.journey.xpGoal || 2400;
+
+// Onboarding goal: collect a set amount of XP instead of sitting through a long presentation.
+// The bar animates from the XP the player saw last time, so progress after a level is visible.
+function renderXpGoal(progress) {
+  const goal = xpGoal();
+  const xp = totalXp(progress);
+  const ranks = (content.journey.ranks || []).filter((r) => r.xp <= goal).sort((a, b) => a.xp - b.xp);
+  const current = [...ranks].reverse().find((r) => xp >= r.xp);
+  const next = ranks.find((r) => xp < r.xp);
+  const pct = (v) => Math.min(100, (v / goal) * 100);
+  const seenKey = `lod.xpSeen.${session.user}`;
+  const seen = Number(sessionStorage.getItem(seenKey) ?? xp);
+  sessionStorage.setItem(seenKey, String(xp));
+  const gain = xp - seen;
+  const done = xp >= goal;
+  const box = $('#xp-goal');
+  box.classList.toggle('complete', done);
+  box.innerHTML = `
+    <div class="xp-goal-head">
+      <h2 id="xp-goal-title">${current ? `${current.icon} ` : ''}${t('xpGoalTitle')}${current ? ` · ${esc(tc(current.name))}` : ''}</h2>
+      <span class="xp-goal-num">${xp.toLocaleString()} <small>/ ${goal.toLocaleString()} XP</small>${gain > 0 ? `<span class="xp-gain">+${gain} XP</span>` : ''}</span>
+    </div>
+    <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(xp, goal)}"
+      aria-label="${esc(t('xpOnboarding', { xp, goal }))}">
+      <div class="xp-fill" style="width:${pct(seen)}%"></div>
+      ${ranks.filter((r) => r.xp > 0 && r.xp < goal).map((r) => `<span class="xp-tick ${xp >= r.xp ? 'reached' : ''}" style="left:${pct(r.xp)}%"></span>`).join('')}
+    </div>
+    <ol class="xp-ranks">${ranks.map((r) => `<li class="${xp >= r.xp ? 'reached' : ''} ${r === current ? 'current' : ''}" title="${r.xp} XP">${r.icon} <span class="rank-name">${esc(tc(r.name))}</span></li>`).join('')}</ol>
+    <p class="small ${done ? '' : 'muted'}" style="margin:0">${done ? `🎉 ${t('xpDone', { goal })}`
+      : `${t('xpExplain', { goal })}${next ? ` ${t('xpNextRank', { rank: `${next.icon} ${esc(tc(next.name))}`, xp: next.xp })}` : ''}`}</p>`;
+  // Next frame: grow the bar to the current value so the gain is animated.
+  requestAnimationFrame(() => requestAnimationFrame(() => { box.querySelector('.xp-fill').style.width = `${pct(xp)}%`; }));
+}
+
+// Knowledge test card: full test always open, short test unlocked by stars or XP.
+function renderTestCard(progress) {
+  const short = shortTestStatus(content, progress);
+  const best = bestTest(progress);
+  const fullN = testLength(content, progress, 'full');
+  const shortN = testLength(content, progress, 'short');
+  $('#test-card').innerHTML = `
+    <h3>🎓 ${t('testTitle')}</h3>
+    <p class="small">${t('testDesc', { pass: content.quiz.passPercent })}</p>
+    <p class="small">${best ? `${t('bestResult')}: <b>${best.percent}%</b> ${best.passed ? '✅' : ''}` : `<span class="muted">${t('notTaken')}</span>`}
+      ${progress.certified ? ` · <b class="ok">${t('certifiedBadge')}</b>` : ''}</p>
+    <div class="test-buttons">
+      <button class="btn ${short.open ? '' : 'primary'}" data-test="full">${t('testFull')} · ${fullN} ${t('questions')}</button>
+      ${short.open
+        ? `<button class="btn primary" data-test="short">${t('testShort')} · ${shortN} ${t('questions')}</button>
+           <p class="muted small">${t('shortExplain')}</p>`
+        : `<p class="muted small">🔒 ${t('shortLocked', { stars: short.needStars, xp: short.needXp, haveStars: short.stars, haveXp: short.xp })}</p>`}
+    </div>`;
+  document.querySelectorAll('[data-test]').forEach((b) => { b.onclick = () => startTest(b.dataset.test); });
+}
+
+function startTest(mode) {
+  show('test');
+  currentTest = new TestSession(content, loadProgress(session.user), mode, {
+    onSave: (r) => saveTestResult(session.user, r),
+    onExit: () => { currentTest = null; show('journey'); },
+    onPlay: (index) => { currentTest = null; startLevel(index); },
+    isOpen: (index) => isUnlocked(loadProgress(session.user), content.levels, index),
+  });
+}
+
+const toMinutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+
+function renderLibrary() {
+  const progress = loadProgress(session.user);
+  const isContacts = libraryKind === 'contacts';
+  $('#library-title').textContent = t(isContacts ? 'contacts' : 'handbook');
+  const locName = (id) => tc(content.locations.locations.find((l) => l.id === id)?.name);
+  $('#library-list').innerHTML = isContacts
+    ? content.contacts.contacts.map((c) => {
+      const met = progress.contacts.includes(c.id);
+      return `<article class="card lib-card ${met ? '' : 'locked'}">
+        <span class="avatar">${met ? esc(c.initials) : '?'}</span>
+        <div><h3>${met ? esc(c.name) : '???'}</h3><span class="tag">${esc(tc(c.role))}</span>
+        <p class="small">${met ? esc(tc(c.helps)) : t('contactsLocked')}</p>
+        <p class="muted small">📍 ${esc(locName(c.location))}</p></div></article>`;
+    }).join('')
+    : renderHandbook(progress);
+  document.querySelectorAll('[data-module]').forEach((b) => { b.onclick = () => openModule(content, b.dataset.module, startLevel); });
+  document.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => startLevel(Number(b.dataset.play)); });
+}
+
+// Handbook: study modules first (always readable), each with the rules learned in levels.
+function renderHandbook(progress) {
+  const practised = practisedModules(content, progress);
+  const rule = (p) => {
+    const known = progress.policies.includes(p.id);
+    return `<li class="${known ? '' : 'locked'}"><b>${known ? '📘' : '🔒'} ${esc(tc(p.title))}</b>
+      <span class="small">${known ? esc(tc(p.text)) : t('policyLocked')}</span></li>`;
+  };
+  const modules = content.modules.modules.map((m) => {
+    const rules = modulePolicies(content, m.id);
+    const levels = levelsForModule(content, m.id);
+    const known = rules.filter((p) => progress.policies.includes(p.id)).length;
+    return `<article class="card module-card" id="module-${m.id}">
+      <span class="tag">${practised.has(m.id) ? '✅' : '📖'} ${known}/${rules.length} ${t('rulesLearned')}</span>
+      <h3>${m.icon} ${esc(tc(m.title))}</h3>
+      <p class="small">${esc(tc(m.summary))}</p>
+      <div class="module-actions">
+        <button class="btn small primary" data-module="${m.id}">📖 ${t('study')}</button>
+        ${levels.map(({ level, index }) => (isUnlocked(progress, content.levels, index)
+          ? `<button class="btn small" data-play="${index}" title="${esc(tc(level.title))}">🎮 ${index + 1}</button>`
+          : `<span class="small muted" title="${esc(tc(level.title))}">🔒 ${index + 1}</span>`)).join('')}
+      </div>
+      <ul class="rule-list">${rules.map(rule).join('')}</ul></article>`;
+  }).join('');
+  const other = content.policies.policies.filter((p) => !p.module);
+  return `${modules}<article class="card module-card"><span class="tag">🏭 ${t('practiceRules')}</span>
+    <h3>${t('plantRules')}</h3><ul class="rule-list">${other.map(rule).join('')}</ul></article>`;
+}
+
+function startLevel(index) {
+  const level = content.levels[index];
+  show('game');
+  current = new LevelSession(level, content, (result, again) => {
+    current = null;
+    if (result) saveLevelResult(session.user, result);
+    if (again) startLevel(index); else show('journey');
+  });
+}
+
+function wire() {
+  document.querySelectorAll('.lang-toggle').forEach((b) => {
+    b.onclick = () => {
+      toggleLang();
+      translateStatic();
+      if (screen === 'journey') renderJourney();
+      if (screen === 'library') renderLibrary();
+      if (current) current.renderAll();
+      if (currentTest && screen === 'test') currentTest.render();
+    };
+  });
+  document.querySelectorAll('[data-go]').forEach((b) => {
+    b.onclick = () => {
+      const go = b.dataset.go;
+      if (go === 'contacts' || go === 'handbook') { libraryKind = go; show('library'); } else show(go);
+    };
+  });
+  $('#test-quit').onclick = () => {
+    if (!currentTest?.result && currentTest?.answers.length && !confirm(t('quitTest'))) return;
+    currentTest = null; show('journey');
+  };
+  $('#logout').onclick = () => { logout(); session = null; show('login'); };
+  $('#login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const s = await login(f.get('user'), f.get('password'));
+    $('#login-error').hidden = !!s;
+    $('#login-error').textContent = t('loginFailed');
+    if (s) { session = s; show('journey'); }
+  };
+}
+
+async function init() {
+  setLang(getLang());
+  wire();
+  translateStatic();
+  try {
+    content = await loadContent();
+  } catch (err) {
+    document.body.innerHTML = `<p style="padding:2rem">Could not load game content: ${esc(err.message)}. Start the app with <code>make run</code>.</p>`;
+    return;
+  }
+  session = currentSession();
+  show(session ? 'journey' : 'login');
+}
+
+init();

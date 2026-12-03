@@ -1,0 +1,205 @@
+{
+  "id": "l4",
+  "title": { "en": "January: Plan the year", "cs": "Leden: Naplánujte rok" },
+  "subtitle": { "en": "Vacation plan, team manuals and your own development", "cs": "Plán dovolených, týmové manuály a váš vlastní rozvoj" },
+  "intro": { "en": "A new year starts. Good planning now saves a lot of stress in summer. Watch for 🎁 bonus activities: good decisions open them. Bad ones can come back as ↪ follow-ups.", "cs": "Začíná nový rok. Dobré plánování teď ušetří spoustu stresu v létě. Hledejte 🎁 bonusové aktivity: otevírají je dobrá rozhodnutí. Špatná se mohou vrátit jako ↪ následky." },
+  "start": "07:00", "end": "13:30",
+  "team": ["jana", "tomas", "lucie", "martin", "petra", "ondrej"],
+  "stats": { "trust": 55, "reputation": 55, "budget": 8000 },
+  "stars": [280, 440, 550],
+  "badge": { "id": "planner", "icon": "📅", "name": { "en": "Year planner", "cs": "Plánovač roku" } },
+  "events": [
+    { "id": "vac-plan", "at": "07:00", "location": "office", "type": "desk", "topic": "hr", "leader": "preferred",
+      "title": { "en": "Vacation plan for the year", "cs": "Plán dovolených na rok" },
+      "text": { "en": "The absence app is open for proposals. Half of the team has not entered anything yet.", "cs": "Aplikace pro nepřítomnost je otevřená pro návrhy. Polovina týmu zatím nic nezadala." },
+      "expires": 50, "duration": 20, "needs": { "people": 1, "skills": { "people": 1, "finance": 1 } },
+      "decision": { "policy": "vacation-plan",
+        "prompt": { "en": "How do you get the vacation plan done?", "cs": "Jak dotáhnete plán dovolených?" },
+        "options": [
+          { "text": { "en": "Wait until summer and see who needs what", "cs": "Počkat do léta a uvidět, kdo co potřebuje" }, "correct": false,
+            "feedback": { "en": "The plan is made in January. Late planning creates gaps in the shift.", "cs": "Plán se dělá v lednu. Pozdní plánování vytváří díry ve směně." } },
+          { "text": { "en": "Ask everyone to propose dates in the app now, check them against team needs, approve by end of January and pass the plan to the union", "cs": "Požádat všechny, ať teď navrhnou termíny v aplikaci, posoudit je podle potřeb týmu, schválit do konce ledna a předat Odborům" }, "correct": true,
+            "feedback": { "en": "Exactly the process: proposals, review, approval by the end of January, then the trade union.", "cs": "Přesně tak: návrhy, posouzení, schválení do konce ledna a pak Odbory." }, "effects": { "trust": 3 } },
+          { "text": { "en": "Assign fixed weeks to everyone yourself, it is faster", "cs": "Rozdělit všem pevné týdny sám, je to rychlejší" }, "correct": false,
+            "feedback": { "en": "Employees propose their dates first. Planning is a shared job.", "cs": "Zaměstnanci nejdřív navrhují své termíny. Plánování je společná práce." }, "effects": { "trust": -4 } }
+        ] },
+      "success": { "xp": 45, "trust": 4 }, "failure": { "trust": -5 } },
+
+    { "id": "manual-ws", "at": "07:30", "location": "training", "type": "meeting", "topic": "development", "leader": "required",
+      "title": { "en": "Team manual workshop", "cs": "Workshop týmový manuál" },
+      "text": { "en": "Everyone wrote a one-page manual about how they like to work. Coffee and pastries are ready.", "cs": "Každý napsal jednostránkový manuál o tom, jak rád pracuje. Káva a pečivo jsou připravené." },
+      "expires": 50, "duration": 40, "needs": { "people": 3, "skills": { "people": 3, "comms": 2 } },
+      "decision": { "policy": "manual-run",
+        "prompt": { "en": "Six people are in the room. How do you run the workshop?", "cs": "V místnosti je šest lidí. Jak workshop povedete?" },
+        "options": [
+          { "text": { "en": "Say the goal is to work together better, not to judge anyone. Each person presents for 8–10 minutes, then turn shared needs into agreements", "cs": "Říct, že cílem je lépe spolupracovat, ne nikoho hodnotit. Každý představí manuál za 8–10 minut, pak společné potřeby převést na dohody" }, "correct": true,
+            "feedback": { "en": "Great. Small team, short presentations, then concrete agreements.", "cs": "Výborně. Malý tým, krátké prezentace a pak konkrétní dohody." }, "effects": { "trust": 4 }, "next": "manual-agreement" },
+          { "text": { "en": "Collect the papers and rate each manual", "cs": "Vybrat papíry a každý manuál ohodnotit" }, "correct": false,
+            "feedback": { "en": "The workshop is not an evaluation. People will stop being open.", "cs": "Workshop není hodnocení. Lidé přestanou být otevření." }, "effects": { "trust": -5 } },
+          { "text": { "en": "Use rotating pairs for 7 minutes each, then send everyone back to work", "cs": "Udělat střídající se dvojice po 7 minutách a pak všechny poslat zpět do práce" }, "correct": false,
+            "feedback": { "en": "Pairs suit teams bigger than six. And without shared agreements the workshop has no result.", "cs": "Dvojice se hodí pro týmy nad šest lidí. A bez společných dohod nemá workshop výsledek." } }
+        ] },
+      "success": { "xp": 50, "trust": 6 }, "failure": { "trust": -5 } },
+
+    { "id": "long-absence", "at": "08:15", "location": "hr", "type": "request", "topic": "hr", "leader": "preferred", "contact": "hrbp",
+      "title": { "en": "Back after a long absence", "cs": "Návrat po dlouhé nepřítomnosti" },
+      "text": { "en": "An operator returns from a year of parental leave and asks how much vacation she has.", "cs": "Operátorka se vrací po roce rodičovské dovolené a ptá se, kolik má dovolené." },
+      "expires": 55, "duration": 20, "needs": { "people": 1, "skills": { "people": 1 } },
+      "decision": { "policy": "vacation-special",
+        "prompt": { "en": "You think you remember the rule. What do you tell her?", "cs": "Myslíte si, že si pravidlo pamatujete. Co jí řeknete?" },
+        "options": [
+          { "text": { "en": "Give her your best guess so she can plan", "cs": "Dát jí svůj odhad, ať může plánovat" }, "correct": false,
+            "feedback": { "en": "A return from long absence is a special case. Guessing leads to errors.", "cs": "Návrat z dlouhodobé nepřítomnosti je zvláštní případ. Odhad vede k chybám." } },
+          { "text": { "en": "Check the working-time rules with Eva (HR) first, then answer", "cs": "Nejdřív si ověřit pravidla pracovní doby s Evou (HR) a pak odpovědět" }, "correct": true,
+            "feedback": { "en": "Right. Special cases are checked, not guessed.", "cs": "Správně. Zvláštní případy se ověřují, neodhadují." } },
+          { "text": { "en": "Tell her that leave expires during long absence", "cs": "Říct jí, že dovolená během dlouhé nepřítomnosti propadá" }, "correct": false,
+            "feedback": { "en": "That is a guess presented as a fact. Check the rules.", "cs": "To je odhad vydávaný za fakt. Ověřte si pravidla." }, "effects": { "trust": -3 } }
+        ] },
+      "success": { "xp": 35, "trust": 3 }, "failure": { "trust": -4 } },
+
+    { "id": "shutdown-capacity", "at": "09:00", "location": "admin", "type": "meeting", "topic": "hr", "contact": "controller",
+      "title": { "en": "Summer shutdown: the Q1 check", "cs": "Letní odstávka: kontrola v Q1" },
+      "text": { "en": "The union has agreed the shutdown dates. Hana from Controlling has the capacity sheet ready.", "cs": "Odbory odsouhlasily termín odstávky. Hana z kontrolingu má připravenou tabulku kapacit." },
+      "expires": 60, "duration": 25, "needs": { "people": 1, "skills": { "finance": 3, "people": 1 } },
+      "decision": { "policy": "shutdown-plan",
+        "prompt": { "en": "It is still the first quarter. What do you do now?", "cs": "Je teprve první čtvrtletí. Co uděláte teď?" },
+        "options": [
+          { "text": { "en": "Nothing yet, the shutdown is months away", "cs": "Zatím nic, odstávka je za několik měsíců" }, "correct": false,
+            "feedback": { "en": "By the end of Q1 the capacity check and HR entries should be done.", "cs": "Do konce Q1 má být hotová kontrola kapacit a záznam v HR systémech." } },
+          { "text": { "en": "Check capacity, enter the plan in the HR systems and check everyone has enough leave", "cs": "Zkontrolovat kapacity, zanést plán do HR systémů a ověřit, že má každý dost dovolené" }, "correct": true,
+            "feedback": { "en": "Yes. Gaps found now can still be solved by the rules.", "cs": "Ano. Nedostatky nalezené teď se dají ještě vyřešit podle pravidel." } },
+          { "text": { "en": "Let people book their summer leave outside the shutdown", "cs": "Nechat lidi naplánovat si letní dovolenou mimo odstávku" }, "correct": false,
+            "feedback": { "en": "The shutdown date is agreed with the union and must be in the team plan.", "cs": "Termín odstávky je dohodnutý s Odbory a musí být v plánu týmu." } }
+        ] },
+      "success": { "xp": 45, "reputation": 5 }, "failure": { "reputation": -5 } },
+
+    { "id": "self-assessment", "at": "09:40", "location": "office", "type": "desk", "topic": "development", "leader": "required",
+      "title": { "en": "Requirement profile self-assessment", "cs": "Sebehodnocení požadavkového profilu" },
+      "text": { "en": "The self-assessment workbook takes about 10 minutes. Your appraisal is next month.", "cs": "Sebehodnocení zabere asi 10 minut. Hodnoticí pohovor máte příští měsíc." },
+      "expires": 60, "duration": 15, "needs": { "people": 1, "skills": {} },
+      "decision": { "policy": "profile-self",
+        "prompt": { "en": "How do you fill it in?", "cs": "Jak ho vyplníte?" },
+        "options": [
+          { "text": { "en": "Give myself 4 or 5 everywhere, just in case", "cs": "Dát si všude 4 nebo 5, pro jistotu" }, "correct": false,
+            "feedback": { "en": "It is not used for appraisals. Inflated scores only hide what you could develop.", "cs": "Nepoužívá se k hodnocení. Nadsazené skóre jen skryje, co můžete rozvíjet." } },
+          { "text": { "en": "Honestly, using the whole 1–5 scale. It is for my own reflection", "cs": "Upřímně a s využitím celé stupnice 1–5. Je to pro mou sebereflexi" }, "correct": true,
+            "feedback": { "en": "Right. Honest answers give you useful feedback.", "cs": "Správně. Upřímné odpovědi vám dají užitečnou zpětnou vazbu." }, "next": "growth-plan" },
+          { "text": { "en": "Skip it, it is optional anyway", "cs": "Vynechat ho, stejně je dobrovolné" }, "correct": false,
+            "feedback": { "en": "Ten minutes of reflection is a cheap way to find your strengths and growth areas.", "cs": "Deset minut reflexe je levný způsob, jak najít silné stránky a oblasti k rozvoji." } }
+        ] },
+      "success": { "xp": 35 }, "failure": {} },
+
+    { "id": "ws-booking", "at": "10:20", "location": "training", "type": "meeting", "topic": "development", "contact": "trainer", "leader": "preferred",
+      "title": { "en": "Plan the summer workshop", "cs": "Naplánujte letní workshop" },
+      "text": { "en": "Filip from Training can help you plan a team workshop for July.", "cs": "Filip ze vzdělávání vám může pomoci naplánovat týmový workshop na červenec." },
+      "expires": 60, "duration": 20, "needs": { "people": 1, "skills": { "people": 1, "comms": 1 } },
+      "decision": { "policy": "ws-prep",
+        "prompt": { "en": "You want to join the discussion with the team yourself. Who moderates?", "cs": "Chcete se do diskuse s týmem plně zapojit. Kdo bude moderovat?" },
+        "options": [
+          { "text": { "en": "I moderate and lead every discussion myself", "cs": "Budu moderovat a vést všechny diskuse sám" }, "correct": false,
+            "feedback": { "en": "You cannot be neutral and take part at the same time.", "cs": "Nemůžete být zároveň neutrální a zapojený." } },
+          { "text": { "en": "Ask Filip or a colleague to moderate, and fix date, budget, venue and the outcome early", "cs": "Požádat Filipa nebo kolegu o moderování a včas určit termín, rozpočet, místo a výstup" }, "correct": true,
+            "feedback": { "en": "Good. Delegating moderation lets you be part of the team.", "cs": "Dobře. Když moderování delegujete, můžete být součástí týmu." } },
+          { "text": { "en": "No moderator and no plan, we will just go for a barbecue", "cs": "Žádný moderátor ani plán, prostě půjdeme na grilovačku" }, "correct": false,
+            "feedback": { "en": "A barbecue is fine, but the workshop needs topics and a concrete outcome.", "cs": "Grilovačka je fajn, ale workshop potřebuje témata a konkrétní výstup." } }
+        ] },
+      "success": { "xp": 40, "trust": 3 }, "failure": { "trust": -3 } },
+
+    { "id": "silo", "at": "11:00", "location": "logistics", "type": "request", "topic": "culture", "contact": "logistics",
+      "title": { "en": "Logistics needs your line data", "cs": "Logistika potřebuje data z linky" },
+      "text": { "en": "Barbora needs your takt times to plan the line feeding. It is not your team's task.", "cs": "Barbora potřebuje vaše takty, aby naplánovala závoz linky. Není to úkol vašeho týmu." },
+      "expires": 50, "duration": 20, "needs": { "people": 1, "skills": { "tech": 2, "comms": 1 } },
+      "decision": { "policy": "ht-human",
+        "prompt": { "en": "How do you respond?", "cs": "Jak zareagujete?" },
+        "options": [
+          { "text": { "en": "Not our job. She should send an official request", "cs": "Není to naše práce. Ať pošle oficiální žádost" }, "correct": false,
+            "feedback": { "en": "That is working in a silo. The plant only works as one team.", "cs": "To je práce v silu. Závod funguje jen jako jeden tým." }, "effects": { "reputation": -3 } },
+          { "text": { "en": "Share what we have now and connect her with Tomáš, who owns the data", "cs": "Sdílet, co máme hned, a propojit ji s Tomášem, který data spravuje" }, "correct": true,
+            "feedback": { "en": "You build bridges: share knowledge and connect people.", "cs": "Stavíte mosty: sdílíte znalosti a propojujete lidi." }, "effects": { "reputation": 3 } },
+          { "text": { "en": "Escalate to your manager to decide", "cs": "Eskalovat na nadřízenou, ať rozhodne" }, "correct": false,
+            "feedback": { "en": "Escalating without need avoids responsibility.", "cs": "Zbytečná eskalace je vyhýbání se odpovědnosti." } }
+        ] },
+      "success": { "xp": 40, "reputation": 5 }, "failure": { "reputation": -4 } },
+
+    { "id": "restart-book", "at": "11:40", "location": "office", "type": "desk", "topic": "development", "leader": "required",
+      "title": { "en": "Book your summer restart", "cs": "Zarezervujte si letní restart" },
+      "text": { "en": "You want one offline day in summer for your energy and reflection.", "cs": "Chcete v létě jeden offline den pro svou energii a reflexi." },
+      "expires": 50, "duration": 10, "needs": { "people": 1, "skills": {} },
+      "decision": { "policy": "restart-prep",
+        "prompt": { "en": "What do you set up?", "cs": "Co připravíte?" },
+        "options": [
+          { "text": { "en": "Stay on Teams just in case", "cs": "Zůstat pro jistotu na Teams" }, "correct": false,
+            "feedback": { "en": "Half offline is not a restart. Name a deputy instead.", "cs": "Napůl offline není restart. Raději určete zástupce." } },
+          { "text": { "en": "Book it a month ahead, set Out of office, name a deputy, tell the team I am offline", "cs": "Rezervovat měsíc předem, nastavit Mimo kancelář, určit zástupce a říct týmu, že budu offline" }, "correct": true,
+            "feedback": { "en": "Yes. And the team gets a chance to be independent.", "cs": "Ano. A tým dostane šanci být samostatný." } },
+          { "text": { "en": "Do it at my desk between meetings", "cs": "Udělat ho u stolu mezi poradami" }, "correct": false,
+            "feedback": { "en": "Choose a place away from both the office and home, where you can switch off.", "cs": "Vyberte místo mimo kancelář i domov, kde se dokážete odpojit." } }
+        ] },
+      "success": { "xp": 35 }, "failure": {} },
+
+    { "id": "handover-dispute", "at": "12:10", "location": "body", "type": "incident", "topic": "leadership",
+      "title": { "en": "Raised voices at the handover", "cs": "Zvýšené hlasy při předávce" },
+      "text": { "en": "Jana says the welding cell is not ready. Tomáš says it is. The next shift is waiting.", "cs": "Jana tvrdí, že svařovací buňka není připravená. Tomáš tvrdí, že je. Další směna čeká." },
+      "expires": 30, "duration": 20, "needs": { "people": 1, "skills": { "people": 2, "tech": 2 } },
+      "decision": { "policy": "problem-vs-conflict",
+        "prompt": { "en": "What do you do?", "cs": "Co uděláte?" },
+        "options": [
+          { "text": { "en": "Wait, they are adults and will sort it out", "cs": "Počkat, jsou dospělí a vyřeší si to" }, "correct": false,
+            "feedback": { "en": "Waiting turns a solvable problem into a dispute, and the shift is blocked.", "cs": "Čekáním se z řešitelného problému stane spor a směna stojí." }, "next": "bad-parts" },
+          { "text": { "en": "Separate the problem from the conflict: check the cell together by the facts, then agree how they hand over", "cs": "Oddělit problém od konfliktu: společně ověřit stav buňky podle faktů a pak se dohodnout, jak budou předávat" }, "correct": true,
+            "feedback": { "en": "Right. The cell is a problem (facts). How they talk is the conflict (cooperation).", "cs": "Správně. Buňka je problém (fakta). Jak spolu mluví, je konflikt (spolupráce)." } },
+          { "text": { "en": "Side with Tomáš, he is the engineer", "cs": "Dát za pravdu Tomášovi, je to inženýr" }, "correct": false,
+            "feedback": { "en": "Picking a side without facts damages trust and may hide a real defect.", "cs": "Volba strany bez faktů poškodí důvěru a může skrýt skutečnou vadu." }, "effects": { "trust": -4 }, "next": "bad-parts" }
+        ] },
+      "success": { "xp": 50, "trust": 5 }, "failure": { "trust": -6 } }
+  ],
+  "followups": [
+    { "id": "manual-agreement", "delay": 15, "bonus": true, "location": "office", "type": "task", "topic": "development",
+      "title": { "en": "Turn the manuals into team rules", "cs": "Převeďte manuály na pravidla týmu" },
+      "text": { "en": "The team agreed: no meetings on Friday afternoon, urgent things by phone. Now the manuals need a home.", "cs": "Tým se dohodl: žádné porady v pátek odpoledne, urgentní věci telefonem. Teď manuály potřebují místo." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "comms": 2 } },
+      "decision": { "policy": "manual-after",
+        "prompt": { "en": "Where do the manuals go?", "cs": "Kam manuály uložíte?" },
+        "options": [
+          { "text": { "en": "Pin them on the public notice board in the hall", "cs": "Vyvěsit je na veřejnou nástěnku v hale" }, "correct": false,
+            "feedback": { "en": "They are personal. Only the team should see them.", "cs": "Jsou osobní. Vidět je má jen tým." } },
+          { "text": { "en": "A shared folder only the team can open; use them for new joiners and update them yearly", "cs": "Do sdílené složky jen pro tým; využít je pro nováčky a jednou ročně aktualizovat" }, "correct": true,
+            "feedback": { "en": "A living document in a safe place.", "cs": "Živý dokument na bezpečném místě." } },
+          { "text": { "en": "Into personnel files, as input for appraisals", "cs": "Do osobních složek jako podklad pro hodnocení" }, "correct": false,
+            "feedback": { "en": "Manuals help cooperation. Using them for evaluation breaks trust.", "cs": "Manuály slouží spolupráci. Použít je k hodnocení naruší důvěru." }, "effects": { "trust": -5 } }
+        ] },
+      "success": { "xp": 40, "trust": 5 }, "failure": {} },
+
+    { "id": "growth-plan", "delay": 10, "bonus": true, "location": "admin", "type": "meeting", "topic": "development", "leader": "required", "contact": "boss",
+      "title": { "en": "Development talk with your manager", "cs": "Rozvojový rozhovor s nadřízenou" },
+      "text": { "en": "Veronika liked your honest self-assessment and has 20 minutes for you.", "cs": "Veronice se líbilo vaše upřímné sebehodnocení a má pro vás 20 minut." },
+      "expires": 45, "duration": 20, "needs": { "people": 1, "skills": {} },
+      "decision": { "policy": "profile-10",
+        "prompt": { "en": "Your lowest score was about building trust, giving orientation and celebrating success with the team. Which competency is that?", "cs": "Nejnižší skóre jste měli v budování důvěry, dávání orientace a sdílení úspěchů s týmem. Která kompetence to je?" },
+        "options": [
+          { "text": { "en": "Live passion", "cs": "Osobní nadšení" }, "correct": false,
+            "feedback": { "en": "Passion is about pride and meaning in your work.", "cs": "Nadšení je o hrdosti a smyslu práce." } },
+          { "text": { "en": "Empower teams", "cs": "Vedení týmů k úspěchu" }, "correct": true,
+            "feedback": { "en": "Yes. You agree one concrete goal: delegate more and give feedback every week.", "cs": "Ano. Dohodnete jeden konkrétní cíl: víc delegovat a každý týden dávat zpětnou vazbu." } },
+          { "text": { "en": "Handle complexity", "cs": "Zacházení s komplexitou" }, "correct": false,
+            "feedback": { "en": "That one is about analysing complex topics and drawing conclusions.", "cs": "Ta je o analýze složitých témat a vyvozování závěrů." } }
+        ] },
+      "success": { "xp": 40, "reputation": 4 }, "failure": {} },
+
+    { "id": "bad-parts", "delay": 20, "location": "quality", "type": "incident", "topic": "leadership", "contact": "quality",
+      "title": { "en": "Defective parts after the handover", "cs": "Vadné díly po předávce" },
+      "text": { "en": "Twenty welded parts failed the check. Lukáš from Quality wants to know what happened.", "cs": "Dvacet svařených dílů neprošlo kontrolou. Lukáš z kvality chce vědět, co se stalo." },
+      "expires": 30, "duration": 25, "needs": { "people": 2, "skills": { "tech": 3, "comms": 2 } },
+      "decision": { "policy": "facts-not-blame",
+        "prompt": { "en": "Your manager asks who is to blame. What do you bring?", "cs": "Nadřízená se ptá, kdo za to může. S čím přijdete?" },
+        "options": [
+          { "text": { "en": "Name Tomáš, he said the cell was ready", "cs": "Jmenovat Tomáše, tvrdil, že je buňka připravená" }, "correct": false,
+            "feedback": { "en": "Looking for a culprit stops people telling you the truth next time.", "cs": "Hledání viníka způsobí, že vám příště nikdo neřekne pravdu." }, "effects": { "trust": -5 } },
+          { "text": { "en": "Facts, the root cause and a plan: what we do, who owns it and when we check it worked", "cs": "Fakta, příčinu a plán: co uděláme, kdo za to odpovídá a kdy ověříme účinnost" }, "correct": true,
+            "feedback": { "en": "Cause, not culprit, and a plan with owners and a check date.", "cs": "Příčina, ne viník, a plán s odpovědnými a termínem kontroly." } },
+          { "text": { "en": "Keep quiet and hope nobody notices", "cs": "Mlčet a doufat, že si toho nikdo nevšimne" }, "correct": false,
+            "feedback": { "en": "Quality comes first. Hidden defects reach the customer.", "cs": "Kvalita má přednost. Skryté vady se dostanou k zákazníkovi." }, "effects": { "reputation": -6 } }
+        ] },
+      "success": { "xp": 40, "reputation": 3 }, "failure": { "reputation": -6 } }
+  ]
+}

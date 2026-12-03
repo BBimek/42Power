@@ -1,0 +1,729 @@
+{
+  "id": "l1",
+  "title": {
+    "en": "Day 1: Welcome aboard",
+    "cs": "Den 1: Vítejte na palubě"
+  },
+  "subtitle": {
+    "en": "Meet the key people and learn the basics",
+    "cs": "Poznejte klíčové lidi a základy"
+  },
+  "intro": {
+    "en": "It is your first morning as team leader. Some things only you can do (look for the ⭐). Others you can delegate. Click a flashing marker on the map, choose who goes, and press Send.",
+    "cs": "Je vaše první ráno ve roli vedoucího. Některé věci zvládnete jen vy (hledejte ⭐). Jiné můžete delegovat. Klikněte na blikající značku na mapě, vyberte, kdo půjde, a stiskněte Odeslat."
+  },
+  "start": "08:00",
+  "end": "12:00",
+  "team": [
+    "jana",
+    "lucie",
+    "ondrej"
+  ],
+  "stats": {
+    "trust": 50,
+    "reputation": 50,
+    "budget": 5000
+  },
+  "stars": [190, 330, 410],
+  "badge": {
+    "id": "first-day",
+    "icon": "🎫",
+    "name": {
+      "en": "Badge in hand",
+      "cs": "Průkaz v ruce"
+    }
+  },
+  "events": [
+    {
+      "id": "badge",
+      "at": "08:00",
+      "location": "gate1",
+      "type": "task",
+      "topic": "legal",
+      "leader": "required",
+      "title": {
+        "en": "Pick up your access badge",
+        "cs": "Vyzvedněte si přístupový průkaz"
+      },
+      "text": {
+        "en": "Security has your badge ready at the Main Gate.",
+        "cs": "Ostraha má váš průkaz připravený u hlavní brány."
+      },
+      "expires": 45,
+      "duration": 15,
+      "needs": {
+        "people": 1,
+        "skills": {}
+      },
+      "decision": {
+        "policy": "access",
+        "prompt": {
+          "en": "A man without a badge says he is a new supplier and asks you to let him through the turnstile with you. What do you do?",
+          "cs": "Muž bez průkazu tvrdí, že je nový dodavatel, a prosí, abyste ho pustili turniketem s sebou. Co uděláte?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Let him in, he looks friendly",
+              "cs": "Pustit ho, vypadá přátelsky"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Tailgating is a security breach, however friendly the person is.",
+              "cs": "Procházení za někým je bezpečnostní incident, ať je člověk jakkoli milý."
+            }
+          },
+          {
+            "text": {
+              "en": "Send him to reception to register and get an escort",
+              "cs": "Poslat ho na recepci k registraci a pro doprovod"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Right. Visitors register and stay escorted.",
+              "cs": "Správně. Návštěvy se registrují a mají doprovod."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 30,
+        "reputation": 3
+      },
+      "failure": {
+        "reputation": -5
+      }
+    },
+    {
+      "id": "kickoff",
+      "at": "08:15",
+      "location": "office",
+      "type": "meeting",
+      "topic": "transition",
+      "leader": "required",
+      "title": {
+        "en": "Team welcome meeting",
+        "cs": "Uvítací porada týmu"
+      },
+      "text": {
+        "en": "Your team is waiting to meet the new boss.",
+        "cs": "Váš tým čeká, až pozná nového šéfa."
+      },
+      "expires": 60,
+      "duration": 25,
+      "needs": {
+        "people": 2,
+        "skills": {
+          "people": 2,
+          "comms": 2
+        }
+      },
+      "decision": {
+        "policy": "first90",
+        "prompt": {
+          "en": "Everyone is looking at you. How do you open?",
+          "cs": "Všichni se na vás dívají. Jak začnete?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Announce the big changes you plan",
+              "cs": "Oznámit velké změny, které chystáte"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Changing things before you understand them costs trust.",
+              "cs": "Měnit věci dřív, než jim rozumíte, stojí důvěru."
+            },
+            "effects": {
+              "trust": -5
+            }
+          },
+          {
+            "text": {
+              "en": "Introduce yourself and ask what works and what does not",
+              "cs": "Představit se a zeptat se, co funguje a co ne"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Listening first is the strongest start.",
+              "cs": "Naslouchání je nejsilnější začátek."
+            },
+            "effects": {
+              "trust": 5
+            },
+            "next": "manual-idea"
+          },
+          {
+            "text": {
+              "en": "Keep it short, they know their jobs",
+              "cs": "Zkrátit to, svou práci znají"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "A missed chance to build a relationship.",
+              "cs": "Promarněná šance vybudovat vztah."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 40,
+        "trust": 8
+      },
+      "failure": {
+        "trust": -8
+      }
+    },
+    {
+      "id": "hr-meet",
+      "at": "08:40",
+      "location": "hr",
+      "type": "meeting",
+      "topic": "hr",
+      "leader": "required",
+      "contact": "hrbp",
+      "title": {
+        "en": "Meet your HR Business Partner",
+        "cs": "Seznamte se se svou HR Business Partnerkou"
+      },
+      "text": {
+        "en": "Eva has 30 minutes for you this morning.",
+        "cs": "Eva má dnes ráno 30 minut jen pro vás."
+      },
+      "expires": 70,
+      "duration": 25,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "people": 1
+        }
+      },
+      "decision": {
+        "policy": "intranet",
+        "prompt": {
+          "en": "Eva asks: where will you look for the rules on overtime or sick leave?",
+          "cs": "Eva se ptá: kde budete hledat pravidla pro přesčasy nebo nemocenskou?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "I'll call HR every time",
+              "cs": "Pokaždé zavolám na HR"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "HR helps with exceptions. Routine answers are on the intranet.",
+              "cs": "HR pomáhá s výjimkami. Běžné odpovědi jsou na intranetu."
+            }
+          },
+          {
+            "text": {
+              "en": "Intranet and HR app, and you for exceptions",
+              "cs": "Intranet a HR aplikace, vy na výjimky"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Exactly. Self-service first, partner for the tricky cases.",
+              "cs": "Přesně. Nejdřív samoobsluha, partnerka na složité případy."
+            }
+          },
+          {
+            "text": {
+              "en": "I'll ask my predecessor's old e-mails",
+              "cs": "Projdu staré e-maily předchůdce"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Old e-mails go out of date. Use the current source.",
+              "cs": "Staré e-maily zastarávají. Používejte aktuální zdroj."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 40,
+        "reputation": 3
+      },
+      "failure": {
+        "reputation": -4
+      }
+    },
+    {
+      "id": "laptop",
+      "at": "09:10",
+      "location": "it",
+      "type": "task",
+      "topic": "digital",
+      "title": {
+        "en": "Laptop and accounts",
+        "cs": "Notebook a účty"
+      },
+      "text": {
+        "en": "IT has your laptop ready. Anyone from the team can collect it.",
+        "cs": "IT má váš notebook připravený. Vyzvednout ho může kdokoli z týmu."
+      },
+      "expires": 60,
+      "duration": 20,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "tech": 1
+        }
+      },
+      "decision": {
+        "policy": "accounts",
+        "prompt": {
+          "en": "Your account needs two more hours. A colleague offers his login so you can start now.",
+          "cs": "Váš účet bude hotový za dvě hodiny. Kolega nabízí své přihlášení, ať můžete začít hned."
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Use his login just for today",
+              "cs": "Použít jeho přihlášení jen pro dnešek"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Shared logins break traceability and security rules.",
+              "cs": "Sdílené účty porušují dohledatelnost i bezpečnostní pravidla."
+            },
+            "effects": {
+              "reputation": -3
+            }
+          },
+          {
+            "text": {
+              "en": "Wait for your own account and set up multi-factor sign-in",
+              "cs": "Počkat na vlastní účet a nastavit vícefaktorové přihlášení"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Correct. Your account is yours alone.",
+              "cs": "Správně. Váš účet je jen váš."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 25
+      },
+      "failure": {
+        "reputation": -3
+      }
+    },
+    {
+      "id": "values",
+      "at": "09:25",
+      "location": "hr",
+      "type": "event",
+      "topic": "culture",
+      "leader": "preferred",
+      "title": {
+        "en": "Welcome stand: our values",
+        "cs": "Uvítací stánek: naše hodnoty"
+      },
+      "text": {
+        "en": "HR runs a short welcome stand for new leaders about the company culture.",
+        "cs": "HR má pro nové vedoucí krátký uvítací stánek o firemní kultuře."
+      },
+      "expires": 45,
+      "duration": 15,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "comms": 1
+        }
+      },
+      "decision": {
+        "policy": "values-core",
+        "prompt": {
+          "en": "The quiz card asks: what is our purpose?",
+          "cs": "Kvízová kartička se ptá: jaké je naše poslání?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Build as many cars as possible",
+              "cs": "Vyrobit co nejvíc aut"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Volume matters, but it is not why we exist.",
+              "cs": "Objem je důležitý, ale není to důvod, proč existujeme."
+            }
+          },
+          {
+            "text": {
+              "en": "We will help the world live smarter",
+              "cs": "Pomůžeme světu žít chytřeji"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Yes. Brand values: Human, Simplifying, Surprising.",
+              "cs": "Ano. Hodnoty značky: Lidská, Zjednodušující, Překvapující."
+            }
+          },
+          {
+            "text": {
+              "en": "Be the cheapest brand on the market",
+              "cs": "Být nejlevnější značkou na trhu"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Price is not our purpose. Smart, accessible mobility is.",
+              "cs": "Cena není naše poslání. Je jím chytrá dostupná mobilita."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 30,
+        "reputation": 3
+      },
+      "failure": {}
+    },
+    {
+      "id": "induction",
+      "at": "09:45",
+      "location": "training",
+      "type": "meeting",
+      "topic": "legal",
+      "leader": "required",
+      "contact": "safety",
+      "title": {
+        "en": "Safety induction",
+        "cs": "Vstupní školení BOZP"
+      },
+      "text": {
+        "en": "Nobody walks the shop floor without it, including you.",
+        "cs": "Bez něj nikdo nesmí do výroby, ani vy."
+      },
+      "expires": 50,
+      "duration": 30,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "safety": 1
+        }
+      },
+      "decision": {
+        "policy": "safety-report",
+        "prompt": {
+          "en": "On the way back you see an oil spill on a walkway in the hall. What now?",
+          "cs": "Cestou zpět vidíte v hale na chodníku rozlitý olej. Co teď?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Walk around it carefully",
+              "cs": "Opatrně ho obejít"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "The next person might not see it. Hazards get secured.",
+              "cs": "Další člověk ho nemusí vidět. Rizika se zajišťují."
+            }
+          },
+          {
+            "text": {
+              "en": "Mark the spot, report it and get it cleaned",
+              "cs": "Označit místo, nahlásit a zajistit úklid"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "See it, secure it, report it.",
+              "cs": "Vidím, zajistím, nahlásím."
+            },
+            "effects": {
+              "reputation": 3
+            }
+          },
+          {
+            "text": {
+              "en": "Leave it for the cleaning shift",
+              "cs": "Nechat to na úklidovou směnu"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "That could be hours. Someone may slip first.",
+              "cs": "To může trvat hodiny. Někdo mezitím uklouzne."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 40,
+        "reputation": 4
+      },
+      "failure": {
+        "reputation": -8
+      }
+    },
+    {
+      "id": "line-tour",
+      "at": "10:10",
+      "location": "assemblyA",
+      "type": "task",
+      "topic": "strategy",
+      "title": {
+        "en": "Line walk: check the shift start",
+        "cs": "Obchůzka linky: kontrola začátku směny"
+      },
+      "text": {
+        "en": "The line needs a quick check that every station is staffed. An experienced person should go.",
+        "cs": "Na lince je třeba rychle ověřit, že jsou obsazená všechna pracoviště. Měl by jít někdo zkušený."
+      },
+      "expires": 40,
+      "duration": 25,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "tech": 3,
+          "safety": 2
+        }
+      },
+      "success": {
+        "xp": 30,
+        "reputation": 5
+      },
+      "failure": {
+        "reputation": -6
+      }
+    },
+    {
+      "id": "mentor",
+      "at": "10:40",
+      "location": "canteen",
+      "type": "social",
+      "topic": "leadership",
+      "leader": "required",
+      "contact": "mentor",
+      "title": {
+        "en": "Coffee with your mentor",
+        "cs": "Káva s mentorem"
+      },
+      "text": {
+        "en": "Pavel has led teams here for 15 years. He wants to hear how day one is going.",
+        "cs": "Pavel tu vede týmy 15 let. Chce slyšet, jak jde první den."
+      },
+      "expires": 50,
+      "duration": 20,
+      "needs": {
+        "people": 1,
+        "skills": {}
+      },
+      "decision": {
+        "policy": "feedback",
+        "prompt": {
+          "en": "Pavel asks: Jana fixed a jam fast yesterday. How do you thank her?",
+          "cs": "Pavel se ptá: Jana včera rychle vyřešila zaseknutí linky. Jak jí poděkujete?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "A 'good job everyone' e-mail",
+              "cs": "E-mail „všem díky, dobrá práce“"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Too generic to mean much.",
+              "cs": "Příliš obecné, aby to mělo váhu."
+            }
+          },
+          {
+            "text": {
+              "en": "Tell her soon: what she did and the impact it had",
+              "cs": "Říct jí brzy, co udělala a jaký to mělo dopad"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Specific and soon. That is feedback that sticks.",
+              "cs": "Konkrétně a hned. Taková zpětná vazba funguje."
+            },
+            "effects": {
+              "trust": 4
+            }
+          },
+          {
+            "text": {
+              "en": "Note it for the annual appraisal",
+              "cs": "Poznamenat si to k ročnímu hodnocení"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Feedback loses value with every week you wait.",
+              "cs": "Zpětná vazba ztrácí hodnotu s každým týdnem čekání."
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 35,
+        "trust": 3
+      },
+      "failure": {
+        "trust": -2
+      }
+    },
+    {
+      "id": "vacation",
+      "at": "11:05",
+      "location": "office",
+      "type": "request",
+      "topic": "hr",
+      "leader": "preferred",
+      "title": {
+        "en": "Ondřej asks about vacation",
+        "cs": "Ondřej se ptá na dovolenou"
+      },
+      "text": {
+        "en": "He wants to plan the summer and asks how much leave he has and whether he can take two weeks in a row.",
+        "cs": "Chce si naplánovat léto a ptá se, kolik má dovolené a jestli si může vzít dva týdny v kuse."
+      },
+      "expires": 50,
+      "duration": 15,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "people": 1
+        }
+      },
+      "decision": {
+        "policy": "vacation",
+        "prompt": {
+          "en": "What do you tell him?",
+          "cs": "Co mu řeknete?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Four weeks, the legal minimum, and never more than one week at a time",
+              "cs": "Čtyři týdny, zákonné minimum, a nikdy víc než týden v kuse"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "The collective agreement gives five weeks, and once a year 14 days in a row is fine.",
+              "cs": "Kolektivní smlouva dává pět týdnů a jednou ročně je 14 dní v kuse v pořádku."
+            }
+          },
+          {
+            "text": {
+              "en": "Five weeks under the collective agreement, counted in hours. Once a year 14 days in a row, usually during the summer shutdown",
+              "cs": "Pět týdnů podle kolektivní smlouvy, počítá se v hodinách. Jednou ročně 14 dní v kuse, obvykle během letní odstávky"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Right. And the plan for the year is made in January.",
+              "cs": "Správně. A plán na celý rok se dělá v lednu."
+            },
+            "effects": {
+              "trust": 5
+            }
+          },
+          {
+            "text": {
+              "en": "As much as he likes, as long as the work gets done",
+              "cs": "Kolik chce, hlavně ať je práce hotová"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Leave has clear rules, and the employer sets when it is taken.",
+              "cs": "Dovolená má jasná pravidla a dobu čerpání určuje zaměstnavatel."
+            },
+            "effects": {
+              "trust": -2
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 30,
+        "trust": 4
+      },
+      "failure": {
+        "trust": -5
+      }
+    }
+  ],
+  "followups": [
+    {
+      "id": "manual-idea",
+      "delay": 15,
+      "bonus": true,
+      "location": "office",
+      "type": "meeting",
+      "topic": "development",
+      "leader": "preferred",
+      "title": {
+        "en": "Lucie's idea: team manuals",
+        "cs": "Nápad Lucie: týmové manuály"
+      },
+      "text": {
+        "en": "You listened first, so Lucie shares an idea: a one-page \"how I work\" manual from everyone.",
+        "cs": "Nejdřív jste naslouchali, a tak Lucie přichází s nápadem: jednostránkový manuál „jak pracuji“ od každého."
+      },
+      "expires": 50,
+      "duration": 15,
+      "needs": {
+        "people": 1,
+        "skills": {
+          "comms": 1
+        }
+      },
+      "decision": {
+        "policy": "manual-prep",
+        "prompt": {
+          "en": "How do you launch it?",
+          "cs": "Jak to rozjedete?"
+        },
+        "options": [
+          {
+            "text": {
+              "en": "Ask everyone to send theirs by tomorrow",
+              "cs": "Požádat všechny, ať ho pošlou do zítřka"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "People need at least a week to think about it.",
+              "cs": "Lidé potřebují alespoň týden na rozmyšlenou."
+            }
+          },
+          {
+            "text": {
+              "en": "Write your own first and send it with a template of 5–7 questions; give everyone a week",
+              "cs": "Napsat jako první svůj a poslat ho se šablonou 5–7 otázek; dát všem týden"
+            },
+            "correct": true,
+            "feedback": {
+              "en": "Leading by example sets the level of openness.",
+              "cs": "Jít příkladem nastaví úroveň otevřenosti."
+            },
+            "effects": {
+              "trust": 3
+            }
+          },
+          {
+            "text": {
+              "en": "Ask people to include their health and family situation",
+              "cs": "Požádat lidi, ať uvedou i zdraví a rodinnou situaci"
+            },
+            "correct": false,
+            "feedback": {
+              "en": "Sharing is voluntary and only about work.",
+              "cs": "Sdílení je dobrovolné a jen o práci."
+            },
+            "effects": {
+              "trust": -5
+            }
+          }
+        ]
+      },
+      "success": {
+        "xp": 35,
+        "trust": 4
+      },
+      "failure": {}
+    }
+  ]
+}

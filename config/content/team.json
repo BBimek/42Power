@@ -1,0 +1,42 @@
+{
+  "note": "Synthetic people only. Skills range 0-5.",
+  "skills": [
+    { "id": "tech", "icon": "🔧", "name": { "en": "Technical", "cs": "Technika" } },
+    { "id": "people", "icon": "🤝", "name": { "en": "People", "cs": "Lidé" } },
+    { "id": "finance", "icon": "💶", "name": { "en": "Finance", "cs": "Finance" } },
+    { "id": "safety", "icon": "🦺", "name": { "en": "Safety", "cs": "Bezpečnost" } },
+    { "id": "comms", "icon": "💬", "name": { "en": "Communication", "cs": "Komunikace" } }
+  ],
+  "leader": {
+    "id": "you", "initials": "YOU", "color": "#78FAAE",
+    "name": { "en": "You", "cs": "Vy" },
+    "role": { "en": "New team leader", "cs": "Nový vedoucí týmu" },
+    "skills": { "tech": 1, "people": 1, "finance": 1, "safety": 1, "comms": 1 }
+  },
+  "members": [
+    { "id": "jana", "initials": "JN", "color": "#F6C344", "name": "Jana Nováková",
+      "role": { "en": "Shift supervisor", "cs": "Mistrová směny" },
+      "trait": { "en": "Knows every station on the line. Calm in a crisis.", "cs": "Zná každé pracoviště na lince. V krizi zachová klid." },
+      "skills": { "tech": 3, "people": 2, "finance": 0, "safety": 3, "comms": 2 } },
+    { "id": "tomas", "initials": "TD", "color": "#5FB3F9", "name": "Tomáš Dvořák",
+      "role": { "en": "Process engineer", "cs": "Procesní inženýr" },
+      "trait": { "en": "Brilliant with robots, less patient with people.", "cs": "Skvělý na roboty, méně trpělivý s lidmi." },
+      "skills": { "tech": 5, "people": 1, "finance": 1, "safety": 2, "comms": 1 } },
+    { "id": "lucie", "initials": "LH", "color": "#F28AB2", "name": "Lucie Horáková",
+      "role": { "en": "Team coordinator", "cs": "Koordinátorka týmu" },
+      "trait": { "en": "The glue of the team. Everybody talks to Lucie.", "cs": "Tmel týmu. S Lucií mluví každý." },
+      "skills": { "tech": 1, "people": 4, "finance": 1, "safety": 1, "comms": 4 } },
+    { "id": "martin", "initials": "MK", "color": "#B48CF2", "name": "Martin Král",
+      "role": { "en": "Quality specialist", "cs": "Specialista kvality" },
+      "trait": { "en": "Finds the defect nobody else sees.", "cs": "Najde vadu, kterou nikdo jiný nevidí." },
+      "skills": { "tech": 3, "people": 1, "finance": 1, "safety": 2, "comms": 2 } },
+    { "id": "petra", "initials": "PS", "color": "#FF9F68", "name": "Petra Svobodová",
+      "role": { "en": "Cost controller", "cs": "Kontrolorka nákladů" },
+      "trait": { "en": "Turns every problem into a spreadsheet, in a good way.", "cs": "Z každého problému udělá tabulku, v dobrém slova smyslu." },
+      "skills": { "tech": 1, "people": 2, "finance": 5, "safety": 1, "comms": 2 } },
+    { "id": "ondrej", "initials": "OB", "color": "#7FD4C1", "name": "Ondřej Beneš",
+      "role": { "en": "Apprentice", "cs": "Učeň" },
+      "trait": { "en": "Eager and fast. Learns something new on every task.", "cs": "Nadšený a rychlý. Na každém úkolu se něco naučí." },
+      "skills": { "tech": 1, "people": 1, "finance": 0, "safety": 1, "comms": 1 } }
+  ]
+}

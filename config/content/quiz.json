@@ -1,0 +1,273 @@
+{
+  "note": "Knowledge test. Questions are grouped by study module (modules.json). 'correct' is the index of the right option.",
+  "passPercent": 70,
+  "full": { "perModule": 2 },
+  "short": { "perModule": 1, "unlock": { "stars": 9, "xp": 2000 } },
+  "questions": [
+    { "id": "vac-1", "module": "vacation",
+      "text": { "en": "How much vacation does an employee get under the collective agreement?", "cs": "Kolik dovolené má zaměstnanec podle kolektivní smlouvy?" },
+      "options": [
+        { "en": "4 weeks, counted in days", "cs": "4 týdny, počítané ve dnech" },
+        { "en": "5 weeks, counted in hours", "cs": "5 týdnů, počítané v hodinách" },
+        { "en": "6 weeks, counted in shifts", "cs": "6 týdnů, počítané ve směnách" }
+      ], "correct": 1,
+      "explain": { "en": "The law sets at least 4 weeks; the collective agreement gives 5, counted in hours.", "cs": "Zákon stanoví minimálně 4 týdny; kolektivní smlouva dává 5, počítá se v hodinách." } },
+    { "id": "vac-2", "module": "vacation",
+      "text": { "en": "By when does the leader approve the yearly vacation plan?", "cs": "Do kdy vedoucí schvaluje roční plán dovolených?" },
+      "options": [
+        { "en": "By the end of January, then it goes to the trade union", "cs": "Do konce ledna, pak jde Odborům" },
+        { "en": "By the end of March, then it goes to HR", "cs": "Do konce března, pak jde na HR" },
+        { "en": "There is no deadline, each request is approved separately", "cs": "Termín není, každá žádost se schvaluje zvlášť" }
+      ], "correct": 0,
+      "explain": { "en": "Employees propose dates in January; the leader approves by the end of January and passes the plan to the union.", "cs": "Zaměstnanci navrhnou termíny v lednu; vedoucí plán schválí do konce ledna a předá Odborům." } },
+    { "id": "vac-3", "module": "vacation",
+      "text": { "en": "An employee returns from long absence and asks about their leave. What do you do?", "cs": "Zaměstnanec se vrací z dlouhodobé nepřítomnosti a ptá se na dovolenou. Co uděláte?" },
+      "options": [
+        { "en": "Give a quick estimate from experience", "cs": "Dát rychlý odhad podle zkušenosti" },
+        { "en": "Tell them the leave has expired", "cs": "Říct, že dovolená propadla" },
+        { "en": "Check the working-time rules before answering", "cs": "Před odpovědí si ověřit pravidla pracovní doby" }
+      ], "correct": 2,
+      "explain": { "en": "Special cases (joiners, leavers, shift changes, unused leave, long absence) are checked, not guessed.", "cs": "Zvláštní případy (nástup, odchod, změna směnnosti, nevyčerpaná dovolená, dlouhá nepřítomnost) se ověřují, neodhadují." } },
+
+    { "id": "shut-1", "module": "shutdown",
+      "text": { "en": "By when should the leader check capacity and enter the shutdown plan in the HR systems?", "cs": "Do kdy má vedoucí zkontrolovat kapacity a zanést plán odstávky do HR systémů?" },
+      "options": [
+        { "en": "The week before the shutdown", "cs": "Týden před odstávkou" },
+        { "en": "By the end of Q1 or early Q2", "cs": "Do konce Q1 nebo začátkem Q2" },
+        { "en": "After the shutdown, for next year", "cs": "Po odstávce, na příští rok" }
+      ], "correct": 1,
+      "explain": { "en": "Early planning leaves time to fix gaps in capacity or leave balance.", "cs": "Včasné plánování dává čas vyřešit nedostatky v kapacitách nebo fondu dovolené." } },
+    { "id": "shut-2", "module": "shutdown",
+      "text": { "en": "Which of these belongs to the last week before the shutdown?", "cs": "Co patří do posledního týdne před odstávkou?" },
+      "options": [
+        { "en": "5S tidy-up, appliances off, documents and data secured, tasks handed over, auto-replies set", "cs": "Pořádek 5S, vypnuté spotřebiče, zabezpečené dokumenty a data, předané úkoly, nastavené automatické odpovědi" },
+        { "en": "A big strategy workshop for next year", "cs": "Velký strategický workshop na příští rok" },
+        { "en": "Taking sensitive files home to keep them safe", "cs": "Odnést citlivé složky domů do bezpečí" }
+      ], "correct": 0,
+      "explain": { "en": "The goal is a safe handover of the workplace and of open work.", "cs": "Cílem je bezpečné předání pracoviště i rozpracované práce." } },
+    { "id": "shut-3", "module": "shutdown",
+      "text": { "en": "What fits the first day after the shutdown?", "cs": "Co se hodí na první den po odstávce?" },
+      "options": [
+        { "en": "A demanding strategic meeting while everyone is rested", "cs": "Náročná strategická porada, dokud jsou všichni odpočatí" },
+        { "en": "No meeting at all", "cs": "Žádná porada" },
+        { "en": "A short morning meeting: who is back, what happened, new incidents, priorities", "cs": "Krátká ranní porada: kdo je zpět, co se stalo, nové incidenty, priority" }
+      ], "correct": 2,
+      "explain": { "en": "The first 2–3 days are critical. Get a shared overview and restart safely.", "cs": "První 2–3 dny jsou kritické. Získejte společný přehled a bezpečně se rozjeďte." } },
+    { "id": "shut-4", "module": "shutdown",
+      "text": { "en": "A standby technician is needed during the shutdown. What about their leave?", "cs": "Během odstávky je potřeba technik na pohotovosti. Co jeho dovolená?" },
+      "options": [
+        { "en": "They skip the 14-day block this year", "cs": "Letos 14denní blok vynechá" },
+        { "en": "Plan their 14 continuous days at another time", "cs": "Naplánovat jim 14 souvislých dní v jiném termínu" },
+        { "en": "Pay them extra instead of leave", "cs": "Zaplatit jim navíc místo dovolené" }
+      ], "correct": 1,
+      "explain": { "en": "Standby people still need continuous leave so the legal requirement is met.", "cs": "I lidé na pohotovosti potřebují souvislou dovolenou, aby byl splněn zákonný požadavek." } },
+
+    { "id": "ws-1", "module": "summer-ws",
+      "text": { "en": "How early should you start preparing a summer team workshop?", "cs": "Jak brzy začít připravovat letní týmový workshop?" },
+      "options": [
+        { "en": "About three months ahead", "cs": "Asi tři měsíce předem" },
+        { "en": "Two weeks ahead", "cs": "Dva týdny předem" },
+        { "en": "No preparation is needed", "cs": "Příprava není potřeba" }
+      ], "correct": 0,
+      "explain": { "en": "Date, people, budget, venue, topics and outcome take time to fix.", "cs": "Termín, účastníci, rozpočet, místo, témata a výstup chtějí čas." } },
+    { "id": "ws-2", "module": "summer-ws",
+      "text": { "en": "You want to take part in the workshop discussion. What is recommended?", "cs": "Chcete se plně zapojit do diskuse na workshopu. Co se doporučuje?" },
+      "options": [
+        { "en": "Moderate it yourself anyway", "cs": "Stejně ho moderovat sám" },
+        { "en": "Let someone else moderate", "cs": "Svěřit moderování někomu jinému" },
+        { "en": "Run it without any moderation", "cs": "Vést ho bez moderace" }
+      ], "correct": 1,
+      "explain": { "en": "A separate moderator lets the leader join in as part of the team.", "cs": "Samostatný moderátor umožní vedoucímu zapojit se jako člen týmu." } },
+    { "id": "ws-3", "module": "summer-ws",
+      "text": { "en": "What should happen within 48 hours after the workshop?", "cs": "Co má proběhnout do 48 hodin po workshopu?" },
+      "options": [
+        { "en": "A detailed 20-page report", "cs": "Podrobná dvacetistránková zpráva" },
+        { "en": "Nothing, the next check is in a month", "cs": "Nic, další kontrola je za měsíc" },
+        { "en": "Short, ideally visual notes shared with the team", "cs": "Stručný, ideálně vizuální zápis pro tým" }
+      ], "correct": 2,
+      "explain": { "en": "Then turn agreements into an action plan with owners and dates and check it monthly.", "cs": "Poté dohody převeďte do akčního plánu s odpovědnými a termíny a měsíčně ho kontrolujte." } },
+
+    { "id": "rst-1", "module": "restart",
+      "text": { "en": "How long is a manager's summer restart?", "cs": "Jak dlouhý je manažerský letní restart?" },
+      "options": [
+        { "en": "One full day or two half-days", "cs": "Jeden celý den nebo dva půldny" },
+        { "en": "One hour at your desk", "cs": "Hodina u stolu" },
+        { "en": "Two weeks of vacation", "cs": "Dva týdny dovolené" }
+      ], "correct": 0,
+      "explain": { "en": "Booked about a month ahead, away from the office and home.", "cs": "Rezervovaný asi měsíc předem, mimo kancelář i domov." } },
+    { "id": "rst-2", "module": "restart",
+      "text": { "en": "Which preparation is NOT part of the restart?", "cs": "Co NEPATŘÍ k přípravě restartu?" },
+      "options": [
+        { "en": "Set Out of office and name a deputy", "cs": "Nastavit Mimo kancelář a určit zástupce" },
+        { "en": "Tell the team you will be offline", "cs": "Říct týmu, že budete offline" },
+        { "en": "Keep Teams on so you can answer quickly", "cs": "Nechat zapnuté Teams, ať můžete rychle odpovídat" }
+      ], "correct": 2,
+      "explain": { "en": "Switch off work e-mail and Teams. Being offline also builds the team's independence.", "cs": "Vypněte pracovní e-mail i Teams. Offline režim navíc podporuje samostatnost týmu." } },
+    { "id": "rst-3", "module": "restart",
+      "text": { "en": "How should a restart day end?", "cs": "Jak má restartovací den skončit?" },
+      "options": [
+        { "en": "With three concrete changes to discuss at the next 1:1 with your manager", "cs": "Třemi konkrétními změnami k probrání na nejbližším 1:1 s nadřízeným" },
+        { "en": "With a long list of everything that is wrong", "cs": "Dlouhým seznamem všeho, co je špatně" },
+        { "en": "Without any outcome, it is a rest day", "cs": "Bez výstupu, je to den odpočinku" }
+      ], "correct": 0,
+      "explain": { "en": "A realistic first step, shared with your manager, and a date for the next restart.", "cs": "Realistický první krok sdílený s nadřízeným a termín dalšího restartu." } },
+
+    { "id": "xm-1", "module": "xmas",
+      "text": { "en": "When is the best time for the pre-Christmas team meeting?", "cs": "Kdy je nejlepší termín předvánočního setkání?" },
+      "options": [
+        { "en": "Between Christmas and New Year", "cs": "Mezi Vánoci a Silvestrem" },
+        { "en": "End of November or the first week of December", "cs": "Přelom listopadu a prosince nebo první prosincový týden" },
+        { "en": "In mid-January", "cs": "V polovině ledna" }
+      ], "correct": 1,
+      "explain": { "en": "Before year-end closings and holidays start.", "cs": "Než naplno začnou uzávěrky a dovolené." } },
+    { "id": "xm-2", "module": "xmas",
+      "text": { "en": "What is the most important part of the meeting?", "cs": "Co je na setkání nejdůležitější?" },
+      "options": [
+        { "en": "An expensive venue", "cs": "Drahé místo konání" },
+        { "en": "A specific thank-you for each team member", "cs": "Konkrétní poděkování každému členovi týmu" },
+        { "en": "Solving all open problems of the year", "cs": "Vyřešit všechny otevřené problémy roku" }
+      ], "correct": 1,
+      "explain": { "en": "Personal, specific thanks are more credible than a generic thank-you to the team.", "cs": "Adresné konkrétní poděkování je důvěryhodnější než obecné poděkování týmu." } },
+    { "id": "xm-3", "module": "xmas",
+      "text": { "en": "A serious work issue comes up during the Christmas breakfast. What do you do?", "cs": "Během vánoční snídaně se objeví vážné pracovní téma. Co uděláte?" },
+      "options": [
+        { "en": "Solve it on the spot", "cs": "Vyřešit ho na místě" },
+        { "en": "Note it and return to it after the holidays in the right format", "cs": "Zapsat si ho a po svátcích se k němu vrátit ve vhodném formátu" },
+        { "en": "Ask people not to talk about work", "cs": "Požádat lidi, ať nemluví o práci" }
+      ], "correct": 1,
+      "explain": { "en": "The meeting is not the place to solve open problems, but the topic must not be lost.", "cs": "Setkání není místo pro řešení problémů, ale téma se nesmí ztratit." } },
+
+    { "id": "cf-1", "module": "conflict",
+      "text": { "en": "What is the difference between a problem and a conflict?", "cs": "Jaký je rozdíl mezi problémem a konfliktem?" },
+      "options": [
+        { "en": "There is none, the words mean the same", "cs": "Žádný, slova znamenají totéž" },
+        { "en": "A problem is about quality, process or tasks and has facts; a conflict is when different views harm cooperation", "cs": "Problém se týká kvality, postupu nebo úkolů a má fakta; konflikt je, když rozdílné názory narušují spolupráci" },
+        { "en": "A conflict is always about money", "cs": "Konflikt je vždy o penězích" }
+      ], "correct": 1,
+      "explain": { "en": "Telling them apart helps you pick the right approach.", "cs": "Rozlišení pomáhá zvolit správný postup." } },
+    { "id": "cf-2", "module": "conflict",
+      "text": { "en": "When should the leader take over a conflict from the team coordinator?", "cs": "Kdy má vedoucí převzít konflikt od týmového koordinátora?" },
+      "options": [
+        { "en": "When it affects performance, safety or working conditions", "cs": "Když ovlivňuje výkon, bezpečnost nebo pracovní podmínky" },
+        { "en": "Never, conflicts belong to the coordinator", "cs": "Nikdy, konflikty patří koordinátorovi" },
+        { "en": "Only when HR asks", "cs": "Jen když o to požádá HR" }
+      ], "correct": 0,
+      "explain": { "en": "Everyday disagreements can stay with the coordinator; bigger impact needs the leader.", "cs": "Běžné neshody mohou zůstat u koordinátora; větší dopad vyžaduje vedoucího." } },
+    { "id": "cf-3", "module": "conflict",
+      "text": { "en": "What should a problem-solving talk end with?", "cs": "Čím má skončit rozhovor o řešení problému?" },
+      "options": [
+        { "en": "The name of the person to blame", "cs": "Jménem viníka" },
+        { "en": "A promise to be more careful", "cs": "Slibem, že budeme opatrnější" },
+        { "en": "A plan: what will be done, who owns it and when it is checked", "cs": "Plánem: co se udělá, kdo za to odpovídá a kdy se to ověří" }
+      ], "correct": 2,
+      "explain": { "en": "Look for the cause, not the culprit, and agree a concrete plan.", "cs": "Hledejte příčinu, ne viníka, a dohodněte konkrétní plán." } },
+    { "id": "cf-4", "module": "conflict",
+      "text": { "en": "What is the goal of a conflict conversation?", "cs": "Jaký je cíl rozhovoru při konfliktu?" },
+      "options": [
+        { "en": "To decide who won", "cs": "Rozhodnout, kdo vyhrál" },
+        { "en": "To restore working cooperation and agree next steps", "cs": "Obnovit funkční spolupráci a dohodnout další kroky" },
+        { "en": "To end it as fast as possible", "cs": "Ukončit ho co nejrychleji" }
+      ], "correct": 1,
+      "explain": { "en": "Stay calm and impartial; each side describes the situation and its impact.", "cs": "Buďte klidní a nestranní; každá strana popíše situaci a dopad." } },
+
+    { "id": "tm-1", "module": "team-manual",
+      "text": { "en": "How many questions should a team manual template have?", "cs": "Kolik otázek má mít šablona týmového manuálu?" },
+      "options": [
+        { "en": "1–2", "cs": "1–2" },
+        { "en": "5–7 practical questions", "cs": "5–7 praktických otázek" },
+        { "en": "At least 30", "cs": "Alespoň 30" }
+      ], "correct": 1,
+      "explain": { "en": "Short and practical, answered on one page.", "cs": "Stručně a prakticky, odpovědi na jednu stránku." } },
+    { "id": "tm-2", "module": "team-manual",
+      "text": { "en": "Who fills in a team manual first?", "cs": "Kdo vyplní týmový manuál jako první?" },
+      "options": [
+        { "en": "The newest team member", "cs": "Nejnovější člen týmu" },
+        { "en": "HR", "cs": "HR" },
+        { "en": "The leader, who sends it with the template and invitation", "cs": "Vedoucí, který ho pošle se šablonou a pozvánkou" }
+      ], "correct": 2,
+      "explain": { "en": "Leading by example sets the level of openness. Give people at least a week.", "cs": "Jít příkladem nastaví úroveň otevřenosti. Dejte lidem alespoň týden." } },
+    { "id": "tm-3", "module": "team-manual",
+      "text": { "en": "Your team has 10 people. How do they share their manuals?", "cs": "Váš tým má 10 lidí. Jak budou sdílet manuály?" },
+      "options": [
+        { "en": "Rotating pairs, about 7 minutes each", "cs": "Ve střídajících se dvojicích, asi po 7 minutách" },
+        { "en": "Everyone presents to all for 10 minutes", "cs": "Každý představí všem za 10 minut" },
+        { "en": "Nobody shares, the leader reads them alone", "cs": "Nikdo nesdílí, vedoucí si je přečte sám" }
+      ], "correct": 0,
+      "explain": { "en": "Up to six people present one by one; bigger teams use pairs so everyone is involved.", "cs": "Do šesti lidí představuje každý zvlášť; větší týmy používají dvojice, aby se zapojil každý." } },
+
+    { "id": "val-1", "module": "values",
+      "text": { "en": "Which are our three brand values?", "cs": "Jaké jsou tři hodnoty naší značky?" },
+      "options": [
+        { "en": "Fast, Cheap, Reliable", "cs": "Rychlá, Levná, Spolehlivá" },
+        { "en": "Human, Simplifying, Surprising", "cs": "Lidská, Zjednodušující, Překvapující" },
+        { "en": "Safe, Strong, Silent", "cs": "Bezpečná, Silná, Tichá" }
+      ], "correct": 1,
+      "explain": { "en": "They are the Human Touch commitments to customers.", "cs": "Jsou to závazky Human Touch vůči zákazníkům." } },
+    { "id": "val-2", "module": "values",
+      "text": { "en": "A colleague says \"we have always done it this way\". Which behaviour helps most?", "cs": "Kolega říká „vždycky jsme to dělali takhle“. Které chování pomůže nejvíc?" },
+      "options": [
+        { "en": "Ask \"how can we make this work?\"", "cs": "Zeptat se „jak to udělat, aby to fungovalo?“" },
+        { "en": "Agree, rules are rules", "cs": "Souhlasit, pravidla jsou pravidla" },
+        { "en": "Escalate to your manager", "cs": "Eskalovat na nadřízeného" }
+      ], "correct": 0,
+      "explain": { "en": "Simplifying means focusing on \"how\" rather than \"why not\".", "cs": "Zjednodušování znamená soustředit se na „jak“, ne na „proč to nejde“." } },
+    { "id": "val-3", "module": "values",
+      "text": { "en": "What are the four levels of the Human value, from lowest to highest?", "cs": "Jaké jsou čtyři úrovně hodnoty Lidská, od nejnižší po nejvyšší?" },
+      "options": [
+        { "en": "I play it safe → I am curious → I show courage → I inspire", "cs": "Hraju na jistotu → jsem zvědavý → projevuji odvahu → inspiruji" },
+        { "en": "I work in silos → I help others → I build bridges → I co-create", "cs": "Pracuji v silu → pomáhám druhým → stavím mosty → spoluvytvářím" },
+        { "en": "I stick to the rules → I am professional → I focus on how → I take ownership", "cs": "Držím se pravidel → jsem profesionál → soustředím se na jak → přebírám odpovědnost" }
+      ], "correct": 1,
+      "explain": { "en": "The other two lists are the levels of Surprising and Simplifying.", "cs": "Další dva seznamy jsou úrovně hodnot Překvapující a Zjednodušující." } },
+
+    { "id": "pr-1", "module": "profile",
+      "text": { "en": "What is the requirement profile self-assessment used for?", "cs": "K čemu slouží sebehodnocení požadavkového profilu?" },
+      "options": [
+        { "en": "As the basis for your appraisal", "cs": "Jako podklad pro hodnoticí pohovor" },
+        { "en": "Self-reflection on strengths and growth areas", "cs": "K sebereflexi silných stránek a oblastí k rozvoji" },
+        { "en": "To decide promotions", "cs": "K rozhodování o povýšení" }
+      ], "correct": 1,
+      "explain": { "en": "It takes about 10 minutes and is not a basis for appraisals or career decisions.", "cs": "Trvá asi 10 minut a není podkladem pro hodnocení ani kariérní rozhodnutí." } },
+    { "id": "pr-2", "module": "profile",
+      "text": { "en": "Which competency means \"build trust, give orientation and celebrate success with the team\"?", "cs": "Která kompetence znamená „budovat důvěru, dávat orientaci a sdílet úspěchy s týmem“?" },
+      "options": [
+        { "en": "Empower teams", "cs": "Vedení týmů k úspěchu" },
+        { "en": "Think ahead", "cs": "Strategické uvažování" },
+        { "en": "Excite customers", "cs": "Zákaznické nadšení" }
+      ], "correct": 0,
+      "explain": { "en": "Empower teams also includes an open feedback culture and setting an example.", "cs": "Vedení týmů k úspěchu zahrnuje i otevřenou kulturu zpětné vazby a jít příkladem." } },
+    { "id": "pr-3", "module": "profile",
+      "text": { "en": "Under time pressure someone suggests bending a rule. What does integrity mean here?", "cs": "Pod časovým tlakem někdo navrhne obejít pravidlo. Co tu znamená integrita?" },
+      "options": [
+        { "en": "Bend it once if the result is good", "cs": "Jednou ho obejít, když je výsledek dobrý" },
+        { "en": "Follow the rule, ask for advice when in doubt and raise risks openly", "cs": "Dodržet pravidlo, v případě pochybností hledat radu a otevřeně řešit rizika" },
+        { "en": "Let the most senior person decide", "cs": "Nechat rozhodnout nejstaršího" }
+      ], "correct": 1,
+      "explain": { "en": "Integrity holds regardless of time, economic or social pressure.", "cs": "Integrita platí bez ohledu na časový, ekonomický či společenský tlak." } },
+
+    { "id": "car-1", "module": "career",
+      "text": { "en": "When do you get your Leadership Check feedback?", "cs": "Kdy dostanete zpětnou vazbu Leadership Check?" },
+      "options": [
+        { "en": "After at least 6 months in a role leading people", "cs": "Po alespoň 6 měsících v roli s vedením lidí" },
+        { "en": "On your first day", "cs": "První den" },
+        { "en": "Only if you ask for a promotion", "cs": "Jen když požádáte o povýšení" }
+      ], "correct": 0,
+      "explain": { "en": "It is anonymous multi-source feedback from your manager, peers and team.", "cs": "Je to anonymní zpětná vazba od nadřízeného, kolegů a týmu." } },
+    { "id": "car-2", "module": "career",
+      "text": { "en": "What does the \"pull principle\" mean in leadership development?", "cs": "Co znamená „pull princip“ v rozvoji vedoucích?" },
+      "options": [
+        { "en": "The best performer is always promoted", "cs": "Nejlepší vždy povýší" },
+        { "en": "Employees pull themselves into any course they like", "cs": "Zaměstnanci se sami přihlásí na jakýkoli kurz" },
+        { "en": "Development starts when a concrete position needs to be filled", "cs": "Rozvoj začíná, když je potřeba obsadit konkrétní pozici" }
+      ], "correct": 2,
+      "explain": { "en": "The position pulls the process; the HR Business Partner gives candidate status.", "cs": "Proces táhne pozice; status kandidáta uděluje HR Business Partner." } },
+    { "id": "car-3", "module": "career",
+      "text": { "en": "How can you grow a talented team member before a position opens?", "cs": "Jak rozvíjet talentovaného člena týmu, než se otevře pozice?" },
+      "options": [
+        { "en": "Promise them the next leadership job", "cs": "Slíbit mu příští vedoucí místo" },
+        { "en": "On the job: deputising, shadowing a manager, leading an intern or project", "cs": "Na pracovišti: zastupování, stínování manažera, vedení stážisty nebo projektu" },
+        { "en": "Wait until they ask HR", "cs": "Počkat, až se sám obrátí na HR" }
+      ], "correct": 1,
+      "explain": { "en": "A leadership role is not an entitlement, but stretch tasks with support build readiness.", "cs": "Vedoucí pozice není nároková, ale náročnější úkoly s podporou budují připravenost." } }
+  ]
+}

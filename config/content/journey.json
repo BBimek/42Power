@@ -1,0 +1,62 @@
+{
+  "id": "new-leader",
+  "title": {
+    "en": "New Leader Journey",
+    "cs": "Cesta nového vedoucího"
+  },
+  "subtitle": {
+    "en": "Your first year as a leader in a fictional car plant",
+    "cs": "Váš první rok ve vedoucí roli ve fiktivní automobilce"
+  },
+  "levels": [
+    "levels/l1-first-day.json",
+    "levels/l2-running-the-shift.json",
+    "levels/l3-peak-week.json",
+    "levels/l4-plan-the-year.json",
+    "levels/l5-summer-shutdown.json",
+    "levels/l6-year-end.json"
+  ],
+  "xpGoal": 2400,
+  "ranks": [
+    {
+      "xp": 0,
+      "icon": "🌱",
+      "name": {
+        "en": "Newcomer",
+        "cs": "Nováček"
+      }
+    },
+    {
+      "xp": 600,
+      "icon": "🧭",
+      "name": {
+        "en": "Finding your way",
+        "cs": "Zorientovaný"
+      }
+    },
+    {
+      "xp": 1200,
+      "icon": "🤝",
+      "name": {
+        "en": "Team player",
+        "cs": "Týmový hráč"
+      }
+    },
+    {
+      "xp": 1800,
+      "icon": "🛠️",
+      "name": {
+        "en": "Shift leader",
+        "cs": "Vedoucí směny"
+      }
+    },
+    {
+      "xp": 2400,
+      "icon": "🎓",
+      "name": {
+        "en": "Onboarded",
+        "cs": "Zaškolen"
+      }
+    }
+  ]
+}
