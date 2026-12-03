@@ -239,6 +239,14 @@ textarea.input { min-height: 110px; resize: vertical; }
 
 /* Assistant answers: paragraphs, lists, citation chips and a numbered source list */
 .assistant-page { max-width: 820px; margin: 0 auto; }
+.assistant-top h1 { margin: 0; }
+.library-tabs { display: flex; gap: 0.25rem; margin: 0 auto 1rem; padding: 0.25rem; width: fit-content; max-width: 100%;
+  border: 1px solid var(--color-border, #d8dde0); border-radius: 999px; background: var(--color-surface, #fff); }
+.library-tab { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.5rem 1.1rem; border-radius: 999px;
+  color: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.library-tab:hover { background: var(--palette-honeydew, #e8fbef); }
+.library-tab.active { background: var(--brand-emerald, #0e3a2f); color: #fff; }
+.library-tab:focus-visible { outline: 3px solid var(--brand-electric, #78faae); outline-offset: 2px; }
 .assistant-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .assistant-top a { white-space: nowrap; }
 .assistant-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin: 0; font-size: var(--text-sm); }

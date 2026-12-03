@@ -747,13 +747,14 @@
 
   // The hub view. A language switch re-renders the view: keep the open library as it is.
   function mountLibrary(docId) {
+    const L = window.LeaderHub;
     const existing = document.querySelector(".library-page");
     if (existing && existing.isConnected) {
+      document.querySelector(".library-tabs").replaceWith(L.libraryTabs("browse")); // language switch
       if (docId) { state.linkedId = docId; if (state.loaded) openLinkedDocument(); }
       return;
     }
-    const L = window.LeaderHub;
-    L.show(document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true));
+    L.show(L.libraryTabs("browse"), document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true));
     cacheElements();
     bindEvents();
     bindUpload();

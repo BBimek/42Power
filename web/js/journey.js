@@ -4,8 +4,8 @@
   // ------------------------------------------------------------------ UI text
   const UI = {
     en: {
-      loading: "Loading…", assistant: "AI assistant", library: "Knowledge library", admin: "Content admin", logout: "Log out",
-      workspace: "Workspace", navJourney: "Learning journey", prototypes: "Prototypes", roleAdmin: "Admin", roleLeader: "Leader",
+      loading: "Loading…", assistant: "Ask the library", library: "Knowledge library", admin: "Content admin", logout: "Log out",
+      workspace: "Workspace", navJourney: "Learning journey", roleAdmin: "Admin", roleLeader: "Leader",
       menu: "Menu", welcomeCrumb: "Your profile", missionCrumb: "Mission",
       loginTitle: "Start your leadership journey", loginLead: "Short missions, real actions and a clear path from day one.",
       username: "Username", password: "Password", login: "Log in", loginHint: "Test login: see README.md",
@@ -17,7 +17,7 @@
       yourJourney: "Your journey", rank: "Rank", nextRank: "Next rank", maxRank: "Top rank reached",
       missionsDone: "missions done", streakDays: "day streak", level: "Level", locked: "Locked",
       lockedHint: "Finish the required missions of the previous phase to unlock.", completed: "Completed",
-      optional: "Optional", recommended: "For you", youAreHere: "You are here", allDoneNext: "Keep using the assistant and library whenever you need them.", retry: "Try again", loadError: "The app could not load your journey.", noJourney: "No journey found.", noJourneyHint: "Add a journey file to config/journeys or create one in the admin view.", adminOnly: "Admin access required", adminOnlyHint: "Log in with the admin account to edit content.", minutes: "min", continueWhere: "Up next",
+      optional: "Optional", recommended: "For you", youAreHere: "You are here", allDoneNext: "Keep using the library and its questions whenever you need them.", retry: "Try again", loadError: "The app could not load your journey.", noJourney: "No journey found.", noJourneyHint: "Add a journey file to config/journeys or create one in the admin view.", adminOnly: "Admin access required", adminOnlyHint: "Log in with the admin account to edit content.", minutes: "min", continueWhere: "Up next",
       allDone: "You have completed the whole journey. Well done!", badges: "Badges", startMission: "Start",
       changeProfile: "Change my focus", resetProgress: "Reset my progress", resetConfirm: "Delete all your progress in this journey?",
       steps: "steps", continue: "Continue", check: "Check", next: "Next", done: "Done", markRead: "I have read it",
@@ -27,8 +27,8 @@
       scoreOf: "of", missionComplete: "Mission complete!", xpEarned: "XP earned", newBadge: "New badge",
       levelUnlocked: "New level unlocked", rateMission: "How useful was this mission?", commentPlaceholder: "Optional comment",
       sendRating: "Send and continue", skip: "Skip", backToMap: "Back to the map", alreadyDone: "Completed",
-      askAssistant: "Ask the assistant", assistantTitle: "Leadership assistant",
-      assistantLead: "Ask anything about the onboarding materials and your uploaded files. Every answer cites its sources.",
+      askAssistant: "Ask the library", assistantTitle: "Ask the library", libraryBrowse: "Browse",
+      assistantLead: "Answers come only from the documents in the library, including your uploads. Each answer lists the passages it used as numbered sources you can open.",
       ask: "Ask", questionPlaceholder: "e.g. How do I plan a team workshop?", sources: "Sources",
       modeAi: "Written by AI from the library", modeSearch: "Search answer from the library – set LLM_API_KEY for written answers",
       searching: "Searching the library…", newChat: "New conversation", openSource: "Open source", uploadedFile: "uploaded",
@@ -36,7 +36,7 @@
       openFile: "Open", notePlaceholder: "Optional note: what happened?", answerPlaceholder: "Your answer",
       typeArticle: "Article", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Learning module", typeQuiz: "Quiz",
       typeScenario: "Scenario", typeReflect: "Reflect", typeReal_life: "Real-life action", typeDiscovery: "Discovery",
-      typeAssistant: "AI assistant", navPeople: "My people", navPlay: "Games", playAgain: "Play again", missingFile: "This file is not in data/raw yet. Run the ingest pipeline.",
+      typeAssistant: "Ask the library", navPeople: "My people", navPlay: "Games", playAgain: "Play again", missingFile: "This file is not in data/raw yet. Run the ingest pipeline.",
       networkError: "Something went wrong. Please try again.",
       adminTitle: "Content admin", adminLead: "Add, edit, move or replace levels, missions and steps. Changes are saved to data/state and override the seed file.",
       save: "Save changes", saved: "Saved.", discard: "Discard changes", resetSeed: "Reset to seed",
@@ -52,8 +52,8 @@
       unsaved: "You have unsaved changes.", removeConfirm: "Remove this item?"
     },
     cs: {
-      loading: "Načítám…", assistant: "AI asistent", library: "Knihovna znalostí", admin: "Správa obsahu", logout: "Odhlásit",
-      workspace: "Pracovní prostor", navJourney: "Cesta lídra", prototypes: "Prototypy", roleAdmin: "Správce", roleLeader: "Lídr",
+      loading: "Načítám…", assistant: "Zeptat se knihovny", library: "Knihovna znalostí", admin: "Správa obsahu", logout: "Odhlásit",
+      workspace: "Pracovní prostor", navJourney: "Cesta lídra", roleAdmin: "Správce", roleLeader: "Lídr",
       menu: "Menu", welcomeCrumb: "Váš profil", missionCrumb: "Mise",
       loginTitle: "Začněte svou cestu lídra", loginLead: "Krátké mise, skutečné kroky a jasná cesta od prvního dne.",
       username: "Uživatelské jméno", password: "Heslo", login: "Přihlásit", loginHint: "Testovací přihlášení: viz README.md",
@@ -75,8 +75,8 @@
       scoreOf: "z", missionComplete: "Mise splněna!", xpEarned: "získaných XP", newBadge: "Nový odznak",
       levelUnlocked: "Odemčena nová úroveň", rateMission: "Jak užitečná pro vás mise byla?", commentPlaceholder: "Komentář (nepovinné)",
       sendRating: "Odeslat a pokračovat", skip: "Přeskočit", backToMap: "Zpět na mapu", alreadyDone: "Splněno",
-      askAssistant: "Zeptat se asistenta", assistantTitle: "Asistent pro lídry",
-      assistantLead: "Ptejte se na cokoli z onboardingových materiálů i nahraných souborů. Každá odpověď uvádí zdroje.",
+      askAssistant: "Zeptat se knihovny", assistantTitle: "Zeptejte se knihovny", libraryBrowse: "Procházet",
+      assistantLead: "Odpovědi vycházejí jen z dokumentů v knihovně, včetně vašich nahraných souborů. Každá odpověď uvádí použité pasáže jako číslované zdroje, které můžete otevřít.",
       ask: "Zeptat se", questionPlaceholder: "např. Jak naplánovat týmový workshop?", sources: "Zdroje",
       modeAi: "Napsala AI z knihovny", modeSearch: "Odpověď z vyhledávání v knihovně – pro psané odpovědi nastavte LLM_API_KEY",
       searching: "Hledám v knihovně…", newChat: "Nová konverzace", openSource: "Otevřít zdroj", uploadedFile: "nahráno",
@@ -84,7 +84,7 @@
       openFile: "Otevřít", notePlaceholder: "Poznámka (nepovinné): jak to proběhlo?", answerPlaceholder: "Vaše odpověď",
       typeArticle: "Článek", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Výukový modul", typeQuiz: "Kvíz",
       typeScenario: "Situace", typeReflect: "Reflexe", typeReal_life: "Akce v praxi", typeDiscovery: "Pátrání",
-      typeAssistant: "AI asistent", navPeople: "Moji lidé", navPlay: "Hry", playAgain: "Hrát znovu", missingFile: "Soubor zatím není v data/raw. Spusťte ingest pipeline.",
+      typeAssistant: "Zeptat se knihovny", navPeople: "Moji lidé", navPlay: "Hry", playAgain: "Hrát znovu", missingFile: "Soubor zatím není v data/raw. Spusťte ingest pipeline.",
       networkError: "Něco se pokazilo. Zkuste to prosím znovu.",
       adminTitle: "Správa obsahu", adminLead: "Přidávejte, upravujte, přesouvejte a nahrazujte úrovně, mise a kroky. Změny se ukládají do data/state a mají přednost před výchozím souborem.",
       save: "Uložit změny", saved: "Uloženo.", discard: "Zahodit změny", resetSeed: "Obnovit výchozí obsah",
@@ -251,8 +251,9 @@
     if (name === "admin") return renderAdmin();
     if (!S.summary.profile || !S.summary.profile.experience || name === "welcome") return renderWelcome();
     if (name === "mission" && arg) return renderMission(arg);
+    if (name === "assistant") { location.replace("#/library/ask"); return; } // old address
+    if (name === "library" && arg === "ask") return renderAssistant();
     if (VIEWS[name]) return VIEWS[name](arg);
-    if (name === "assistant") return renderAssistant();
     return renderMap();
   }
 
@@ -263,23 +264,19 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play", library: "library" }[name] || "journey";
+    const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
-    const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
+    const crumbKey = location.hash.startsWith("#/library/ask") ? "assistant" : { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
       people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");
     document.getElementById("userAvatar").textContent = (S.session.user || "?").charAt(0).toUpperCase();
     document.querySelector("[data-shell-menu]").setAttribute("aria-label", t("menu"));
-    if (S.shellLang !== S.lang) {  // first render after login, or language switch: refresh prototype links
-      S.shellLang = S.lang;
-      document.dispatchEvent(new Event("leaderhub:session"));
-    }
   }
 
   function updateHud() {
@@ -447,7 +444,7 @@
           h("p", { class: "muted" }, `${next.steps_done}/${next.steps_total} ${t("steps")} · ${nextMissionData.estimated_minutes || 5} ${t("minutes")} · ${tx(nextMissionData.summary)}`)]
           : [h("h2", { id: "nextTitle" }, "🏁 ", t("allDone")), h("p", { class: "muted" }, t("allDoneNext"))]),
       next ? h("a", { class: "btn", href: `#/mission/${encodeURIComponent(next.id)}` }, next.steps_done ? t("continue") : t("startMission"), " →")
-        : h("a", { class: "btn", href: "#/assistant" }, t("askAssistant")));
+        : h("a", { class: "btn", href: "#/library/ask" }, t("askAssistant")));
 
     const badgeCard = h("section", { class: "card" }, h("h2", { class: "card-title" }, t("badges")),
       h("div", { class: "award-grid" }, (S.journey.badges || []).map((badge) => {
@@ -458,7 +455,7 @@
       })));
 
     const tools = h("section", { class: "card stack" },
-      h("a", { class: "btn btn-dark btn-block", href: "#/assistant" }, "✦ ", t("askAssistant")),
+      h("a", { class: "btn btn-dark btn-block", href: "#/library/ask" }, "✦ ", t("askAssistant")),
       h("div", { class: "btn-row" },
         h("a", { class: "btn btn-secondary btn-small", href: "#/welcome" }, t("changeProfile")),
         h("button", { class: "btn btn-danger btn-small", type: "button", onclick: async () => {
@@ -799,21 +796,27 @@
     return node;
   }
 
+  // Tabs at the top of the knowledge library: browse the documents or ask a question about them.
+  function libraryTabs(active) {
+    const tab = (key, href, label) => h("a", { class: `library-tab${active === key ? " active" : ""}`, href,
+      "aria-current": active === key ? "page" : null }, label);
+    return h("nav", { class: "library-tabs", "aria-label": t("library") },
+      tab("browse", "#/library", ["▦ ", t("libraryBrowse")]), tab("ask", "#/library/ask", ["✦ ", t("askAssistant")]));
+  }
+
   function renderAssistant() {
     const suggestions = (S.journey.assistant_prompts || []).map(tx);
     for (const level of S.journey.levels) for (const m of level.missions || []) for (const st of m.steps || []) if (st.type === "assistant" && st.prompt) suggestions.push(tx(st.prompt));
     const chat = miniChat("", null);
     const input = chat.querySelector("input");
-    show(h("section", { class: "card stack assistant-page" },
+    show(libraryTabs("ask"), h("section", { class: "card stack assistant-page" },
       h("div", { class: "assistant-top" },
-        h("a", { href: "#/journey" }, "← ", t("backToMap")),
+        h("h1", null, t("assistantTitle")),
         h("button", { class: "btn btn-secondary btn-small", type: "button", onclick: () => chat.resetChat() }, t("newChat"))),
-      h("h1", null, t("assistantTitle")),
       h("p", { class: "muted" }, t("assistantLead")),
       h("p", { class: "assistant-meta" },
         h("span", { class: `answer-mode answer-mode-${S.session.assistant_mode}` }, S.session.assistant_mode === "ai" ? "✦ " : "⌕ ",
-          S.session.assistant_mode === "ai" ? t("modeAi") : t("modeSearch")),
-        h("a", { href: "#/library" }, t("uploadFiles"), " →")),
+          S.session.assistant_mode === "ai" ? t("modeAi") : t("modeSearch"))),
       h("div", { class: "suggestions" }, suggestions.slice(0, 4).map((q) => h("button", { class: "topic-chip", type: "button",
         onclick: () => { input.value = q; input.form.requestSubmit(); } }, q))),
       chat));
@@ -1007,7 +1010,7 @@
 
   // Small API for other scripts (web/js/play.js adds "My people" and the Games page).
   window.LeaderHub = {
-    S, h, t, tx, api, toast, show, render, updateHud, richText, VIEWS,
+    S, h, t, tx, api, toast, show, render, updateHud, richText, VIEWS, libraryTabs,
     addText(dict) { for (const [lang, values] of Object.entries(dict)) Object.assign(UI[lang], values); },
     async refreshSummary() {
       if (!S.journeyId) return;

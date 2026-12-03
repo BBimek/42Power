@@ -3,7 +3,7 @@
 A prototype for the hackathon "New Leader gamified onboarding journey" (3–4 Dec 2026).
 New leaders follow one journey of **levels → missions → steps** instead of searching scattered systems.
 Steps mix articles, videos, podcasts, learning modules, quizzes, decision scenarios, reflections,
-real-life actions, discovery tasks and an AI assistant. The app is in **Czech and English** and works on PC and mobile.
+real-life actions, discovery tasks and questions to the knowledge library. The app is in **Czech and English** and works on PC and mobile.
 
 ## Team & members
 
@@ -15,7 +15,7 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 - **Your first 90 days:** the journey is a timeline guide in five phases (Week 1, Days 8–30, Days 31–60, Days 61–90, Day 90) plus "When it comes up" for yearly events, which is always open. Each mission is a short quiz with explanations, a real situation to decide and a checklist for the week. XP, ranks, badges, daily streak and celebrations stay; the next phase unlocks when the required missions are done.
 - **Personalisation:** first-time vs experienced leader (a mission can be limited to one group with `audience`) and up to 3 priority topics, which are marked "For you".
 - **Mixed content:** videos and audio from `data/raw/` play inside missions; slides, PDFs and documents open from mission steps.
-- **AI assistant (RAG):** splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
+- **Ask the library (`#/library/ask`, RAG):** a tab of the knowledge library (the old `#/assistant` address opens it). It splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
 - **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
 - **Knowledge library (`#/library`):** browse and filter all processed materials. Click anywhere on a card to see its details (a direct link is `#/library/<id>`; old `library.html` links redirect here). PDFs, video, audio, images and text open in a new browser tab; Word, PowerPoint and Excel files download with their original name (`/media/<id>?download=1` always downloads). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
@@ -110,7 +110,7 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                          └─ paths.py      imports the pipeline for the server
                                                            ▼
                          web/ (vanilla JS, no build step)
-                         ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
+                         ├─ index.html + js/journey.js   journey map, mission player, admin, Ask the library
                          ├─ js/library.js + css/library.css knowledge library (#/library, markup in index.html)
                          ├─ js/play.js + css/play.css     My people and the Games page
                          ├─ js/drive.js                   Drive through time
@@ -118,11 +118,11 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                          ├─ js/academy-view.js            the frame for Škoda Training Academy (hidden for now)
                          ├─ duty/                         Leader on Duty game (ES modules) and its content admin page
                          ├─ academy/                      Škoda Training Academy game (HTML, CSS, one script)
-                         ├─ js/shell.js                  shared sidebar, mobile drawer, prototype links
+                         ├─ js/shell.js                  mobile navigation drawer
                          └─ css/brand.css                Škoda design tokens and shared components
                             css/journey.css, library.css page-specific styles
 
-prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototypes" links in the sidebar
+prototypes/<id>/prototype.json ──► GET /api/prototypes (not linked in the app any more)
 ```
 
 - The seed journey is in `config/journeys/new-leader.json`. The schema is in `config/journeys/README.md`.
@@ -139,7 +139,7 @@ prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototyp
 
 ## Other team prototypes
 
-Leader Hub (`make run`) is the main app. Leader on Duty and Škoda Training Academy (hidden for now) are now part of it (see above). Teammates' other prototypes are kept in `prototypes/`, one folder each, and appear as links under "Prototypes" in the Leader Hub sidebar:
+Leader Hub (`make run`) is the main app. Leader on Duty and Škoda Training Academy (hidden for now) are now part of it (see above). Teammates' other prototypes are kept in `prototypes/`, one folder each. They are no longer linked from the Leader Hub sidebar, but Leader Hub still serves them:
 
 | Folder | Author | Run |
 |---|---|---|

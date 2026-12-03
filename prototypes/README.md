@@ -1,6 +1,6 @@
 # Team prototypes
 
-Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`), and so has Škoda Training Academy (`web/academy/`, `#/academy`, hidden from the Games page for now; its older routine-budget mock-up was removed). They are kept unchanged apart from file paths, and Leader Hub only links to them.
+Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`), and so has Škoda Training Academy (`web/academy/`, `#/academy`, hidden from the Games page for now; its older routine-budget mock-up was removed). They are kept unchanged apart from file paths, and Leader Hub serves them but no longer links to them from the sidebar.
 
 | Folder | Author | How it runs |
 |---|---|---|
@@ -10,7 +10,7 @@ Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/
 
 Each folder has a `prototype.json`:
 
-- `title`, `description`: `{ "en", "cs" }` text shown in Leader Hub under "Prototypes"
+- `title`, `description`: `{ "en", "cs" }` text returned by `GET /api/prototypes`
 - `author`: name shown next to the link
 - `entry`: a static file in the folder that Leader Hub serves, **or**
 - `url`: an external address (for prototypes with their own server), plus `run`: the command that starts it
@@ -19,4 +19,4 @@ Leader Hub serves static prototype pages in a sandbox (`Content-Security-Policy:
 
 ## Removing a prototype
 
-Delete its folder. The link disappears from Leader Hub automatically.
+Delete its folder.
