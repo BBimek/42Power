@@ -1,0 +1,132 @@
+{
+  "id": "probation",
+  "order": 12,
+  "icon": "📄",
+  "minutes": 4,
+  "title": { "en": "The last day of probation", "cs": "Poslední den zkušební doby" },
+  "teaser": {
+    "en": "Despite training and three talks, the new operator isn't making it. Probation ends on Friday and you have to tell him. In person.",
+    "cs": "Přes zaškolení a tři rozhovory nový operátor nezvládá práci. Zkušební doba končí v pátek a musíte mu to říct. Osobně."
+  },
+  "why": {
+    "text": {
+      "en": "Letting someone go is among the conversations managers dread most, and 92% of employees think managers need more training to do it well. What people value most: a clear reason, honesty and empathy.",
+      "cs": "Propustit někoho patří k rozhovorům, kterých se manažeři bojí nejvíc, a 92 % zaměstnanců si myslí, že by se to manažeři měli lépe naučit. Lidé nejvíc oceňují jasný důvod, upřímnost a empatii."
+    },
+    "link": "https://tech.co/news/survey-firing-training-managers"
+  },
+  "scenario": [
+    { "from": "jana", "text": {
+      "en": "Daniel, the new guy, had another 40 rejects on station 4 yesterday. We've retrained him twice. He tries, but he just doesn't get it.",
+      "cs": "Nový kolega Daniel měl včera na stanici 4 zase 40 zmetků. Dvakrát jsme ho přeškolili. Snaží se, ale prostě mu to nejde." } },
+    { "from": "veronika", "text": {
+      "en": "His probation ends on Friday. If we don't end it now, it's much harder later. Your decision – but decide.",
+      "cs": "V pátek mu končí zkušební doba. Když ji neukončíme teď, později to bude mnohem těžší. Je to vaše rozhodnutí – ale rozhodněte." } },
+    { "from": "lucie", "text": {
+      "en": "Everyone likes him, you know. Could someone just send him an email so it's less awkward?",
+      "cs": "Všichni ho mají rádi. Nemohl by mu někdo prostě poslat e-mail, ať to není tak trapné?" } }
+  ],
+  "objective": {
+    "en": "End the employment within the probation period correctly, honestly and with dignity – and look after the team afterwards.",
+    "cs": "Ukončete pracovní poměr ve zkušební době správně, upřímně a důstojně – a pak se postarejte o tým."
+  },
+  "clues": [
+    { "text": { "en": "Ending employment has legal steps. Who do you prepare it with?", "cs": "Ukončení pracovního poměru má právní kroky. S kým to připravíte?" }, "people": true },
+    { "text": { "en": "How did hiring and onboarding work – and what was promised to a new person?", "cs": "Jak probíhal nábor a zaškolení – a co se novému člověku slibovalo?" }, "search": "hiring" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "hr-first", "must": true,
+      "title": { "en": "Prepare it with HR", "cs": "Připravit to s HR" },
+      "any": ["action:hr-prepare", "person:eva"],
+      "good": {
+        "en": "Agree the legal steps, the written notice and the date with HR before you say anything. A mistake here can make the termination invalid.",
+        "cs": "Než cokoli řeknete, domluvte s HR právní kroky, písemné oznámení a termín. Chyba tady může ukončení zneplatnit."
+      },
+      "sources": ["person:eva", "doc:doc_4ba06e86bac4fd5e"]
+    },
+    {
+      "id": "in-person", "must": true, "default": true,
+      "title": { "en": "In person, from you", "cs": "Osobně a od vás" },
+      "good": {
+        "en": "You are his manager – you tell him, face to face, in a private room. Never by email, text or through a colleague.",
+        "cs": "Jste jeho vedoucí – řeknete mu to vy, z očí do očí, v soukromé místnosti. Nikdy e-mailem, zprávou nebo přes kolegu."
+      }
+    },
+    {
+      "id": "clear",
+      "title": { "en": "Clear and short", "cs": "Jasně a stručně" },
+      "any": ["action:clear-message"],
+      "good": {
+        "en": "Say the decision in the first minute, give the reason in one or two sentences (the results despite the support), and don't negotiate. A long warm-up only makes it worse.",
+        "cs": "Rozhodnutí řekněte v první minutě, důvod jednou dvěma větami (výsledky i přes podporu) a nevyjednávejte. Dlouhý úvod to jen zhorší."
+      }
+    },
+    {
+      "id": "dignity",
+      "title": { "en": "With dignity", "cs": "Důstojně" },
+      "any": ["action:dignity"],
+      "good": {
+        "en": "Acknowledge his effort, tell him what happens next (last day, pay, handing over), let him say goodbye to the team if he wants to.",
+        "cs": "Oceňte jeho snahu, řekněte, co bude dál (poslední den, mzda, předání), a nechte ho rozloučit se s týmem, pokud chce."
+      }
+    },
+    {
+      "id": "team",
+      "title": { "en": "Tell the team – briefly and respectfully", "cs": "Říct to týmu – stručně a s respektem" },
+      "any": ["action:tell-team"],
+      "good": {
+        "en": "The team will notice. Tell them he is leaving and that you wish him well – without the reasons, which are his private matter.",
+        "cs": "Tým si toho všimne. Řekněte, že odchází a že mu přejete hodně štěstí – bez důvodů, ty jsou jeho soukromá věc."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "hr-prepare",
+      "text": { "en": "Prepare the written notice and the steps with Eva (HR) by Wednesday.",
+                "cs": "Do středy připravit s Evou (HR) písemné oznámení a postup." },
+      "feedback": { "en": "Right: legally correct first, then the conversation.",
+                    "cs": "Správně: nejdřív právně v pořádku, pak rozhovor." } },
+    { "id": "clear-message",
+      "text": { "en": "Book a private room on Thursday morning and say the decision in the first minute.",
+                "cs": "Zamluvit na čtvrtek ráno soukromou místnost a rozhodnutí říct hned v první minutě." },
+      "feedback": { "en": "Good: Thursday morning leaves time for questions – not Friday at four.",
+                    "cs": "Dobře: čtvrtek ráno nechává čas na otázky – ne pátek ve čtyři." } },
+    { "id": "dignity",
+      "text": { "en": "Thank him for his effort, explain the next steps and offer a reference for work that suits him better.",
+                "cs": "Poděkovat za snahu, vysvětlit další kroky a nabídnout doporučení na práci, která mu sedne líp." },
+      "feedback": { "en": "Good: he leaves with his head up.",
+                    "cs": "Dobře: odchází se vztyčenou hlavou." } },
+    { "id": "tell-team",
+      "text": { "en": "After the talk, tell the team he's leaving and wish him well – no reasons.",
+                "cs": "Po rozhovoru říct týmu, že odchází, a popřát mu hodně štěstí – bez důvodů." },
+      "feedback": { "en": "Good: no rumours, no gossip.",
+                    "cs": "Dobře: žádné fámy, žádné drby." } },
+    { "id": "email", "breaks": ["in-person"],
+      "text": { "en": "Send him an email on Friday afternoon so it's less awkward for both of you.",
+                "cs": "Poslat mu v pátek odpoledne e-mail, ať je to pro oba méně trapné." },
+      "feedback": { "en": "Less awkward for you, much worse for him. Bad news by email is how people remember a company forever.",
+                    "cs": "Méně trapné pro vás, mnohem horší pro něj. Špatná zpráva e-mailem je to, co si lidé o firmě pamatují navždy." } },
+    { "id": "delegate-jana", "breaks": ["in-person"],
+      "text": { "en": "Ask Jana to tell him – she works with him every day.",
+                "cs": "Požádat Janu, ať mu to řekne – pracuje s ním každý den." },
+      "feedback": { "en": "It's your decision, so it's your conversation. Hiding behind a supervisor costs respect on both sides.",
+                    "cs": "Je to vaše rozhodnutí, takže i váš rozhovor. Schovávat se za vedoucí směny stojí respekt na obou stranách." } },
+    { "id": "soften", "breaks": ["clear"],
+      "text": { "en": "Start with 15 minutes of small talk and hint that 'maybe this isn't the right place for you'.",
+                "cs": "Začít čtvrthodinou povídání a naznačit, že „tohle možná není to pravé místo“." },
+      "feedback": { "en": "Hints leave him confused and hoping. Kind is clear.",
+                    "cs": "Narážky ho nechají zmateného a doufajícího. Laskavé je jasné." } },
+    { "id": "extend",
+      "text": { "en": "Give him one more month – maybe it will click.",
+                "cs": "Dát mu ještě měsíc – třeba to chytne." },
+      "feedback": { "en": "Probation can't simply be extended, and after two retrainings 'maybe' isn't a plan. It just postpones a harder conversation.",
+                    "cs": "Zkušební dobu nelze jen tak prodloužit a po dvou přeškoleních „třeba“ není plán. Jen to odloží těžší rozhovor." } }
+  ],
+  "model_answer": {
+    "en": "Prepare the written notice and the legal steps with Eva (HR) first. On Thursday morning, in a private room, tell him yourself: the decision in the first minute, the reason in two sentences – the results despite two retrainings – and no negotiating. Thank him for his effort, explain the last day, pay and handover, and offer a reference for work that suits him better. Afterwards tell the team he's leaving and wish him well, without reasons. Never by email and never through Jana.",
+    "cs": "Nejdřív s Evou (HR) připravte písemné oznámení a právní kroky. Ve čtvrtek ráno v soukromé místnosti mu to řekněte sami: rozhodnutí v první minutě, důvod dvěma větami – výsledky i přes dvě přeškolení – a žádné vyjednávání. Poděkujte za snahu, vysvětlete poslední den, mzdu a předání a nabídněte doporučení na práci, která mu sedne líp. Pak řekněte týmu, že odchází, a popřejte mu hodně štěstí, bez důvodů. Nikdy e-mailem a nikdy přes Janu."
+  },
+  "reward": { "id": "mudflaps", "title": { "en": "Mud flaps", "cs": "Lapače nečistot" } }
+}

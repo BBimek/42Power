@@ -203,6 +203,17 @@
         el("rect", { x: 30, y: 78, width: 30, height: 10, rx: 2, fill: "#FFFFFF", stroke: "#0b221c", "stroke-width": 1 }),
         el("text", { x: 45, y: 86, "text-anchor": "middle", "font-size": 7, "font-weight": 700, fill: "#0b221c", "font-family": "Arial, sans-serif" }, "LEADER")));
     }
+    const part = (id, ...kids) => { if (has(id)) svg.append(el("g", { class: fresh === id ? "part-new" : "" }, ...kids)); };
+    part("stripes", el("path", { d: "M30,60 L282,60 M30,65 L282,65", stroke: "#F6F3C4", "stroke-width": 2 }));
+    part("sunroof", el("rect", { x: 150, y: 19, width: 42, height: 4, rx: 2, fill: "#1d2f29" }));
+    part("mirror", el("path", { d: "M234,41 L245,39 L246,46 L236,47 Z", fill: "#DCE5E0", stroke: "#0b221c", "stroke-width": 1 }));
+    part("foglights", el("circle", { cx: 279, cy: 84, r: 3.5, fill: "#F6F3C4", stroke: "#0b221c", "stroke-width": 1 }));
+    part("badge", el("circle", { cx: 150, cy: 82, r: 6, fill: "#78FAAE", stroke: "#0b221c", "stroke-width": 1 }),
+      el("text", { x: 150, y: 85, "text-anchor": "middle", "font-size": 8, fill: "#0b221c", "font-family": "Arial, sans-serif" }, "★"));
+    part("exhaust", el("rect", { x: 9, y: 86, width: 13, height: 5, rx: 2, fill: "#6b7570", stroke: "#0b221c", "stroke-width": 1 }));
+    part("mudflaps", el("rect", { x: 99, y: 88, width: 4, height: 13, rx: 1, fill: "#0b221c" }),
+      el("rect", { x: 255, y: 88, width: 4, height: 13, rx: 1, fill: "#0b221c" }));
+    part("antenna", el("path", { d: "M122,25 L130,14 L136,22 Z", fill: "#0b221c" }));
     if (has("roofbox")) {
       svg.append(el("g", { class: fresh === "roofbox" ? "part-new" : "" },
         el("rect", { x: 140, y: 6, width: 74, height: 12, rx: 6, fill: "#0b221c" }),

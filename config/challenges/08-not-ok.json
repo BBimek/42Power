@@ -1,0 +1,134 @@
+{
+  "id": "not-ok",
+  "order": 8,
+  "icon": "🫂",
+  "minutes": 4,
+  "title": { "en": "\"I'm not OK\"", "cs": "„Nejsem v pohodě“" },
+  "teaser": {
+    "en": "Your most reliable shift supervisor breaks down in your office. Be human – without becoming her therapist.",
+    "cs": "Vaše nejspolehlivější vedoucí směny se vám u stolu rozpláče. Buďte člověk – a nestaňte se jejím terapeutem."
+  },
+  "why": {
+    "text": {
+      "en": "Nearly two-thirds of supervisors say they feel ill-equipped to support an employee's mental health, yet the manager is often the first person they tell (Center for Creative Leadership).",
+      "cs": "Téměř dvě třetiny vedoucích říkají, že nevědí, jak podpořit duševní zdraví zaměstnance – přitom nadřízený je často první, komu se svěří (Center for Creative Leadership)."
+    },
+    "link": "https://cclinnovation.org/news-posts/guardrails-for-leaders-with-employee-mental-health/"
+  },
+  "scenario": [
+    { "from": "lucie", "text": {
+      "en": "Can I say something? Jana hasn't been herself for weeks. She snapped at two people yesterday and she looks exhausted.",
+      "cs": "Můžu něco říct? Jana už týdny není ve své kůži. Včera vyjela na dva lidi a vypadá vyčerpaně." } },
+    { "from": "jana", "text": {
+      "en": "Sorry… I don't know what's wrong with me. I can't sleep, my mum is ill, and every morning I feel sick before the shift. Please don't tell anyone.",
+      "cs": "Promiň… nevím, co se se mnou děje. Nemůžu spát, máma je nemocná a každé ráno je mi před směnou zle. Prosím, nikomu to neříkej." } },
+    { "from": "veronika", "text": {
+      "en": "I heard Jana had a rough day. Do we need to replace her as shift supervisor?",
+      "cs": "Slyšela jsem, že Jana měla těžký den. Musíme ji jako vedoucí směny nahradit?" } }
+  ],
+  "objective": {
+    "en": "Support Jana in a way that actually helps, protect her privacy and keep the shift running.",
+    "cs": "Podpořte Janu tak, aby jí to opravdu pomohlo, chraňte její soukromí a udržte směnu v chodu."
+  },
+  "clues": [
+    { "text": { "en": "You are not a doctor. Who in the company is?", "cs": "Nejste lékař. Kdo ve firmě je?" }, "people": true },
+    { "text": { "en": "Which behaviours does Škoda expect from a leader who cares about people?", "cs": "Jaké chování Škoda čeká od vedoucího, kterému záleží na lidech?" }, "search": "Human Touch" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "listen",
+      "title": { "en": "Listen first, don't diagnose", "cs": "Nejdřív naslouchat, ne diagnostikovat" },
+      "any": ["action:listen"],
+      "good": {
+        "en": "Thank her for telling you, give her time and listen. Ask how things affect her work and what would help – not what is 'wrong' with her. You don't need medical details.",
+        "cs": "Poděkujte jí, že se svěřila, dejte jí čas a naslouchejte. Ptejte se, jak to ovlivňuje práci a co by pomohlo – ne co je s ní „špatně“. Lékařské podrobnosti znát nepotřebujete."
+      },
+      "sources": ["doc:doc_ac6019e2d1b6585c"]
+    },
+    {
+      "id": "professional-help",
+      "title": { "en": "Point to professional help", "cs": "Nasměrovat na odbornou pomoc" },
+      "any": ["action:doctor", "person:d-doctor"],
+      "good": {
+        "en": "Offer a confidential appointment with the company doctor, who can also point to psychological support. Your role is to open the door, not to treat.",
+        "cs": "Nabídněte důvěrnou schůzku s podnikovou lékařkou, která umí nasměrovat i na psychologickou pomoc. Vaše role je otevřít dveře, ne léčit."
+      },
+      "sources": ["person:d-doctor"]
+    },
+    {
+      "id": "adjust-work",
+      "title": { "en": "Adjust the work for a while", "cs": "Na čas upravit práci" },
+      "any": ["action:lighter-load", "person:eva"],
+      "good": {
+        "en": "Agree something practical: fewer night shifts, a few days of leave to care for her mum, a deputy for the shift meetings. Eva (HR) knows the options, such as leave or flexible hours.",
+        "cs": "Dohodněte něco praktického: méně nočních, pár dní volna kvůli mámě, zástup na poradách směny. Eva (HR) zná možnosti jako volno nebo pružnou dobu."
+      },
+      "sources": ["person:eva"]
+    },
+    {
+      "id": "check-in",
+      "title": { "en": "Check in regularly", "cs": "Pravidelně se ozvat" },
+      "any": ["action:check-in"],
+      "good": {
+        "en": "Agree a short weekly check-in. Regular, normal conversations make it easier for her to say when it gets better or worse.",
+        "cs": "Domluvte si krátké týdenní setkání. Pravidelné, obyčejné rozhovory jí usnadní říct, kdy je to lepší nebo horší."
+      }
+    },
+    {
+      "id": "privacy", "must": true, "default": true,
+      "title": { "en": "Keep it confidential", "cs": "Zachovat důvěrnost" },
+      "good": {
+        "en": "Her health is her information. Tell Veronika only what affects the work (\"Jana needs lighter shifts for a few weeks\"), never the details – and don't replace her behind her back.",
+        "cs": "Její zdraví je její informace. Veronice řekněte jen to, co se týká práce („Jana potřebuje pár týdnů lehčí směny“), nikdy podrobnosti – a nenahrazujte ji za jejími zády."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "listen",
+      "text": { "en": "Close the door, put your phone away and let her talk. Ask what would help at work.",
+                "cs": "Zavřít dveře, odložit telefon a nechat ji mluvit. Zeptat se, co by jí v práci pomohlo." },
+      "feedback": { "en": "Right: the first minutes decide whether she will ever tell you anything again.",
+                    "cs": "Správně: první minuty rozhodnou, jestli vám ještě někdy něco řekne." } },
+    { "id": "doctor",
+      "text": { "en": "Offer to book a confidential appointment with the company doctor today.",
+                "cs": "Nabídnout, že jí ještě dnes domluvíte důvěrnou schůzku u podnikové lékařky." },
+      "feedback": { "en": "Good: professional help, offered – not ordered.",
+                    "cs": "Dobře: odborná pomoc nabídnutá – ne nařízená." } },
+    { "id": "lighter-load",
+      "text": { "en": "Agree with her on fewer night shifts and a deputy for the next two weeks.",
+                "cs": "Domluvit se s ní na méně nočních a zástupu na příští dva týdny." },
+      "feedback": { "en": "Good: a concrete change she agreed to, not a decision made about her.",
+                    "cs": "Dobře: konkrétní změna, se kterou souhlasila, ne rozhodnutí o ní bez ní." } },
+    { "id": "check-in",
+      "text": { "en": "Set a 15-minute check-in every Monday.",
+                "cs": "Domluvit si každé pondělí 15 minut na krátké popovídání." },
+      "feedback": { "en": "Good: support that doesn't stop after the first conversation.",
+                    "cs": "Dobře: podpora, která nekončí prvním rozhovorem." } },
+    { "id": "tell-team", "breaks": ["privacy"],
+      "text": { "en": "Tell the team Jana is struggling mentally, so they go easy on her.",
+                "cs": "Říct týmu, že Jana má psychické problémy, ať jsou na ni hodní." },
+      "feedback": { "en": "Well meant, but it's her story to tell. You just made her private health the team's gossip.",
+                    "cs": "Dobře míněné, ale je to její příběh. Z jejího zdraví se právě stalo téma pro drby." } },
+    { "id": "replace", "breaks": ["privacy"],
+      "text": { "en": "Tell Veronika yes, find a new shift supervisor quietly.",
+                "cs": "Říct Veronice, že ano, a potichu najít novou vedoucí směny." },
+      "feedback": { "en": "Replacing someone because she opened up teaches everyone never to open up again.",
+                    "cs": "Nahradit někoho, protože se svěřil, naučí všechny, že se svěřovat nemá." } },
+    { "id": "pull-together", "breaks": ["listen"],
+      "text": { "en": "Tell her everyone is stressed and she'll feel better after a weekend off.",
+                "cs": "Říct jí, že ve stresu jsou všichni a po víkendu jí bude líp." },
+      "feedback": { "en": "Minimising shuts the conversation down. She came to you because a weekend isn't enough.",
+                    "cs": "Zlehčování rozhovor ukončí. Přišla za vámi, protože víkend nestačí." } },
+    { "id": "self-diagnose",
+      "text": { "en": "Tell her it sounds like depression and recommend a book about it.",
+                "cs": "Říct jí, že to zní jako deprese, a doporučit knížku." },
+      "feedback": { "en": "Kind, but you are not her doctor. Labels from a boss can scare more than help.",
+                    "cs": "Laskavé, ale nejste lékař. Nálepka od šéfa může vyděsit víc, než pomoct." } }
+  ],
+  "model_answer": {
+    "en": "Close the door and listen; thank Jana for trusting you and ask what would help at work – not for medical details. Offer a confidential appointment with Alena, the company doctor. Agree fewer night shifts and a deputy for two weeks, and ask Eva (HR) about leave to care for her mum. Set a short Monday check-in. Tell Veronika only that Jana needs lighter shifts for a while – nothing about her health, and no replacing her.",
+    "cs": "Zavřete dveře a naslouchejte; poděkujte Janě za důvěru a zeptejte se, co by jí v práci pomohlo – ne na lékařské podrobnosti. Nabídněte důvěrnou schůzku u Aleny, podnikové lékařky. Domluvte méně nočních a zástup na dva týdny a zeptejte se Evy (HR) na volno kvůli péči o mámu. Domluvte si krátké pondělní setkání. Veronice řekněte jen, že Jana potřebuje na čas lehčí směny – nic o zdraví a žádné nahrazování."
+  },
+  "reward": { "id": "mirror", "title": { "en": "Chrome mirrors", "cs": "Chromová zrcátka" } }
+}

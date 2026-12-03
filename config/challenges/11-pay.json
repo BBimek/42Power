@@ -1,0 +1,127 @@
+{
+  "id": "pay",
+  "order": 11,
+  "icon": "💸",
+  "minutes": 3,
+  "title": { "en": "\"Why does he earn more?\"", "cs": "„Proč bere víc než já?“" },
+  "teaser": {
+    "en": "Martin saw Tomáš's payslip on the printer and he's furious. Calm it down without lying, gossiping or promising money you don't have.",
+    "cs": "Martin viděl na tiskárně Tomášovu výplatní pásku a zuří. Uklidněte to – bez lží, drbů a slibů peněz, které nemáte."
+  },
+  "why": {
+    "text": {
+      "en": "Pay is the conversation managers find hardest of all: 33% put it on their list, ahead of bad behaviour and poor performance (Chartered Management Institute).",
+      "cs": "Plat je pro manažery nejtěžší rozhovor ze všech: 33 % ho uvádí mezi nejtěžšími, před špatným chováním i slabým výkonem (Chartered Management Institute)."
+    },
+    "link": "https://www.managers.org.uk/knowledge-and-insights/news/top-10-difficult-conversations/"
+  },
+  "scenario": [
+    { "from": "martin", "text": {
+      "en": "Tomáš left his payslip on the printer. He gets 6,000 more than me! I've been here longer. Explain that, boss.",
+      "cs": "Tomáš nechal na tiskárně výplatní pásku. Bere o šest tisíc víc než já! Jsem tu dýl. Vysvětli mi to, šéfe." } },
+    { "from": "tomas", "text": {
+      "en": "Great, now the whole hall knows my salary. Can someone please do something about that printer?",
+      "cs": "Super, teď celá hala ví, kolik beru. Může někdo prosím něco udělat s tou tiskárnou?" } },
+    { "from": "hana", "text": {
+      "en": "Controlling here: the budget for this year's pay rises is already allocated. Any changes only in the spring review.",
+      "cs": "Tady controlling: rozpočet na letošní zvýšení platů je rozdělený. Změny jen při jarním hodnocení." } }
+  ],
+  "objective": {
+    "en": "Have an honest conversation with Martin, protect Tomáš's privacy and give Martin a real path forward.",
+    "cs": "Veďte s Martinem upřímný rozhovor, chraňte Tomášovo soukromí a ukažte Martinovi skutečnou cestu dál."
+  },
+  "clues": [
+    { "text": { "en": "Who can explain how pay is set – grades, roles, qualifications?", "cs": "Kdo vysvětlí, jak se stanovuje mzda – tarify, role, kvalifikace?" }, "people": true },
+    { "text": { "en": "What do the competencies say about what moves people up?", "cs": "Co říkají kompetence o tom, co lidi posouvá výš?" }, "search": "competencies" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "confidential", "must": true, "default": true,
+      "title": { "en": "Don't discuss Tomáš's pay", "cs": "Neprobírat Tomášův plat" },
+      "good": {
+        "en": "Tomáš's salary is his private information, even if Martin saw it. Talk about how pay works and about Martin – never about Tomáš.",
+        "cs": "Tomášův plat je jeho soukromá informace, i když ho Martin viděl. Mluvte o tom, jak mzda funguje, a o Martinovi – nikdy o Tomášovi."
+      }
+    },
+    {
+      "id": "listen",
+      "title": { "en": "Hear the frustration", "cs": "Vyslechnout frustraci" },
+      "any": ["action:hear-him"],
+      "good": {
+        "en": "Behind 'he earns more' is usually 'I don't feel valued'. Let him say it, then ask what he thinks his work is worth and why.",
+        "cs": "Za „bere víc“ se obvykle skrývá „necítím se oceněný“. Nechte ho to říct a pak se zeptejte, za kolik si myslí, že jeho práce stojí, a proč."
+      }
+    },
+    {
+      "id": "explain",
+      "title": { "en": "Explain how pay works", "cs": "Vysvětlit, jak mzda funguje" },
+      "any": ["action:explain-system", "person:d-payroll", "person:eva"],
+      "good": {
+        "en": "Pay depends on the role, grade and qualifications – not on years alone. Check the facts with payroll or HR before the talk so you explain it correctly.",
+        "cs": "Mzda závisí na roli, tarifní třídě a kvalifikaci – ne jen na odpracovaných letech. Před rozhovorem si fakta ověřte u mezd nebo HR, ať to vysvětlíte správně."
+      },
+      "sources": ["person:d-payroll", "person:eva"]
+    },
+    {
+      "id": "path",
+      "title": { "en": "Show a real path, not a promise", "cs": "Ukázat skutečnou cestu, ne slib" },
+      "any": ["action:path", "doc:doc_ade880a31d7b5df7", "doc:doc_7927527c707694eb"],
+      "good": {
+        "en": "Agree what Martin could do to move up – a qualification, a new responsibility – and that you'll discuss it at the spring review. That's honest and in your power.",
+        "cs": "Dohodněte, co by Martin mohl udělat, aby se posunul – kvalifikaci, novou odpovědnost – a že to proberete na jarním hodnocení. To je upřímné a ve vaší moci."
+      },
+      "sources": ["doc:doc_ade880a31d7b5df7", "doc:doc_7927527c707694eb"]
+    },
+    {
+      "id": "honest", "must": true, "default": true,
+      "title": { "en": "No promises you can't keep", "cs": "Žádné sliby, které nesplníte" },
+      "good": {
+        "en": "The budget is allocated. Promising a raise you can't give makes the spring review a disaster.",
+        "cs": "Rozpočet je rozdělený. Slíbit zvýšení, které nemůžete dát, z jarního hodnocení udělá katastrofu."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "hear-him",
+      "text": { "en": "Take Martin aside, let him vent and ask what makes him feel undervalued.",
+                "cs": "Vzít si Martina stranou, nechat ho vypovídat a zeptat se, proč se cítí nedoceněný." },
+      "feedback": { "en": "Right: the real problem is rarely the number itself.",
+                    "cs": "Správně: skutečný problém je málokdy samotné číslo." } },
+    { "id": "explain-system",
+      "text": { "en": "Check with payroll how grades work, then explain to Martin what his pay is based on.",
+                "cs": "Ověřit si u mezd, jak fungují tarify, a pak Martinovi vysvětlit, z čeho se jeho mzda skládá." },
+      "feedback": { "en": "Good: facts about the system, nothing about a colleague.",
+                    "cs": "Dobře: fakta o systému, nic o kolegovi." } },
+    { "id": "path",
+      "text": { "en": "Agree with Martin which qualification or responsibility could move him up, and put it on the spring review.",
+                "cs": "Domluvit s Martinem, jaká kvalifikace nebo odpovědnost by ho posunula, a dát to na jarní hodnocení." },
+      "feedback": { "en": "Good: a path he controls, with a date.",
+                    "cs": "Dobře: cesta, kterou má v rukou, a termín." } },
+    { "id": "fix-printer",
+      "text": { "en": "Apologise to Tomáš and ask IT to set the printer to secure printing.",
+                "cs": "Omluvit se Tomášovi a požádat IT o zabezpečený tisk na tiskárně." },
+      "feedback": { "en": "Nice touch: Tomáš's privacy matters too. It doesn't solve Martin's question, though.",
+                    "cs": "Pěkné: Tomášovo soukromí je také důležité. Martinovu otázku to ale nevyřeší." } },
+    { "id": "justify-tomas", "breaks": ["confidential"],
+      "text": { "en": "Explain to Martin why Tomáš deserves his salary – his degree, his overtime.",
+                "cs": "Vysvětlit Martinovi, proč si Tomáš svůj plat zaslouží – vzdělání, přesčasy." },
+      "feedback": { "en": "You just discussed a colleague's pay and private details. Talk about Martin, not about Tomáš.",
+                    "cs": "Právě jste probírali plat a soukromí kolegy. Mluvte o Martinovi, ne o Tomášovi." } },
+    { "id": "promise-raise", "breaks": ["honest"],
+      "text": { "en": "Promise Martin you'll get him the same money next month.",
+                "cs": "Slíbit Martinovi, že mu příští měsíc vybojujete stejné peníze." },
+      "feedback": { "en": "The budget is gone. A broken promise about money costs more trust than the original problem.",
+                    "cs": "Rozpočet je pryč. Porušený slib o penězích stojí víc důvěry než původní problém." } },
+    { "id": "not-my-problem", "breaks": ["listen"],
+      "text": { "en": "Tell him salaries aren't your business and he should go to HR.",
+                "cs": "Říct mu, že platy nejsou vaše věc a ať jde na HR." },
+      "feedback": { "en": "HR can explain the rules, but he came to you. Sending him away says 'I don't care'.",
+                    "cs": "HR vysvětlí pravidla, ale přišel za vámi. Poslat ho pryč znamená „je mi to jedno“." } }
+  ],
+  "model_answer": {
+    "en": "Take Martin aside and let him vent; ask what makes him feel undervalued. Don't discuss Tomáš's pay at all. Check with payroll (Roman) or HR (Eva) how grades and qualifications work, then explain to Martin what his own pay is based on. Agree which qualification or responsibility could move him up and put it on the spring review – no promises of money. Apologise to Tomáš and get the printer fixed.",
+    "cs": "Vezměte si Martina stranou a nechte ho vypovídat; zeptejte se, proč se cítí nedoceněný. Tomášův plat vůbec neprobírejte. Ověřte si u mezd (Roman) nebo HR (Eva), jak fungují tarify a kvalifikace, a pak Martinovi vysvětlete, z čeho se skládá jeho vlastní mzda. Domluvte, jaká kvalifikace nebo odpovědnost by ho posunula, a dejte to na jarní hodnocení – žádné sliby peněz. Omluvte se Tomášovi a nechte opravit tiskárnu."
+  },
+  "reward": { "id": "exhaust", "title": { "en": "Sport exhaust", "cs": "Sportovní výfuk" } }
+}

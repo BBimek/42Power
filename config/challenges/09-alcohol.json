@@ -1,0 +1,136 @@
+{
+  "id": "alcohol",
+  "order": 9,
+  "icon": "🍺",
+  "minutes": 3,
+  "title": { "en": "The smell at 6:05", "cs": "Ten pach v 6:05" },
+  "teaser": {
+    "en": "A colleague says Karel smells of alcohol – and he is about to drive the forklift. You have minutes, not hours.",
+    "cs": "Kolegyně říká, že Karel je cítit alkoholem – a za chvíli má řídit vozík. Máte minuty, ne hodiny."
+  },
+  "why": {
+    "text": {
+      "en": "Few situations put a supervisor under more pressure than suspecting someone is impaired at work. The advice is the same everywhere: act on what you observe, follow the policy, document it (SHRM).",
+      "cs": "Málokterá situace mistra tolik zatíží jako podezření, že je někdo v práci pod vlivem. Rada je všude stejná: jednejte podle toho, co vidíte, postupujte podle pravidel a zapište to (SHRM)."
+    },
+    "link": "https://www.shrm.org/topics-tools/news/hr-magazine/ask-hr-expert-alcoholism"
+  },
+  "scenario": [
+    { "from": "lucie", "text": {
+      "en": "I don't want to snitch, but Karel really smells of alcohol. He's on the forklift today. Maybe it's from last night?",
+      "cs": "Nechci donášet, ale Karel je fakt cítit alkoholem. Dnes jezdí s vozíkem. Možná je to ze včerejška?" } },
+    { "from": "jana", "text": {
+      "en": "Karel has been with us twenty years. If we make a fuss, the whole team will take his side.",
+      "cs": "Karel je tu dvacet let. Když z toho uděláme aféru, celý tým se postaví za něj." } },
+    { "from": "radek", "text": {
+      "en": "Reminder from safety: zero tolerance for alcohol on site. Plant security can do a breath test.",
+      "cs": "Připomínka od bezpečnosti: na alkohol je v areálu nulová tolerance. Ostraha umí udělat dechovou zkoušku." } }
+  ],
+  "objective": {
+    "en": "Keep everyone safe, treat Karel fairly and with dignity, and follow the company's rules.",
+    "cs": "Ochraňte všechny, jednejte s Karlem férově a důstojně a dodržte firemní pravidla."
+  },
+  "clues": [
+    { "text": { "en": "Who can carry out a breath test in the plant, and who handles what happens next?", "cs": "Kdo v závodě udělá dechovou zkoušku a kdo řeší, co bude dál?" }, "people": true },
+    { "text": { "en": "What are the supervisor's duties under the safety rules?", "cs": "Jaké povinnosti má vedoucí podle bezpečnostních pravidel?" }, "search": "safety" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "stop-work", "must": true,
+      "title": { "en": "Take him off the forklift now", "cs": "Hned ho stáhnout z vozíku" },
+      "any": ["action:stop-forklift"],
+      "good": {
+        "en": "A suspicion is enough to stop dangerous work. Take him off the forklift immediately – you don't need proof to protect people.",
+        "cs": "K zastavení nebezpečné práce stačí podezření. Okamžitě ho stáhněte z vozíku – k ochraně lidí nepotřebujete důkaz."
+      },
+      "sources": ["person:radek", "doc:doc_1b8e7756a9905db2"]
+    },
+    {
+      "id": "test",
+      "title": { "en": "Follow the policy: a test, not a guess", "cs": "Postupovat podle pravidel: zkouška, ne odhad" },
+      "any": ["action:breath-test", "person:d-security"],
+      "good": {
+        "en": "Ask plant security for a breath test, as the rules say. It protects Karel too: if it's negative, the suspicion is gone.",
+        "cs": "Požádejte ostrahu o dechovou zkoušku, jak říkají pravidla. Chrání to i Karla: když je negativní, podezření zmizí."
+      },
+      "sources": ["person:d-security", "person:radek"]
+    },
+    {
+      "id": "dignity",
+      "title": { "en": "In private, with a witness, on facts", "cs": "Mezi čtyřma očima, se svědkem, na faktech" },
+      "any": ["action:private-talk"],
+      "good": {
+        "en": "Talk to him away from the team with a second person present. Say what you observed (\"I can smell alcohol\"), not what you assume (\"you're drunk\").",
+        "cs": "Mluvte s ním mimo tým a s druhou osobou u toho. Řekněte, co pozorujete („cítím alkohol“), ne co si myslíte („jsi opilý“)."
+      }
+    },
+    {
+      "id": "hr-record",
+      "title": { "en": "Write it down and involve HR", "cs": "Zapsat a zapojit HR" },
+      "any": ["action:document", "person:eva"],
+      "good": {
+        "en": "Write down the time, what you saw and who was there, and hand it to HR. What happens next is a process, not your personal verdict.",
+        "cs": "Zapište čas, co jste viděli a kdo byl u toho, a předejte to HR. Co bude dál, je proces, ne váš osobní verdikt."
+      },
+      "sources": ["person:eva"]
+    },
+    {
+      "id": "after",
+      "title": { "en": "Think beyond today", "cs": "Myslet i za dnešek" },
+      "any": ["action:offer-help", "person:d-doctor"],
+      "good": {
+        "en": "If it happens again, it may be an addiction. Later, in a calm moment, point him to the company doctor – help and consequences can go together.",
+        "cs": "Pokud se to opakuje, může jít o závislost. Později, v klidu, ho nasměrujte k podnikové lékařce – pomoc a důsledky se nevylučují."
+      },
+      "sources": ["person:d-doctor"]
+    }
+  ],
+  "actions": [
+    { "id": "stop-forklift",
+      "text": { "en": "Take Karel off the forklift right now and give the job to someone else.",
+                "cs": "Hned stáhnout Karla z vozíku a dát práci někomu jinému." },
+      "feedback": { "en": "Right: safety first, questions second.",
+                    "cs": "Správně: nejdřív bezpečnost, pak otázky." } },
+    { "id": "breath-test",
+      "text": { "en": "Call plant security for a breath test, as the rules require.",
+                "cs": "Zavolat ostrahu na dechovou zkoušku, jak říkají pravidla." },
+      "feedback": { "en": "Good: a fact instead of an argument.",
+                    "cs": "Dobře: fakt místo dohadů." } },
+    { "id": "private-talk",
+      "text": { "en": "Talk to him in the office with Jana present and say only what you observed.",
+                "cs": "Promluvit si s ním v kanceláři za přítomnosti Jany a říct jen to, co pozorujete." },
+      "feedback": { "en": "Good: private, fair and with a witness.",
+                    "cs": "Dobře: v soukromí, férově a se svědkem." } },
+    { "id": "document",
+      "text": { "en": "Write down time, observations and witnesses and send it to HR.",
+                "cs": "Zapsat čas, pozorování a svědky a poslat to HR." },
+      "feedback": { "en": "Good: if it goes further, your notes are what counts.",
+                    "cs": "Dobře: kdyby to šlo dál, počítají se vaše poznámky." } },
+    { "id": "offer-help",
+      "text": { "en": "Next week, in a calm talk, tell him the company doctor can help if alcohol is a problem.",
+                "cs": "Příští týden v klidu říct, že podniková lékařka pomůže, pokud je alkohol problém." },
+      "feedback": { "en": "Good: you treat him as a person, not just a case.",
+                    "cs": "Dobře: jednáte s ním jako s člověkem, ne jen jako s případem." } },
+    { "id": "send-home", "breaks": ["stop-work"],
+      "text": { "en": "Quietly tell him to drive home and sleep it off – no paperwork.",
+                "cs": "Potichu mu říct, ať jede domů a vyspí se z toho – bez papírů." },
+      "feedback": { "en": "You just sent a possibly drunk person to drive a car. Kindness that puts lives at risk isn't kindness.",
+                    "cs": "Právě jste možná opilého člověka poslali řídit auto. Laskavost, která ohrožuje životy, laskavost není." } },
+    { "id": "ignore", "breaks": ["stop-work"],
+      "text": { "en": "Leave it – twenty years without an accident, it's probably last night's beer.",
+                "cs": "Nechat to být – dvacet let bez nehody, asi je to včerejší pivo." },
+      "feedback": { "en": "A forklift doesn't care about his record. Last night's alcohol is still alcohol.",
+                    "cs": "Vozíku je jeho historie jedno. Včerejší alkohol je pořád alkohol." } },
+    { "id": "confront-public", "breaks": ["dignity"],
+      "text": { "en": "Ask him in front of the team at the briefing whether he's been drinking.",
+                "cs": "Na poradě před týmem se ho zeptat, jestli pil." },
+      "feedback": { "en": "Public accusations humiliate – and if the test is negative, you can't take them back.",
+                    "cs": "Veřejné obvinění ponižuje – a když bude zkouška negativní, už ho nevezmete zpět." } }
+  ],
+  "model_answer": {
+    "en": "Take Karel off the forklift immediately – suspicion is enough to stop dangerous work. Talk to him in private with Jana as a witness and say only what you observe. Ask plant security (Milan) for a breath test as the rules require. Write down the time, what you saw and who was there, and send it to Eva (HR). Never send him home driving. Later, in a calm moment, point him to the company doctor in case alcohol is a bigger problem.",
+    "cs": "Okamžitě Karla stáhněte z vozíku – k zastavení nebezpečné práce stačí podezření. Promluvte si s ním v soukromí s Janou jako svědkem a řekněte jen, co pozorujete. Požádejte ostrahu (Milana) o dechovou zkoušku, jak říkají pravidla. Zapište čas, co jste viděli a kdo byl u toho, a pošlete to Evě (HR). Nikdy ho nepouštějte domů za volant. Později v klidu ho nasměrujte k podnikové lékařce, kdyby byl alkohol větší problém."
+  },
+  "reward": { "id": "foglights", "title": { "en": "Fog lights", "cs": "Mlhovky" } }
+}

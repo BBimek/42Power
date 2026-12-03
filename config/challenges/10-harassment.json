@@ -1,0 +1,134 @@
+{
+  "id": "harassment",
+  "order": 10,
+  "icon": "🚫",
+  "minutes": 4,
+  "title": { "en": "\"Just don't tell anyone\"", "cs": "„Hlavně to nikomu neříkej“" },
+  "teaser": {
+    "en": "Lucie tells you a colleague keeps making comments about her body – and begs you to keep it secret. You can't promise that.",
+    "cs": "Lucie vám řekne, že jí kolega pořád dělá narážky na postavu – a prosí, ať to zůstane mezi vámi. To slíbit nemůžete."
+  },
+  "why": {
+    "text": {
+      "en": "A colleague's inappropriate behaviour is the second-hardest conversation for managers (Chartered Management Institute). In production, small teams far from HR make it easy to handle it alone – and handling it alone is the classic mistake.",
+      "cs": "Nevhodné chování kolegy je pro manažery druhý nejtěžší rozhovor (Chartered Management Institute). Ve výrobě, v malých týmech daleko od HR, je snadné řešit to po svém – a právě to je typická chyba."
+    },
+    "link": "https://www.jacksonlewis.com/insights/strategies-help-manufacturers-prevent-harassment-effectively-respond-harassment-claims"
+  },
+  "scenario": [
+    { "from": "lucie", "text": {
+      "en": "I need to tell you something, but promise me it stays between us. David from the next station keeps commenting on my body and 'accidentally' touches me in the narrow aisle. I don't want any trouble.",
+      "cs": "Potřebuju ti něco říct, ale slib mi, že to zůstane mezi námi. David od vedlejší stanice pořád komentuje moji postavu a v úzké uličce se o mě „náhodou“ otírá. Nechci žádné problémy." } },
+    { "from": "jana", "text": {
+      "en": "David? He's just old-school, he jokes with everyone. Lucie is a bit sensitive.",
+      "cs": "David? Ten je prostě ze staré školy, vtipkuje se všema. Lucie je trochu citlivka." } },
+    { "from": "eva", "text": {
+      "en": "HR here – remember that managers must pass on any report of harassment. We handle it confidentially.",
+      "cs": "Tady HR – připomínám, že vedoucí musí každé oznámení o obtěžování předat dál. Řešíme to důvěrně." } }
+  ],
+  "objective": {
+    "en": "Take Lucie seriously, protect her and make sure the complaint is handled properly.",
+    "cs": "Berte Lucii vážně, ochraňte ji a zajistěte, aby se oznámení řešilo správně."
+  },
+  "clues": [
+    { "text": { "en": "Who in the company handles harassment complaints?", "cs": "Kdo ve firmě řeší oznámení o obtěžování?" }, "people": true },
+    { "text": { "en": "What do Škoda's values say about respect?", "cs": "Co říkají hodnoty Škody o respektu?" }, "search": "values" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "believe",
+      "title": { "en": "Take her seriously", "cs": "Brát ji vážně" },
+      "any": ["action:listen-seriously"],
+      "good": {
+        "en": "Listen, thank her for the courage, write down what she says in her words – and don't judge whether it was 'just a joke'.",
+        "cs": "Vyslechněte ji, poděkujte za odvahu, zapište její slova – a nehodnoťte, jestli to byl „jen vtip“."
+      },
+      "sources": ["doc:doc_b71505a02ced27c8"]
+    },
+    {
+      "id": "honest", "must": true,
+      "title": { "en": "No false promise of secrecy", "cs": "Žádný falešný slib mlčení" },
+      "any": ["action:honest-limits"],
+      "good": {
+        "en": "You can't promise to keep it secret – you have to pass it on. Say so honestly, and promise what you can: discretion, only the people who need to know, and that she won't be punished for speaking up.",
+        "cs": "Slíbit mlčení nemůžete – musíte to předat. Řekněte to upřímně a slibte, co můžete: diskrétnost, jen ti, kdo to vědět musí, a že za oznámení nebude potrestaná."
+      }
+    },
+    {
+      "id": "report", "must": true,
+      "title": { "en": "Report it to HR the same day", "cs": "Ještě ten den to oznámit HR" },
+      "any": ["action:report-hr", "person:eva"],
+      "good": {
+        "en": "Pass it to HR the same day. Supervisors have been disciplined not for reporting harassment, but for not reporting it.",
+        "cs": "Ještě ten den to předejte HR. Vedoucí bývají potrestaní ne za to, že obtěžování oznámili, ale za to, že ho neoznámili."
+      },
+      "sources": ["person:eva"]
+    },
+    {
+      "id": "protect",
+      "title": { "en": "Protect her now", "cs": "Ochránit ji hned" },
+      "any": ["action:separate"],
+      "good": {
+        "en": "Until it's resolved, make sure she doesn't have to work next to David – without moving her to a worse job, which would feel like punishment.",
+        "cs": "Než se to vyřeší, zařiďte, aby nemusela pracovat vedle Davida – aniž byste ji přeřadili na horší místo, což by působilo jako trest."
+      }
+    },
+    {
+      "id": "no-own-investigation",
+      "title": { "en": "Don't investigate on your own", "cs": "Nevyšetřovat na vlastní pěst" },
+      "default": true,
+      "good": {
+        "en": "Don't confront David or question the team yourself. An amateur investigation can warn him, scare witnesses and damage a fair process.",
+        "cs": "Nekonfrontujte Davida ani nevyslýchejte tým sami. Amatérské vyšetřování ho varuje, vystraší svědky a poškodí férový postup."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "listen-seriously",
+      "text": { "en": "Listen calmly, thank her and write down what happened, in her words.",
+                "cs": "V klidu vyslechnout, poděkovat a zapsat, co se stalo, jejími slovy." },
+      "feedback": { "en": "Right: she was believed – that's what decides whether others will speak up too.",
+                    "cs": "Správně: věřili jste jí – to rozhoduje, jestli se ozvou i další." } },
+    { "id": "honest-limits",
+      "text": { "en": "Tell her honestly you have to pass it to HR, and that it will be handled discreetly.",
+                "cs": "Upřímně jí říct, že to musíte předat HR a že se to bude řešit diskrétně." },
+      "feedback": { "en": "Good: an honest 'I can't promise that' beats a broken promise later.",
+                    "cs": "Dobře: upřímné „to slíbit nemůžu“ je lepší než pozdější porušený slib." } },
+    { "id": "report-hr",
+      "text": { "en": "Report it to Eva in HR today.",
+                "cs": "Ještě dnes to oznámit Evě z HR." },
+      "feedback": { "en": "Good: the right people, the same day.",
+                    "cs": "Dobře: správní lidé, ještě týž den." } },
+    { "id": "separate",
+      "text": { "en": "Change the rota so Lucie and David don't share the aisle – without making Lucie's job worse.",
+                "cs": "Upravit rozpis, aby Lucie a David nesdíleli uličku – aniž by se Lucii práce zhoršila." },
+      "feedback": { "en": "Good: protection that doesn't punish the person who spoke up.",
+                    "cs": "Dobře: ochrana, která netrestá toho, kdo se ozval." } },
+    { "id": "promise-secret", "breaks": ["honest"],
+      "text": { "en": "Promise her it stays between you two.",
+                "cs": "Slíbit jí, že to zůstane mezi vámi dvěma." },
+      "feedback": { "en": "A promise you can't keep: you must report it. When it comes out, she'll feel betrayed twice.",
+                    "cs": "Slib, který nedodržíte: musíte to oznámit. Až to vyjde najevo, bude se cítit zrazená dvakrát." } },
+    { "id": "talk-to-david", "breaks": ["no-own-investigation"],
+      "text": { "en": "Have a word with David yourself – man to man, sort it out quickly.",
+                "cs": "Promluvit si s Davidem sám – chlapsky, rychle to vyřešit." },
+      "feedback": { "en": "Your own 'quick fix' warns him, exposes Lucie and can ruin the proper investigation.",
+                    "cs": "Vaše „rychlé řešení“ ho varuje, prozradí Lucii a může zmařit řádné prošetření." } },
+    { "id": "move-lucie", "breaks": ["protect"],
+      "text": { "en": "Move Lucie to the night shift so she's away from David.",
+                "cs": "Přeřadit Lucii na noční, ať je od Davida daleko." },
+      "feedback": { "en": "She is the one who spoke up – and she is the one who lost her shift. That's punishment.",
+                    "cs": "Ozvala se ona – a ona přišla o svou směnu. To je trest." } },
+    { "id": "just-joke", "breaks": ["believe"],
+      "text": { "en": "Tell her David is like that with everyone and she shouldn't take it personally.",
+                "cs": "Říct jí, že David je takový ke všem a ať si to nebere osobně." },
+      "feedback": { "en": "Unwanted touching isn't a style of humour. Dismissing it tells the whole team it's allowed.",
+                    "cs": "Nechtěné doteky nejsou styl humoru. Zlehčením celému týmu řeknete, že je to dovolené." } }
+  ],
+  "model_answer": {
+    "en": "Listen to Lucie calmly, thank her and write down what happened in her words. Tell her honestly that you can't keep it secret – you must pass it to HR – but that it will be handled discreetly and she won't be punished for speaking up. Report it to Eva the same day. Change the rota so she doesn't share the aisle with David, without making her job worse. Don't confront David or question the team yourself: HR investigates.",
+    "cs": "V klidu Lucii vyslechněte, poděkujte jí a zapište, co se stalo, jejími slovy. Upřímně jí řekněte, že to nemůžete udržet v tajnosti – musíte to předat HR – ale že se to bude řešit diskrétně a za oznámení nebude potrestaná. Ještě týž den to oznamte Evě. Upravte rozpis, aby nesdílela uličku s Davidem, aniž by se jí práce zhoršila. Davida sami nekonfrontujte a tým nevyslýchejte: prošetří to HR."
+  },
+  "reward": { "id": "badge", "title": { "en": "Respect badge", "cs": "Odznak respektu" } }
+}

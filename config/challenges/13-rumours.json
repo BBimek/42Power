@@ -1,0 +1,129 @@
+{
+  "id": "rumours",
+  "order": 13,
+  "icon": "📣",
+  "minutes": 3,
+  "title": { "en": "\"Are they cutting the night shift?\"", "cs": "„Ruší noční směnu?“" },
+  "teaser": {
+    "en": "A rumour about cutting the night shift is spreading. You know a little more than the team – but not everything, and not officially.",
+    "cs": "Šíří se fáma, že se ruší noční směna. Víte o trochu víc než tým – ale ne všechno a ne oficiálně."
+  },
+  "why": {
+    "text": {
+      "en": "Rumours are often more damaging than the layoffs themselves. Experts advise managers to be honest about what they know and don't know, and to say when they'll know more (SHRM).",
+      "cs": "Fámy často škodí víc než samotné propouštění. Odborníci radí vedoucím říct upřímně, co vědí a co ne, a kdy budou vědět víc (SHRM)."
+    },
+    "link": "https://www.shrm.org/resourcesandtools/hr-topics/people-managers/pages/managing-layoff-fears-.aspx"
+  },
+  "scenario": [
+    { "from": "jana", "text": {
+      "en": "The night shift is in panic. Someone heard in the canteen that we're cutting it in January. Two people are already applying elsewhere.",
+      "cs": "Noční je v panice. Někdo v jídelně slyšel, že ji v lednu rušíme. Dva lidi už si hledají jinou práci." } },
+    { "from": "veronika", "text": {
+      "en": "Confidential: we're considering lower volumes for Q1, night shift is one option. Nothing is decided. Official information in two weeks, after talks with the works council.",
+      "cs": "Důvěrné: zvažujeme nižší objemy na 1. čtvrtletí, noční je jedna z možností. Nic není rozhodnuté. Oficiální informace za dva týdny, po jednání s odbory." } },
+    { "from": "josef", "text": {
+      "en": "Works council here. People are calling me too. Whatever you say, don't make it up.",
+      "cs": "Tady odbory. Volají už i mně. Ať řeknete cokoli, nevymýšlejte si." } }
+  ],
+  "objective": {
+    "en": "Calm the team with honest information, without leaking or inventing anything, and keep your best people.",
+    "cs": "Uklidněte tým upřímnými informacemi, nic nevyzraďte ani nevymýšlejte a udržte si nejlepší lidi."
+  },
+  "clues": [
+    { "text": { "en": "Who decides what may be said, and when? Who helps with company communication?", "cs": "Kdo rozhoduje, co a kdy se smí říct? Kdo pomáhá s firemní komunikací?" }, "people": true },
+    { "text": { "en": "How do you keep people informed through a hard time? The team meeting guides help.", "cs": "Jak držet lidi v obraze v těžké době? Pomůžou návody k poradám týmu." }, "search": "meeting" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "align",
+      "title": { "en": "Agree the message first", "cs": "Nejdřív sladit sdělení" },
+      "any": ["action:align", "person:veronika", "person:d-comms"],
+      "good": {
+        "en": "Ask Veronika (and internal communications) what you may say now. You speak for the company, so the message must match what others hear.",
+        "cs": "Zeptejte se Veroniky (a interní komunikace), co smíte říct teď. Mluvíte za firmu, sdělení se musí shodovat s tím, co slyší ostatní."
+      },
+      "sources": ["person:veronika", "person:d-comms"]
+    },
+    {
+      "id": "honest", "must": true, "default": true,
+      "title": { "en": "Honest – no denials, no leaks", "cs": "Upřímně – žádné zapírání, žádné úniky" },
+      "good": {
+        "en": "Don't deny something that may happen, and don't share confidential options. Say what you can: nothing is decided, there will be official information in two weeks.",
+        "cs": "Nezapírejte něco, co se může stát, a nesdílejte důvěrné varianty. Řekněte, co můžete: nic není rozhodnuté, oficiální informace přijde za dva týdny."
+      }
+    },
+    {
+      "id": "face-to-face",
+      "title": { "en": "Talk to the team yourself", "cs": "Mluvit s týmem osobně" },
+      "any": ["action:night-meeting"],
+      "good": {
+        "en": "Go to the night shift in person – at night. Showing up says more than any email.",
+        "cs": "Přijďte na noční osobně – v noci. To, že přijdete, řekne víc než jakýkoli e-mail."
+      },
+      "sources": ["doc:doc_a797476153f83b61"]
+    },
+    {
+      "id": "date",
+      "title": { "en": "Give a date for the next update", "cs": "Dát termín další informace" },
+      "any": ["action:next-date"],
+      "good": {
+        "en": "Uncertainty with a date is bearable; uncertainty without one feeds rumours. Promise when they'll hear more, and keep that promise.",
+        "cs": "Nejistota s termínem se dá snést; nejistota bez termínu živí fámy. Slibte, kdy se dozví víc, a slib dodržte."
+      }
+    },
+    {
+      "id": "people",
+      "title": { "en": "Talk to the ones about to leave", "cs": "Promluvit s těmi, kdo chtějí odejít" },
+      "any": ["action:one-to-one", "person:josef"],
+      "good": {
+        "en": "Talk privately to the two who are applying elsewhere. Listen to their worries; the works council representative can explain their rights.",
+        "cs": "Promluvte si v soukromí s těmi dvěma, kdo si hledají práci. Vyslechněte jejich obavy; zástupce odborů jim vysvětlí jejich práva."
+      },
+      "sources": ["person:josef"]
+    }
+  ],
+  "actions": [
+    { "id": "align",
+      "text": { "en": "Agree with Veronika exactly what you may tell the team today.",
+                "cs": "Domluvit s Veronikou, co přesně smíte dnes týmu říct." },
+      "feedback": { "en": "Right: one message, not five versions.",
+                    "cs": "Správně: jedno sdělení, ne pět verzí." } },
+    { "id": "night-meeting",
+      "text": { "en": "Come in at 22:00 and talk to the night shift face to face.",
+                "cs": "Přijít ve 22:00 a promluvit s noční směnou osobně." },
+      "feedback": { "en": "Good: they see you care enough to come at night.",
+                    "cs": "Dobře: vidí, že vám záleží natolik, že přijdete v noci." } },
+    { "id": "next-date",
+      "text": { "en": "Tell them: nothing is decided, and on the 15th they'll hear the official information from you first.",
+                "cs": "Říct jim: nic není rozhodnuté a patnáctého se oficiální informace dozví nejdřív od vás." },
+      "feedback": { "en": "Good: honest, and with a date they can hold you to.",
+                    "cs": "Dobře: upřímně a s termínem, na kterém vás můžou chytit za slovo." } },
+    { "id": "one-to-one",
+      "text": { "en": "Talk privately to the two people who are applying elsewhere.",
+                "cs": "Promluvit si v soukromí s těmi dvěma, kdo si hledají jinou práci." },
+      "feedback": { "en": "Good: the people most at risk get your time.",
+                    "cs": "Dobře: lidé, o které můžete přijít, dostanou váš čas." } },
+    { "id": "deny", "breaks": ["honest"],
+      "text": { "en": "Tell them it's nonsense, nobody is cutting anything.",
+                "cs": "Říct jim, že je to nesmysl a nic se neruší." },
+      "feedback": { "en": "If the cut happens, you'll never be believed again. 'I don't know yet' is safer than 'no'.",
+                    "cs": "Pokud se noční zruší, už vám nikdo nikdy neuvěří. „Zatím nevím“ je bezpečnější než „ne“." } },
+    { "id": "leak", "breaks": ["honest"],
+      "text": { "en": "Tell them off the record what Veronika told you – they deserve to know.",
+                "cs": "Říct jim neoficiálně, co vám řekla Veronika – mají právo to vědět." },
+      "feedback": { "en": "You shared a confidential option as if it were a decision. Now the rumour has your name on it.",
+                    "cs": "Sdíleli jste důvěrnou variantu, jako by šlo o rozhodnutí. Teď má fáma vaše jméno." } },
+    { "id": "say-nothing", "breaks": ["face-to-face"],
+      "text": { "en": "Say nothing until the official announcement – it's not your job.",
+                "cs": "Mlčet až do oficiálního oznámení – není to vaše práce." },
+      "feedback": { "en": "Silence is the best food for rumours. People hear 'it's true' when the boss says nothing.",
+                    "cs": "Mlčení je nejlepší potrava pro fámy. Když šéf mlčí, lidé slyší „je to pravda“." } }
+  ],
+  "model_answer": {
+    "en": "First agree with Veronika (and Tereza from internal communications) what you may say today. Then come in at 22:00 and talk to the night shift yourself: nothing is decided, you can't share options that are still being discussed, and on the 15th they'll hear the official information from you first. Talk privately to the two people applying elsewhere; Josef (works council) can explain their rights. Never deny it, never leak it.",
+    "cs": "Nejdřív s Veronikou (a Terezou z interní komunikace) domluvte, co smíte dnes říct. Pak přijďte ve 22:00 a mluvte s noční osobně: nic není rozhodnuté, varianty, o kterých se jedná, sdílet nemůžete a patnáctého se oficiální informace dozví nejdřív od vás. Promluvte si v soukromí s těmi dvěma, kdo si hledají práci; Josef (odbory) jim vysvětlí jejich práva. Nikdy nezapírejte a nic nevynášejte."
+  },
+  "reward": { "id": "antenna", "title": { "en": "Shark-fin antenna", "cs": "Anténa žraločí ploutev" } }
+}

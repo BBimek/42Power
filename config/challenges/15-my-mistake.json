@@ -1,0 +1,130 @@
+{
+  "id": "my-mistake",
+  "order": 15,
+  "icon": "🙋",
+  "minutes": 3,
+  "title": { "en": "It was your mistake", "cs": "Byla to vaše chyba" },
+  "teaser": {
+    "en": "You forgot to confirm the weekend material order. The team has to come in on Saturday to catch up. Everyone is asking who messed up.",
+    "cs": "Zapomněli jste potvrdit víkendovou objednávku materiálu. Tým musí v sobotu dohánět výrobu. Všichni se ptají, kdo to zvoral."
+  },
+  "why": {
+    "text": {
+      "en": "Leaders who admit mistakes are seen as more authentic and no less competent – yet 'admitting when they're wrong' is the behaviour employees miss most in their bosses (Kellogg School of Management).",
+      "cs": "Lídři, kteří přiznají chybu, působí autentičtěji a ne méně schopně – přesto právě „přiznat, když se mýlí“ zaměstnancům u šéfů chybí nejvíc (Kellogg School of Management)."
+    },
+    "link": "https://insight.kellogg.northwestern.edu/article/leaders-dont-be-afraid-to-admit-your-flaws"
+  },
+  "scenario": [
+    { "from": "jana", "text": {
+      "en": "The door seals didn't arrive. Logistics say the order was never confirmed. We're 400 cars behind – we need Saturday.",
+      "cs": "Těsnění dveří nepřišla. Logistika říká, že objednávka nebyla nikdy potvrzená. Jsme 400 aut pozadu – potřebujeme sobotu." } },
+    { "from": "d-logistics", "text": {
+      "en": "The confirmation request went to you on Tuesday. I can show you the email if you want.",
+      "cs": "Žádost o potvrzení vám přišla v úterý. Jestli chcete, ukážu vám e-mail." } },
+    { "from": "martin", "text": {
+      "en": "So who's to blame? Some of us had plans for Saturday. My daughter has a birthday party.",
+      "cs": "Tak kdo za to může? Někteří jsme na sobotu měli plány. Dcera má narozeninovou oslavu." } }
+  ],
+  "objective": {
+    "en": "Own the mistake, fix the damage fairly and make sure it doesn't happen again.",
+    "cs": "Přiznejte chybu, napravte škodu férově a zajistěte, aby se to neopakovalo."
+  },
+  "clues": [
+    { "text": { "en": "Who can explain the ordering process and help you set up a safeguard?", "cs": "Kdo vysvětlí objednávkový proces a pomůže nastavit pojistku?" }, "people": true },
+    { "text": { "en": "What do Škoda's behaviours say about owning mistakes?", "cs": "Co říká Škoda o přiznávání chyb?" }, "search": "behaviour" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "own-it", "must": true,
+      "title": { "en": "Say it was you", "cs": "Říct, že jste to byli vy" },
+      "any": ["action:admit"],
+      "good": {
+        "en": "Tell the team plainly: \"I missed the confirmation. That's on me, and I'm sorry.\" No excuses, no 'mistakes were made'.",
+        "cs": "Řekněte týmu jasně: „Potvrzení mi uteklo. Je to moje chyba a omlouvám se.“ Žádné výmluvy, žádné „stala se chyba“."
+      },
+      "sources": ["doc:doc_b71505a02ced27c8", "doc:doc_ac6019e2d1b6585c"]
+    },
+    {
+      "id": "no-blame", "must": true, "default": true,
+      "title": { "en": "Don't push it onto others", "cs": "Nesvádět to na jiné" },
+      "good": {
+        "en": "Blaming logistics or 'the system' when the email came to you destroys trust faster than the mistake itself.",
+        "cs": "Svalit to na logistiku nebo „systém“, když e-mail přišel vám, zničí důvěru rychleji než samotná chyba."
+      }
+    },
+    {
+      "id": "fair-saturday",
+      "title": { "en": "Make Saturday fair", "cs": "Udělat sobotu férově" },
+      "any": ["action:volunteers", "person:josef"],
+      "good": {
+        "en": "Ask for volunteers first, respect important family plans and check the overtime rules with the works council. Be there on Saturday yourself.",
+        "cs": "Nejdřív požádejte o dobrovolníky, respektujte důležité rodinné plány a ověřte pravidla přesčasů s odbory. V sobotu buďte sami na místě."
+      },
+      "sources": ["person:josef"]
+    },
+    {
+      "id": "tell-up",
+      "title": { "en": "Tell your manager first", "cs": "Říct to nejdřív nadřízené" },
+      "any": ["action:tell-veronika", "person:veronika"],
+      "good": {
+        "en": "Veronika should hear it from you, with the plan, before she hears it from the canteen.",
+        "cs": "Veronika by to měla slyšet od vás, i s plánem, dřív než to uslyší v jídelně."
+      },
+      "sources": ["person:veronika"]
+    },
+    {
+      "id": "prevent",
+      "title": { "en": "Fix the process", "cs": "Opravit proces" },
+      "any": ["action:safeguard", "person:d-logistics"],
+      "good": {
+        "en": "Agree a safeguard with logistics – a deputy who confirms when you're out, or a reminder the day before. Learning from it is what turns a mistake into trust.",
+        "cs": "Domluvte s logistikou pojistku – zástupce, který potvrdí, když nejste, nebo připomínku den předem. Poučit se je to, co z chyby udělá důvěru."
+      },
+      "sources": ["person:d-logistics"]
+    }
+  ],
+  "actions": [
+    { "id": "admit",
+      "text": { "en": "At the shift briefing say: \"I missed the confirmation. It's my fault, and I'm sorry.\"",
+                "cs": "Na poradě směny říct: „Potvrzení mi uteklo. Je to moje chyba a omlouvám se.“" },
+      "feedback": { "en": "Right: the team now knows you'll be honest when it's uncomfortable.",
+                    "cs": "Správně: tým teď ví, že budete upřímní i tehdy, když je to nepříjemné." } },
+    { "id": "volunteers",
+      "text": { "en": "Ask for volunteers first, excuse Martin for the birthday party and work Saturday yourself.",
+                "cs": "Nejdřív hledat dobrovolníky, Martina kvůli oslavě omluvit a v sobotu jít pracovat taky." },
+      "feedback": { "en": "Good: you pay for your mistake too, not just them.",
+                    "cs": "Dobře: za svou chybu platíte i vy, ne jen oni." } },
+    { "id": "tell-veronika",
+      "text": { "en": "Call Veronika before the briefing: what happened, that it was you, and the plan.",
+                "cs": "Před poradou zavolat Veronice: co se stalo, že jste to byli vy, a plán." },
+      "feedback": { "en": "Good: no surprises upwards.",
+                    "cs": "Dobře: žádná překvapení směrem nahoru." } },
+    { "id": "safeguard",
+      "text": { "en": "Agree with logistics that Jana confirms orders when you're out, plus a reminder the day before.",
+                "cs": "Domluvit s logistikou, že když nejste, potvrzuje objednávky Jana, a připomínku den předem." },
+      "feedback": { "en": "Good: the same mistake can't happen twice.",
+                    "cs": "Dobře: stejná chyba se nemůže stát dvakrát." } },
+    { "id": "blame-logistics", "breaks": ["no-blame", "own-it"],
+      "text": { "en": "Tell the team logistics dropped the ball on the order.",
+                "cs": "Říct týmu, že objednávku zvorala logistika." },
+      "feedback": { "en": "Petra has the email. When the truth comes out – and it will – you lose the team and a colleague.",
+                    "cs": "Petra má e-mail. Až pravda vyjde najevo – a vyjde – přijdete o tým i o kolegyni." } },
+    { "id": "vague", "breaks": ["own-it"],
+      "text": { "en": "Say \"there was a communication problem\" and move on to the Saturday plan.",
+                "cs": "Říct „byl tam komunikační problém“ a přejít k plánu na sobotu." },
+      "feedback": { "en": "Everyone hears the dodge. Passive voice is how leaders hide.",
+                    "cs": "Všichni ten úhyb slyší. Neosobní formulace jsou způsob, jak se lídři schovávají." } },
+    { "id": "order-all", "breaks": ["fair-saturday"],
+      "text": { "en": "Order the whole team in on Saturday – production comes first.",
+                "cs": "Nařídit sobotu celému týmu – výroba je na prvním místě." },
+      "feedback": { "en": "Your mistake, their weekend, no choice. That's how resentment starts.",
+                    "cs": "Vaše chyba, jejich víkend, žádná volba. Tak začíná zášť." } }
+  ],
+  "model_answer": {
+    "en": "Call Veronika first: what happened, that it was you, and the plan. At the briefing, say plainly that you missed the confirmation and apologise – no excuses, no blaming logistics. Ask for volunteers for Saturday, excuse Martin for his daughter's party, check the overtime rules with Josef (works council) and come in yourself. Then agree a safeguard with Petra from logistics: Jana confirms orders when you're out, plus a reminder the day before.",
+    "cs": "Nejdřív zavolejte Veronice: co se stalo, že jste to byli vy, a plán. Na poradě jasně řekněte, že jste přehlédli potvrzení, a omluvte se – bez výmluv a bez svalování na logistiku. Na sobotu hledejte dobrovolníky, Martina kvůli dceřině oslavě omluvte, ověřte pravidla přesčasů s Josefem (odbory) a přijďte sami. Pak s Petrou z logistiky domluvte pojistku: když nejste, potvrzuje objednávky Jana, a připomínka den předem."
+  },
+  "reward": { "id": "sunroof", "title": { "en": "Panoramic sunroof", "cs": "Panoramatická střecha" } }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "hygiene",
+  "order": 14,
+  "icon": "🧼",
+  "minutes": 3,
+  "title": { "en": "The conversation nobody wants", "cs": "Rozhovor, který nikdo nechce" },
+  "teaser": {
+    "en": "Three people have complained that a colleague smells. Everyone looks at you. It's awkward – and it's yours.",
+    "cs": "Tři lidé si stěžovali, že kolega zapáchá. Všichni se dívají na vás. Je to trapné – a je to vaše."
+  },
+  "why": {
+    "text": {
+      "en": "Personal hygiene is a classic among the 'delicate' conversations managers put off – and the longer they wait, the crueller the team becomes (Parks & Recreation magazine, 'You Stink!').",
+      "cs": "Osobní hygiena je klasika mezi „choulostivými“ rozhovory, které manažeři odkládají – a čím déle čekají, tím krutější je tým (časopis Parks & Recreation, „You Stink!“)."
+    },
+    "link": "https://nrpa.org/parks-recreation-magazine/2014/may/you-stink"
+  },
+  "scenario": [
+    { "from": "lucie", "text": {
+      "en": "I'm sorry, but I can't work next to Radim anymore. The smell is unbearable, and the others are making jokes behind his back.",
+      "cs": "Promiň, ale vedle Radima už pracovat nemůžu. Ten zápach je nesnesitelný a ostatní si z něj za zády dělají legraci." } },
+    { "from": "jana", "text": {
+      "en": "Someone left a deodorant on his locker yesterday. He saw it. He didn't say a word all shift.",
+      "cs": "Včera mu někdo nechal na skříňce deodorant. Viděl to. Celou směnu nepromluvil." } },
+    { "from": "martin", "text": {
+      "en": "He moved into a hostel after his divorce, I think. Not sure he even has a washing machine.",
+      "cs": "Myslím, že se po rozvodu přestěhoval na ubytovnu. Nevím, jestli má vůbec pračku." } }
+  ],
+  "objective": {
+    "en": "Solve the problem kindly and privately, stop the mocking, and help if there is something behind it.",
+    "cs": "Vyřešte to laskavě a v soukromí, zastavte posměch a pomozte, pokud je za tím něco víc."
+  },
+  "clues": [
+    { "text": { "en": "Sometimes smell is a health issue. Who can help confidentially?", "cs": "Někdy je zápach zdravotní problém. Kdo pomůže důvěrně?" }, "people": true },
+    { "text": { "en": "What do the behaviour rules say about respect for colleagues?", "cs": "Co říkají pravidla chování o respektu ke kolegům?" }, "search": "behaviour" }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "private", "must": true, "default": true,
+      "title": { "en": "Privately, by you", "cs": "V soukromí a vy sami" },
+      "good": {
+        "en": "Only his manager, only in private. Hints, notes, team emails or 'someone else telling him' humiliate far more than a short honest talk.",
+        "cs": "Jen jeho vedoucí, jen v soukromí. Narážky, cedulky, e-maily týmu nebo „ať mu to řekne někdo jiný“ ponižují mnohem víc než krátký upřímný rozhovor."
+      }
+    },
+    {
+      "id": "direct",
+      "title": { "en": "Direct, kind and short", "cs": "Přímo, laskavě a krátce" },
+      "any": ["action:say-it"],
+      "good": {
+        "en": "Say it plainly in the first sentence (\"I need to talk about something awkward: there's a noticeable body odour\"), then stop talking and let him respond.",
+        "cs": "Řekněte to jasně hned první větou („Musím otevřít něco nepříjemného: je cítit tělesný pach“), pak přestaňte mluvit a nechte ho reagovat."
+      }
+    },
+    {
+      "id": "cause",
+      "title": { "en": "Ask, don't assume", "cs": "Ptát se, ne předpokládat" },
+      "any": ["action:ask-cause", "person:d-doctor"],
+      "good": {
+        "en": "It may be a health issue, medication or living conditions. Ask if something makes it hard and offer the company doctor confidentially.",
+        "cs": "Může jít o zdraví, léky nebo životní podmínky. Zeptejte se, jestli mu něco komplikuje situaci, a důvěrně nabídněte podnikovou lékařku."
+      },
+      "sources": ["person:d-doctor"]
+    },
+    {
+      "id": "practical",
+      "title": { "en": "Practical help", "cs": "Praktická pomoc" },
+      "any": ["action:practical", "person:d-facility", "person:eva"],
+      "good": {
+        "en": "Make it easy: the plant's showers, a spare set of work clothes, laundry for workwear. If housing is the problem, HR may know about support.",
+        "cs": "Usnadněte mu to: sprchy v závodě, náhradní pracovní oděv, praní pracovního oblečení. Pokud je problém bydlení, HR může vědět o podpoře."
+      },
+      "sources": ["person:d-facility", "person:eva"]
+    },
+    {
+      "id": "stop-mocking",
+      "title": { "en": "Stop the mocking", "cs": "Zastavit posměch" },
+      "any": ["action:stop-mocking"],
+      "good": {
+        "en": "Leaving deodorant on someone's locker is bullying. Tell the team, without naming the issue, that mocking a colleague is not OK here.",
+        "cs": "Nechat někomu deodorant na skříňce je šikana. Řekněte týmu, aniž byste zmínili, o co jde, že zesměšňování kolegů tady neprojde."
+      },
+      "sources": ["doc:doc_b71505a02ced27c8"]
+    }
+  ],
+  "actions": [
+    { "id": "say-it",
+      "text": { "en": "Invite him to a private room and say it kindly and clearly in the first sentence.",
+                "cs": "Pozvat ho do soukromé místnosti a laskavě a jasně to říct hned první větou." },
+      "feedback": { "en": "Right: thirty awkward seconds beat weeks of whispering.",
+                    "cs": "Správně: třicet trapných vteřin je lepší než týdny šuškání." } },
+    { "id": "ask-cause",
+      "text": { "en": "Ask whether something is making it hard right now, and offer the company doctor if it's health.",
+                "cs": "Zeptat se, jestli mu teď něco situaci neztěžuje, a nabídnout lékařku, pokud jde o zdraví." },
+      "feedback": { "en": "Good: you treat him as a person with a life, not a problem.",
+                    "cs": "Dobře: jednáte s ním jako s člověkem, který má svůj život, ne jako s problémem." } },
+    { "id": "practical",
+      "text": { "en": "Show him the plant showers and arrange a spare set of washed work clothes.",
+                "cs": "Ukázat mu sprchy v závodě a zařídit náhradní vyprané pracovní oblečení." },
+      "feedback": { "en": "Good: a practical fix he can use tomorrow.",
+                    "cs": "Dobře: praktické řešení, které může použít hned zítra." } },
+    { "id": "stop-mocking",
+      "text": { "en": "At the next briefing, say clearly that mocking colleagues stops now – without saying who or why.",
+                "cs": "Na další poradě jasně říct, že zesměšňování kolegů tímto končí – bez jmen a důvodů." },
+      "feedback": { "en": "Good: you protect him without exposing him.",
+                    "cs": "Dobře: chráníte ho, aniž byste ho vystavili." } },
+    { "id": "team-email", "breaks": ["private"],
+      "text": { "en": "Send the whole team an email reminding everyone about personal hygiene.",
+                "cs": "Poslat celému týmu e-mail s připomenutím osobní hygieny." },
+      "feedback": { "en": "Everyone knows who it's about. A group message is a public message.",
+                    "cs": "Všichni vědí, o koho jde. Hromadná zpráva je veřejná zpráva." } },
+    { "id": "ask-martin", "breaks": ["private"],
+      "text": { "en": "Ask Martin to mention it to him – they're friends.",
+                "cs": "Požádat Martina, ať mu to řekne – jsou kamarádi." },
+      "feedback": { "en": "Now he knows his colleagues talk about it. It's your job, not his friend's.",
+                    "cs": "Teď ví, že to kolegové probírají. Je to vaše práce, ne kamarádova." } },
+    { "id": "hint", "breaks": ["direct"],
+      "text": { "en": "Mention that 'it gets hot in the hall in summer' and hope he gets it.",
+                "cs": "Zmínit, že „v hale je v létě horko“, a doufat, že to pochopí." },
+      "feedback": { "en": "Hints don't land, and the mocking continues. Kind is clear.",
+                    "cs": "Narážky nefungují a posměch pokračuje. Laskavé je jasné." } },
+    { "id": "move-him",
+      "text": { "en": "Quietly move him to a station at the end of the line where nobody is near.",
+                "cs": "Potichu ho přesunout na stanici na konci linky, kde nikdo není." },
+      "feedback": { "en": "Isolating him solves the team's comfort, not his problem – and he'll know why.",
+                    "cs": "Izolace vyřeší pohodlí týmu, ne jeho problém – a on bude vědět proč." } }
+  ],
+  "model_answer": {
+    "en": "Invite Radim to a private room and say it kindly and clearly in the first sentence, then let him talk. Ask whether something is making it hard right now – Martin mentioned a divorce and a hostel – and offer the company doctor confidentially if it's health. Show him the plant showers and arrange spare washed work clothes; HR may know about housing support. At the next briefing, say that mocking colleagues stops now, without naming anyone.",
+    "cs": "Pozvěte Radima do soukromé místnosti a laskavě a jasně to řekněte hned první větou, pak ho nechte mluvit. Zeptejte se, jestli mu teď něco situaci neztěžuje – Martin zmínil rozvod a ubytovnu – a důvěrně nabídněte podnikovou lékařku, pokud jde o zdraví. Ukažte mu sprchy v závodě a zařiďte náhradní vyprané pracovní oblečení; HR může vědět o podpoře s bydlením. Na další poradě řekněte, že zesměšňování kolegů končí, bez jmen."
+  },
+  "reward": { "id": "stripes", "title": { "en": "Racing stripes", "cs": "Závodní pruhy" } }
+}
