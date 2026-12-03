@@ -1,0 +1,32 @@
+[
+  {
+    "viewport": "390x844",
+    "page": "map",
+    "sw": 390
+  },
+  {
+    "viewport": "390x844",
+    "page": "quiz",
+    "sw": 390
+  },
+  {
+    "viewport": "390x844",
+    "page": "admin",
+    "sw": 390
+  },
+  {
+    "viewport": "1440x900",
+    "page": "map",
+    "sw": 1440
+  },
+  {
+    "viewport": "1440x900",
+    "page": "quiz",
+    "sw": 1440
+  },
+  {
+    "viewport": "1440x900",
+    "page": "admin",
+    "sw": 1440
+  }
+]

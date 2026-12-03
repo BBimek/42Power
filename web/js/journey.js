@@ -15,7 +15,7 @@
       yourJourney: "Your journey", rank: "Rank", nextRank: "Next rank", maxRank: "Top rank reached",
       missionsDone: "missions done", streakDays: "day streak", level: "Level", locked: "Locked",
       lockedHint: "Finish the required missions of the previous level to unlock.", completed: "Completed",
-      optional: "Optional", recommended: "For you", minutes: "min", continueWhere: "Up next",
+      optional: "Optional", recommended: "For you", youAreHere: "You are here", allDoneNext: "Keep using the assistant and library whenever you need them.", retry: "Try again", loadError: "The app could not load your journey.", noJourney: "No journey found.", noJourneyHint: "Add a journey file to config/journeys or create one in the admin view.", adminOnly: "Admin access required", adminOnlyHint: "Log in with the admin account to edit content.", minutes: "min", continueWhere: "Up next",
       allDone: "You have completed the whole journey. Well done!", badges: "Badges", startMission: "Start",
       changeProfile: "Change my focus", resetProgress: "Reset my progress", resetConfirm: "Delete all your progress in this journey?",
       steps: "steps", continue: "Continue", check: "Check", next: "Next", done: "Done", markRead: "I have read it",
@@ -59,7 +59,7 @@
       yourJourney: "Vaše cesta", rank: "Hodnost", nextRank: "Další hodnost", maxRank: "Nejvyšší hodnost",
       missionsDone: "splněných misí", streakDays: "dní v řadě", level: "Úroveň", locked: "Zamčeno",
       lockedHint: "Odemkne se po splnění povinných misí předchozí úrovně.", completed: "Splněno",
-      optional: "Volitelné", recommended: "Pro vás", minutes: "min", continueWhere: "Pokračujte",
+      optional: "Volitelné", recommended: "Pro vás", youAreHere: "Jste tady", allDoneNext: "Asistenta a knihovnu můžete dál používat, kdykoli je budete potřebovat.", retry: "Zkusit znovu", loadError: "Vaši cestu se nepodařilo načíst.", noJourney: "Žádná cesta nenalezena.", noJourneyHint: "Přidejte soubor cesty do config/journeys nebo ji vytvořte ve správě.", adminOnly: "Je potřeba přístup správce", adminOnlyHint: "Pro úpravu obsahu se přihlaste jako admin.", minutes: "min", continueWhere: "Pokračujte",
       allDone: "Dokončili jste celou cestu. Skvělá práce!", badges: "Odznaky", startMission: "Začít",
       changeProfile: "Změnit zaměření", resetProgress: "Smazat můj postup", resetConfirm: "Smazat celý váš postup v této cestě?",
       steps: "kroků", continue: "Pokračovat", check: "Zkontrolovat", next: "Další", done: "Hotovo", markRead: "Přečteno",
@@ -182,10 +182,18 @@
     try {
       S.session = await api("GET", "/api/session");
       await loadJourney();
-    } catch {
+    } catch (err) {
+      if (err.status !== 401) return renderLoadError(err);
       S.session = null;
     }
     render();
+  }
+
+  function renderLoadError(err) {
+    show(h("div", { class: "state-panel", role: "alert" },
+      h("span", { style: "font-size:40px", "aria-hidden": "true" }, "⚠️"),
+      h("strong", null, t("loadError")), h("span", { class: "muted" }, err.message),
+      h("button", { class: "btn", type: "button", onclick: () => location.reload() }, t("retry"))));
   }
 
   async function loadJourney() {
@@ -214,8 +222,16 @@
     document.getElementById("adminLink").hidden = S.session.role !== "admin";
     updateHud();
     if (name !== "admin" && S.admin.dirty) { /* keep draft; user can come back */ }
-    if (!S.journey) return show(h("div", { class: "state-panel" }, "No journey found in config/journeys."));
-    if (name === "admin" && S.session.role === "admin") return renderAdmin();
+    if (name === "admin" && S.session.role !== "admin") {
+      return show(h("div", { class: "state-panel", role: "alert" }, h("span", { style: "font-size:40px", "aria-hidden": "true" }, "🔐"),
+        h("strong", null, t("adminOnly")), h("span", { class: "muted" }, t("adminOnlyHint")),
+        h("a", { class: "btn", href: "#/journey" }, t("backToMap"))));
+    }
+    if (!S.journey) {
+      return show(h("div", { class: "state-panel" }, h("span", { style: "font-size:40px", "aria-hidden": "true" }, "🗺️"),
+        h("strong", null, t("noJourney")), h("span", { class: "muted" }, t("noJourneyHint"))));
+    }
+    if (name === "admin") return renderAdmin();
     if (!S.summary.profile || !S.summary.profile.experience || name === "welcome") return renderWelcome();
     if (name === "mission" && arg) return renderMission(arg);
     if (name === "assistant") return renderAssistant();
@@ -346,37 +362,46 @@
         h("span", { style: `width:${rankPct}%` })),
       h("span", null, `${s.missions_done} / ${s.missions_total} ${t("missionsDone")} · 🔥 ${s.streak} ${t("streakDays")}`));
 
+    const statusIcon = (status) => ({ completed: "✓", locked: "🔒" }[status]);
     const levels = S.journey.levels.map((level, li) => {
       const state = levelsById[level.id] || { unlocked: false, missions: [] };
       const visible = (level.missions || []).filter((m) => state.missions.some((x) => x.id === m.id));
-      return h("section", { class: `level ${state.unlocked ? "" : "locked"}`, "aria-label": `${t("level")} ${li + 1}` },
+      const done = state.missions.filter((m) => m.status === "completed").length;
+      return h("section", { class: `level ${state.unlocked ? "" : "locked"} ${state.completed ? "done" : ""}`, "aria-label": `${t("level")} ${li + 1}` },
         h("div", { class: "level-header" },
-          h("span", { class: "level-icon", "aria-hidden": "true" }, state.unlocked ? (level.icon || "⭐") : "🔒"),
-          h("div", null, h("p", { class: "eyebrow" }, `${t("level")} ${li + 1}${state.completed ? " · ✓ " + t("completed") : ""}`),
-            h("h2", { style: "font-size:1.15rem;margin:0" }, tx(level.title)),
+          h("span", { class: "milestone", "aria-hidden": "true" }, h("small", null, state.unlocked ? (level.icon || "") : "🔒"), `L${li + 1}`),
+          h("div", { class: "level-copy" },
+            h("p", { class: "eyebrow" }, `${t("level")} ${li + 1} · ${done}/${state.missions.length}${state.completed ? " · ✓ " + t("completed") : ""}`),
+            h("h2", null, tx(level.title)),
             h("p", null, state.unlocked ? tx(level.description) : t("lockedHint")))),
-        h("ol", { class: "path" }, visible.map((mission) => {
+        h("ol", { class: "route" }, visible.map((mission) => {
           const ms = state.missions.find((x) => x.id === mission.id);
           const isCurrent = next && next.id === mission.id;
-          const icon = ms.status === "completed" ? "⭐" : ms.status === "locked" ? "🔒" : STEP_ICONS[(mission.steps[0] || {}).type] || "▶";
-          return h("li", null,
-            h("button", { class: `node ${ms.status} ${isCurrent ? "current" : ""}`, type: "button",
-              "aria-label": `${tx(mission.title)} – ${ms.status === "locked" ? t("locked") : ms.status === "completed" ? t("completed") : t("startMission")}`,
-              disabled: ms.status === "locked",
-              onclick: () => { location.hash = `#/mission/${encodeURIComponent(mission.id)}`; } }, icon),
-            h("div", { class: "node-label" }, tx(mission.title),
-              h("small", null, `${ms.steps_done}/${ms.steps_total} ${t("steps")} · ${mission.estimated_minutes || 5} ${t("minutes")}`),
-              ms.recommended ? h("span", { class: "tag tag-green" }, t("recommended")) : null,
-              mission.required === false ? h("span", { class: "tag tag-grey" }, t("optional")) : null));
+          const typeIcon = STEP_ICONS[(mission.steps.find((st) => st.type !== "article") || mission.steps[0] || {}).type] || "▶";
+          const stateLabel = ms.status === "locked" ? t("locked") : ms.status === "completed" ? t("completed") : isCurrent ? t("youAreHere") : t("startMission");
+          return h("li", { class: `stop ${ms.status} ${isCurrent ? "current" : ""}` },
+            h("button", { class: "node", type: "button", "aria-label": `${tx(mission.title)} – ${stateLabel}`, disabled: ms.status === "locked",
+              onclick: () => { location.hash = `#/mission/${encodeURIComponent(mission.id)}`; } },
+              h("span", { "aria-hidden": "true" }, statusIcon(ms.status) || typeIcon)),
+            h("a", { class: "stop-card", href: ms.status === "locked" ? null : `#/mission/${encodeURIComponent(mission.id)}`, tabindex: "-1", "aria-hidden": "true" },
+              isCurrent ? h("span", { class: "here" }, "📍 ", t("youAreHere")) : null,
+              h("strong", null, tx(mission.title)),
+              h("span", { class: "meta" }, `${ms.steps_done}/${ms.steps_total} ${t("steps")} · ${mission.estimated_minutes || 5} ${t("minutes")}`),
+              h("span", { class: "tags" },
+                ms.recommended ? h("span", { class: "tag tag-green" }, "★ ", t("recommended")) : null,
+                mission.required === false ? h("span", { class: "tag tag-grey" }, t("optional")) : null)));
         })));
     });
 
-    const nextCard = h("section", { class: "card next-card" },
-      h("p", { class: "eyebrow" }, t("continueWhere")),
-      next ? [h("h3", null, tx(missionById(next.id).mission.title)),
-        h("p", { class: "muted" }, tx(missionById(next.id).mission.summary)),
-        h("a", { class: "btn", href: `#/mission/${encodeURIComponent(next.id)}` }, t("startMission"))]
-        : h("p", null, t("allDone")));
+    const nextMissionData = next && missionById(next.id).mission;
+    const nextCard = h("section", { class: "next-card", "aria-labelledby": "nextTitle" },
+      h("div", { class: "next-copy" },
+        h("p", { class: "eyebrow" }, t("continueWhere")),
+        next ? [h("h2", { id: "nextTitle" }, tx(nextMissionData.title)),
+          h("p", { class: "muted" }, `${next.steps_done}/${next.steps_total} ${t("steps")} · ${nextMissionData.estimated_minutes || 5} ${t("minutes")} · ${tx(nextMissionData.summary)}`)]
+          : [h("h2", { id: "nextTitle" }, "🏁 ", t("allDone")), h("p", { class: "muted" }, t("allDoneNext"))]),
+      next ? h("a", { class: "btn", href: `#/mission/${encodeURIComponent(next.id)}` }, next.steps_done ? t("continue") : t("startMission"), " →")
+        : h("a", { class: "btn", href: "#/assistant" }, t("askAssistant")));
 
     const badgeCard = h("section", { class: "card" }, h("h2", { style: "font-size:1.1rem" }, t("badges")),
       h("div", { class: "badge-grid" }, (S.journey.badges || []).map((badge) => {
@@ -394,9 +419,11 @@
           if (!confirm(t("resetConfirm"))) return;
           S.summary = await api("DELETE", `/api/journeys/${encodeURIComponent(S.journeyId)}/progress`);
           render();
-        } }, t("resetProgress"))));
+        } }, t("resetProgress")),
+        h("button", { class: "btn btn-secondary btn-small mobile-only", type: "button",
+          onclick: () => document.getElementById("logoutButton").click() }, t("logout"))));
 
-    show(h("div", { class: "grid-2" }, h("div", null, hero, levels), h("aside", { class: "stack" }, nextCard, badgeCard, tools)));
+    show(h("div", { class: "grid-2" }, h("div", { class: "map-main" }, hero, nextCard, levels), h("aside", { class: "stack" }, badgeCard, tools)));
   }
 
   // ------------------------------------------------------------------ mission player

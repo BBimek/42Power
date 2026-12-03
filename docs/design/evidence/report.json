@@ -1,0 +1,53 @@
+{
+  "contract": "../CONTRACT.md (constraints C1-C8, content states table, target viewports 390x844 and 1440x900)",
+  "targetViewports": ["390x844", "1440x900"],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Lighthouse 12.2.1 on 2026-12-03, logged in as the demo leader: journey accessibility 100 (mobile and desktop), library 95 (mobile and desktop). Mission states use icon and colour (check, pin, lock). Nav chips are 44px on mobile with visually hidden labels and aria names. Progress bars have aria-labels. The view focus ring was removed only on the main container; buttons and links keep a visible focus style. prefers-reduced-motion disables the pulse and confetti (CSS review)."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Headless Chrome (puppeteer-core) at 390x844 and 1440x900. documentElement.scrollWidth equals the viewport width on the map, quiz and admin pages at both sizes (overflow.json). Mobile header is one row, under 64px. The Up next card with its Start button is above the fold at 390x844. Long mission titles and answer options wrap."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "The /api/journeys request was delayed by 4s. A spinner with 'Loading…' shows in a stable view area and the header does not jump (s-loading-*.png)."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "/api/journeys was intercepted to return []. 'No journey found.' shows with a hint to add a file to config/journeys or use the admin view (s-empty-*.png)."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "/api/journeys was intercepted to return 500. 'The app could not load your journey.' shows with the server message and a 'Try again' button (s-error-*.png). Inline step errors also show; for example the assistant step asks you to ask a question first."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "The journey payload's documents map was emptied. The podcast step still renders its text and completion button and marks the file: 'This file is not in data/raw yet. Run the ingest pipeline.' (s-partial-*.png)."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "The last step of m-welcome was completed in the UI. The celebration dialog shows Mission complete, +10 XP, the new badge 'First mission', a 1-5 rating, an optional comment, and the actions Send and continue / Skip. The HUD XP and badge count update (s-success-*.png)."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "The leader account opened #/admin. 'Admin access required' shows with a hint and a 'Back to the map' button, and the admin link is hidden for leaders (s-permission-*.png). Logged-out users get the login screen."
+    }
+  },
+  "renderedEvidence": [
+    { "viewport": "390x844", "artifact": "03-map-390x844.png", "observation": "Hero with rank bar, Up next card with Start above the fold, L1 milestone sign and the road with the current stop marked 'You are here'. Header in one row." },
+    { "viewport": "1440x900", "artifact": "03-map-1440x900.png", "observation": "Two-column map: route on the left, Up next, badges and tools on the right. Full nav labels in the header." },
+    { "viewport": "390x844", "artifact": "05-quiz-390x844.png", "observation": "Quiz options are full-width tap targets that wrap long answers. Progress 2/3 at the top, XP toast at the bottom." },
+    { "viewport": "1440x900", "artifact": "02-welcome-1440x900.png", "observation": "Profile setup for first-time vs experienced leader, plus topic chips." },
+    { "viewport": "390x844", "artifact": "08-admin-390x844.png", "observation": "Admin form fields fit the width. A sticky Save / Discard bar stays reachable." },
+    { "viewport": "1440x900", "artifact": "08-admin-1440x900.png", "observation": "Admin tree editor and form at desktop width with no overflow." },
+    { "viewport": "390x844", "artifact": "s-loading-390x844.png", "observation": "Loading spinner state." },
+    { "viewport": "390x844", "artifact": "s-error-390x844.png", "observation": "Error state with a Try again button." },
+    { "viewport": "1440x900", "artifact": "s-empty-1440x900.png", "observation": "Empty state with an admin hint; the header stays usable." },
+    { "viewport": "390x844", "artifact": "s-partial-390x844.png", "observation": "Missing source file is marked; the step stays completable." },
+    { "viewport": "390x844", "artifact": "s-permission-390x844.png", "observation": "Admin access required for the leader, with a way back to the map." },
+    { "viewport": "390x844", "artifact": "s-success-390x844.png", "observation": "Mission complete dialog with XP, badge, rating and actions." },
+    { "viewport": "1440x900", "artifact": "s-success-1440x900.png", "observation": "Same success dialog centred on desktop; HUD shows 60 XP and 1 badge." }
+  ]
+}
