@@ -839,7 +839,7 @@ def main(argv: list[str] | None = None) -> int:
         local = "localhost" if args.host in LOOPBACK_HOSTS else args.host
         opened = open_browser(f"http://{local}:{server.server_address[1]}/web/")
         print("Opened the app in your browser." if opened else "Open the App link above in your browser.")
-    print("Press Ctrl+C to stop.")
+    print("Press Ctrl+C to stop.", flush=True)  # show the lines above at once, also when output goes to a log
     try:
         server.serve_forever()
     except KeyboardInterrupt:
