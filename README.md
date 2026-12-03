@@ -100,7 +100,9 @@ config/categories.json (topics) ────────────────
 - The seed journey is in `config/journeys/new-leader.json`. The schema is in `config/journeys/README.md`.
 - Admin edits are saved to `data/state/journeys/<id>.json` and override the seed. "Reset to seed" removes the override.
 - The server only serves `web/`, the three processed JSON files and media files that are listed in the index.
-- Work plan and demo script: `docs/PLAN.md`.
+- On `127.0.0.1` the server only accepts `localhost`/`127.0.0.1` Host headers. To listen on another address (for example to show the app on a phone), create `.env` with your own passwords first; the server refuses to start with the `.env.example` passwords.
+- Quiz answers are not sent to leaders; the server returns the feedback after each answer. The assistant accepts one question every 2 seconds per user.
+- Work plan and demo script: `docs/PLAN.md`. Design contract and rendered evidence: `docs/design/`.
 
 ## Known limitations
 

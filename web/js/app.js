@@ -327,10 +327,9 @@
   }
 
   function makeRawFileUrl(document) {
-    const relativePath = document.source && document.source.relative_path;
-    if (!relativePath) return "";
-    const encodedPath = String(relativePath).split("/").map((part) => encodeURIComponent(part)).join("/");
-    return `/data/raw/${encodedPath}`;
+    // Raw files are served by the app server at /media/<document id> (login required).
+    if (document.media_url) return document.media_url;
+    return /^doc_[0-9a-f]{16}$/.test(String(document.id || "")) ? `/media/${document.id}` : "";
   }
 
   function getFileExtension(document) {

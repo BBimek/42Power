@@ -26,6 +26,11 @@ LOGGER = logging.getLogger("leaderhub")
 SESSION_COOKIE = "leaderhub_session"
 SESSION_TTL = 12 * 3600
 MAX_BODY = 1_000_000
+MAX_FEEDBACK = 200
+ASSISTANT_COOLDOWN = 2.0
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Raw files of these types could run script in our origin, so they are downloaded, not shown.
+UNSAFE_MEDIA_TYPES = {"text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"}
 PROCESSED_FILES = {"documents.json", "filters.json", "manifest.json"}
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -54,6 +59,7 @@ class App:
         self.sessions: dict[str, dict[str, Any]] = {}
         self._session_lock = threading.Lock()
         self._progress_lock = threading.Lock()
+        self._assistant_calls: dict[str, float] = {}
         categories_path = settings.root / "config" / "categories.json"
         self.categories = json.loads(categories_path.read_text(encoding="utf-8")).get("categories", []) \
             if categories_path.is_file() else []
@@ -65,11 +71,15 @@ class App:
 
     def login(self, username: str, password: str) -> tuple[str, dict[str, Any]]:
         record = self.users().get(username)
-        if not record or not hmac.compare_digest(record[0].encode(), str(password).encode()):
+        try:
+            user_id = safe_id(username)
+        except ValueError:
+            user_id = ""
+        if not record or not user_id or not hmac.compare_digest(record[0].encode(), str(password).encode()):
             time.sleep(0.5)  # slow down guessing
             raise ApiError(HTTPStatus.UNAUTHORIZED, "Wrong username or password.")
         token = secrets.token_urlsafe(32)
-        session = {"user": safe_id(username), "role": record[1], "expires": time.time() + SESSION_TTL}
+        session = {"user": user_id, "role": record[1], "expires": time.time() + SESSION_TTL}
         with self._session_lock:
             self.sessions[token] = session
         return token, session
@@ -88,12 +98,23 @@ class App:
         with self._session_lock:
             self.sessions.pop(token or "", None)
 
+    def assistant_allowed(self, user: str) -> bool:
+        """Allow one assistant question per user every ASSISTANT_COOLDOWN seconds."""
+        now = time.monotonic()
+        with self._session_lock:
+            if now - self._assistant_calls.get(user, -ASSISTANT_COOLDOWN) < ASSISTANT_COOLDOWN:
+                return False
+            self._assistant_calls[user] = now
+            return True
+
     # ---------------------------------------------------------------- journeys
-    def journey_payload(self, journey_id: str) -> dict[str, Any]:
+    def journey_payload(self, journey_id: str, include_answers: bool = False) -> dict[str, Any]:
         journey = self.get_journey(journey_id)
         documents = {}
         for _, _, mission in game.iter_missions(journey):
             for step in mission.get("steps", []):
+                if not include_answers:
+                    strip_answers(step)
                 for name in step.get("sources", []):
                     doc = self.documents.by_file_name(name)
                     if doc:
@@ -113,7 +134,8 @@ class App:
         today = date.today()
         users = []
         ratings: dict[str, list[int]] = {}
-        for progress in self.progress.all_for(journey_id):
+        all_progress = self.progress.all_for(journey_id)
+        for progress in all_progress:
             info = game.summary(journey, progress, today)
             completed = sorted(progress["missions_completed"].values())
             users.append({"user": progress["user"], "xp": info["xp"], "missions_done": info["missions_done"],
@@ -125,7 +147,7 @@ class App:
                 ratings.setdefault(item["mission_id"], []).append(item["rating"])
         missions = []
         for _, _, mission in game.iter_missions(journey):
-            done = sum(1 for p in self.progress.all_for(journey_id) if mission["id"] in p["missions_completed"])
+            done = sum(1 for p in all_progress if mission["id"] in p["missions_completed"])
             scores = ratings.get(mission["id"], [])
             missions.append({"id": mission["id"], "title": mission.get("title"), "completed_by": done,
                              "rating": round(sum(scores) / len(scores), 2) if scores else None,
@@ -133,8 +155,24 @@ class App:
         return {"users": users, "missions": missions}
 
 
+def strip_answers(step: dict[str, Any]) -> None:
+    """Remove answer keys so leaders cannot read them from the API. Feedback comes back after submitting."""
+    step.pop("accepted_answers", None)
+    questions = step.get("questions") if isinstance(step.get("questions"), list) else []
+    for question in questions:
+        if isinstance(question, dict):
+            question.pop("correct", None)
+            question.pop("explanation", None)
+    choices = step.get("choices") if isinstance(step.get("choices"), list) else []
+    for choice in choices:
+        if isinstance(choice, dict):
+            choice.pop("score", None)
+            choice.pop("feedback", None)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "LeaderHub/1.0"
+    timeout = 30  # seconds; stops slow or stuck clients from holding a thread
     app: App  # set by make_server
 
     # ---------------------------------------------------------------- plumbing
@@ -156,10 +194,21 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def content_length(self) -> int:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self._body_consumed = True  # cannot be read safely; close the connection instead
+            self.close_connection = True
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Invalid Content-Length.")
+        return length
+
     def read_json(self) -> dict[str, Any]:
         if "application/json" not in self.headers.get("Content-Type", ""):
             raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send JSON.")
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self.content_length()
         if length > MAX_BODY:
             raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request is too large.")
         self._body_consumed = True
@@ -200,15 +249,23 @@ class Handler(BaseHTTPRequestHandler):
 
     def _drain_body(self) -> None:
         """Read an unread request body so the client is not reset when we reply early."""
-        length = int(self.headers.get("Content-Length") or 0)
-        if not getattr(self, "_body_consumed", False) and 0 < length <= MAX_BODY:
-            self.rfile.read(length)
+        if getattr(self, "_body_consumed", False):
+            return
         self._body_consumed = True
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if 0 < length <= MAX_BODY:
+            self.rfile.read(length)
+        elif length != 0:
+            self.close_connection = True
 
     def _dispatch(self, method: str) -> None:
         self._body_consumed = False
         path = unquote(urlsplit(self.path).path)
         try:
+            self.check_host()
             if path.startswith("/api/"):
                 self.route_api(method, path)
             elif method in {"GET", "HEAD"}:
@@ -218,11 +275,20 @@ class Handler(BaseHTTPRequestHandler):
         except ApiError as error:
             self._drain_body()
             self.send_json({"error": error.message}, error.status)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:  # client went away (reset, aborted, broken pipe)
             pass
         except Exception:  # keep the server alive and do not leak details
             LOGGER.exception("Unhandled error for %s %s", method, path)
             self.send_json({"error": "Something went wrong."}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def check_host(self) -> None:
+        """Block DNS rebinding: when bound to loopback, accept only loopback Host headers."""
+        allowed = getattr(self.server, "allowed_hosts", None)
+        if not allowed:
+            return
+        host = self.headers.get("Host", "").strip().lower()
+        if host not in allowed:
+            raise ApiError(HTTPStatus.MISDIRECTED_REQUEST, "Unknown host.")
 
     # ---------------------------------------------------------------- static files
     def route_static(self, path: str) -> None:
@@ -286,6 +352,9 @@ class Handler(BaseHTTPRequestHandler):
         length = end - start + 1 if size else 0
         extra = {"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600",
                  "Content-Disposition": "inline"}
+        if content_type in UNSAFE_MEDIA_TYPES:
+            extra["Content-Disposition"] = "attachment"
+            extra["Content-Security-Policy"] = "sandbox"
         if status == HTTPStatus.PARTIAL_CONTENT:
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         self._send_headers(status, content_type, length, extra)
@@ -330,6 +399,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(app.journeys.list())
         if parts == ["assistant"] and method == "POST":
             body = self.read_json()
+            if not app.assistant_allowed(user):
+                raise ApiError(HTTPStatus.TOO_MANY_REQUESTS, "Please wait a moment before asking again.")
             try:
                 return self.send_json(assistant.answer(app.settings, app.documents,
                                                        body.get("question", ""), body.get("language", "en")))
@@ -342,46 +413,50 @@ class Handler(BaseHTTPRequestHandler):
             journey_id = parts[1]
             rest = parts[2:]
             if not rest and method == "GET":
-                return self.send_json(app.journey_payload(journey_id))
+                return self.send_json(app.journey_payload(journey_id, include_answers=session["role"] == "admin"))
             journey = app.get_journey(journey_id)
             today = date.today()
             now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            body = self.read_json() if method in {"POST", "PUT"} else {}  # read before taking the lock
             with app._progress_lock:
                 progress = app.progress.get(user, journey_id)
                 if rest == ["progress"] and method == "GET":
                     return self.send_json(game.summary(journey, progress, today))
                 if rest == ["profile"] and method == "PUT":
-                    body = self.read_json()
                     experience = body.get("experience")
-                    if experience not in game.EXPERIENCE_LEVELS:
+                    if not isinstance(experience, str) or experience not in game.EXPERIENCE_LEVELS:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "Choose your leadership experience.")
                     known = {c["id"] for c in app.categories}
-                    priorities = [p for p in body.get("priorities", []) if p in known][:5]
+                    raw_priorities = body.get("priorities", [])
+                    if not isinstance(raw_priorities, list):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "Priorities must be a list.")
+                    priorities = [p for p in raw_priorities if isinstance(p, str) and p in known][:5]
                     progress["profile"] = {"experience": experience, "priorities": priorities}
                     app.progress.save(progress)
                     return self.send_json(game.summary(journey, progress, today))
                 if rest == ["steps"] and method == "POST":
-                    body = self.read_json()
                     if not progress.get("profile"):
                         raise ApiError(HTTPStatus.CONFLICT, "Set up your profile first.")
                     try:
                         outcome = game.complete_step(journey, progress, str(body.get("mission_id")),
                                                      str(body.get("step_id")), body.get("submission") or {},
                                                      now_iso, today)
-                    except KeyError as error:
-                        raise ApiError(HTTPStatus.NOT_FOUND, str(error.args[0])) from None
+                    except game.UnknownStepError as error:
+                        raise ApiError(HTTPStatus.NOT_FOUND, str(error)) from None
                     except game.StepError as error:
                         raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
                     app.progress.save(progress)
                     return self.send_json({**outcome, "summary": game.summary(journey, progress, today)})
                 if rest == ["feedback"] and method == "POST":
-                    body = self.read_json()
                     rating = body.get("rating")
-                    if not isinstance(rating, int) or not 1 <= rating <= 5:
+                    if not game.is_int(rating) or not 1 <= rating <= 5:
                         raise ApiError(HTTPStatus.BAD_REQUEST, "Rating must be 1-5.")
-                    progress.setdefault("feedback", []).append({
-                        "mission_id": str(body.get("mission_id"))[:64], "rating": rating,
-                        "comment": str(body.get("comment", ""))[:1000], "at": now_iso})
+                    mission_id = str(body.get("mission_id"))[:64]
+                    # one rating per mission; a new rating replaces the old one
+                    feedback = [f for f in progress.get("feedback", []) if f.get("mission_id") != mission_id]
+                    feedback.append({"mission_id": mission_id, "rating": rating,
+                                     "comment": str(body.get("comment", ""))[:1000], "at": now_iso})
+                    progress["feedback"] = feedback[-MAX_FEEDBACK:]
                     app.progress.save(progress)
                     return self.send_json({"ok": True})
                 if rest == ["progress"] and method == "DELETE":
@@ -418,7 +493,13 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(settings: Settings, host: str, port: int) -> ThreadingHTTPServer:
     handler = type("BoundHandler", (Handler,), {"app": App(settings)})
-    return ThreadingHTTPServer((host, port), handler)
+    server = ThreadingHTTPServer((host, port), handler)
+    server.allowed_hosts = None
+    if host in LOOPBACK_HOSTS:
+        bound_port = server.server_address[1]
+        names = ("127.0.0.1", "localhost", "[::1]")
+        server.allowed_hosts = {f"{n}:{bound_port}" for n in names} | (set(names) if bound_port == 80 else set())
+    return server
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -431,6 +512,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     settings = load_settings()
+    if args.host not in LOOPBACK_HOSTS and settings.using_example_env:
+        print("ERROR: create .env with your own passwords before listening on a non-local address.")
+        return 2
     server = make_server(settings, args.host, args.port)
     print("Leader Hub is running.")
     print(f"App:     http://{args.host}:{args.port}/web/")

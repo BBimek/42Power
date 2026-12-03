@@ -32,6 +32,15 @@ class StepError(ValueError):
     """The submission does not complete the step."""
 
 
+class UnknownStepError(LookupError):
+    """The mission or step does not exist in the journey."""
+
+
+def is_int(value: Any) -> bool:
+    """True for real integers only (bool is not accepted)."""
+    return type(value) is int
+
+
 # ---------------------------------------------------------------- journey helpers
 
 def iter_missions(journey: dict[str, Any]) -> Iterator[tuple[int, dict[str, Any], dict[str, Any]]]:
@@ -52,8 +61,8 @@ def find_step(journey: dict[str, Any], mission_id: str, step_id: str) -> tuple[d
             for step in mission.get("steps", []):
                 if step.get("id") == step_id:
                     return mission, step
-            raise KeyError(f"Unknown step: {step_id}")
-    raise KeyError(f"Unknown mission: {mission_id}")
+            raise UnknownStepError(f"Unknown step: {step_id}")
+    raise UnknownStepError(f"Unknown mission: {mission_id}")
 
 
 def step_key(mission_id: str, step_id: str) -> str:
@@ -84,7 +93,7 @@ def evaluate_step(step: dict[str, Any], submission: dict[str, Any]) -> dict[str,
             raise StepError("Answer every question.")
         correct = 0
         for question, answer in zip(questions, answers):
-            is_correct = isinstance(answer, int) and answer == question.get("correct")
+            is_correct = is_int(answer) and answer == question.get("correct")
             correct += int(is_correct)
             result["feedback"].append({"correct": is_correct, "correct_index": question.get("correct"),
                                        "explanation": question.get("explanation")})
@@ -97,7 +106,7 @@ def evaluate_step(step: dict[str, Any], submission: dict[str, Any]) -> dict[str,
     if step_type == "scenario":
         choices = step.get("choices", [])
         choice = submission.get("choice")
-        if not isinstance(choice, int) or not 0 <= choice < len(choices):
+        if not is_int(choice) or not 0 <= choice < len(choices):
             raise StepError("Pick one option.")
         best = max((int(c.get("score", 0)) for c in choices), default=0) or 1
         score = int(choices[choice].get("score", 0))
@@ -214,7 +223,7 @@ def badge_earned(rule: dict[str, Any], journey: dict[str, Any], progress: dict[s
     if kind == "missions_completed":
         return len(progress["missions_completed"]) >= count
     if kind == "level_completed":
-        return any(l["id"] == rule.get("level") and l["completed"] for l in levels)
+        return any(l["id"] == rule.get("level") and l["completed"] and l["missions"] for l in levels)
     if kind == "perfect_quiz":
         return sum(1 for s in progress["steps"].values() if s.get("type") == "quiz" and s.get("perfect")) >= count
     if kind == "real_life_done":
@@ -231,6 +240,8 @@ def badge_earned(rule: dict[str, Any], journey: dict[str, Any], progress: dict[s
 def complete_step(journey: dict[str, Any], progress: dict[str, Any], mission_id: str,
                   step_id: str, submission: dict[str, Any], now_iso: str, today: date) -> dict[str, Any]:
     """Apply a step submission to progress. Returns the outcome shown to the user."""
+    if not isinstance(submission, dict):
+        raise StepError("Send the answer as a JSON object.")
     mission, step = find_step(journey, mission_id, step_id)
     levels = level_states(journey, progress)
     status = next((m["status"] for l in levels for m in l["missions"] if m["id"] == mission_id), None)
@@ -247,9 +258,11 @@ def complete_step(journey: dict[str, Any], progress: dict[str, Any], mission_id:
         gained = outcome["xp"] - previous.get("xp", 0)  # a better retry earns the difference
 
     progress["started_at"] = progress.get("started_at") or now_iso
-    progress["steps"][key] = {"type": step["type"], "xp": max(outcome["xp"], (previous or {}).get("xp", 0)),
-                              "score": outcome["score"], "perfect": outcome["perfect"] or bool((previous or {}).get("perfect")),
-                              "completed_at": now_iso, "data": outcome["data"]}
+    if not previous or outcome["xp"] >= previous.get("xp", 0):
+        progress["steps"][key] = {"type": step["type"], "xp": outcome["xp"], "score": outcome["score"],
+                                  "perfect": outcome["perfect"] or bool((previous or {}).get("perfect")),
+                                  "completed_at": now_iso, "data": outcome["data"]}
+    # a worse retry keeps the best earlier result
     progress["xp"] += gained
     record_activity(progress, today)
 
@@ -327,8 +340,12 @@ def validate_journey(journey: Any) -> list[str]:
             _check_text(mission.get("title"), f"{mwhere} title", errors)
             if mission.get("audience", "all") not in AUDIENCES:
                 errors.append(f"{mwhere}: audience must be one of {sorted(AUDIENCES)}")
+            steps = mission.get("steps")
+            if not isinstance(steps, list) or not steps:
+                errors.append(f"{mwhere}: needs at least one step")
+                continue
             step_ids: set[str] = set()
-            for si, step in enumerate(mission.get("steps", [])):
+            for si, step in enumerate(steps):
                 swhere = f"{mwhere}, step {si + 1}"
                 if not isinstance(step, dict) or not step.get("id"):
                     errors.append(f"{swhere}: needs an 'id'")
@@ -339,13 +356,24 @@ def validate_journey(journey: Any) -> list[str]:
                 if step.get("type") not in STEP_TYPES:
                     errors.append(f"{swhere}: type must be one of {sorted(STEP_TYPES)}")
                 _check_text(step.get("title"), f"{swhere} title", errors)
+                if "xp" in step and (not is_int(step["xp"]) or not 0 <= step["xp"] <= 1000):
+                    errors.append(f"{swhere}: 'xp' must be a whole number from 0 to 1000")
                 if step.get("type") == "quiz":
-                    for qi, question in enumerate(step.get("questions", [])):
-                        options = question.get("options", [])
-                        if not isinstance(question.get("correct"), int) or not 0 <= question["correct"] < len(options):
-                            errors.append(f"{swhere}, question {qi + 1}: 'correct' must point to an option")
-                    if not step.get("questions"):
+                    questions = step.get("questions")
+                    if not isinstance(questions, list) or not questions:
                         errors.append(f"{swhere}: quiz needs questions")
-                if step.get("type") == "scenario" and len(step.get("choices", [])) < 2:
-                    errors.append(f"{swhere}: scenario needs at least two choices")
+                        questions = []
+                    for qi, question in enumerate(questions):
+                        options = question.get("options") if isinstance(question, dict) else None
+                        if not isinstance(options, list) or len(options) < 2:
+                            errors.append(f"{swhere}, question {qi + 1}: needs at least two options")
+                            continue
+                        if not is_int(question.get("correct")) or not 0 <= question["correct"] < len(options):
+                            errors.append(f"{swhere}, question {qi + 1}: 'correct' must point to an option")
+                if step.get("type") == "scenario":
+                    choices = step.get("choices")
+                    if not isinstance(choices, list) or len(choices) < 2:
+                        errors.append(f"{swhere}: scenario needs at least two choices")
+                    elif not all(isinstance(c, dict) and is_int(c.get("score", 0)) for c in choices):
+                        errors.append(f"{swhere}: each choice needs a whole-number 'score'")
     return errors

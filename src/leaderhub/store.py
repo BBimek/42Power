@@ -8,6 +8,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,14 @@ def write_json_atomic(path: Path, payload: Any) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=2)
-        os.replace(tmp, path)
+        for attempt in range(5):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:  # Windows: another reader may hold the file briefly
+                if attempt == 4:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
@@ -81,8 +89,12 @@ class JourneyStore:
         errors = validate_journey(journey)
         if errors:
             raise ValueError("; ".join(errors[:10]))
-        journey["version"] = int(journey.get("version", 0)) + 1
         with self._lock:
+            try:
+                current = int(self.get(journey_id).get("version") or 0)
+            except (KeyError, ValueError, TypeError, json.JSONDecodeError):
+                current = 0
+            journey["version"] = current + 1  # the server owns the version, not the client
             write_json_atomic(override, journey)
         return self.get(journey_id)
 
@@ -91,7 +103,10 @@ class JourneyStore:
         if journey_id in self.ids():
             raise ValueError("A journey with this ID already exists.")
         if copy_from:
-            journey = self.get(copy_from)
+            try:
+                journey = self.get(copy_from)
+            except KeyError:
+                raise ValueError("The journey to copy was not found.") from None
             journey["title"] = title
         else:
             journey = {"title": title, "description": {"cs": "", "en": ""}, "badges": [], "levels": [{
@@ -105,7 +120,6 @@ class JourneyStore:
                                          "body": {"cs": "Upravte tento obsah v administraci.",
                                                   "en": "Edit this content in the admin view."}}]}],
             }]}
-        journey["version"] = 0
         return self.save(journey_id, journey)
 
     def reset(self, journey_id: str) -> None:

@@ -507,7 +507,7 @@
             return h("button", { class: cls, type: "button", disabled: Boolean(fb), "aria-pressed": String(p.input.answers[qi] === oi),
               onclick: () => { p.input.answers[qi] = oi; renderMission(p.missionId); } }, tx(option));
           })),
-          fb && question.explanation ? h("div", { class: "explanation" }, (fb.correct ? "✅ " : "💡 ") + tx(question.explanation)) : null));
+          fb && fb.explanation ? h("div", { class: "explanation" }, (fb.correct ? "✅ " : "💡 ") + tx(fb.explanation)) : null));
       });
     }
 

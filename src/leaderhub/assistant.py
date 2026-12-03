@@ -74,7 +74,12 @@ def answer(settings: Settings, index: DocumentIndex, question: str, language: st
     if not question:
         raise ValueError("Ask a question first.")
     docs = index.search(question, limit=4, language=language.upper())
-    text = _claude_answer(settings, question, docs, language) if settings.llm_enabled and docs else None
+    text = None
+    if settings.llm_enabled and docs:
+        try:
+            text = _claude_answer(settings, question, docs, language)
+        except Exception:  # never break the assistant; fall back to search answers
+            LOGGER.exception("Assistant AI answer failed; using search-only answer.")
     return {
         "answer": text or _fallback_answer(question, docs, language),
         "mode": "ai" if text else "search",

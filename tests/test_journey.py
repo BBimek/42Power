@@ -127,6 +127,42 @@ class GameRulesTest(unittest.TestCase):
         self.assertEqual(scenario["xp_gained"], 5)  # minimum XP for taking part
         self.assertEqual(scenario["result"]["feedback"][0]["best_index"], 1)
 
+    def test_bool_and_malformed_submissions_are_rejected(self) -> None:
+        outcome = self.complete("m1", "q", {"answers": [True, False]})  # bools are not option indexes
+        self.assertEqual(outcome["result"]["score"], 0)
+        with self.assertRaises(game.StepError):
+            game.complete_step(self.journey, self.progress, "m1", "a", ["not", "a", "dict"],
+                               "2026-12-03T10:00:00+00:00", self.today)
+        with self.assertRaises(game.UnknownStepError):
+            self.complete("m1", "missing")
+
+    def test_worse_retry_keeps_the_best_result(self) -> None:
+        self.complete("m1", "q", {"answers": [1, 0]})
+        self.complete("m1", "q", {"answers": [0, 1]})
+        record = self.progress["steps"]["m1/q"]
+        self.assertEqual(record["score"], 2)
+        self.assertEqual(record["data"]["answers"], [1, 0])
+
+    def test_validation_checks_steps_and_types(self) -> None:
+        broken = sample_journey()
+        broken["levels"][0]["missions"][1]["steps"] = []
+        broken["levels"][0]["missions"][0]["steps"][0]["xp"] = "10"
+        broken["levels"][0]["missions"][0]["steps"][1]["questions"][0]["correct"] = True
+        errors = game.validate_journey(broken)
+        self.assertTrue(any("at least one step" in e for e in errors))
+        self.assertTrue(any("'xp'" in e for e in errors))
+        self.assertTrue(any("'correct'" in e for e in errors))
+
+    def test_level_badge_needs_visible_missions(self) -> None:
+        journey = sample_journey()
+        journey["levels"].insert(0, {"id": "l0", "title": T("Seniors"), "missions": [
+            {"id": "m0", "title": T("Seniors only"), "audience": "experienced",
+             "steps": [{"id": "x", "type": "article", "title": T("X")}]}]})
+        levels = game.level_states(journey, self.progress)
+        self.assertTrue(levels[1]["unlocked"])  # an empty level does not block the journey
+        rule = {"type": "level_completed", "level": "l0"}
+        self.assertFalse(game.badge_earned(rule, journey, self.progress, levels, self.today))
+
     def test_streak_counts_consecutive_days(self) -> None:
         days = ["2026-11-30", "2026-12-01", "2026-12-02"]
         self.assertEqual(game.streak_days(days, date(2026, 12, 3)), 3)
@@ -192,7 +228,10 @@ class ApiTest(unittest.TestCase):
         (processed / "documents.json").write_text(json.dumps({"documents": [{
             "id": "doc_0123456789abcdef", "title": "Vacation guide", "file_format": "MP4", "file_type": "VIDEO",
             "languages": ["EN"], "tags": ["HR_PROCESSES"], "content": "Plan vacation in eAbsence in January.",
-            "source": {"relative_path": "clip.mp4"}}]}), encoding="utf-8")
+            "source": {"relative_path": "clip.mp4"}}, {
+            "id": "doc_fedcba9876543210", "title": "Page", "file_format": "HTML", "file_type": "WEB",
+            "languages": ["EN"], "content": "page", "source": {"relative_path": "page.html"}}]}), encoding="utf-8")
+        (raw / "page.html").write_text("<script>alert(1)</script>", encoding="utf-8")
         settings = Settings(root=cls.tmp, admin_user="admin", admin_password="admin-pass", demo_user="leader",
                             demo_password="leader-pass", llm_api_key="", llm_model="x", using_example_env=False)
         cls.server = make_server(settings, "127.0.0.1", 0)
@@ -270,6 +309,42 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status, 206)
         self.assertEqual(body, bytes(range(10, 20)))
         self.assertEqual(headers["Content-Range"], "bytes 10-19/1024")
+
+    def test_answers_are_hidden_from_leaders(self) -> None:
+        leader = self.login()
+        quiz = json.loads(self.call(leader, "GET", "/api/journeys/test")[1])["levels"][0]["missions"][0]["steps"][1]
+        self.assertNotIn("correct", quiz["questions"][0])
+        admin = self.login("admin", "admin-pass")
+        quiz = json.loads(self.call(admin, "GET", "/api/journeys/test")[1])["levels"][0]["missions"][0]["steps"][1]
+        self.assertEqual(quiz["questions"][0]["correct"], 1)
+
+    def test_bad_requests_are_rejected(self) -> None:
+        import http.client
+        host, port = "127.0.0.1", self.server.server_address[1]
+        conn = http.client.HTTPConnection(host, port, timeout=5)
+        conn.request("GET", "/web/", headers={"Host": f"evil.example:{port}"})
+        self.assertEqual(conn.getresponse().status, 421)  # DNS rebinding guard
+        conn.close()
+        conn = http.client.HTTPConnection(host, port, timeout=5)
+        conn.putrequest("POST", "/api/login")
+        conn.putheader("Content-Type", "application/json")
+        conn.putheader("Content-Length", "-1")
+        conn.endheaders()
+        self.assertEqual(conn.getresponse().status, 400)
+        conn.close()
+
+    def test_html_media_is_downloaded_in_a_sandbox(self) -> None:
+        opener = self.login()
+        status, _, headers = self.call(opener, "GET", "/media/doc_fedcba9876543210")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Content-Disposition"], "attachment")
+        self.assertEqual(headers["Content-Security-Policy"], "sandbox")
+
+    def test_assistant_has_a_cooldown(self) -> None:
+        opener = self.login("admin", "admin-pass")
+        question = {"question": "vacation", "language": "en"}
+        self.assertEqual(self.call(opener, "POST", "/api/assistant", question)[0], 200)
+        self.assertEqual(self.call(opener, "POST", "/api/assistant", question)[0], 429)
 
     def test_assistant_search_answer_has_sources(self) -> None:
         opener = self.login()
