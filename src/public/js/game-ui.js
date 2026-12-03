@@ -34,6 +34,10 @@ export class LevelSession {
     g.on('expire', (ev) => { toast(`⌛ ${t('expired')}: ${tc(ev.def.title)}`, 'bad'); this.renderFeed(); this.renderDetail(); });
     g.on('decision', (ev) => { this.renderFeed(); this.select(ev.id); this.showDecision(ev); });
     g.on('resolve', ({ ev, ok, contact }) => this.onResolve(ev, ok, contact));
+    g.on('followup', ({ def, cause }) => {
+      // Decision follow-ups are shown in the feedback dialog; outcome follow-ups get a toast.
+      if (cause?.status !== 'decision') toast(`${def.bonus ? '🎁 ' + t('bonusUnlocked') : '↪ ' + t('followupComing')}: ${tc(def.title)}`, def.bonus ? 'good' : 'bad');
+    });
     g.on('absent', (s) => toast(`🤒 ${tc(s.name)}: ${t('absent')}`, 'bad'));
     g.on('back', (s) => toast(`👋 ${tc(s.name)}: ${t('idle')}`));
     g.on('end', (r) => this.showReport(r));
@@ -83,6 +87,7 @@ export class LevelSession {
 
   renderAll() {
     $('#hud-title').textContent = tc(this.level.title);
+    $('#hud-clock').textContent = fmtClock(this.game.clock);
     $('#hud-end').textContent = `→ ${this.level.end}`;
     this.renderStats(); this.renderStaff(); this.renderFeed(); this.renderDetail(); this.map.relabel();
   }
@@ -138,10 +143,16 @@ export class LevelSession {
     $('#feed').innerHTML = evs.length ? evs.map((ev) => `
       <li class="st-${ev.status} ${this.selected === ev.id ? 'selected' : ''}" data-id="${ev.id}">
         <span>${typeIcon(ev.def.type)}</span>
-        <span><b>${esc(tc(ev.def.title))}</b><br><span class="time" data-time="${ev.id}"></span> · ${this.statusLabel(ev)}</span>
+        <span>${this.chainTag(ev.def)}<b>${esc(tc(ev.def.title))}</b><br><span class="time" data-time="${ev.id}"></span> · ${this.statusLabel(ev)}</span>
       </li>`).join('') : `<li class="muted">${t('noEvents')}</li>`;
     $('#feed').querySelectorAll('li[data-id]').forEach((li) => { li.onclick = () => this.select(li.dataset.id); });
     this.renderFeedTimes();
+  }
+
+  // Small label for events that a previous choice or outcome unlocked.
+  chainTag(d) {
+    if (!this.level.followups?.includes(d)) return '';
+    return d.bonus ? `<span class="chip bonus">🎁 ${t('bonus')}</span> ` : `<span class="chip follow">↪ ${t('followup')}</span> `;
   }
 
   renderFeedTimes() {
@@ -197,6 +208,7 @@ export class LevelSession {
     box.innerHTML = `<div class="ev-head"><div><span class="tag">${typeIcon(d.type)} ${esc(tc(this.content.policies.topics[d.topic]))}</span>
         <h3>${esc(tc(d.title))}</h3><div class="ev-loc">📍 ${esc(tc(loc.name))}</div></div>
         <button class="btn ghost icon" id="close-detail" aria-label="Close">✕</button></div>
+      ${this.chainTag(d) ? `<p class="small chain-note">${this.chainTag(d)}${t(d.bonus ? 'bonusNote' : 'followupNote')}</p>` : ''}
       <p class="small">${esc(tc(d.text))}</p>
       <div class="ev-needs">${lead}${needs}<span class="chip">⏱ ${d.duration} ${t('min')}</span></div>${body}`;
     $('#close-detail').onclick = () => this.select(null);
@@ -252,6 +264,7 @@ export class LevelSession {
     const pol = this.content.policies.policies.find((p) => p.id === res.policy);
     openModal(`<div class="feedback ${res.option.correct ? 'good' : 'bad'}">
         <b>${res.option.correct ? '✅ ' + t('correct') : '⚠️ ' + t('wrong')}</b><br>${esc(tc(res.option.feedback))}</div>
+      ${res.next.map((n) => `<div class="feedback ${n.bonus ? 'good' : 'bad'} chain"><b>${n.bonus ? '🎁 ' + t('bonusUnlocked') : '↪ ' + t('followupComing')}</b><br>${esc(tc(n.title))}</div>`).join('')}
       ${pol ? `<div class="policy-card"><span class="tag">📘 ${t('policyLearned')}</span><h3>${esc(tc(pol.title))}</h3><p class="small">${esc(tc(pol.text))}</p></div>` : ''}
       <div class="modal-actions"><button class="btn primary" id="cont">${t('continue')}</button></div>`, (card) => {
       card.querySelector('#cont').onclick = () => {
@@ -300,6 +313,7 @@ export class LevelSession {
         <div><b>${Math.round(r.stats.reputation)}</b>${t('reputation')}</div>
         <div><b>€${r.stats.budget.toLocaleString()}</b>${t('budget')}</div>
       </div>
+      ${r.bonusTotal ? `<p class="center-text small">🎁 ${t('bonusFound')}: <b>${r.bonusFound}/${r.bonusTotal}</b>${r.bonusFound < r.bonusTotal ? ` · <span class="muted">${t('bonusHint')}</span>` : ''}</p>` : ''}
       <h3>🤝 ${t('newContacts')} (${contacts.length})</h3>
       <p class="small">${contacts.map((c) => `${esc(c.name)} — ${esc(tc(c.role))}`).join('<br>') || '–'}</p>
       <h3>📘 ${t('newPolicies')} (${policies.length})</h3>

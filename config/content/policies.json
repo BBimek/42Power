@@ -1,69 +1,741 @@
 {
-  "note": "Simplified, fictional rules written for the demo. Not real company policy.",
+  "note": "Policies with a 'module' field are summarised from the onboarding materials (see modules.json). The others are fictional plant rules for practice.",
   "topics": {
-    "leadership": { "en": "Leadership & team", "cs": "Vedení a tým" },
-    "strategy": { "en": "Strategy & goals", "cs": "Strategie a cíle" },
-    "transition": { "en": "Transition into the role", "cs": "Přechod do nové role" },
-    "finance": { "en": "Finance & budget", "cs": "Finance a rozpočet" },
-    "culture": { "en": "Culture & values", "cs": "Kultura a hodnoty" },
-    "development": { "en": "Team development", "cs": "Rozvoj týmu" },
-    "hr": { "en": "HR processes", "cs": "HR procesy" },
-    "digital": { "en": "Digital tools & AI", "cs": "Digitální nástroje a AI" },
-    "comms": { "en": "Communication", "cs": "Komunikace" },
-    "legal": { "en": "Legal & safety", "cs": "Právo a bezpečnost" }
+    "leadership": {
+      "en": "Leadership & team",
+      "cs": "Vedení a tým"
+    },
+    "strategy": {
+      "en": "Strategy & goals",
+      "cs": "Strategie a cíle"
+    },
+    "transition": {
+      "en": "Transition into the role",
+      "cs": "Přechod do nové role"
+    },
+    "finance": {
+      "en": "Finance & budget",
+      "cs": "Finance a rozpočet"
+    },
+    "culture": {
+      "en": "Culture & values",
+      "cs": "Kultura a hodnoty"
+    },
+    "development": {
+      "en": "Team development",
+      "cs": "Rozvoj týmu"
+    },
+    "hr": {
+      "en": "HR processes",
+      "cs": "HR procesy"
+    },
+    "digital": {
+      "en": "Digital tools & AI",
+      "cs": "Digitální nástroje a AI"
+    },
+    "comms": {
+      "en": "Communication",
+      "cs": "Komunikace"
+    },
+    "legal": {
+      "en": "Legal & safety",
+      "cs": "Právo a bezpečnost"
+    }
   },
   "policies": [
-    { "id": "access", "topic": "legal", "title": { "en": "Badges and visitors", "cs": "Průkazy a návštěvy" },
-      "text": { "en": "Everyone wears a badge on site. Visitors register at reception and stay escorted. Never let anyone through on your badge.", "cs": "Každý nosí v areálu průkaz. Návštěvy se registrují na recepci a mají doprovod. Nikoho nepouštějte na svůj průkaz." } },
-    { "id": "first90", "topic": "transition", "title": { "en": "First 90 days: listen first", "cs": "Prvních 90 dní: nejdřív naslouchat" },
-      "text": { "en": "Meet every team member, ask what works and what does not, then agree priorities with your manager. Big changes come after you understand the system.", "cs": "Poznejte každého člena týmu, zeptejte se, co funguje a co ne, a pak se s nadřízeným dohodněte na prioritách. Velké změny až poté, co systém pochopíte." } },
-    { "id": "intranet", "topic": "digital", "title": { "en": "Where to find rules and forms", "cs": "Kde najít pravidla a formuláře" },
-      "text": { "en": "Policies live on the intranet, requests go through the HR app. Your HR Business Partner helps with exceptions, not routine forms.", "cs": "Pravidla najdete na intranetu, žádosti jdou přes HR aplikaci. HR Business Partner pomáhá s výjimkami, ne s rutinními formuláři." } },
-    { "id": "accounts", "topic": "digital", "title": { "en": "Your account is yours", "cs": "Váš účet je jen váš" },
-      "text": { "en": "Never share passwords. Turn on multi-factor sign-in on day one. Shared logins make every action untraceable.", "cs": "Nikdy nesdílejte hesla. Vícefaktorové přihlášení zapněte hned první den. Sdílené účty znemožňují dohledat, kdo co udělal." } },
-    { "id": "safety-report", "topic": "legal", "title": { "en": "See it, secure it, report it", "cs": "Vidím, zajistím, nahlásím" },
-      "text": { "en": "If you see a hazard, make the spot safe and report it right away. Safety beats output, always.", "cs": "Když vidíte riziko, zajistěte místo a hned ho nahlaste. Bezpečnost má vždy přednost před výkonem." } },
-    { "id": "feedback", "topic": "leadership", "title": { "en": "Feedback: specific and soon", "cs": "Zpětná vazba: konkrétně a hned" },
-      "text": { "en": "Use Situation, Behaviour, Impact. Give praise in public when it fits, corrections in private, and do not wait for the annual review.", "cs": "Použijte Situace, Chování, Dopad. Pochvalu klidně veřejně, výtky v soukromí, a nečekejte na roční hodnocení." } },
-    { "id": "vacation", "topic": "hr", "title": { "en": "Vacation approval", "cs": "Schvalování dovolené" },
-      "text": { "en": "The direct manager approves vacation in the HR app after checking shift coverage. Answer quickly, and give a reason if you say no.", "cs": "Dovolenou schvaluje přímý nadřízený v HR aplikaci po kontrole pokrytí směny. Odpovězte rychle a při zamítnutí uveďte důvod." } },
-    { "id": "escalation", "topic": "strategy", "title": { "en": "Escalate early, with facts", "cs": "Eskalujte včas a s fakty" },
-      "text": { "en": "When the line stops: secure people, call maintenance, use waiting time well, and inform your manager with facts and the next step.", "cs": "Když se linka zastaví: zajistěte lidi, volejte údržbu, využijte čas čekání a informujte nadřízeného fakty a dalším krokem." } },
-    { "id": "overtime", "topic": "hr", "title": { "en": "Overtime is planned, not ordered", "cs": "Přesčasy se plánují, nenařizují" },
-      "text": { "en": "Check the budget and legal limits, approve overtime in the system before it happens, prefer volunteers and involve the Works Council where required.", "cs": "Ověřte rozpočet a zákonné limity, přesčas schvalte v systému předem, upřednostněte dobrovolníky a kde je třeba, zapojte odbory." } },
-    { "id": "quality-actions", "topic": "culture", "title": { "en": "Own the problem", "cs": "Přijměte problém za svůj" },
-      "text": { "en": "Findings are not blame. Find the root cause (5 Whys), agree an action with an owner and a deadline, then check it worked.", "cs": "Nálezy nejsou obviňování. Najděte příčinu (5x proč), dohodněte opatření s vlastníkem a termínem a ověřte, že funguje." } },
-    { "id": "reporting", "topic": "comms", "title": { "en": "Bad news early", "cs": "Špatné zprávy včas" },
-      "text": { "en": "Report facts, impact, actions and what support you need. A surprise is worse than a problem.", "cs": "Hlaste fakta, dopad, opatření a jakou podporu potřebujete. Překvapení je horší než problém." } },
-    { "id": "spending", "topic": "finance", "title": { "en": "Spending limits", "cs": "Limity výdajů" },
-      "text": { "en": "Every leader has a signing limit. Above it, ask Controlling before you commit money, even in a hurry.", "cs": "Každý vedoucí má podpisový limit. Nad ním se před závazkem zeptejte controllingu, i když spěcháte." } },
-    { "id": "conflict", "topic": "leadership", "title": { "en": "Handling conflict", "cs": "Řešení konfliktů" },
-      "text": { "en": "Talk to each person separately, then together. Focus on facts and behaviour, not personalities. Involve HR if it escalates.", "cs": "Mluvte s každým zvlášť, pak společně. Zaměřte se na fakta a chování, ne na osobnost. Při eskalaci zapojte HR." } },
-    { "id": "injury", "topic": "legal", "title": { "en": "Every injury is recorded", "cs": "Každý úraz se eviduje" },
-      "text": { "en": "Even a small cut goes to the Health Center and into the injury log during the shift. Then look for the cause.", "cs": "I malé říznutí patří na zdravotní středisko a do knihy úrazů ještě během směny. Pak hledejte příčinu." } },
-    { "id": "phishing", "topic": "digital", "title": { "en": "Report phishing", "cs": "Hlaste phishing" },
-      "text": { "en": "Urgent invoice, strange sender, odd link? Do not click or forward. Use the Report Phishing button.", "cs": "Naléhavá faktura, divný odesílatel, podivný odkaz? Neklikejte a nepřeposílejte. Použijte tlačítko Nahlásit phishing." } },
-    { "id": "change-comms", "topic": "comms", "title": { "en": "Communicating change", "cs": "Komunikace změn" },
-      "text": { "en": "Say what you know, what you do not know yet and when you will update people. Silence feeds rumours.", "cs": "Řekněte, co víte, co zatím nevíte a kdy dáte vědět. Mlčení živí fámy." } },
-    { "id": "works-council", "topic": "hr", "title": { "en": "Works Council first", "cs": "Odbory napřed" },
-      "text": { "en": "Shift patterns and working time changes need consultation with the Works Council before they are announced.", "cs": "Změny směn a pracovní doby je třeba projednat s odbory dříve, než se oznámí." } },
-    { "id": "near-miss", "topic": "legal", "title": { "en": "Near misses count", "cs": "Skoronehody se počítají" },
-      "text": { "en": "A near miss is a free lesson. Stop the area, report it and fix the cause before it becomes an injury.", "cs": "Skoronehoda je lekce zdarma. Zastavte oblast, nahlaste ji a odstraňte příčinu dřív, než se z ní stane úraz." } },
-    { "id": "budget", "topic": "finance", "title": { "en": "Owning your budget", "cs": "Odpovědnost za rozpočet" },
-      "text": { "en": "Know your cost centre. When cuts come, use data, protect safety and critical skills and propose savings yourself.", "cs": "Znejte své nákladové středisko. Při škrtech pracujte s daty, chraňte bezpečnost a klíčové dovednosti a úspory navrhněte sami." } },
-    { "id": "appraisal", "topic": "hr", "title": { "en": "Appraisal talks", "cs": "Hodnoticí rozhovory" },
-      "text": { "en": "Prepare examples, let the employee speak first, discuss strengths and growth and agree goals and a development plan.", "cs": "Připravte si příklady, nechte zaměstnance mluvit první, proberte silné stránky i rozvoj a dohodněte cíle a rozvojový plán." } },
-    { "id": "photo", "topic": "legal", "title": { "en": "No photos on the line", "cs": "Na lince se nefotí" },
-      "text": { "en": "Photos and video in production need approval and an escort, even for important guests.", "cs": "Fotit a natáčet ve výrobě lze jen se souhlasem a doprovodem, i u důležitých hostů." } },
-    { "id": "sick-leave", "topic": "hr", "title": { "en": "Sick leave and privacy", "cs": "Nemocenská a soukromí" },
-      "text": { "en": "Wish them well, make sure the absence is reported in the HR app and replan the shift. Do not ask for a diagnosis.", "cs": "Popřejte uzdravení, ověřte, že je nepřítomnost nahlášená v HR aplikaci, a přeplánujte směnu. Neptejte se na diagnózu." } },
-    { "id": "development", "topic": "development", "title": { "en": "Grow your people", "cs": "Rozvíjejte své lidi" },
-      "text": { "en": "Spot potential, offer stretch tasks and training and talk about succession. Hoarding talent makes the whole team fragile.", "cs": "Hledejte potenciál, nabízejte náročnější úkoly a školení a mluvte o nástupnictví. Držet talenty u sebe oslabuje celý tým." } },
-    { "id": "gifts", "topic": "legal", "title": { "en": "Gifts and invitations", "cs": "Dary a pozvání" },
-      "text": { "en": "Decline gifts and invitations above a small value, especially from suppliers, and tell Compliance.", "cs": "Odmítněte dary a pozvání nad malou hodnotu, zvlášť od dodavatelů, a informujte compliance." } },
-    { "id": "ai-use", "topic": "digital", "title": { "en": "Using AI safely", "cs": "Bezpečné používání AI" },
-      "text": { "en": "Use the approved internal AI assistant. Never paste personal or confidential data into public AI tools. Check the output.", "cs": "Používejte schváleného interního AI asistenta. Do veřejných AI nástrojů nevkládejte osobní ani důvěrná data. Výstup kontrolujte." } },
-    { "id": "recognition", "topic": "culture", "title": { "en": "Celebrate wins", "cs": "Oslavujte úspěchy" },
-      "text": { "en": "Recognise effort and results often. Small, sincere thanks build more trust than a rare big gesture.", "cs": "Oceňujte snahu i výsledky často. Malé upřímné poděkování buduje víc důvěry než vzácné velké gesto." } }
+    {
+      "id": "access",
+      "topic": "legal",
+      "title": {
+        "en": "Badges and visitors",
+        "cs": "Průkazy a návštěvy"
+      },
+      "text": {
+        "en": "Everyone wears a badge on site. Visitors register at reception and stay escorted. Never let anyone through on your badge.",
+        "cs": "Každý nosí v areálu průkaz. Návštěvy se registrují na recepci a mají doprovod. Nikoho nepouštějte na svůj průkaz."
+      }
+    },
+    {
+      "id": "first90",
+      "topic": "transition",
+      "title": {
+        "en": "First 90 days: listen first",
+        "cs": "Prvních 90 dní: nejdřív naslouchat"
+      },
+      "text": {
+        "en": "Meet every team member, ask what works and what does not, then agree priorities with your manager. Big changes come after you understand the system.",
+        "cs": "Poznejte každého člena týmu, zeptejte se, co funguje a co ne, a pak se s nadřízeným dohodněte na prioritách. Velké změny až poté, co systém pochopíte."
+      }
+    },
+    {
+      "id": "intranet",
+      "topic": "digital",
+      "title": {
+        "en": "Where to find rules and forms",
+        "cs": "Kde najít pravidla a formuláře"
+      },
+      "text": {
+        "en": "Policies live on the intranet, requests go through the HR app. Your HR Business Partner helps with exceptions, not routine forms.",
+        "cs": "Pravidla najdete na intranetu, žádosti jdou přes HR aplikaci. HR Business Partner pomáhá s výjimkami, ne s rutinními formuláři."
+      }
+    },
+    {
+      "id": "accounts",
+      "topic": "digital",
+      "title": {
+        "en": "Your account is yours",
+        "cs": "Váš účet je jen váš"
+      },
+      "text": {
+        "en": "Never share passwords. Turn on multi-factor sign-in on day one. Shared logins make every action untraceable.",
+        "cs": "Nikdy nesdílejte hesla. Vícefaktorové přihlášení zapněte hned první den. Sdílené účty znemožňují dohledat, kdo co udělal."
+      }
+    },
+    {
+      "id": "safety-report",
+      "topic": "legal",
+      "title": {
+        "en": "See it, secure it, report it",
+        "cs": "Vidím, zajistím, nahlásím"
+      },
+      "text": {
+        "en": "If you see a hazard, make the spot safe and report it right away. Safety beats output, always.",
+        "cs": "Když vidíte riziko, zajistěte místo a hned ho nahlaste. Bezpečnost má vždy přednost před výkonem."
+      }
+    },
+    {
+      "id": "feedback",
+      "topic": "leadership",
+      "title": {
+        "en": "Feedback: specific and soon",
+        "cs": "Zpětná vazba: konkrétně a hned"
+      },
+      "text": {
+        "en": "Use Situation, Behaviour, Impact. Give praise in public when it fits, corrections in private, and do not wait for the annual review.",
+        "cs": "Použijte Situace, Chování, Dopad. Pochvalu klidně veřejně, výtky v soukromí, a nečekejte na roční hodnocení."
+      }
+    },
+    {
+      "id": "vacation",
+      "topic": "hr",
+      "module": "vacation",
+      "title": {
+        "en": "Vacation basics",
+        "cs": "Základy dovolené"
+      },
+      "text": {
+        "en": "Five weeks a year under the collective agreement (the law says at least four), counted in hours. The employer sets the timing, usually whole days, and once a year an employee can take 14 days in a row.",
+        "cs": "Pět týdnů ročně podle kolektivní smlouvy (zákon říká minimálně čtyři), počítá se v hodinách. Dobu čerpání určuje zaměstnavatel, zpravidla na celé dny, a jednou ročně lze čerpat 14 dní v kuse."
+      }
+    },
+    {
+      "id": "escalation",
+      "topic": "strategy",
+      "title": {
+        "en": "Escalate early, with facts",
+        "cs": "Eskalujte včas a s fakty"
+      },
+      "text": {
+        "en": "When the line stops: secure people, call maintenance, use waiting time well, and inform your manager with facts and the next step.",
+        "cs": "Když se linka zastaví: zajistěte lidi, volejte údržbu, využijte čas čekání a informujte nadřízeného fakty a dalším krokem."
+      }
+    },
+    {
+      "id": "overtime",
+      "topic": "hr",
+      "title": {
+        "en": "Overtime is planned, not ordered",
+        "cs": "Přesčasy se plánují, nenařizují"
+      },
+      "text": {
+        "en": "Check the budget and legal limits, approve overtime in the system before it happens, prefer volunteers and involve the Works Council where required.",
+        "cs": "Ověřte rozpočet a zákonné limity, přesčas schvalte v systému předem, upřednostněte dobrovolníky a kde je třeba, zapojte odbory."
+      }
+    },
+    {
+      "id": "quality-actions",
+      "topic": "culture",
+      "title": {
+        "en": "Own the problem",
+        "cs": "Přijměte problém za svůj"
+      },
+      "text": {
+        "en": "Findings are not blame. Find the root cause (5 Whys), agree an action with an owner and a deadline, then check it worked.",
+        "cs": "Nálezy nejsou obviňování. Najděte příčinu (5x proč), dohodněte opatření s vlastníkem a termínem a ověřte, že funguje."
+      }
+    },
+    {
+      "id": "reporting",
+      "topic": "comms",
+      "title": {
+        "en": "Bad news early",
+        "cs": "Špatné zprávy včas"
+      },
+      "text": {
+        "en": "Report facts, impact, actions and what support you need. A surprise is worse than a problem.",
+        "cs": "Hlaste fakta, dopad, opatření a jakou podporu potřebujete. Překvapení je horší než problém."
+      }
+    },
+    {
+      "id": "spending",
+      "topic": "finance",
+      "title": {
+        "en": "Spending limits",
+        "cs": "Limity výdajů"
+      },
+      "text": {
+        "en": "Every leader has a signing limit. Above it, ask Controlling before you commit money, even in a hurry.",
+        "cs": "Každý vedoucí má podpisový limit. Nad ním se před závazkem zeptejte controllingu, i když spěcháte."
+      }
+    },
+    {
+      "id": "conflict",
+      "topic": "leadership",
+      "module": "conflict",
+      "title": {
+        "en": "Leading a conflict conversation",
+        "cs": "Jak vést rozhovor při konfliktu"
+      },
+      "text": {
+        "en": "Stay calm, impartial and respectful. Let each side describe the situation and its impact, steer back to facts and agreed rules, and aim for working cooperation, not a winner.",
+        "cs": "Buďte klidní, nestranní a s respektem. Nechte každou stranu popsat situaci a dopad, vracejte rozhovor k faktům a dohodnutým pravidlům a hledejte funkční spolupráci, ne vítěze."
+      }
+    },
+    {
+      "id": "injury",
+      "topic": "legal",
+      "title": {
+        "en": "Every injury is recorded",
+        "cs": "Každý úraz se eviduje"
+      },
+      "text": {
+        "en": "Even a small cut goes to the Health Center and into the injury log during the shift. Then look for the cause.",
+        "cs": "I malé říznutí patří na zdravotní středisko a do knihy úrazů ještě během směny. Pak hledejte příčinu."
+      }
+    },
+    {
+      "id": "phishing",
+      "topic": "digital",
+      "title": {
+        "en": "Report phishing",
+        "cs": "Hlaste phishing"
+      },
+      "text": {
+        "en": "Urgent invoice, strange sender, odd link? Do not click or forward. Use the Report Phishing button.",
+        "cs": "Naléhavá faktura, divný odesílatel, podivný odkaz? Neklikejte a nepřeposílejte. Použijte tlačítko Nahlásit phishing."
+      }
+    },
+    {
+      "id": "change-comms",
+      "topic": "comms",
+      "title": {
+        "en": "Communicating change",
+        "cs": "Komunikace změn"
+      },
+      "text": {
+        "en": "Say what you know, what you do not know yet and when you will update people. Silence feeds rumours.",
+        "cs": "Řekněte, co víte, co zatím nevíte a kdy dáte vědět. Mlčení živí fámy."
+      }
+    },
+    {
+      "id": "works-council",
+      "topic": "hr",
+      "title": {
+        "en": "Works Council first",
+        "cs": "Odbory napřed"
+      },
+      "text": {
+        "en": "Shift patterns and working time changes need consultation with the Works Council before they are announced.",
+        "cs": "Změny směn a pracovní doby je třeba projednat s odbory dříve, než se oznámí."
+      }
+    },
+    {
+      "id": "near-miss",
+      "topic": "legal",
+      "title": {
+        "en": "Near misses count",
+        "cs": "Skoronehody se počítají"
+      },
+      "text": {
+        "en": "A near miss is a free lesson. Stop the area, report it and fix the cause before it becomes an injury.",
+        "cs": "Skoronehoda je lekce zdarma. Zastavte oblast, nahlaste ji a odstraňte příčinu dřív, než se z ní stane úraz."
+      }
+    },
+    {
+      "id": "budget",
+      "topic": "finance",
+      "title": {
+        "en": "Owning your budget",
+        "cs": "Odpovědnost za rozpočet"
+      },
+      "text": {
+        "en": "Know your cost centre. When cuts come, use data, protect safety and critical skills and propose savings yourself.",
+        "cs": "Znejte své nákladové středisko. Při škrtech pracujte s daty, chraňte bezpečnost a klíčové dovednosti a úspory navrhněte sami."
+      }
+    },
+    {
+      "id": "appraisal",
+      "topic": "hr",
+      "title": {
+        "en": "Appraisal talks",
+        "cs": "Hodnoticí rozhovory"
+      },
+      "text": {
+        "en": "Prepare examples linked to the requirement profile and expected behaviours, let the employee speak first, discuss strengths and growth, and agree goals and a development plan.",
+        "cs": "Připravte příklady navázané na požadavkový profil a očekávané chování, nechte zaměstnance mluvit první, proberte silné stránky i rozvoj a dohodněte cíle a rozvojový plán."
+      },
+      "module": "profile"
+    },
+    {
+      "id": "photo",
+      "topic": "legal",
+      "title": {
+        "en": "No photos on the line",
+        "cs": "Na lince se nefotí"
+      },
+      "text": {
+        "en": "Photos and video in production need approval and an escort, even for important guests.",
+        "cs": "Fotit a natáčet ve výrobě lze jen se souhlasem a doprovodem, i u důležitých hostů."
+      }
+    },
+    {
+      "id": "sick-leave",
+      "topic": "hr",
+      "title": {
+        "en": "Sick leave and privacy",
+        "cs": "Nemocenská a soukromí"
+      },
+      "text": {
+        "en": "Wish them well, make sure the absence is reported in the HR app and replan the shift. Do not ask for a diagnosis.",
+        "cs": "Popřejte uzdravení, ověřte, že je nepřítomnost nahlášená v HR aplikaci, a přeplánujte směnu. Neptejte se na diagnózu."
+      }
+    },
+    {
+      "id": "development",
+      "topic": "development",
+      "module": "career",
+      "title": {
+        "en": "Growing future leaders",
+        "cs": "Rozvoj budoucích vedoucích"
+      },
+      "text": {
+        "en": "Spot potential and grow it on the job: deputising, shadowing a manager, leading an intern or a project. Hoarding talent makes the whole team fragile.",
+        "cs": "Hledejte potenciál a rozvíjejte ho na pracovišti: zastupování, stínování manažera, vedení stážisty nebo projektu. Držet si talenty dělá celý tým křehkým."
+      }
+    },
+    {
+      "id": "gifts",
+      "topic": "legal",
+      "title": {
+        "en": "Gifts and invitations",
+        "cs": "Dary a pozvání"
+      },
+      "text": {
+        "en": "Decline gifts and invitations above a small value, especially from suppliers, and tell Compliance.",
+        "cs": "Odmítněte dary a pozvání nad malou hodnotu, zvlášť od dodavatelů, a informujte compliance."
+      }
+    },
+    {
+      "id": "ai-use",
+      "topic": "digital",
+      "title": {
+        "en": "Using AI safely",
+        "cs": "Bezpečné používání AI"
+      },
+      "text": {
+        "en": "Use the approved internal AI assistant. Never paste personal or confidential data into public AI tools. Check the output.",
+        "cs": "Používejte schváleného interního AI asistenta. Do veřejných AI nástrojů nevkládejte osobní ani důvěrná data. Výstup kontrolujte."
+      }
+    },
+    {
+      "id": "recognition",
+      "topic": "culture",
+      "title": {
+        "en": "Celebrate wins",
+        "cs": "Oslavujte úspěchy"
+      },
+      "text": {
+        "en": "Recognise effort and results often. Small, sincere thanks build more trust than a rare big gesture.",
+        "cs": "Oceňujte snahu i výsledky často. Malé upřímné poděkování buduje víc důvěry než vzácné velké gesto."
+      },
+      "module": "values"
+    },
+    {
+      "id": "vacation-plan",
+      "topic": "hr",
+      "module": "vacation",
+      "title": {
+        "en": "The January vacation plan",
+        "cs": "Lednový plán dovolených"
+      },
+      "text": {
+        "en": "Employees propose dates in the absence app in January. The leader checks them against team needs, approves the plan by the end of January and passes it to the trade union.",
+        "cs": "Zaměstnanci v lednu navrhnou termíny v aplikaci pro nepřítomnost. Vedoucí je posoudí podle potřeb týmu, plán schválí do konce ledna a předá Odborům."
+      }
+    },
+    {
+      "id": "vacation-special",
+      "topic": "hr",
+      "module": "vacation",
+      "title": {
+        "en": "Special cases: check, do not guess",
+        "cs": "Zvláštní případy: ověřte, neodhadujte"
+      },
+      "text": {
+        "en": "Joiners, leavers, a change of shift pattern, unused leave or a return from long absence: check the working-time rules before you decide.",
+        "cs": "Nástup či odchod během roku, změna směnnosti, nevyčerpaná dovolená nebo návrat z dlouhodobé nepřítomnosti: před rozhodnutím si ověřte pravidla pracovní doby."
+      }
+    },
+    {
+      "id": "shutdown-plan",
+      "topic": "hr",
+      "module": "shutdown",
+      "title": {
+        "en": "Plan the shutdown by Q1",
+        "cs": "Odstávku naplánujte do konce Q1"
+      },
+      "text": {
+        "en": "The shutdown date is agreed with the trade union. By the end of Q1 check capacity, enter the plan in the HR systems and make sure everyone has enough leave.",
+        "cs": "Termín odstávky je dohodnutý s Odbory. Do konce 1. čtvrtletí zkontrolujte kapacity, zaneste plán do HR systémů a ověřte, že má každý dost dovolené."
+      }
+    },
+    {
+      "id": "shutdown-standby",
+      "topic": "hr",
+      "module": "shutdown",
+      "title": {
+        "en": "Standby people and suppliers",
+        "cs": "Pohotovost a dodavatelé"
+      },
+      "text": {
+        "en": "Name key people on standby for technical, IT and logistics problems and still give them 14 days in a row. Suppliers working during the shutdown need approvals and site access in advance.",
+        "cs": "Určete klíčové osoby na pohotovost pro techniku, IT a logistiku a i jim dejte 14 dní vcelku. Dodavatelé pracující během odstávky potřebují schválení a přístupy předem."
+      }
+    },
+    {
+      "id": "shutdown-lastweek",
+      "topic": "legal",
+      "module": "shutdown",
+      "title": {
+        "en": "The last week before the shutdown",
+        "cs": "Poslední týden před odstávkou"
+      },
+      "text": {
+        "en": "Tidy up by 5S, switch off appliances, lock away documents and data, hand over open tasks with status and contacts, and set auto-replies with a deputy or crisis line.",
+        "cs": "Pořádek podle 5S, vypnout spotřebiče, zabezpečit dokumenty a data, předat otevřené úkoly i se stavem a kontakty a nastavit automatické odpovědi se zástupcem nebo krizovou linkou."
+      }
+    },
+    {
+      "id": "shutdown-return",
+      "topic": "leadership",
+      "module": "shutdown",
+      "title": {
+        "en": "A calm return",
+        "cs": "Klidný návrat"
+      },
+      "text": {
+        "en": "The first 2–3 days back are critical. Skip heavy strategic meetings and start day one with a short morning meeting: who is back, what happened, new incidents, next priorities.",
+        "cs": "První 2–3 dny po návratu jsou kritické. Vynechte náročné strategické schůzky a první den začněte krátkou ranní poradou: kdo je zpět, co se stalo, nové incidenty, nejbližší priority."
+      }
+    },
+    {
+      "id": "ws-why",
+      "topic": "development",
+      "module": "summer-ws",
+      "title": {
+        "en": "Why a summer workshop",
+        "cs": "Proč letní workshop"
+      },
+      "text": {
+        "en": "Use the quieter summer for a half-year restart: look back, celebrate, name what did not work and agree priorities for the autumn. Do not overfill the programme.",
+        "cs": "Klidnější léto využijte k pololetnímu restartu: ohlédnout se, ocenit, pojmenovat, co nevyšlo, a dohodnout priority na podzim. Program nepřeplňujte."
+      }
+    },
+    {
+      "id": "ws-prep",
+      "topic": "development",
+      "module": "summer-ws",
+      "title": {
+        "en": "Prepare three months ahead",
+        "cs": "Připravte tři měsíce předem"
+      },
+      "text": {
+        "en": "Fix the date, people, budget, venue, topics and the outcome early. If you want to join the discussion, let someone else moderate.",
+        "cs": "Včas určete termín, účastníky, rozpočet, místo, témata a výstup. Pokud chcete diskutovat, moderování svěřte někomu jinému."
+      }
+    },
+    {
+      "id": "ws-after",
+      "topic": "development",
+      "module": "summer-ws",
+      "title": {
+        "en": "Notes in 48 hours, then an action plan",
+        "cs": "Zápis do 48 hodin, pak akční plán"
+      },
+      "text": {
+        "en": "Send short visual notes within 48 hours, turn agreements into an action plan with owners and dates, check it monthly and tell your manager the conclusions.",
+        "cs": "Do 48 hodin pošlete stručný vizuální zápis, dohody převeďte do akčního plánu s odpovědnostmi a termíny, měsíčně kontrolujte a závěry sdělte nadřízenému."
+      }
+    },
+    {
+      "id": "restart-prep",
+      "topic": "development",
+      "module": "restart",
+      "title": {
+        "en": "Prepare your restart day",
+        "cs": "Připravte si restart"
+      },
+      "text": {
+        "en": "Book one day (or two half-days) about a month ahead, set Out of office, name a deputy, tell the team you will be offline and switch off e-mail and Teams.",
+        "cs": "Rezervujte si den (nebo dva půldny) asi měsíc předem, nastavte Mimo kancelář, určete zástupce, řekněte týmu, že budete offline, a vypněte e-mail i Teams."
+      }
+    },
+    {
+      "id": "restart-day",
+      "topic": "development",
+      "module": "restart",
+      "title": {
+        "en": "Turn reflection into three changes",
+        "cs": "Reflexi převeďte na tři změny"
+      },
+      "text": {
+        "en": "Move in the morning, audit your role after lunch, pick one skill to develop, then write three concrete changes and discuss them at your next 1:1 with your manager.",
+        "cs": "Dopoledne pohyb, po obědě audit role, vyberte jednu dovednost k rozvoji, pak napište tři konkrétní změny a proberte je na nejbližším 1:1 s nadřízeným."
+      }
+    },
+    {
+      "id": "xmas-plan",
+      "topic": "culture",
+      "module": "xmas",
+      "title": {
+        "en": "Plan the pre-Christmas meeting",
+        "cs": "Naplánujte předvánoční setkání"
+      },
+      "text": {
+        "en": "Hold it at the end of November or in the first week of December, before closings and holidays. A breakfast or a short get-together is enough.",
+        "cs": "Uspořádejte ho na přelomu listopadu a prosince nebo první prosincový týden, před uzávěrkami a dovolenými. Stačí snídaně nebo krátké posezení."
+      }
+    },
+    {
+      "id": "xmas-thanks",
+      "topic": "culture",
+      "module": "xmas",
+      "title": {
+        "en": "Thank each person specifically",
+        "cs": "Poděkujte každému konkrétně"
+      },
+      "text": {
+        "en": "Prepare one specific thing for each team member: what they managed, where they excelled or how they helped others. Specific thanks beat a generic one.",
+        "cs": "Ke každému členovi týmu si připravte jednu konkrétní věc: co zvládl, v čem vynikl nebo jak pomohl ostatním. Adresné poděkování působí lépe než obecné."
+      }
+    },
+    {
+      "id": "xmas-issues",
+      "topic": "culture",
+      "module": "xmas",
+      "title": {
+        "en": "Park the problems, then return to them",
+        "cs": "Problémy si zapište a vraťte se k nim"
+      },
+      "text": {
+        "en": "The Christmas meeting is not the place to solve open problems. Note the topic and come back to it after the holidays in the right format.",
+        "cs": "Vánoční setkání není místo pro řešení otevřených problémů. Téma si zapište a po svátcích se k němu vraťte ve vhodném formátu."
+      }
+    },
+    {
+      "id": "problem-vs-conflict",
+      "topic": "leadership",
+      "module": "conflict",
+      "title": {
+        "en": "A problem is not a conflict",
+        "cs": "Problém není totéž co konflikt"
+      },
+      "text": {
+        "en": "A problem is about quality, process, organisation or a task and can be described with facts. A conflict starts when different views harm cooperation. Do not wait for either to solve itself.",
+        "cs": "Problém se týká kvality, postupu, organizace nebo úkolu a lze ho popsat fakty. Konflikt vzniká, když rozdílné názory narušují spolupráci. Ani jedno nečekejte, že se vyřeší samo."
+      }
+    },
+    {
+      "id": "facts-not-blame",
+      "topic": "leadership",
+      "module": "conflict",
+      "title": {
+        "en": "Facts and causes, not culprits",
+        "cs": "Fakta a příčiny, ne viníci"
+      },
+      "text": {
+        "en": "Separate facts from impressions, look for the cause rather than someone to blame, and end with a plan: what, who and when you check it. Safety and quality come first.",
+        "cs": "Oddělte fakta od dojmů, hledejte příčinu místo viníka a skončete plánem: co, kdo a kdy se ověří. Bezpečnost a kvalita mají přednost."
+      }
+    },
+    {
+      "id": "conflict-escalate",
+      "topic": "leadership",
+      "module": "conflict",
+      "title": {
+        "en": "When the leader takes over",
+        "cs": "Kdy přebírá vedoucí"
+      },
+      "text": {
+        "en": "The team coordinator can handle everyday disagreements. When a conflict affects performance, safety or working conditions, the leader takes over and brings in experts if needed.",
+        "cs": "Běžné neshody zvládne týmový koordinátor. Když konflikt ovlivňuje výkon, bezpečnost nebo pracovní podmínky, přebírá ho vedoucí a případně zapojí odborníky."
+      }
+    },
+    {
+      "id": "manual-prep",
+      "topic": "development",
+      "module": "team-manual",
+      "title": {
+        "en": "Preparing team manuals",
+        "cs": "Příprava týmových manuálů"
+      },
+      "text": {
+        "en": "Write a template with 5–7 practical questions, fill in your own manual first and send it with the invitation. Give people at least a week; sharing is voluntary and only about work.",
+        "cs": "Připravte šablonu s 5–7 praktickými otázkami, svůj manuál vyplňte jako první a pošlete ho s pozvánkou. Dejte lidem alespoň týden; sdílení je dobrovolné a jen o práci."
+      }
+    },
+    {
+      "id": "manual-run",
+      "topic": "development",
+      "module": "team-manual",
+      "title": {
+        "en": "Running the workshop",
+        "cs": "Průběh workshopu"
+      },
+      "text": {
+        "en": "Say the goal is not to judge or change anyone. Up to six people present one by one; bigger teams use rotating pairs. Turn shared needs into agreements and sum them up.",
+        "cs": "Řekněte, že cílem není nikoho hodnotit ani měnit. Do šesti lidí představuje každý zvlášť, větší tým ve střídajících se dvojicích. Společné potřeby převeďte na dohody a shrňte je."
+      }
+    },
+    {
+      "id": "manual-after",
+      "topic": "development",
+      "module": "team-manual",
+      "title": {
+        "en": "A living document",
+        "cs": "Živý dokument"
+      },
+      "text": {
+        "en": "Keep manuals where only the team can see them, use them for new joiners and 1:1s, and update them yearly. They support a conversation; they do not replace it.",
+        "cs": "Manuály uložte tam, kam vidí jen tým, využívejte je pro nováčky a 1:1 a jednou ročně je aktualizujte. Rozhovor podporují, nenahrazují."
+      }
+    },
+    {
+      "id": "values-core",
+      "topic": "culture",
+      "module": "values",
+      "title": {
+        "en": "Our purpose and values",
+        "cs": "Naše poslání a hodnoty"
+      },
+      "text": {
+        "en": "We will help the world live smarter. Brand values: Human, Simplifying, Surprising. Culture values: Thoughtful & caring, Smart & pragmatic, Open & courageous.",
+        "cs": "Pomůžeme světu žít chytřeji. Hodnoty značky: Lidská, Zjednodušující, Překvapující. Kulturní hodnoty: Ohleduplně a lidsky, Chytře a prakticky, Otevřeně a odvážně."
+      }
+    },
+    {
+      "id": "ht-human",
+      "topic": "culture",
+      "module": "values",
+      "title": {
+        "en": "Human: from silos to co-creation",
+        "cs": "Lidská: od sil ke spoluvytváření"
+      },
+      "text": {
+        "en": "I work in silos → I help others → I build bridges → I co-create. Share knowledge without being asked and work across teams as one.",
+        "cs": "Pracuji v silu → pomáhám druhým → stavím mosty → spoluvytvářím. Sdílejte znalosti i bez vyzvání a spolupracujte napříč týmy jako jeden."
+      }
+    },
+    {
+      "id": "ht-simplify",
+      "topic": "culture",
+      "module": "values",
+      "title": {
+        "en": "Simplifying: focus on \"how\"",
+        "cs": "Zjednodušující: soustředit se na „jak“"
+      },
+      "text": {
+        "en": "I stick to the rules → I am professional → I focus on \"how\" → I take ownership. Ask \"how can we make this work?\" instead of saying \"we have always done it this way\".",
+        "cs": "Držím se pravidel → jsem profesionál → soustředím se na „jak“ → přebírám odpovědnost. Ptejte se „jak to udělat?“ místo „vždycky jsme to dělali takhle“."
+      }
+    },
+    {
+      "id": "ht-surprise",
+      "topic": "culture",
+      "module": "values",
+      "title": {
+        "en": "Surprising: curiosity and courage",
+        "cs": "Překvapující: zvědavost a odvaha"
+      },
+      "text": {
+        "en": "I play it safe → I am curious → I show courage → I inspire for life. Be honest even when it is hard, and share mistakes so others can learn.",
+        "cs": "Hraju na jistotu → jsem zvědavý → projevuji odvahu → inspiruji. Buďte upřímní, i když je to těžké, a sdílejte chyby, ať se ostatní poučí."
+      }
+    },
+    {
+      "id": "profile-10",
+      "topic": "development",
+      "module": "profile",
+      "title": {
+        "en": "Ten competencies of the requirement profile",
+        "cs": "Deset kompetencí požadavkového profilu"
+      },
+      "text": {
+        "en": "Think ahead, Be a pioneer, Excite customers, Perform together, Empower teams, Handle complexity, Act as an owner, Live integrity and compliance, Grow personally, Live passion.",
+        "cs": "Strategické uvažování, Otevřenost novému, Zákaznické nadšení, Efektivní spolupráce, Vedení týmů k úspěchu, Zacházení s komplexitou, Podnikatelské jednání, Integrita a Compliance, Osobní růst, Osobní nadšení."
+      }
+    },
+    {
+      "id": "profile-self",
+      "topic": "development",
+      "module": "profile",
+      "title": {
+        "en": "Self-assessment is for you",
+        "cs": "Sebehodnocení je pro vás"
+      },
+      "text": {
+        "en": "About 10 minutes, statements rated 1–5, use the whole scale and be honest. It is for self-reflection, not for appraisals or career decisions.",
+        "cs": "Asi 10 minut, výroky hodnocené 1–5, využijte celou stupnici a buďte upřímní. Slouží k sebereflexi, ne k hodnocení nebo kariérním rozhodnutím."
+      }
+    },
+    {
+      "id": "integrity",
+      "topic": "legal",
+      "module": "profile",
+      "title": {
+        "en": "Integrity under pressure",
+        "cs": "Integrita pod tlakem"
+      },
+      "text": {
+        "en": "Follow the rules whatever the time or money pressure. When in doubt, ask for advice, raise errors and risks openly and keep your word.",
+        "cs": "Dodržujte pravidla bez ohledu na časový či ekonomický tlak. V případě pochybností hledejte radu, otevřeně řešte chyby a rizika a dodržujte dohody."
+      }
+    },
+    {
+      "id": "leadership-check",
+      "topic": "development",
+      "module": "career",
+      "title": {
+        "en": "Leadership Check after six months",
+        "cs": "Leadership Check po šesti měsících"
+      },
+      "text": {
+        "en": "After at least six months leading people you get anonymous feedback from your manager, peers and team. It is a development tool: read the report and act on it.",
+        "cs": "Po alespoň šesti měsících ve vedení lidí dostanete anonymní zpětnou vazbu od nadřízeného, kolegů a týmu. Je to rozvojový nástroj: přečtěte si zprávu a pracujte s ní."
+      }
+    },
+    {
+      "id": "pull-principle",
+      "topic": "development",
+      "module": "career",
+      "title": {
+        "en": "The position pulls",
+        "cs": "Pozice táhne"
+      },
+      "text": {
+        "en": "Development into a leadership role starts when a concrete position needs filling. The HR Business Partner gives candidate status at the department's request. A leadership role is not an entitlement.",
+        "cs": "Rozvoj do vedoucí role začíná, když je potřeba obsadit konkrétní pozici. Status kandidáta uděluje HR Business Partner na žádost odborné oblasti. Vedoucí pozice není nároková."
+      }
+    }
   ]
 }

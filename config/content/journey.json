@@ -1,6 +1,19 @@
 {
   "id": "new-leader",
-  "title": { "en": "New Leader Journey", "cs": "Cesta nového vedoucího" },
-  "subtitle": { "en": "Your first month in a fictional car plant", "cs": "Váš první měsíc ve fiktivní automobilce" },
-  "levels": ["levels/l1-first-day.json", "levels/l2-running-the-shift.json", "levels/l3-peak-week.json"]
+  "title": {
+    "en": "New Leader Journey",
+    "cs": "Cesta nového vedoucího"
+  },
+  "subtitle": {
+    "en": "Your first year as a leader in a fictional car plant",
+    "cs": "Váš první rok ve vedoucí roli ve fiktivní automobilce"
+  },
+  "levels": [
+    "levels/l1-first-day.json",
+    "levels/l2-running-the-shift.json",
+    "levels/l3-peak-week.json",
+    "levels/l4-plan-the-year.json",
+    "levels/l5-summer-shutdown.json",
+    "levels/l6-year-end.json"
+  ]
 }

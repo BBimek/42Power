@@ -8,11 +8,11 @@ async function getJSON(path) {
 
 // Loads every content file the game needs.
 export async function loadContent() {
-  const [journey, locations, team, contacts, policies] = await Promise.all(
-    ['journey.json', 'locations.json', 'team.json', 'contacts.json', 'policies.json'].map(getJSON),
+  const [journey, locations, team, contacts, policies, modules, quiz] = await Promise.all(
+    ['journey.json', 'locations.json', 'team.json', 'contacts.json', 'policies.json', 'modules.json', 'quiz.json'].map(getJSON),
   );
   const levels = await Promise.all(journey.levels.map(getJSON));
-  return { journey, locations, team, contacts, policies, levels };
+  return { journey, locations, team, contacts, policies, modules, quiz, levels };
 }
 
 export async function login(user, password) {
@@ -33,7 +33,9 @@ export function logout() { sessionStorage.removeItem('lod.session'); }
 
 // Progress lives in localStorage, one record per username.
 const key = (user) => `lod.progress.${user}`;
-const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [] });
+// "unlocked" holds level ids opened early by a test recommendation.
+const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [], tests: [], unlocked: [], certified: false });
+const save = (user, p) => localStorage.setItem(key(user), JSON.stringify(p));
 
 export function loadProgress(user) {
   try { return { ...empty(), ...JSON.parse(localStorage.getItem(key(user))) }; } catch { return empty(); }
@@ -46,12 +48,26 @@ export function saveLevelResult(user, result) {
   p.contacts = [...new Set([...p.contacts, ...result.contacts])];
   p.policies = [...new Set([...p.policies, ...result.policies])];
   if (result.badge && result.stars > 0) p.badges = [...new Set([...p.badges, result.badge])];
-  localStorage.setItem(key(user), JSON.stringify(p));
+  save(user, p);
   return p;
 }
 
-// A level is unlocked when the previous one has at least one star.
+// Stores a knowledge test attempt. Passing certifies; failing opens the recommended levels.
+export function saveTestResult(user, result) {
+  const p = loadProgress(user);
+  p.tests = [...p.tests, { mode: result.mode, percent: result.percent, passed: result.passed, date: new Date().toISOString() }].slice(-20);
+  if (result.passed) { p.certified = true; p.badges = [...new Set([...p.badges, 'certified'])]; }
+  p.unlocked = [...new Set([...p.unlocked, ...(result.unlock || [])])];
+  save(user, p);
+  return p;
+}
+
+export const totalStars = (p) => Object.values(p.levels).reduce((s, r) => s + (r.stars || 0), 0);
+export const totalXp = (p) => Object.values(p.levels).reduce((s, r) => s + (r.xp || 0), 0);
+
+// A level is unlocked when the previous one has at least one star,
+// or when a failed test recommended it.
 export function isUnlocked(progress, levels, index) {
-  if (index === 0) return true;
+  if (index === 0 || progress.unlocked.includes(levels[index].id)) return true;
   return (progress.levels[levels[index - 1].id]?.stars || 0) > 0;
 }

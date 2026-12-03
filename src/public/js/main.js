@@ -1,12 +1,14 @@
 // App shell: login, journey map of levels, contacts and handbook, and level start.
 import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
-import { loadContent, login, currentSession, logout, loadProgress, saveLevelResult, isUnlocked } from './data.js';
+import { loadContent, login, currentSession, logout, loadProgress, saveLevelResult, saveTestResult, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
+import { TestSession, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
 
 const $ = (sel) => document.querySelector(sel);
 let content = null;
 let session = null;
 let current = null; // active LevelSession
+let currentTest = null; // active TestSession
 let screen = 'login';
 let libraryKind = 'contacts';
 
@@ -49,16 +51,49 @@ function renderJourney() {
   }).join('');
   document.querySelectorAll('[data-level]').forEach((b) => { b.onclick = () => startLevel(Number(b.dataset.level)); });
 
+  renderTestCard(progress);
+
   const tips = t('duckTips');
   $('#duck-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
   $('#badge-list').innerHTML = content.levels.filter((l) => l.badge).map((l) =>
-    `<span class="badge ${progress.badges.includes(l.badge.id) ? '' : 'off'}">${l.badge.icon} ${esc(tc(l.badge.name))}</span>`).join('');
-  const xp = Object.values(progress.levels).reduce((s, r) => s + (r.xp || 0), 0);
+    `<span class="badge ${progress.badges.includes(l.badge.id) ? '' : 'off'}">${l.badge.icon} ${esc(tc(l.badge.name))}</span>`).join('')
+    + `<span class="badge ${progress.certified ? '' : 'off'}">🎓 ${t('certifiedBadge')}</span>`;
   $('#progress-mini').innerHTML = `
-    <div><b>${xp}</b>XP</div>
-    <div><b>${Object.values(progress.levels).reduce((s, r) => s + (r.stars || 0), 0)}/${content.levels.length * 3}</b>★</div>
+    <div><b>${totalXp(progress)}</b>XP</div>
+    <div><b>${totalStars(progress)}/${content.levels.length * 3}</b>★</div>
     <div><b>${progress.contacts.length}/${content.contacts.contacts.length}</b>${t('contacts')}</div>
     <div><b>${progress.policies.length}/${content.policies.policies.length}</b>${t('handbook')}</div>`;
+}
+
+// Knowledge test card: full test always open, short test unlocked by stars or XP.
+function renderTestCard(progress) {
+  const short = shortTestStatus(content, progress);
+  const best = bestTest(progress);
+  const fullN = testLength(content, progress, 'full');
+  const shortN = testLength(content, progress, 'short');
+  $('#test-card').innerHTML = `
+    <h3>🎓 ${t('testTitle')}</h3>
+    <p class="small">${t('testDesc', { pass: content.quiz.passPercent })}</p>
+    <p class="small">${best ? `${t('bestResult')}: <b>${best.percent}%</b> ${best.passed ? '✅' : ''}` : `<span class="muted">${t('notTaken')}</span>`}
+      ${progress.certified ? ` · <b class="ok">${t('certifiedBadge')}</b>` : ''}</p>
+    <div class="test-buttons">
+      <button class="btn ${short.open ? '' : 'primary'}" data-test="full">${t('testFull')} · ${fullN} ${t('questions')}</button>
+      ${short.open
+        ? `<button class="btn primary" data-test="short">${t('testShort')} · ${shortN} ${t('questions')}</button>
+           <p class="muted small">${t('shortExplain')}</p>`
+        : `<p class="muted small">🔒 ${t('shortLocked', { stars: short.needStars, xp: short.needXp, haveStars: short.stars, haveXp: short.xp })}</p>`}
+    </div>`;
+  document.querySelectorAll('[data-test]').forEach((b) => { b.onclick = () => startTest(b.dataset.test); });
+}
+
+function startTest(mode) {
+  show('test');
+  currentTest = new TestSession(content, loadProgress(session.user), mode, {
+    onSave: (r) => saveTestResult(session.user, r),
+    onExit: () => { currentTest = null; show('journey'); },
+    onPlay: (index) => { currentTest = null; startLevel(index); },
+    isOpen: (index) => isUnlocked(loadProgress(session.user), content.levels, index),
+  });
 }
 
 const toMinutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
@@ -77,13 +112,38 @@ function renderLibrary() {
         <p class="small">${met ? esc(tc(c.helps)) : t('contactsLocked')}</p>
         <p class="muted small">📍 ${esc(locName(c.location))}</p></div></article>`;
     }).join('')
-    : content.policies.policies.map((p) => {
-      const known = progress.policies.includes(p.id);
-      return `<article class="card ${known ? '' : 'lib-card locked'}">
-        <span class="tag">${esc(tc(content.policies.topics[p.topic]))}</span>
-        <h3>${known ? '📘' : '🔒'} ${esc(tc(p.title))}</h3>
-        <p class="small">${known ? esc(tc(p.text)) : t('policyLocked')}</p></article>`;
-    }).join('');
+    : renderHandbook(progress);
+  document.querySelectorAll('[data-module]').forEach((b) => { b.onclick = () => openModule(content, b.dataset.module, startLevel); });
+  document.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => startLevel(Number(b.dataset.play)); });
+}
+
+// Handbook: study modules first (always readable), each with the rules learned in levels.
+function renderHandbook(progress) {
+  const practised = practisedModules(content, progress);
+  const rule = (p) => {
+    const known = progress.policies.includes(p.id);
+    return `<li class="${known ? '' : 'locked'}"><b>${known ? '📘' : '🔒'} ${esc(tc(p.title))}</b>
+      <span class="small">${known ? esc(tc(p.text)) : t('policyLocked')}</span></li>`;
+  };
+  const modules = content.modules.modules.map((m) => {
+    const rules = modulePolicies(content, m.id);
+    const levels = levelsForModule(content, m.id);
+    const known = rules.filter((p) => progress.policies.includes(p.id)).length;
+    return `<article class="card module-card" id="module-${m.id}">
+      <span class="tag">${practised.has(m.id) ? '✅' : '📖'} ${known}/${rules.length} ${t('rulesLearned')}</span>
+      <h3>${m.icon} ${esc(tc(m.title))}</h3>
+      <p class="small">${esc(tc(m.summary))}</p>
+      <div class="module-actions">
+        <button class="btn small primary" data-module="${m.id}">📖 ${t('study')}</button>
+        ${levels.map(({ level, index }) => (isUnlocked(progress, content.levels, index)
+          ? `<button class="btn small" data-play="${index}" title="${esc(tc(level.title))}">🎮 ${index + 1}</button>`
+          : `<span class="small muted" title="${esc(tc(level.title))}">🔒 ${index + 1}</span>`)).join('')}
+      </div>
+      <ul class="rule-list">${rules.map(rule).join('')}</ul></article>`;
+  }).join('');
+  const other = content.policies.policies.filter((p) => !p.module);
+  return `${modules}<article class="card module-card"><span class="tag">🏭 ${t('practiceRules')}</span>
+    <h3>${t('plantRules')}</h3><ul class="rule-list">${other.map(rule).join('')}</ul></article>`;
 }
 
 function startLevel(index) {
@@ -104,6 +164,7 @@ function wire() {
       if (screen === 'journey') renderJourney();
       if (screen === 'library') renderLibrary();
       if (current) current.renderAll();
+      if (currentTest && screen === 'test') currentTest.render();
     };
   });
   document.querySelectorAll('[data-go]').forEach((b) => {
@@ -112,6 +173,10 @@ function wire() {
       if (go === 'contacts' || go === 'handbook') { libraryKind = go; show('library'); } else show(go);
     };
   });
+  $('#test-quit').onclick = () => {
+    if (!currentTest?.result && currentTest?.answers.length && !confirm(t('quitTest'))) return;
+    currentTest = null; show('journey');
+  };
   $('#logout').onclick = () => { logout(); session = null; show('login'); };
   $('#login-form').onsubmit = async (e) => {
     e.preventDefault();

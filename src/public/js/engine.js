@@ -26,8 +26,11 @@ export class Game {
     this.over = false;
     this.stats = { trust: 50, reputation: 50, budget: 0, xp: 0, ...level.stats };
     this.startStats = { ...this.stats };
-    this.queue = [...level.events].sort((a, b) => toMin(a.at) - toMin(b.at));
+    this.queue = level.events.map((def) => ({ def, at: toMin(def.at) })).sort((a, b) => a.at - b.at);
     this.events = []; // spawned event instances
+    // Follow-ups are not scheduled. A decision or an outcome triggers them with "next".
+    this.followups = Object.fromEntries((level.followups || []).map((f) => [f.id, f]));
+    this.triggered = new Set();
     this.learned = { policies: new Set(), contacts: new Set() };
     this.decisionsRight = 0;
     const leader = { ...content.team.leader, isLeader: true };
@@ -103,13 +106,30 @@ export class Game {
     ev.chanceMod = opt.correct ? 0.25 : -0.3;
     if (opt.correct) { this.decisionsRight++; this.stats.xp += DECISION_XP; }
     this.applyEffects(opt.effects);
+    const next = this.trigger(opt.next, ev);
     const policy = ev.def.decision.policy;
     const isNew = policy && !this.learned.policies.has(policy);
     if (policy) this.learned.policies.add(policy);
     ev.status = 'onsite';
     ev.finishAt = this.clock + (ev.def.duration || 20);
     this.emit('change', ev);
-    return { option: opt, policy, isNew };
+    return { option: opt, policy, isNew, next };
+  }
+
+  // Schedules follow-up events by id. Each one fires once, "delay" game minutes from now.
+  trigger(ids, cause) {
+    const out = [];
+    for (const id of [].concat(ids || [])) {
+      const def = this.followups[id];
+      if (!def || this.triggered.has(id)) continue;
+      this.triggered.add(id);
+      const at = this.clock + (def.delay ?? 10);
+      this.queue.push({ def, at, cause: cause?.id });
+      out.push(def);
+      this.emit('followup', { def, at, cause });
+    }
+    this.queue.sort((a, b) => a.at - b.at);
+    return out;
   }
 
   applyEffects(fx = {}) {
@@ -145,10 +165,11 @@ export class Game {
     }
     this.sendHome(ev.team, ev.def.duration || 20);
     this.emit('resolve', { ev, ok, contact, chance: p });
+    this.trigger(ok ? ev.def.next?.success : ev.def.next?.failure, ev);
   }
 
-  spawn(def) {
-    const ev = { id: def.id, def, status: 'open', spawnAt: this.clock, deadline: this.clock + (def.expires || 45), team: [] };
+  spawn({ def, cause }) {
+    const ev = { id: def.id, def, status: 'open', spawnAt: this.clock, deadline: this.clock + (def.expires || 45), team: [], cause };
     if (def.absent) {
       const s = this.member(def.absent.staff);
       if (s) s.absentUntil = toMin(def.absent.until);
@@ -163,7 +184,7 @@ export class Game {
     const step = Math.min(dt, 1) * this.speed; // tolerate slow frames without big jumps
     this.clock += step;
 
-    while (this.queue.length && toMin(this.queue[0].at) <= this.clock) this.spawn(this.queue.shift());
+    while (this.queue.length && this.queue[0].at <= this.clock) this.spawn(this.queue.shift());
 
     for (const s of this.staff) {
       if (s.status === 'travel' || s.status === 'return') {
@@ -186,6 +207,7 @@ export class Game {
         ev.status = 'expired';
         this.applyEffects(ev.def.failure);
         this.emit('expire', ev);
+        this.trigger(ev.def.next?.failure, ev);
       } else if (ev.status === 'enroute' && this.clock >= ev.arriveAt) {
         if (ev.def.decision) {
           ev.status = 'decision';
@@ -212,12 +234,15 @@ export class Game {
     for (const ev of this.events) if (['open', 'enroute', 'onsite'].includes(ev.status)) { ev.status = 'expired'; this.applyEffects(ev.def.failure); }
     const xp = this.stats.xp;
     const stars = this.level.stars.filter((t) => xp >= t).length;
+    const bonusDefs = (this.level.followups || []).filter((f) => f.bonus);
     this.emit('end', {
       levelId: this.level.id, xp, stars, stats: { ...this.stats }, startStats: this.startStats,
       handled: this.events.filter((e) => e.status === 'done').length,
       missed: this.events.filter((e) => e.status !== 'done').length,
-      total: this.level.events.length, decisionsRight: this.decisionsRight,
-      decisionsTotal: this.level.events.filter((e) => e.decision).length,
+      // Scheduled events plus every follow-up that was triggered, even if the shift ended first.
+      total: this.level.events.length + this.triggered.size, decisionsRight: this.decisionsRight,
+      decisionsTotal: [...this.level.events, ...[...this.triggered].map((id) => this.followups[id])].filter((e) => e.decision).length,
+      bonusFound: bonusDefs.filter((f) => this.triggered.has(f.id)).length, bonusTotal: bonusDefs.length,
       contacts: [...this.learned.contacts], policies: [...this.learned.policies],
       badge: this.level.badge?.id,
     });

@@ -49,6 +49,8 @@
     { "id": "logistics", "kind": "hall", "icon": "📦", "x": 900, "y": 85, "w": 130, "h": 70,
       "name": { "en": "Logistics Center", "cs": "Logistické centrum" } },
     { "id": "council", "kind": "building", "icon": "🤝", "x": 560, "y": 580, "w": 110, "h": 40,
-      "name": { "en": "Works Council", "cs": "Odborová rada" } }
+      "name": { "en": "Works Council", "cs": "Odborová rada" } },
+    { "id": "offsite", "kind": "nature", "icon": "🌲", "x": 75, "y": 95, "w": 100, "h": 50,
+      "name": { "en": "Lakeside cabin (off-site)", "cs": "Chata u jezera (mimo areál)" } }
   ]
 }

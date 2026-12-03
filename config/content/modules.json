@@ -1,0 +1,143 @@
+{
+  "note": "Study modules summarised in our own words from the onboarding materials. 'source' names the original file in materials/ (not committed).",
+  "modules": [
+    {
+      "id": "vacation", "icon": "🏖️", "source": "Dovolená (summary + commentary)",
+      "title": { "en": "Vacation planning", "cs": "Plánování dovolené" },
+      "summary": { "en": "Rested people make fewer mistakes. Planning leave is a shared job of the leader and the employee.", "cs": "Odpočatí lidé dělají méně chyb. Plánování dovolené je společná práce vedoucího i zaměstnance." },
+      "points": [
+        { "en": "The law gives at least 4 weeks a year. The collective agreement gives 5 weeks, counted in hours.", "cs": "Zákon dává minimálně 4 týdny ročně. Kolektivní smlouva dává 5 týdnů a počítá se v hodinách." },
+        { "en": "The employer sets when leave is taken, usually in whole days.", "cs": "Dobu čerpání určuje zaměstnavatel, zpravidla na celé dny." },
+        { "en": "Once a year an employee can take 14 calendar days in one block, usually during the summer shutdown.", "cs": "Jednou ročně lze čerpat 14 kalendářních dnů v kuse, obvykle během letní hromadné dovolené." },
+        { "en": "The plan is made in January in the absence app. Employees propose dates; for blue-collar staff the foreman schedules them after agreement.", "cs": "Plán se připravuje v lednu v aplikaci pro nepřítomnost. Zaměstnanci navrhnou termíny, u dělnických profesí je po dohodě rozplánuje mistr." },
+        { "en": "The leader checks the proposals against the needs of the team, approves the plan by the end of January and passes it to the trade union.", "cs": "Vedoucí posoudí návrhy podle potřeb útvaru, plán schválí do konce ledna a předá Odborům." },
+        { "en": "During the year the leader tracks leave and handles changes. Employees report changes in time.", "cs": "Během roku vedoucí sleduje čerpání a řeší změny. Zaměstnanec hlásí změny včas." },
+        { "en": "Joiners and leavers, a change of shift pattern, unused leave or a return from long absence: do not guess, check the working-time rules.", "cs": "Nástup a odchod během roku, změna směnnosti, nevyčerpaná dovolená nebo návrat z dlouhodobé nepřítomnosti: neodhadujte, ověřte si pravidla pracovní doby." }
+      ]
+    },
+    {
+      "id": "shutdown", "icon": "🏭", "source": "Hromadná dovolená (summary + commentary)",
+      "title": { "en": "Collective summer shutdown", "cs": "Hromadná dovolená" },
+      "summary": { "en": "Prepare early, hand over safely before the shutdown and restart the team calmly after it.", "cs": "Připravte se včas, před odstávkou bezpečně předejte a po návratu klidně rozjeďte tým." },
+      "points": [
+        { "en": "At least one part of leave lasts 14 calendar days in a row, unless agreed otherwise in writing. The shutdown date is agreed with the trade union.", "cs": "Alespoň jedna část dovolené trvá 14 kalendářních dnů vcelku, pokud není písemně dohodnuto jinak. Termín odstávky je dohodnutý s Odbory." },
+        { "en": "By the end of Q1 (or early Q2) check capacity, enter the plan in the HR systems and check everyone has enough leave.", "cs": "Do konce 1. čtvrtletí (nebo začátkem 2.) zkontrolujte kapacity, zaneste plán do HR systémů a ověřte dostatečný fond dovolené." },
+        { "en": "Name key people on standby for technical, IT and logistics problems, and still plan their continuous leave.", "cs": "Určete klíčové osoby pro pohotovost (technika, IT, logistika) a i jim naplánujte souvislou dovolenou." },
+        { "en": "External suppliers working during the shutdown need approvals and site access arranged in advance.", "cs": "Externí dodavatelé pracující během odstávky potřebují předem schválení a přístupy do areálu." },
+        { "en": "Last week: tidy up by 5S, switch off appliances, lock away sensitive documents and data.", "cs": "Poslední týden: pořádek podle 5S, vypnout spotřebiče, zabezpečit citlivé dokumenty a data." },
+        { "en": "Hand over unfinished tasks to the standby team or partner departments, with their status and contacts. Set auto-replies with a deputy or crisis line.", "cs": "Nedokončené úkoly předejte pohotovosti nebo partnerským útvarům i se stavem a kontakty. Nastavte automatické odpovědi s kontaktem na zástupce nebo krizovou linku." },
+        { "en": "The first 2–3 days back are critical: no heavy strategic meetings. Start day one with a short morning meeting: who is back, what happened, new incidents, next priorities.", "cs": "První 2–3 dny po návratu jsou kritické: žádné náročné strategické schůzky. První den krátká ranní porada: kdo je zpět, co se stalo, nové incidenty, nejbližší priority." }
+      ]
+    },
+    {
+      "id": "summer-ws", "icon": "🌲", "source": "Letní týmový WS (summary + commentary)",
+      "title": { "en": "Summer team workshop", "cs": "Letní týmový workshop" },
+      "summary": { "en": "A half-year restart away from daily operations that ends with clear priorities and an action plan.", "cs": "Pololetní restart mimo každodenní provoz, který končí jasnými prioritami a akčním plánem." },
+      "points": [
+        { "en": "July and August are a good time: look back, celebrate success and openly name what did not work.", "cs": "Červenec a srpen jsou vhodné: ohlédnout se, ocenit úspěchy a otevřeně pojmenovat, co nevyšlo." },
+        { "en": "The result is clear priorities for the second half of the year.", "cs": "Výsledkem jsou jasné priority pro druhou polovinu roku." },
+        { "en": "A change of place helps open discussion. Add a light shared activity, but do not overfill the programme.", "cs": "Změna prostředí podporuje otevřenou diskusi. Přidejte společný program, ale nepřeplňujte ho." },
+        { "en": "Start preparing about three months ahead: date, participants, budget, venue, topics and the concrete outcome.", "cs": "S přípravou začněte asi tři měsíce předem: termín, účastníci, rozpočet, místo, témata a konkrétní výstup." },
+        { "en": "If you want to take part in the discussion, let someone else moderate. The training department can help.", "cs": "Pokud se chcete plně zapojit do diskuse, svěřte moderování někomu jinému. Pomoci může útvar vzdělávání." },
+        { "en": "Within 48 hours share short, ideally visual notes. Turn agreements into an action plan with owners and deadlines and check it monthly.", "cs": "Do 48 hodin pošlete stručný, ideálně vizuální zápis. Dohody převeďte do akčního plánu s odpovědnostmi a termíny a měsíčně je kontrolujte." },
+        { "en": "Tell your own manager the main conclusions.", "cs": "Hlavní závěry sdělte svému nadřízenému." }
+      ]
+    },
+    {
+      "id": "restart", "icon": "🔋", "source": "Manažerský letní restart (summary + commentary)",
+      "title": { "en": "Manager's summer restart", "cs": "Manažerský letní restart" },
+      "summary": { "en": "One day for your own energy, reflection and growth. Looking after your capacity is part of leading people.", "cs": "Jeden den pro vlastní energii, sebereflexi a rozvoj. Péče o vlastní kapacitu je součástí vedení lidí." },
+      "points": [
+        { "en": "One full day or two half-days, away from the office and from home.", "cs": "Jeden celý den nebo dva půldny, mimo kancelář i domov." },
+        { "en": "Book it about a month ahead and set Out of office in your calendar.", "cs": "Termín si rezervujte asi měsíc předem a v kalendáři nastavte Mimo kancelář." },
+        { "en": "Name a deputy for urgent matters and tell the team you will be offline. It also builds their independence.", "cs": "Určete zástupce pro urgentní situace a řekněte týmu, že budete offline. Podpoříte tím jeho samostatnost." },
+        { "en": "Turn off work e-mail and Teams.", "cs": "Vypněte pracovní e-mail a Teams." },
+        { "en": "Morning: movement or time outside. After lunch: a role audit on paper. Afternoon: pick one leadership skill to develop.", "cs": "Dopoledne pohyb nebo pobyt venku. Po obědě audit role na papíře. Odpoledne si vyberte jednu manažerskou dovednost k rozvoji." },
+        { "en": "Audit questions: what went well, what drains me, who needs more support and who needs more independence.", "cs": "Otázky auditu: co se povedlo, co mě vyčerpává, kdo potřebuje víc podpory a kdo víc samostatnosti." },
+        { "en": "Finish with three concrete changes, discuss them at your next 1:1 with your manager and plan the next restart.", "cs": "Na závěr tři konkrétní změny, proberte je na nejbližším 1:1 s nadřízeným a naplánujte další restart." }
+      ]
+    },
+    {
+      "id": "xmas", "icon": "🎄", "source": "Předvánoční setkání (summary + commentary)",
+      "title": { "en": "Pre-Christmas team meeting", "cs": "Předvánoční setkání s týmem" },
+      "summary": { "en": "Close the year together and thank each person for something specific. It does not need to be big or expensive.", "cs": "Společně uzavřete rok a každému poděkujte za něco konkrétního. Nemusí to být velké ani drahé." },
+      "points": [
+        { "en": "Goal one: close the year together and remember what the team achieved.", "cs": "První cíl: společně uzavřít rok a připomenout si, co tým zvládl." },
+        { "en": "Best timing: end of November or the first week of December, before year-end closings and holidays.", "cs": "Vhodný termín: přelom listopadu a prosince nebo první prosincový týden, před uzávěrkami a dovolenými." },
+        { "en": "Fit the format to the team and budget: a breakfast, a short get-together at work, a walk or an off-site meeting.", "cs": "Formát přizpůsobte týmu a rozpočtu: snídaně, krátké posezení na pracovišti, procházka nebo setkání mimo firmu." },
+        { "en": "It is not the place to solve open problems. Note the topic and come back to it after the holidays.", "cs": "Není to místo pro řešení otevřených problémů. Téma si zapište a vraťte se k němu po svátcích." },
+        { "en": "Goal two: specific thanks. Prepare one thing for each person: what they managed, where they excelled, how they helped others.", "cs": "Druhý cíl: konkrétní poděkování. Ke každému si připravte jednu věc: co zvládl, v čem vynikl, jak pomohl ostatním." },
+        { "en": "Reliability, passing on experience and supporting colleagues are worth thanking too. Personal thanks beat a generic thank-you.", "cs": "Ocenit lze i spolehlivost, předávání zkušeností a podporu kolegů. Adresné poděkování působí lépe než obecné." }
+      ]
+    },
+    {
+      "id": "conflict", "icon": "⚖️", "source": "Řešení problémů a konfliktů v týmu (summary + commentary)",
+      "title": { "en": "Problems and conflicts in the team", "cs": "Řešení problémů a konfliktů v týmu" },
+      "summary": { "en": "Tell a problem from a conflict, move from assumptions to facts and agree a concrete plan.", "cs": "Rozlišujte problém a konflikt, přejděte od domněnek k faktům a dohodněte konkrétní plán." },
+      "points": [
+        { "en": "A problem is about quality, a process, organisation or an unfinished task. You can describe it with facts and its impact.", "cs": "Problém se týká kvality, postupu, organizace práce nebo nesplněného úkolu. Lze ho popsat fakty a dopadem." },
+        { "en": "A conflict starts when different opinions begin to harm cooperation, communication or tasks.", "cs": "Konflikt vzniká, když rozdílné názory začnou narušovat spolupráci, komunikaci nebo plnění úkolů." },
+        { "en": "Do not wait for it to solve itself. An early, factual conversation prevents a long dispute.", "cs": "Nečekejte, až se to vyřeší samo. Včasný věcný rozhovor zabrání dlouhodobému sporu." },
+        { "en": "Separate checkable facts from impressions. Look for the cause, not the culprit, and for what the team can influence.", "cs": "Oddělte ověřitelná fakta od dojmů. Hledejte příčinu, ne viníka, a to, co tým může ovlivnit." },
+        { "en": "End with a plan: what will be done, who owns each step and when you check it worked. Priorities: safety, quality, smooth running.", "cs": "Výsledkem je plán: co se udělá, kdo za kroky odpovídá a kdy se ověří účinnost. Priority: bezpečnost, kvalita, plynulý chod." },
+        { "en": "In a conflict stay calm, impartial and respectful. Each side describes the situation and its impact. The goal is working cooperation, not a winner.", "cs": "V konfliktu buďte klidní, nestranní a s respektem. Každá strana popíše situaci a dopad. Cílem je funkční spolupráce, ne vítěz." },
+        { "en": "The team coordinator can help with everyday disagreements. If a conflict affects performance, safety or working conditions, the leader takes over and brings in expert support if needed.", "cs": "Týmový koordinátor pomůže s běžnými neshodami. Pokud konflikt ovlivňuje výkon, bezpečnost nebo pracovní podmínky, přebírá ho vedoucí a případně zapojí odbornou podporu." }
+      ]
+    },
+    {
+      "id": "team-manual", "icon": "📒", "source": "Onboarding – WS týmový manuál (slides + commentary)",
+      "title": { "en": "Team manual workshop", "cs": "Workshop týmový manuál" },
+      "summary": { "en": "One page per person on how they like to work. It prevents misunderstandings and speeds up onboarding.", "cs": "Jedna stránka na člověka o tom, jak rád pracuje. Předchází nedorozuměním a zrychluje adaptaci." },
+      "points": [
+        { "en": "A manual covers working rhythm, preferred channels, how someone likes feedback, what demotivates them and how others can help.", "cs": "Manuál zachycuje pracovní režim, preferované kanály, jak člověk přijímá zpětnou vazbu, co ho demotivuje a jak mu mohou ostatní pomoci." },
+        { "en": "Prepare a template with 5–7 practical questions. Fill in your own manual first and send it with the template and invitation.", "cs": "Připravte šablonu s 5–7 praktickými otázkami. Svůj manuál vyplňte jako první a pošlete ho se šablonou a pozvánkou." },
+        { "en": "Give people at least a week. One page is enough. Sharing is voluntary and only about work.", "cs": "Dejte lidem alespoň týden. Stačí jedna stránka. Sdílení je dobrovolné a jen o práci." },
+        { "en": "Open by saying the goal is not to judge or change anyone, but to work together better.", "cs": "Na úvod řekněte, že cílem není nikoho hodnotit ani měnit, ale lépe spolupracovat." },
+        { "en": "Up to 6 people: everyone presents for 8–10 minutes. Bigger teams: rotating pairs, 7 minutes each.", "cs": "Do 6 lidí: každý představí manuál za 8–10 minut. Větší tým: střídající se dvojice po 7 minutách." },
+        { "en": "Find shared needs and turn them into agreements, for example no meetings on Friday afternoon. Sum up the rules at the end.", "cs": "Najděte společné potřeby a převeďte je na dohody, např. žádné porady v pátek odpoledne. Na závěr pravidla shrňte." },
+        { "en": "Store manuals in a secure place only the team can open. Use them for new joiners and 1:1s, update them once a year. They do not replace a real conversation.", "cs": "Manuály uložte na bezpečné místo jen pro tým. Využijte je pro nováčky a 1:1, jednou ročně je aktualizujte. Nenahrazují otevřený rozhovor." }
+      ]
+    },
+    {
+      "id": "values", "icon": "💚", "source": "Company Culture + Behavioural model (Human Touch)",
+      "title": { "en": "Culture and Human Touch behaviours", "cs": "Kultura a chování Human Touch" },
+      "summary": { "en": "Our values describe how we treat customers and each other. The behavioural model shows four levels for each value.", "cs": "Hodnoty popisují, jak jednáme se zákazníky i mezi sebou. Model chování ukazuje u každé hodnoty čtyři úrovně." },
+      "points": [
+        { "en": "Purpose: we will help the world live smarter. Brand role: the bold companion to explore the world.", "cs": "Poslání: pomůžeme světu žít chytřeji. Role značky: odvážný společník na cestách." },
+        { "en": "Brand values: Human, Simplifying, Surprising. Culture values: Thoughtful & caring, Smart & pragmatic, Open & courageous.", "cs": "Hodnoty značky: Lidská, Zjednodušující, Překvapující. Kulturní hodnoty: Ohleduplně a lidsky, Chytře a prakticky, Otevřeně a odvážně." },
+        { "en": "Human: break silos, work as one team. Levels: I work in silos → I help others → I build bridges → I co-create.", "cs": "Lidská: bourat sila, pracovat jako jeden tým. Úrovně: pracuji v silu → pomáhám druhým → stavím mosty → spoluvytvářím." },
+        { "en": "Simplifying: be efficient and make things happen. Levels: I stick to the rules → I am professional → I focus on 'how' → I take ownership.", "cs": "Zjednodušující: být efektivní a dotahovat věci. Úrovně: držím se pravidel → jsem profesionál → soustředím se na „jak“ → přebírám odpovědnost." },
+        { "en": "Surprising: give more than expected. Levels: I play it safe → I am curious → I show courage → I inspire for life.", "cs": "Překvapující: dávat víc, než se čeká. Úrovně: hraju na jistotu → jsem zvědavý → projevuji odvahu → inspiruji." },
+        { "en": "Ask 'how can we make this work?' instead of 'why not'. Own your mistakes and share them so others can learn.", "cs": "Ptejte se „jak to udělat?“ místo „proč to nejde“. Přiznávejte chyby a sdílejte je, ať se ostatní poučí." },
+        { "en": "The model is used to define expected behaviour, for training and in performance appraisals. It is not an etiquette guide or the ethics code.", "cs": "Model slouží k definici očekávaného chování, ke vzdělávání a při hodnocení výkonu. Není to etiketa ani etický kodex." }
+      ]
+    },
+    {
+      "id": "profile", "icon": "🧭", "source": "Requirement profile + self-assessment workbook",
+      "title": { "en": "Requirement profile", "cs": "Požadavkový profil" },
+      "summary": { "en": "Ten competencies describe what we expect from leaders. A short self-assessment shows your strengths and growth areas.", "cs": "Deset kompetencí popisuje, co od vedoucích očekáváme. Krátké sebehodnocení ukáže silné stránky i oblasti k rozvoji." },
+      "points": [
+        { "en": "Think ahead, Be a pioneer, Excite customers, Perform together, Empower teams.", "cs": "Strategické uvažování, Otevřenost novému, Zákaznické nadšení, Efektivní spolupráce, Vedení týmů k úspěchu." },
+        { "en": "Handle complexity, Act as an owner, Live integrity and compliance, Grow personally, Live passion.", "cs": "Zacházení s komplexitou, Udržitelné a podnikatelské jednání, Integrita a Compliance, Osobní růst a stabilita, Osobní nadšení." },
+        { "en": "Empower teams: build trust, give orientation, celebrate success together and keep an open feedback culture.", "cs": "Vedení týmů k úspěchu: budovat důvěru, dávat orientaci, sdílet úspěchy s týmem a pěstovat otevřenou kulturu zpětné vazby." },
+        { "en": "Act as an owner: put the good of the whole company above the success of your own area.", "cs": "Podnikatelské jednání: stavět zájmy celé firmy nad úspěch vlastní oblasti." },
+        { "en": "Integrity and compliance: follow rules under any pressure, ask for advice when in doubt, raise errors and risks openly, keep your word.", "cs": "Integrita a Compliance: dodržovat pravidla pod jakýmkoli tlakem, v případě pochybností hledat radu, otevřeně řešit chyby a rizika, dodržovat dohody." },
+        { "en": "The self-assessment takes about 10 minutes: rate statements from 1 to 5, use the whole scale and be honest.", "cs": "Sebehodnocení trvá asi 10 minut: ohodnoťte výroky 1–5, využijte celou stupnici a buďte upřímní." },
+        { "en": "It is a tool for self-reflection, not a basis for appraisals or career decisions.", "cs": "Je to nástroj pro sebereflexi, ne podklad pro hodnoticí pohovor nebo kariérní rozhodnutí." }
+      ]
+    },
+    {
+      "id": "career", "icon": "📈", "source": "Vedení v tarifu + Personální rozvoj do managementu",
+      "title": { "en": "Leadership development path", "cs": "Rozvojová cesta vedoucího" },
+      "summary": { "en": "How people grow into leading others, and the feedback you get after six months in the role.", "cs": "Jak lidé dorůstají do vedení druhých a jakou zpětnou vazbu dostanete po šesti měsících v roli." },
+      "points": [
+        { "en": "Pull principle: development into a leadership role starts when there is a concrete position to fill.", "cs": "Pull princip: rozvoj do vedoucí role začíná, když existuje konkrétní pozice, kterou je třeba obsadit." },
+        { "en": "The HR Business Partner gives the candidate status at the request of the department.", "cs": "Status kandidáta uděluje HR Business Partner na žádost odborné oblasti." },
+        { "en": "The path: pre-selection, a Screening Day (assessment centre), targeted development and mandatory leadership training.", "cs": "Cesta: předvýběr, Screening Day (assessment centrum), cílený rozvoj a povinné vzdělávání v leadershipu." },
+        { "en": "After at least 6 months in the role, the Leadership Check gives anonymous feedback from your manager, peers and team members.", "cs": "Po alespoň 6 měsících v roli přináší Leadership Check anonymní zpětnou vazbu od nadřízeného, kolegů a členů týmu." },
+        { "en": "Growing talent on the job: deputising for the leader, manager shadowing, leading an intern or a project, regular feedback.", "cs": "Rozvoj talentů na pracovišti: zastupování vedoucího, stínování manažera, vedení stážisty nebo projektu, pravidelná zpětná vazba." },
+        { "en": "Taking a leadership role is not an entitlement. It is earned through performance, potential and readiness.", "cs": "Převzetí vedoucí pozice není nárokové. Vychází z výkonu, potenciálu a připravenosti." }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { login, currentSession } from './data.js';
 import { esc } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
-const BASE_FILES = ['journey.json', 'team.json', 'contacts.json', 'policies.json', 'locations.json'];
+const BASE_FILES = ['journey.json', 'team.json', 'contacts.json', 'policies.json', 'modules.json', 'quiz.json', 'locations.json'];
 let session = currentSession();
 let files = [];
 let currentFile = null;
@@ -54,24 +54,25 @@ async function openFile(f) {
   refreshFiles();
 }
 
-// Level files get a table to reorder, duplicate and delete events.
+// Level files get a table to duplicate and delete events and follow-ups.
 function renderEvents(data) {
   const isLevel = Array.isArray(data?.events);
   $('#event-tools').hidden = !isLevel;
   if (!isLevel) return;
-  // Events play by their "at" time; the table lists them in file order with their index.
-  $('#event-rows').innerHTML = data.events.map((ev, i) => `<tr>
-    <td>${esc(ev.at)}</td><td>${esc(ev.title?.en ?? ev.id)}</td><td>${esc(ev.location)}</td><td>${esc(ev.type)}</td>
+  // Events play by their "at" time. Follow-ups start "delay" minutes after a "next" triggers them.
+  const row = (list) => (ev, i) => `<tr>
+    <td>${list === 'events' ? esc(ev.at) : `${ev.bonus ? '🎁' : '↪'} +${esc(ev.delay)}′`}</td><td>${esc(ev.title?.en ?? ev.id)}</td><td>${esc(ev.location)}</td><td>${esc(ev.type)}</td>
     <td class="row-actions">
-      <button data-a="dup" data-i="${i}" title="Duplicate">⧉</button><button data-a="del" data-i="${i}" title="Delete">✕</button>
-    </td></tr>`).join('');
-  document.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => editEvent(b.dataset.a, Number(b.dataset.i)); });
+      <button data-a="dup" data-l="${list}" data-i="${i}" title="Duplicate">⧉</button><button data-a="del" data-l="${list}" data-i="${i}" title="Delete">✕</button>
+    </td></tr>`;
+  $('#event-rows').innerHTML = data.events.map(row('events')).join('') + (data.followups || []).map(row('followups')).join('');
+  document.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => editEvent(b.dataset.a, b.dataset.l, Number(b.dataset.i)); });
 }
 
-function editEvent(action, i) {
+function editEvent(action, list, i) {
   const data = parseEditor();
   if (!data) return;
-  const ev = data.events;
+  const ev = data[list];
   if (action === 'dup') ev.splice(i + 1, 0, { ...structuredClone(ev[i]), id: `${ev[i].id}-copy` });
   if (action === 'del' && confirm(`Delete event "${ev[i].id}"?`)) ev.splice(i, 1);
   setEditor(data);
@@ -103,6 +104,16 @@ function wire() {
     d.events.push(eventTemplate(d.start));
     setEditor(d);
     status('Event added at the end. Edit it in the JSON, then save.');
+  };
+  // A follow-up has no time. Point an option's "next" (or an event's next.success / next.failure) at its id.
+  $('#btn-add-followup').onclick = () => {
+    const d = parseEditor();
+    if (!d) return;
+    const { at, ...rest } = eventTemplate();
+    const f = { ...rest, id: `followup-${Date.now().toString(36)}`, delay: 15, bonus: true, title: { en: 'Bonus activity', cs: 'Bonusová aktivita' } };
+    (d.followups ||= []).push(f);
+    setEditor(d);
+    status(`Follow-up "${f.id}" added. Add "next": "${f.id}" to an option to trigger it, then save.`);
   };
   $('#editor').addEventListener('change', () => { const d = parseEditor(); if (d) renderEvents(d); });
   $('#new-level').onsubmit = async (e) => {
