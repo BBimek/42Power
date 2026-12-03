@@ -11,11 +11,11 @@ run: web-serve
 
 # Alex's prototype "Leader on Duty" (Node.js 18+, no packages): http://localhost:8080
 run-duty:
-	@node src/server.js
+	@node prototypes/leader-on-duty/server.js
 
-# Validates the Leader on Duty content in config/content/.
+# Validates the Leader on Duty content in prototypes/leader-on-duty/content/.
 check:
-	@node scripts/check-content.js
+	@node prototypes/leader-on-duty/check-content.js
 
 include Makefile.ingestion
 include Makefile.web

@@ -52,6 +52,10 @@ class Settings:
         return self.root / "config" / "journeys"
 
     @property
+    def prototypes_dir(self) -> Path:
+        return self.root / "prototypes"
+
+    @property
     def state_dir(self) -> Path:
         return self.root / "data" / "state"
 

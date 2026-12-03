@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from . import assistant, game
+from . import assistant, game, prototypes
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, ProgressStore, safe_id
 
@@ -29,6 +29,10 @@ MAX_BODY = 1_000_000
 MAX_FEEDBACK = 200
 ASSISTANT_COOLDOWN = 2.0
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Teammates' static prototypes run in a sandbox: scripts work, but no access to our cookies or API.
+PROTOTYPE_CSP = ("sandbox allow-scripts allow-popups allow-forms; default-src 'self'; img-src 'self' data:; "
+                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; "
+                 "script-src 'self' 'unsafe-inline'")
 # Raw files of these types could run script in our origin, so they are downloaded, not shown.
 UNSAFE_MEDIA_TYPES = {"text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml"}
 PROCESSED_FILES = {"documents.json", "filters.json", "manifest.json"}
@@ -307,6 +311,15 @@ class Handler(BaseHTTPRequestHandler):
             if name not in PROCESSED_FILES:
                 raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
             return self.send_file(self.app.settings.processed_dir, name, cache="no-store")
+        match = re.fullmatch(r"/prototypes/([a-z0-9][a-z0-9_-]{0,63})/(.+)", path)
+        if match:
+            self.require_user()
+            if match.group(1) not in prototypes.static_prototype_ids(self.app.settings.prototypes_dir):
+                raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
+            if match.group(2).rsplit("/", 1)[-1] == "prototype.json":
+                raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
+            return self.send_file(self.app.settings.prototypes_dir / match.group(1), match.group(2),
+                                  cache="no-cache", extra={"Content-Security-Policy": PROTOTYPE_CSP})
         match = re.fullmatch(r"/media/(doc_[0-9a-f]{16})", path)
         if match:
             self.require_user()
@@ -317,7 +330,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_media(raw)
         raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
 
-    def send_file(self, base: Path, relative: str, cache: str) -> None:
+    def send_file(self, base: Path, relative: str, cache: str, extra: dict[str, str] | None = None) -> None:
         base = base.resolve()
         target = (base / relative).resolve()
         if target.is_dir():
@@ -328,7 +341,7 @@ class Handler(BaseHTTPRequestHandler):
         if content_type.startswith("text/") or content_type in {"application/javascript", "application/json"}:
             content_type += "; charset=utf-8"
         data = target.read_bytes()
-        self._send_headers(HTTPStatus.OK, content_type, len(data), {"Cache-Control": cache})
+        self._send_headers(HTTPStatus.OK, content_type, len(data), {"Cache-Control": cache, **(extra or {})})
         if self.command != "HEAD":
             self.wfile.write(data)
 
@@ -406,6 +419,8 @@ class Handler(BaseHTTPRequestHandler):
                                                        body.get("question", ""), body.get("language", "en")))
             except ValueError as error:
                 raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+        if parts == ["prototypes"] and method == "GET":
+            return self.send_json(prototypes.list_prototypes(app.settings.prototypes_dir))
         if parts == ["documents"] and method == "GET":
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
 

@@ -106,13 +106,15 @@ config/categories.json (topics) ────────────────
 
 ## Other team prototypes
 
-Leader Hub (`make run`) is the main app. Teammates' prototypes are kept in the repository unchanged:
+Leader Hub (`make run`) is the main app. Teammates' earlier prototypes are kept in `prototypes/`, one folder each, and appear as links under "Prototypes" in the Leader Hub sidebar:
 
-| Prototype | Author | Files | Run |
-|---|---|---|---|
-| Leader on Duty: a plant-map dispatch game | Alex | `src/server.js`, `src/public/`, `config/content/`, `scripts/check-content.js` | `make run-duty` (Node.js 18+), then http://localhost:8080. Details: [docs/prototypes/leader-on-duty.md](docs/prototypes/leader-on-duty.md) |
-| Manager Simulator: a dialogue-based leadership simulator | Denis | `src/index.html`, `src/data.js`, `src/script.js`, `src/style.css` | Static page: open `src/index.html` in a browser |
-| Leader Journey with 10 levels: routine and budget UI mock-up | johtadro | `src/skoda_routine_budget_uiV07.html` | Single static page: open it in a browser |
+| Folder | Author | Run |
+|---|---|---|
+| `prototypes/leader-on-duty/` (plant-map dispatch game) | Alex | `make run-duty` (Node.js 18+), then http://localhost:8080. Content check: `make check` |
+| `prototypes/manager-simulator/` (dialogue game) | Denis | Served by Leader Hub at `/prototypes/manager-simulator/index.html` |
+| `prototypes/routine-budget/` (10-level mock-up) | johtadro | Served by Leader Hub at `/prototypes/routine-budget/index.html` |
+
+To remove a prototype, delete its folder; see [prototypes/README.md](prototypes/README.md).
 
 ## Known limitations
 

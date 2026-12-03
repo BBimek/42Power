@@ -1,0 +1,7 @@
+{
+  "title": { "en": "Leader on Duty", "cs": "Lídr ve službě" },
+  "author": "Alex",
+  "description": { "en": "Plant-map dispatch game with its own Node.js server.", "cs": "Hra s mapou závodu a vlastním Node.js serverem." },
+  "url": "http://localhost:8080/",
+  "run": "make run-duty"
+}

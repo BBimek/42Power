@@ -89,7 +89,7 @@ Validates every level file (times, locations, skills, contacts, policies, topics
 ## Architecture
 
 ```
-config/content/          Game content (JSON, editable without code)
+prototypes/leader-on-duty/content/          Game content (JSON, editable without code)
   journey.json           Level order
   levels/*.json          One file per level: time window, team, events, decisions
   locations.json         Plant map: buildings, roads, coordinates
@@ -99,22 +99,22 @@ config/content/          Game content (JSON, editable without code)
   modules.json           Study modules summarised from the onboarding materials
   quiz.json              Knowledge test settings and questions
 materials/               Original onboarding materials (local only, ignored by Git)
-src/server.js            Zero-dependency Node server: static files, /content, login and admin save API
-src/public/              Front end (plain HTML, CSS and ES modules, no build step)
+prototypes/leader-on-duty/server.js            Zero-dependency Node server: static files, /content, login and admin save API
+prototypes/leader-on-duty/public/              Front end (plain HTML, CSS and ES modules, no build step)
   js/engine.js           Simulation: clock, travel, success chance, scoring (no DOM)
   js/map.js              SVG plant map, markers and staff tokens
   js/game-ui.js          In-level UI: HUD, dispatch panel, decisions, report
   js/main.js             Login, journey, Who's who, Handbook and test screens
   js/study.js            Study modules, knowledge test, grading and recommendations
   js/admin.js            Content admin (edit JSON, add events, create and reorder levels)
-scripts/check-content.js Content validation used by `make check`
+prototypes/leader-on-duty/check-content.js Content validation used by `make check`
 ```
 
-Data flow: the browser loads content from `/content/*.json`, runs the simulation locally and saves progress in localStorage. The admin view saves JSON back to `config/content/` through `PUT /api/content/<file>` (admin token required).
+Data flow: the browser loads content from `/content/*.json`, runs the simulation locally and saves progress in localStorage. The admin view saves JSON back to `prototypes/leader-on-duty/content/` through `PUT /api/content/<file>` (admin token required).
 
 ### Adding a level
 
-1. Sign in as admin and open `/admin.html`, or copy a file in `config/content/levels/`.
+1. Sign in as admin and open `/admin.html`, or copy a file in `prototypes/leader-on-duty/content/levels/`.
 2. Create a level, then edit its events. Each event has a time (`at`), a `location` from `locations.json`, needed skills, an optional `leader` (`required` or `preferred`), an optional `contact`, and an optional `decision` linked to a `policy`.
 3. Optional follow-ups: add them to the level's `followups` list. A follow-up has a `delay` in game minutes instead of `at`, and `"bonus": true` for a reward. Trigger it with `"next": "<id>"` on a decision option, or with `"next": { "success": "<id>", "failure": "<id>" }` on an event.
 4. Run `make check`.
@@ -128,7 +128,7 @@ Data flow: the browser loads content from `/content/*.json`, runs the simulation
 
 ## Known limitations
 
-- The data pipeline (`make ingest`) is not implemented yet; game content lives in `config/content/`.
+- The data pipeline (`make ingest`) is not implemented yet; game content lives in `prototypes/leader-on-duty/content/`.
 - Login is a demo: credentials come from `.env`, sessions are kept in memory and reset when the server restarts.
 - Progress is stored only in the browser, not on the server.
 - The admin view edits raw JSON with simple tools; there is no form editor or undo yet. Saving overwrites the file.

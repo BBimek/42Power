@@ -1,5 +1,5 @@
 // Zero-dependency web server for the "Leader on Duty" onboarding game.
-// Serves the game from src/public, game content from config/content,
+// Serves the game from ./public, game content from ./content,
 // and a small login + content-save API for the admin view.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -7,9 +7,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUBLIC_DIR = path.join(ROOT, 'src', 'public');
-const CONTENT_DIR = path.join(ROOT, 'config', 'content');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..', '..'); // repository root (for .env)
+const PUBLIC_DIR = path.join(HERE, 'public');
+const CONTENT_DIR = path.join(HERE, 'content');
 
 // Load KEY=VALUE pairs from .env without overriding real environment variables.
 function loadEnv(file) {

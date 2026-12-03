@@ -6,7 +6,7 @@
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
-    "start": "node src/server.js",
-    "check": "node scripts/check-content.js"
+    "start": "node server.js",
+    "check": "node check-content.js"
   }
 }
