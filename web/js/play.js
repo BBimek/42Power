@@ -453,22 +453,31 @@
     const { run, card } = v;
     const pick = W.pick;
     const error = h("p", { class: "error-text", role: "alert" });
-    const choose = (key, value) => { pick[key] = value; renderCard(); };
+    // Picking only updates the pressed state in place (re-drawing the card would replay its animation).
+    const choose = (key, value) => {
+      pick[key] = value;
+      document.querySelectorAll(`[data-pick="${key}"]`).forEach((button) =>
+        button.setAttribute("aria-pressed", String(button.dataset.value === String(value))));
+      const ready = pick.person !== undefined && pick.action;
+      play.setAttribute("aria-disabled", String(!ready));
+      play.classList.toggle("ready", Boolean(ready));
+      if (ready) error.textContent = "";
+    };
 
     const who = h("fieldset", { class: "play-step" }, h("legend", null, h("span", { class: "step-no" }, "1"), t("whoQ")),
       h("div", { class: "who-row" },
-        h("button", { class: "who", type: "button", "aria-pressed": String(pick.person === null), onclick: () => choose("person", null) },
+        h("button", { class: "who", type: "button", "data-pick": "person", "data-value": "null", "aria-pressed": String(pick.person === null), onclick: () => choose("person", null) },
           avatar(null), h("span", null, t("nobody"))),
-        v.deck.map((p) => h("button", { class: "who", type: "button", "aria-pressed": String(pick.person === p.id), title: tx(p.role),
+        v.deck.map((p) => h("button", { class: "who", type: "button", "data-pick": "person", "data-value": p.id, "aria-pressed": String(pick.person === p.id), title: tx(p.role),
           onclick: () => choose("person", p.id) }, avatar(p), h("span", null, p.name.split(" ")[0], h("small", null, tx(p.role)))))));
 
     const what = h("fieldset", { class: "play-step" }, h("legend", null, h("span", { class: "step-no" }, "2"), t("whatQ")),
-      h("div", { class: "options" }, card.actions.map((a, i) => h("button", { class: "option", type: "button", "aria-pressed": String(pick.action === a.id),
+      h("div", { class: "options" }, card.actions.map((a, i) => h("button", { class: "option", type: "button", "data-pick": "action", "data-value": a.id, "aria-pressed": String(pick.action === a.id),
         onclick: () => choose("action", a.id) }, h("span", { class: "option-key", "aria-hidden": "true" }, "ABCD"[i]), h("span", null, tx(a.text))))));
 
     const ready = pick.person !== undefined && pick.action;
     const play = h("button", { class: `btn play-btn ${ready ? "ready" : ""}`, type: "button", "aria-disabled": String(!ready), onclick: async () => {
-      if (!ready) { error.textContent = t("pickBoth"); return; }
+      if (pick.person === undefined || !pick.action) { error.textContent = t("pickBoth"); return; }
       if (W.busy) return;
       W.busy = true; play.disabled = true;
       try {

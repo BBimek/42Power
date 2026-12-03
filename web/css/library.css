@@ -352,3 +352,16 @@ kbd { padding: 4px 7px; font-size: 11px; }
 .card-actions { position: relative; z-index: 1; }
 .detail-link-main { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
 .detail-link-main:hover { background: var(--teal); color: #fff; }
+
+/* Details dialog: title and file actions stay at the top, only the body scrolls. */
+.detail-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.detail-dialog .dialog-header, .detail-toolbar { flex: none; }
+.detail-dialog .dialog-body { flex: 1; min-height: 0; overscroll-behavior: contain; }
+.detail-toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 34px; border-bottom: 1px solid var(--line); background: #f8fafb; }
+.detail-toolbar[hidden] { display: none; }
+.detail-toolbar .detail-link, .detail-toolbar .secondary-button { min-height: 40px; }
+.content-readable { max-height: min(45vh, 420px); overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 640px) {
+  .detail-toolbar { padding: 10px 19px; gap: 8px; }
+  .detail-dialog[open] { max-height: calc(100dvh - 24px); }
+}

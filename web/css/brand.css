@@ -1913,3 +1913,6 @@ dialog::backdrop,
   .library-heading-actions .sort-control { flex: 1; }
   .upload-open { flex: 1; justify-content: center; }
 }
+
+/* No page scrolling behind an open dialog (library details, uploads, Add people). */
+html:has(dialog[open]) { overflow: hidden; }

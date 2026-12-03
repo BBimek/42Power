@@ -27,7 +27,7 @@
       "statTopics", "statAttention", "lastUpdated", "paginationRow", "paginationInfo",
       "previousPage", "nextPage", "refreshButton", "retryLoadButton", "clearFilters",
       "emptyClearButton", "mobileFilterToggle", "filters-heading", "documentDialog",
-      "detailTitle", "detailKicker", "detailBody", "closeDialog",
+      "detailTitle", "detailKicker", "detailBody", "detailActions", "closeDialog",
       "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats"
     ].forEach((id) => { elements[id] = byId(id); });
   }
@@ -470,7 +470,9 @@
     const sourceInfo = `${isUpload(document) ? `Uploaded file (data/uploads/${source.filename})` : (source.relative_path || source.filename || "Unknown path")}\n${formatBytes(source.size_bytes)}${source.sha256 ? ` · SHA-256 ${source.sha256.slice(0, 12)}…` : ""}`;
     addDetailSection(elements.detailBody, "File information", sourceInfo);
 
-    const actions = createElement("div", "detail-actions");
+    // File actions sit in a toolbar under the title, so they stay visible while the text scrolls.
+    const actions = elements.detailActions;
+    actions.replaceChildren();
     if (rawUrl) {
       if (canShowInBrowser(document)) actions.append(fileLink(document, rawUrl, "detail-link detail-link-main", true));
       actions.append(fileLink(document, rawUrl, "detail-link", false));
@@ -495,7 +497,8 @@
       remove.addEventListener("click", () => deleteUpload(document, remove));
       actions.append(remove);
     }
-    if (actions.childElementCount) elements.detailBody.append(actions);
+    actions.hidden = !actions.childElementCount;
+    elements.detailBody.scrollTop = 0;
 
     if (typeof elements.documentDialog.showModal === "function") elements.documentDialog.showModal();
     else elements.documentDialog.setAttribute("open", "");
