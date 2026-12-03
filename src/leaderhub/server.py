@@ -162,6 +162,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY:
             raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request is too large.")
+        self._body_consumed = True
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
@@ -197,7 +198,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self) -> None:
         self._dispatch("DELETE")
 
+    def _drain_body(self) -> None:
+        """Read an unread request body so the client is not reset when we reply early."""
+        length = int(self.headers.get("Content-Length") or 0)
+        if not getattr(self, "_body_consumed", False) and 0 < length <= MAX_BODY:
+            self.rfile.read(length)
+        self._body_consumed = True
+
     def _dispatch(self, method: str) -> None:
+        self._body_consumed = False
         path = unquote(urlsplit(self.path).path)
         try:
             if path.startswith("/api/"):
@@ -207,6 +216,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 raise ApiError(HTTPStatus.METHOD_NOT_ALLOWED, "Method not allowed.")
         except ApiError as error:
+            self._drain_body()
             self.send_json({"error": error.message}, error.status)
         except (BrokenPipeError, ConnectionResetError):
             pass

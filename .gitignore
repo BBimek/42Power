@@ -202,3 +202,6 @@ venv.bak/
 
 # Local app state (user progress, admin edits). Generated at runtime.
 /data/state/
+
+# Lighthouse reports (scripts/lighthouse.sh)
+/lighthouse-reports/

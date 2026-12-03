@@ -3,13 +3,14 @@
 
 WEB_HOST ?= 127.0.0.1
 WEB_PORT ?= 8000
-WEB_PYTHON ?= python3
+# Use the project virtual environment when it exists (needed for the optional AI assistant).
+WEB_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 .PHONY: web-serve web-help
 
 web-help:
-	@echo "Leader Hub website commands:"
-	@echo "  make web-serve                 Start the local website"
+	@echo "Leader Hub web app commands:"
+	@echo "  make web-serve                 Start the app (journey, admin, library)"
 	@echo "  make web-serve WEB_PORT=8080   Use a different port"
 	@echo "  make run                       Use this if run depends on web-serve"
 

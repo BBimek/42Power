@@ -1,27 +1,45 @@
-# Hackathon project
+# Leader Hub – gamified onboarding journey for new leaders
 
-> Replace the placeholders and update the commands as the project is built.
+A prototype for the hackathon "New Leader gamified onboarding journey" (3–4 Dec 2026).
+New leaders follow one journey of **levels → missions → steps** instead of searching scattered systems.
+Steps mix articles, videos, podcasts, learning modules, quizzes, decision scenarios, reflections,
+real-life actions, discovery tasks and an AI assistant. The app is in **Czech and English** and works on PC and mobile.
 
 ## Team & members
 
-- Team: TODO
+- Team: 42Power
 - Members: TODO
+
+## Features
+
+- **Gamified journey:** 5 levels, 18 missions, XP, ranks, badges, daily streak, celebrations. The next level unlocks when the required missions are done.
+- **Personalisation:** first-time vs experienced leader (some missions are only for one group) and up to 3 priority topics, which are marked "For you".
+- **Mixed content:** videos and audio from `data/raw/` play inside missions; slides, PDFs and documents open from mission steps.
+- **AI assistant:** answers questions from the processed materials and links its sources. With `LLM_API_KEY` it uses Claude; without a key it gives search-based answers.
+- **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
+- **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
+- **Knowledge library:** browse and filter all processed materials (`/web/library.html`).
 
 ## Prerequisites
 
-- TODO: List required tools and versions.
+- Linux, macOS or WSL (Ubuntu) with `make`, `bash` and Python 3.10+.
+- For full ingestion: FFmpeg and Tesseract (with `eng` and `ces`). `make setup` installs them on Debian/Ubuntu/WSL with `sudo apt-get`.
+- The app itself only needs Python 3.10+ (standard library). The optional AI answers need the `anthropic` package (installed by `make setup`).
 
 ## Setup
 
-1. Create a repository from the template. The template link is shared on Slack.
-2. Copy `.env.example` to `.env` and fill in the required values.
+1. Clone the repository.
+2. Copy `.env.example` to `.env` and change the values if needed. Without `.env` the app falls back to the dummy values in `.env.example`.
    ```sh
    cp .env.example .env
    ```
 3. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-4. Run `make setup` after the team has implemented the setup target.
+4. Install dependencies:
+   ```sh
+   make setup
+   ```
 
-Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
+Use synthetic or mock data only. Keep secrets in `.env`, never in Git.
 
 ## Run pipeline
 
@@ -29,7 +47,9 @@ Use synthetic or mock data only. Do not use real Skoda or personal data. Keep se
 make ingest
 ```
 
-TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. Do not edit generated data by hand.
+Reads every file in `data/raw/` (documents, slides, PDFs, images with OCR, audio and video with speech-to-text),
+detects language and topics, and writes the index to `data/processed/` (`documents.json`, `filters.json`, `manifest.json`).
+Unchanged files are reused, so later runs are fast. Do not edit generated data by hand. Details: `docs/ingestion.md`.
 
 ## Run app
 
@@ -37,16 +57,58 @@ TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. 
 make run
 ```
 
-- URL: TODO
-- Test login: TODO. Document reproducible dummy credentials or how to seed them. Do not publish real credentials.
+- URL: http://127.0.0.1:8000/web/ (library: http://127.0.0.1:8000/web/library.html)
+- Use another port: `make run WEB_PORT=8080`
+
+### Test login
+
+Dummy accounts come from `.env` (or `.env.example` when `.env` is missing):
+
+| Role | Username | Password | Variables |
+|---|---|---|---|
+| Leader (plays the journey) | `leader` | `leader123` | `APP_DEMO_USER`, `APP_DEMO_PASSWORD` |
+| Admin (edits content, sees stats) | `admin` | `changeme` | `APP_ADMIN_USER`, `APP_ADMIN_PASSWORD` |
+
+Progress and admin edits are stored in `data/state/` (ignored by Git). Delete that folder to start fresh.
+
+## Tests
+
+```sh
+make test
+```
+
+Runs the ingestion tests and the journey tests (game rules, storage, API security, media streaming, assistant).
 
 ## Architecture
 
-TODO: Describe the main components and data flow. Add diagrams or screenshots in `docs/` if useful.
+```text
+data/raw/ ──make ingest──► data/processed/documents.json ──┐
+config/journeys/*.json (seed journey) ─────────────────────┤
+config/categories.json (topics) ───────────────────────────┤
+                                                           ▼
+                         src/leaderhub (Python standard library server)
+                         ├─ server.py     JSON API, login, static files, media streaming
+                         ├─ game.py       XP, unlocking, badges, streaks, validation
+                         ├─ store.py      journeys, progress (data/state/), document index
+                         └─ assistant.py  search + optional Claude answers
+                                                           ▼
+                         web/ (vanilla JS, no build step)
+                         ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
+                         └─ library.html + js/app.js     knowledge library
+```
+
+- The seed journey is in `config/journeys/new-leader.json`. The schema is in `config/journeys/README.md`.
+- Admin edits are saved to `data/state/journeys/<id>.json` and override the seed. "Reset to seed" removes the override.
+- The server only serves `web/`, the three processed JSON files and media files that are listed in the index.
+- Work plan and demo script: `docs/PLAN.md`.
 
 ## Known limitations
 
-- TODO
+- Users and sessions are a simple prototype: two accounts from `.env`, sessions in memory (a restart logs everyone out).
+- Progress is stored in JSON files, which is fine for a demo but not for many concurrent users.
+- Topic tagging is keyword-based; some documents need manual review.
+- Video text that is only shown on screen (not spoken) is not indexed.
+- The assistant without `LLM_API_KEY` returns search snippets, not written answers.
 
 ## Working with Git
 

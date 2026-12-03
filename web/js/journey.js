@@ -342,7 +342,7 @@
       h("div", { style: "margin-top:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap" },
         h("strong", null, `${t("rank")}: ${tx(rank.title)}`),
         h("span", null, rank.next_xp ? `${s.xp} / ${rank.next_xp} XP → ${tx(rank.next_title)}` : t("maxRank"))),
-      h("div", { class: "rank-bar", role: "progressbar", "aria-valuenow": String(rankPct), "aria-valuemin": "0", "aria-valuemax": "100" },
+      h("div", { class: "rank-bar", role: "progressbar", "aria-label": t("rank"), "aria-valuenow": String(rankPct), "aria-valuemin": "0", "aria-valuemax": "100" },
         h("span", { style: `width:${rankPct}%` })),
       h("span", null, `${s.missions_done} / ${s.missions_total} ${t("missionsDone")} · 🔥 ${s.streak} ${t("streakDays")}`));
 
@@ -417,7 +417,7 @@
 
     const top = h("div", { class: "player-top" },
       h("button", { class: "close-btn", type: "button", "aria-label": t("backToMap"), onclick: () => { S.player = null; location.hash = "#/journey"; } }, "×"),
-      h("div", { class: "progress-bar", role: "progressbar", "aria-valuenow": String(doneCount), "aria-valuemin": "0", "aria-valuemax": String(total) },
+      h("div", { class: "progress-bar", role: "progressbar", "aria-label": t("steps"), "aria-valuenow": String(doneCount), "aria-valuemin": "0", "aria-valuemax": String(total) },
         h("span", { style: `width:${Math.round(100 * doneCount / total)}%` })),
       h("span", { class: "muted" }, `${p.index + 1}/${total}`));
 
