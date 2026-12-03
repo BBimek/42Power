@@ -20,8 +20,30 @@ const policies = new Set(pol.policies.map((p) => p.id));
 const modules = new Set(read('modules.json').modules.map((m) => m.id));
 const quiz = read('quiz.json');
 const topics = new Set(Object.keys(pol.topics));
-const TYPES = new Set(['incident', 'meeting', 'task', 'request', 'social', 'desk', 'event']);
+const TYPES = new Set(['incident', 'meeting', 'task', 'request', 'social', 'desk', 'event', 'email']);
 const TIME = /^\d{2}:\d{2}$/;
+
+// Skills do not add up in the game: each needed skill must be covered by one person.
+// Checks that some team of min..max people from the level (leader included when required) can do the job.
+function solvable(lv, ev, min, max) {
+  const staff = [{ ...team.leader, id: 'you' }, ...lv.team.map((id) => team.members.find((m) => m.id === id)).filter(Boolean)];
+  const needs = Object.entries(ev.needs?.skills || {});
+  const pick = (from, k, chosen) => {
+    if (chosen.length === k) {
+      if (ev.leader === 'required' && !chosen.some((s) => s.id === 'you')) return false;
+      return needs.every(([sk, lvl]) => chosen.some((s) => (s.skills[sk] || 0) >= lvl));
+    }
+    return from.some((s, i) => pick(from.slice(i + 1), k, [...chosen, s]));
+  };
+  for (let k = min; k <= Math.min(max, staff.length); k++) if (pick(staff, k, [])) return true;
+  return false;
+}
+
+// Onboarding goal shown on the journey screen.
+if (!(journey.xpGoal > 0)) errors.push('journey.json: "xpGoal" must be a positive number');
+(journey.ranks || []).forEach((r, i) => {
+  if (typeof r.xp !== 'number' || !r.name?.en || !r.name?.cs) errors.push(`journey.json: rank ${i} needs "xp" and a name in en and cs`);
+});
 
 for (const file of journey.levels) {
   const lv = read(file);
@@ -50,13 +72,26 @@ for (const file of journey.levels) {
     refs(at, ev.next?.success);
     refs(at, ev.next?.failure);
     ev.decision?.options?.forEach((o) => refs(at, o.next));
-    if (!locations.has(ev.location)) errors.push(`${at}: unknown location "${ev.location}"`);
     if (!TYPES.has(ev.type)) errors.push(`${at}: unknown type "${ev.type}"`);
     if (!topics.has(ev.topic)) errors.push(`${at}: unknown topic "${ev.topic}"`);
     if (ev.contact && !contacts.has(ev.contact)) errors.push(`${at}: unknown contact "${ev.contact}"`);
     if (ev.leader && !['required', 'preferred'].includes(ev.leader)) errors.push(`${at}: leader must be required or preferred`);
     if (ev.absent && !members.has(ev.absent.staff)) errors.push(`${at}: unknown absent staff "${ev.absent.staff}"`);
-    Object.keys(ev.needs?.skills || {}).forEach((s) => skills.has(s) || errors.push(`${at}: unknown skill "${s}"`));
+    if (ev.type === 'email') {
+      // Email quests: a sender and a reply to choose, but no place, people or work time.
+      const from = typeof ev.from === 'string' ? members.has(ev.from) || contacts.has(ev.from) : ev.from?.en && ev.from?.cs;
+      if (!from) errors.push(`${at}: email "from" must be a team member id, a contact id or { en, cs }`);
+      if (!ev.decision) errors.push(`${at}: email needs a decision (the reply options)`);
+      if (!ev.text?.en || !ev.text?.cs) errors.push(`${at}: email text needs en and cs`);
+      ['location', 'needs', 'leader', 'duration'].forEach((k) => k in ev && errors.push(`${at}: email should not have "${k}"`));
+    } else {
+      if (!locations.has(ev.location)) errors.push(`${at}: unknown location "${ev.location}"`);
+      Object.keys(ev.needs?.skills || {}).forEach((s) => skills.has(s) || errors.push(`${at}: unknown skill "${s}"`));
+      const min = ev.needs?.people || 1;
+      const max = ev.needs?.maxPeople ?? min + 1;
+      if (max < min) errors.push(`${at}: maxPeople (${max}) is lower than people (${min})`);
+      if (!solvable(lv, ev, min, max)) errors.push(`${at}: no team of ${min}-${max} people from this level covers the needed skills`);
+    }
     if (!ev.title?.en || !ev.title?.cs) errors.push(`${at}: title needs en and cs`);
     if (ev.decision) {
       if (!policies.has(ev.decision.policy)) errors.push(`${at}: unknown policy "${ev.decision.policy}"`);
@@ -64,7 +99,8 @@ for (const file of journey.levels) {
     }
   }
   followups.forEach((id) => referenced.has(id) || errors.push(`${where(id)}: follow-up is never triggered by any "next"`));
-  console.log(`${file}: ${lv.events.length} events, ${followups.size} follow-ups`);
+  const emails = all.filter((e) => e.type === 'email').length;
+  console.log(`${file}: ${lv.events.length} events, ${followups.size} follow-ups, ${emails} emails`);
 }
 
 // Handbook rules from the materials must point to a study module.
@@ -84,6 +120,18 @@ for (const q of quiz.questions) {
 const need = Math.max(quiz.full.perModule, quiz.short.perModule);
 modules.forEach((m) => (perModule[m] || 0) >= need || errors.push(`quiz.json: module "${m}" needs at least ${need} questions`));
 console.log(`quiz.json: ${quiz.questions.length} questions in ${Object.keys(perModule).length} modules`);
+
+// Level quiz for the third star: needs settings and enough dilemmas or questions per level.
+const lq = quiz.level;
+if (!(lq?.questions > 0) || !(lq?.passPercent > 0 && lq.passPercent <= 100)) errors.push('quiz.json: "level" needs "questions" and "passPercent" (1-100)');
+else journey.levels.forEach((file) => {
+  const n = read(file).events.filter((e) => e.decision).length;
+  if (n < lq.questions) errors.push(`${file}: the level quiz needs at least ${lq.questions} decisions, found ${n}`);
+});
+
+// Reward for collecting every star.
+const v = journey.reward?.voucher;
+if (v && (!v.value?.en || !v.value?.cs || !v.items?.en || !v.items?.cs)) errors.push('journey.json: reward.voucher needs "value" and "items" in en and cs');
 
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n- ${errors.join('\n- ')}`);

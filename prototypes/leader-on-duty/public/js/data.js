@@ -34,7 +34,8 @@ export function logout() { sessionStorage.removeItem('lod.session'); }
 // Progress lives in localStorage, one record per username.
 const key = (user) => `lod.progress.${user}`;
 // "unlocked" holds level ids opened early by a test recommendation.
-const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [], tests: [], unlocked: [], certified: false });
+// "voucher" is set once all stars are collected.
+const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [], tests: [], unlocked: [], certified: false, voucher: null });
 const save = (user, p) => localStorage.setItem(key(user), JSON.stringify(p));
 
 export function loadProgress(user) {
@@ -44,7 +45,7 @@ export function loadProgress(user) {
 export function saveLevelResult(user, result) {
   const p = loadProgress(user);
   const prev = p.levels[result.levelId] || { stars: 0, xp: 0 };
-  p.levels[result.levelId] = { stars: Math.max(prev.stars, result.stars), xp: Math.max(prev.xp, result.xp), done: true };
+  p.levels[result.levelId] = { ...prev, stars: Math.max(prev.stars, result.stars), xp: Math.max(prev.xp, result.xp), done: true };
   p.contacts = [...new Set([...p.contacts, ...result.contacts])];
   p.policies = [...new Set([...p.policies, ...result.policies])];
   if (result.badge && result.stars > 0) p.badges = [...new Set([...p.badges, result.badge])];
@@ -59,6 +60,24 @@ export function saveTestResult(user, result) {
   if (result.passed) { p.certified = true; p.badges = [...new Set([...p.badges, 'certified'])]; }
   p.unlocked = [...new Set([...p.unlocked, ...(result.unlock || [])])];
   save(user, p);
+  return p;
+}
+
+// Level quiz: passing it lifts a 2-star level to 3 stars without replaying.
+export function saveLevelQuiz(user, levelId, passed) {
+  const p = loadProgress(user);
+  const rec = p.levels[levelId];
+  if (!rec) return p;
+  rec.quizTries = (rec.quizTries || 0) + 1;
+  if (passed && rec.stars === 2) { rec.stars = 3; rec.quizStar = true; }
+  save(user, p);
+  return p;
+}
+
+// Stores the reward voucher the first time all stars are collected.
+export function claimVoucher(user, code) {
+  const p = loadProgress(user);
+  if (!p.voucher) { p.voucher = { code, date: new Date().toISOString() }; save(user, p); }
   return p;
 }
 

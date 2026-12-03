@@ -61,7 +61,7 @@ function renderEvents(data) {
   if (!isLevel) return;
   // Events play by their "at" time. Follow-ups start "delay" minutes after a "next" triggers them.
   const row = (list) => (ev, i) => `<tr>
-    <td>${list === 'events' ? esc(ev.at) : `${ev.bonus ? '🎁' : '↪'} +${esc(ev.delay)}′`}</td><td>${esc(ev.title?.en ?? ev.id)}</td><td>${esc(ev.location)}</td><td>${esc(ev.type)}</td>
+    <td>${list === 'events' ? esc(ev.at) : `${ev.bonus ? '🎁' : '↪'} +${esc(ev.delay)}′`}</td><td>${esc(ev.title?.en ?? ev.id)}</td><td>${ev.type === 'email' ? '📧 inbox' : esc(ev.location)}</td><td>${esc(ev.type)}</td>
     <td class="row-actions">
       <button data-a="dup" data-l="${list}" data-i="${i}" title="Duplicate">⧉</button><button data-a="del" data-l="${list}" data-i="${i}" title="Delete">✕</button>
     </td></tr>`;
@@ -82,13 +82,21 @@ function editEvent(action, list, i) {
 const eventTemplate = (at = '09:00') => ({
   id: `event-${Date.now().toString(36)}`, at, location: 'office', type: 'task', topic: 'leadership',
   title: { en: 'New event', cs: 'Nová událost' }, text: { en: 'Describe the situation.', cs: 'Popište situaci.' },
-  expires: 45, duration: 20, needs: { people: 1, skills: { people: 1 } },
+  expires: 45, duration: 20, needs: { people: 1, maxPeople: 2, skills: { people: 1 } },
   decision: { policy: 'feedback', prompt: { en: 'What do you do?', cs: 'Co uděláte?' }, options: [
     { text: { en: 'Right answer', cs: 'Správná odpověď' }, correct: true, feedback: { en: 'Why it is right.', cs: 'Proč je správná.' } },
     { text: { en: 'Wrong answer', cs: 'Špatná odpověď' }, correct: false, feedback: { en: 'Why it is wrong.', cs: 'Proč je špatná.' } },
   ] },
   success: { xp: 30, trust: 3 }, failure: { trust: -3 },
 });
+
+// Email quest: no place or people. "from" is a team member id, a contact id or { en, cs }.
+const emailTemplate = (at = '09:00') => {
+  const { location, duration, needs, ...rest } = eventTemplate(at);
+  return { ...rest, id: `email-${Date.now().toString(36)}`, type: 'email', from: 'lucie',
+    title: { en: 'Email subject', cs: 'Předmět e-mailu' }, text: { en: 'Email text.', cs: 'Text e-mailu.' },
+    decision: { ...rest.decision, prompt: { en: 'How do you reply?', cs: 'Jak odpovíte?' } } };
+};
 
 function wire() {
   $('#btn-format').onclick = () => { const d = parseEditor(); if (d) { setEditor(d); status('Formatted.'); } };
@@ -104,6 +112,13 @@ function wire() {
     d.events.push(eventTemplate(d.start));
     setEditor(d);
     status('Event added at the end. Edit it in the JSON, then save.');
+  };
+  $('#btn-add-email').onclick = () => {
+    const d = parseEditor();
+    if (!d) return;
+    d.events.push(emailTemplate(d.start));
+    setEditor(d);
+    status('Email added at the end. Set "from", the text and the replies, then save.');
   };
   // A follow-up has no time. Point an option's "next" (or an event's next.success / next.failure) at its id.
   $('#btn-add-followup').onclick = () => {

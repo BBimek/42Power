@@ -73,10 +73,10 @@
         ] },
       "success": { "xp": 45, "reputation": 5 }, "failure": { "reputation": -5 } },
 
-    { "id": "self-assessment", "at": "09:40", "location": "office", "type": "desk", "topic": "development", "leader": "required",
-      "title": { "en": "Requirement profile self-assessment", "cs": "Sebehodnocení požadavkového profilu" },
-      "text": { "en": "The self-assessment workbook takes about 10 minutes. Your appraisal is next month.", "cs": "Sebehodnocení zabere asi 10 minut. Hodnoticí pohovor máte příští měsíc." },
-      "expires": 60, "duration": 15, "needs": { "people": 1, "skills": {} },
+    { "id": "self-assessment", "at": "09:40", "type": "email", "topic": "development", "from": "hrbp",
+      "title": { "en": "Your requirement profile self-assessment", "cs": "Vaše sebehodnocení požadavkového profilu" },
+      "text": { "en": "Hello, before your appraisal next month, please fill in the requirement profile self-assessment. It takes about 10 minutes. The workbook is attached. Eva", "cs": "Dobrý den, před hodnoticím pohovorem příští měsíc prosím vyplňte sebehodnocení požadavkového profilu. Zabere asi 10 minut. Sešit je v příloze. Eva" },
+      "attachment": "requirement-profile.xlsx", "expires": 60,
       "decision": { "policy": "profile-self",
         "prompt": { "en": "How do you fill it in?", "cs": "Jak ho vyplníte?" },
         "options": [
@@ -121,10 +121,10 @@
         ] },
       "success": { "xp": 40, "reputation": 5 }, "failure": { "reputation": -4 } },
 
-    { "id": "restart-book", "at": "11:40", "location": "office", "type": "desk", "topic": "development", "leader": "required",
-      "title": { "en": "Book your summer restart", "cs": "Zarezervujte si letní restart" },
-      "text": { "en": "You want one offline day in summer for your energy and reflection.", "cs": "Chcete v létě jeden offline den pro svou energii a reflexi." },
-      "expires": 50, "duration": 10, "needs": { "people": 1, "skills": {} },
+    { "id": "restart-book", "at": "11:40", "type": "email", "topic": "development", "from": "trainer",
+      "title": { "en": "Reminder: book your summer restart", "cs": "Připomínka: zarezervujte si letní restart" },
+      "text": { "en": "Hello, every leader gets one offline day in summer for energy and reflection. Places are filling up. How will you set yours up? Filip", "cs": "Dobrý den, každý vedoucí má v létě jeden offline den pro energii a reflexi. Místa se plní. Jak si ho připravíte? Filip" },
+      "expires": 50,
       "decision": { "policy": "restart-prep",
         "prompt": { "en": "What do you set up?", "cs": "Co připravíte?" },
         "options": [

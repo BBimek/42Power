@@ -9,10 +9,10 @@
   "stars": [260, 400, 490],
   "badge": { "id": "year-one", "icon": "🎄", "name": { "en": "Year one closed", "cs": "První rok uzavřen" } },
   "events": [
-    { "id": "xmas-date", "at": "07:00", "location": "office", "type": "desk", "topic": "culture", "leader": "preferred",
-      "title": { "en": "When is the Christmas get-together?", "cs": "Kdy bude předvánoční setkání?" },
-      "text": { "en": "It is mid-November. The team asks if there will be a Christmas meeting this year.", "cs": "Je polovina listopadu. Tým se ptá, jestli letos bude předvánoční setkání." },
-      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1, "finance": 1 } },
+    { "id": "xmas-date", "at": "07:00", "type": "email", "topic": "culture", "from": "lucie",
+      "title": { "en": "Christmas get-together?", "cs": "Předvánoční setkání?" },
+      "text": { "en": "Hello, it is mid-November and the team is asking whether we will meet before Christmas this year. Do you have a plan? Lucie", "cs": "Dobrý den, je polovina listopadu a tým se ptá, jestli se letos před Vánoci sejdeme. Máte plán? Lucie" },
+      "expires": 45,
       "decision": { "policy": "xmas-plan",
         "prompt": { "en": "When and how?", "cs": "Kdy a jak?" },
         "options": [
@@ -105,10 +105,10 @@
         ] },
       "success": { "xp": 50, "reputation": 6 }, "failure": { "reputation": -6 } },
 
-    { "id": "vac-unused", "at": "11:10", "location": "office", "type": "request", "topic": "hr",
-      "title": { "en": "Unused vacation at year end", "cs": "Nevyčerpaná dovolená na konci roku" },
-      "text": { "en": "Petra still has six days left and asks whether she can move them to next year.", "cs": "Petře zbývá šest dní a ptá se, jestli si je může převést do dalšího roku." },
-      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1 } },
+    { "id": "vac-unused", "at": "11:10", "type": "email", "topic": "hr", "from": "petra",
+      "title": { "en": "Six days of leave left", "cs": "Zbývá mi šest dní dovolené" },
+      "text": { "en": "Hello, I still have six days of leave left this year. Can I move them to next year? Petra", "cs": "Dobrý den, letos mi zbývá ještě šest dní dovolené. Můžu si je převést do dalšího roku? Petra" },
+      "expires": 45,
       "decision": { "policy": "vacation-special",
         "prompt": { "en": "What do you answer?", "cs": "Co odpovíte?" },
         "options": [

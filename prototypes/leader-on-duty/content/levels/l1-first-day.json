@@ -569,31 +569,23 @@
     {
       "id": "vacation",
       "at": "11:05",
-      "location": "office",
-      "type": "request",
+      "type": "email",
       "topic": "hr",
-      "leader": "preferred",
+      "from": "ondrej",
       "title": {
-        "en": "Ondřej asks about vacation",
-        "cs": "Ondřej se ptá na dovolenou"
+        "en": "Vacation in summer?",
+        "cs": "Dovolená v létě?"
       },
       "text": {
-        "en": "He wants to plan the summer and asks how much leave he has and whether he can take two weeks in a row.",
-        "cs": "Chce si naplánovat léto a ptá se, kolik má dovolené a jestli si může vzít dva týdny v kuse."
+        "en": "Hi, I would like to plan my summer. How much leave do I have this year, and can I take two weeks in a row? Thanks, Ondřej",
+        "cs": "Dobrý den, chtěl bych si naplánovat léto. Kolik mám letos dovolené a můžu si vzít dva týdny v kuse? Děkuji, Ondřej"
       },
       "expires": 50,
-      "duration": 15,
-      "needs": {
-        "people": 1,
-        "skills": {
-          "people": 1
-        }
-      },
       "decision": {
         "policy": "vacation",
         "prompt": {
-          "en": "What do you tell him?",
-          "cs": "Co mu řeknete?"
+          "en": "How do you reply?",
+          "cs": "Jak odpovíte?"
         },
         "options": [
           {
@@ -651,26 +643,18 @@
       "id": "manual-idea",
       "delay": 15,
       "bonus": true,
-      "location": "office",
-      "type": "meeting",
+      "type": "email",
       "topic": "development",
-      "leader": "preferred",
+      "from": "lucie",
       "title": {
-        "en": "Lucie's idea: team manuals",
-        "cs": "Nápad Lucie: týmové manuály"
+        "en": "Idea: team manuals",
+        "cs": "Nápad: týmové manuály"
       },
       "text": {
-        "en": "You listened first, so Lucie shares an idea: a one-page \"how I work\" manual from everyone.",
-        "cs": "Nejdřív jste naslouchali, a tak Lucie přichází s nápadem: jednostránkový manuál „jak pracuji“ od každého."
+        "en": "Thank you for listening this morning! I have an idea: everyone writes a one-page \"how I work\" manual, so we get to know each other faster. Shall we try it? Lucie",
+        "cs": "Děkuji, že jste ráno naslouchali! Mám nápad: každý napíše jednostránkový manuál „jak pracuji“, abychom se rychleji poznali. Zkusíme to? Lucie"
       },
       "expires": 50,
-      "duration": 15,
-      "needs": {
-        "people": 1,
-        "skills": {
-          "comms": 1
-        }
-      },
       "decision": {
         "policy": "manual-prep",
         "prompt": {
