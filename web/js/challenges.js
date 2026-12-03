@@ -51,6 +51,37 @@
     },
   });
 
+  L.addText({
+    en: {
+      chStep1: "The situation", chStep2: "Investigate", chStep3: "Decide",
+      chStep2Lead: "Find the people and documents that help. Open them and press 📌 Pin – they go into your case file below. Pinning the right ones counts.",
+      chStep3Lead: "Pick up to {n} moves. Some look tempting but break the rules.",
+      chHints: "Where to look", chSearchFor: "Search the library for", chOwnWords: "Add your plan in your own words (optional)",
+      chWhy: "Why this one", chSource: "Source", chGoodPlan: "A good plan covers", chHowTitle: "How it works",
+      chHow1: "Read what your colleagues tell you.", chHow2: "Look things up in the library and My people, and pin what helps.",
+      chHow3: "Pick your moves and get feedback with links to read more.",
+    },
+    cs: {
+      chStep1: "Situace", chStep2: "Prozkoumejte", chStep3: "Rozhodněte",
+      chStep2Lead: "Najděte lidi a dokumenty, které pomohou. Otevřete je a dejte 📌 Připnout – uloží se do spisu níže. Připnout ty správné se počítá.",
+      chStep3Lead: "Vyberte nejvýš {n} kroky. Některé lákají, ale porušují pravidla.",
+      chHints: "Kde hledat", chSearchFor: "Hledat v knihovně", chOwnWords: "Doplnit plán vlastními slovy (nepovinné)",
+      chWhy: "Proč právě tohle", chSource: "Zdroj", chGoodPlan: "Dobrý plán pokrývá", chHowTitle: "Jak to funguje",
+      chHow1: "Přečtěte si, co vám kolegové píšou.", chHow2: "Hledejte v knihovně a v Mých lidech a připněte, co pomůže.",
+      chHow3: "Vyberte kroky a dostanete zpětnou vazbu s odkazy, kde si přečíst víc.",
+    },
+  });
+
+  // A hint can open the library with a search typed in (web/js/library.js asks for it once).
+  let libraryQuery = "";
+  L.takeLibraryQuery = () => { const q = libraryQuery; libraryQuery = ""; return q; };
+  const openLibrarySearch = (q) => { libraryQuery = q; location.hash = "#/library"; };
+
+  const whyLine = (why) => why ? h("p", { class: "why-line" }, h("span", { class: "why-label" }, "📊 ", t("chWhy"), ": "), tx(why.text), " ",
+    h("a", { href: why.link, target: "_blank", rel: "noopener noreferrer" }, t("chSource"), " ↗")) : null;
+  const stepHead = (n, title, lead) => h("div", { class: "step-head" }, h("span", { class: "step-number", "aria-hidden": "true" }, String(n)),
+    h("div", null, h("h2", null, h("span", { class: "sr-only" }, `${n}. `), title), lead ? h("p", { class: "muted" }, lead) : null));
+
   // ------------------------------------------------------------------ the case file (kept in this browser until you submit)
   const storageKey = () => `lh-case-${(S.session && S.session.user) || "guest"}`;
   function getCase() {
@@ -154,6 +185,24 @@
       el("rect", { x: 18, y: 64, width: 7, height: 6, rx: 2, fill: "#E8594F" }),
       wheel(76), wheel(232));
     if (has("paint")) svg.append(el("path", { class: fresh === "paint" ? "part-new" : "", d: "M24,74 L285,74", stroke: "#78FAAE", "stroke-width": 3 }));
+    if (has("tint")) {
+      svg.append(el("path", { class: fresh === "tint" ? "part-new" : "", fill: "#1d2f29", opacity: "0.75", d: "M104,47 L129,28 L168,28 L168,47 Z M175,28 L204,28 Q213,28 221,35 L234,47 L175,47 Z" }));
+    }
+    if (has("lights")) {
+      svg.append(el("g", { class: fresh === "lights" ? "part-new" : "" },
+        el("path", { d: "M285,62 L300,56 L300,74 L285,68 Z", fill: "rgba(246,243,196,0.7)" }),
+        el("rect", { x: 272, y: 61, width: 14, height: 8, rx: 2, fill: "#FFFFFF", stroke: "#78FAAE", "stroke-width": 1.5 })));
+    }
+    if (has("spoiler")) {
+      svg.append(el("g", { class: fresh === "spoiler" ? "part-new" : "" },
+        el("rect", { x: 30, y: 45, width: 30, height: 5, rx: 2, fill: "#0b221c" }),
+        el("rect", { x: 40, y: 49, width: 4, height: 5, fill: "#0b221c" })));
+    }
+    if (has("plate")) {
+      svg.append(el("g", { class: fresh === "plate" ? "part-new" : "" },
+        el("rect", { x: 30, y: 78, width: 30, height: 10, rx: 2, fill: "#FFFFFF", stroke: "#0b221c", "stroke-width": 1 }),
+        el("text", { x: 45, y: 86, "text-anchor": "middle", "font-size": 7, "font-weight": 700, fill: "#0b221c", "font-family": "Arial, sans-serif" }, "LEADER")));
+    }
     if (has("roofbox")) {
       svg.append(el("g", { class: fresh === "roofbox" ? "part-new" : "" },
         el("rect", { x: 140, y: 6, width: 74, height: 12, rx: 6, fill: "#0b221c" }),
@@ -191,6 +240,8 @@
     show(h("div", { class: "challenges-page" },
       h("header", { class: "people-head" }, h("div", null, h("h1", null, "🎯 ", t("chTitle")), h("p", { class: "muted" }, t("chLead")),
         h("p", { class: "muted small-print" }, list.mode === "ai" ? t("chModeAi") : t("chModeRules")))),
+      h("ol", { class: "how-strip", "aria-label": t("chHowTitle") },
+        [t("chHow1"), t("chHow2"), t("chHow3")].map((text, i) => h("li", null, h("span", { class: "step-number", "aria-hidden": "true" }, String(i + 1)), text))),
       garage(list),
       h("ol", { class: "challenge-list" }, list.challenges.map((c, i) => {
         const current = open && open.id === c.id;
@@ -200,6 +251,7 @@
           h("div", { class: "challenge-body" },
             h("span", { class: "eyebrow-small" }, `${i + 1} · ${c.minutes} ${t("chMin")}`),
             h("h2", null, tx(c.title)), h("p", { class: "muted" }, c.unlocked ? tx(c.teaser) : t("chLocked")),
+            c.why ? h("p", { class: "why-mini" }, "📊 ", tx(c.why.text)) : null,
             h("p", { class: "challenge-meta" }, c.attempts ? stars(c.stars) : h("span", { class: "muted" }, t("chNotTried")),
               h("span", { class: "muted" }, ` · 🔧 ${tx(c.reward.title)}`))),
           c.unlocked ? h("a", { class: `btn btn-small ${c.attempts && !current ? "btn-secondary" : ""}`, href: `#/challenge/${encodeURIComponent(c.id)}` },
@@ -227,9 +279,10 @@
     renderChallenge(c);
   };
 
+  // One column, three numbered steps: the situation, investigate (hints + case file), decide (moves).
   function renderChallenge(c) {
     const state = getCase();
-    const moveCount = h("span", { class: "muted" });
+    const moveCount = h("span", { class: "count-pill" });
     const moves = h("div", { class: "move-grid" });
     const drawMoves = () => {
       const s = getCase();
@@ -239,7 +292,7 @@
         return h("button", { class: `move-card ${on ? "on" : ""}`, type: "button", "aria-pressed": String(on), onclick: () => {
           const now = getCase();
           if (now.actions.includes(a.id)) now.actions = now.actions.filter((x) => x !== a.id);
-          else if (now.actions.length >= c.limits.actions) return toast(t("chMovesHint").replace("{n}", c.limits.actions));
+          else if (now.actions.length >= c.limits.actions) return toast(t("chStep3Lead").replace("{n}", c.limits.actions));
           else now.actions.push(a.id);
           setCase(now); drawMoves();
         } }, h("span", { class: "move-check", "aria-hidden": "true" }, on ? "✓" : ""), h("span", null, tx(a.text)));
@@ -247,12 +300,12 @@
     };
     drawMoves();
 
-    const plan = h("textarea", { class: "input plan-input", id: "chPlan", maxlength: "3000", rows: "5", placeholder: t("chPlanPh") });
+    const plan = h("textarea", { class: "input plan-input", id: "chPlan", maxlength: "3000", rows: "4", placeholder: t("chPlanPh") });
     plan.value = state.plan || "";
     plan.addEventListener("input", () => { const s = getCase(); s.plan = plan.value; setCase(s); });
 
     const caseList = h("ul", { class: "case-list" });
-    const caseCount = h("span", { class: "muted" });
+    const caseCount = h("span", { class: "count-pill" });
     const drawCase = () => {
       const s = getCase();
       caseCount.textContent = `${s.pins.length}/${c.limits.pins}`;
@@ -264,6 +317,12 @@
         : [h("li", { class: "muted case-empty" }, t("chCaseEmpty"))]));
     };
     drawCase();
+
+    const hints = (c.clues || []).map((clue) => h("li", { class: "hint" },
+      h("span", { class: "hint-icon", "aria-hidden": "true" }, clue.search ? "🔎" : "👤"),
+      h("div", null, h("p", null, tx(clue.text)),
+        clue.search ? h("button", { class: "hint-btn", type: "button", onclick: () => openLibrarySearch(clue.search) }, `${t("chSearchFor")}: "${clue.search}" →`)
+          : h("a", { class: "hint-btn", href: "#/people" }, `${t("chPeople")} →`))));
 
     const status = h("p", { class: "error-text", role: "alert" });
     const submit = h("button", { class: "btn", type: "button", onclick: async () => {
@@ -284,36 +343,37 @@
       }
     } }, `✓ ${t("chSubmit")}`);
 
-    show(h("div", { class: "challenge-page" },
+    show(h("div", { class: "challenge-page steps" },
       h("a", { class: "link-btn back-link", href: "#/challenges" }, "← ", t("chAll")),
       h("header", { class: "challenge-head" }, h("span", { class: "challenge-icon", "aria-hidden": "true" }, c.icon),
         h("div", null, h("h1", null, tx(c.title)), h("p", { class: "muted" }, `⏱ ~${c.minutes} ${t("chMin")} · ${c.mode === "ai" ? t("chModeAi") : t("chModeRules")}`))),
-      h("div", { class: "challenge-grid" },
-        h("div", { class: "challenge-main" },
-          h("section", { class: "scenario", "aria-label": tx(c.title) }, c.scenario.map((line) => h("div", { class: "scenario-line" },
-            h("span", { class: "avatar", style: `background:${line.from.color || "#e6f8ed"}`, "aria-hidden": "true" }, line.from.initials || "?"),
-            h("div", { class: "scenario-bubble" }, h("strong", null, line.from.name, h("span", { class: "muted" }, ` · ${tx(line.from.role)}`)),
-              h("p", null, tx(line.text)))))),
-          h("section", { class: "card objective" },
-            h("p", { class: "objective-text" }, "🎯 ", tx(c.objective)),
-            h("h2", { class: "field-label" }, t("chJudged")),
-            h("ul", { class: "criteria-preview" }, c.criteria.map((k) => h("li", null, tx(k.title), k.must ? h("span", { class: "tag tag-warn" }, t("chMust")) : null)))),
-          h("section", { class: "moves" },
-            h("div", { class: "section-row" }, h("h2", null, t("chMoves")), moveCount),
-            h("p", { class: "muted small-print" }, t("chMovesHint").replace("{n}", c.limits.actions)), moves),
-          h("section", { class: "plan" },
-            h("label", { for: "chPlan" }, h("h2", null, t("chPlan"))),
-            h("p", { class: "muted small-print" }, c.mode === "ai" ? t("chPlanAi") : t("chPlanRules")), plan),
-          h("div", { class: "submit-row" }, submit, status)),
-        h("aside", { class: "case-panel card" },
-          h("div", { class: "section-row" }, h("h2", null, "🗂 ", t("chCase")), caseCount),
-          caseList,
-          h("h3", { class: "field-label" }, t("chFind")),
-          h("div", { class: "explore-links" },
-            h("a", { class: "btn btn-small btn-secondary", href: "#/library" }, "▦ ", t("chLib")),
-            h("a", { class: "btn btn-small btn-secondary", href: "#/library/ask" }, "✦ ", t("chAsk")),
-            h("a", { class: "btn btn-small btn-secondary", href: "#/people" }, "☺ ", t("chPeople"))),
-          h("p", { class: "muted small-print" }, t("chDirectoryHint"))))));
+      whyLine(c.why),
+      h("section", { class: "step card" },
+        stepHead(1, t("chStep1")),
+        h("div", { class: "scenario" }, c.scenario.map((line) => h("div", { class: "scenario-line" },
+          h("span", { class: "avatar", style: `background:${line.from.color || "#e6f8ed"}`, "aria-hidden": "true" }, line.from.initials || "?"),
+          h("div", { class: "scenario-bubble" }, h("strong", null, line.from.name, h("span", { class: "muted" }, ` · ${tx(line.from.role)}`)),
+            h("p", null, tx(line.text)))))),
+        h("div", { class: "objective" },
+          h("p", { class: "objective-text" }, "🎯 ", tx(c.objective)),
+          h("details", { class: "criteria-details" }, h("summary", null, t("chGoodPlan"), ` (${c.criteria.length})`),
+            h("ul", { class: "criteria-preview" }, c.criteria.map((k) => h("li", null, tx(k.title), k.must ? h("span", { class: "tag tag-warn" }, t("chMust")) : null)))))),
+      h("section", { class: "step card" },
+        stepHead(2, t("chStep2"), t("chStep2Lead")),
+        hints.length ? h("div", null, h("h3", { class: "field-label" }, `💡 ${t("chHints")}`), h("ul", { class: "hint-list" }, hints)) : null,
+        h("div", { class: "explore-links" },
+          h("a", { class: "btn btn-small btn-secondary", href: "#/library" }, "▦ ", t("chLib")),
+          h("a", { class: "btn btn-small btn-secondary", href: "#/library/ask" }, "✦ ", t("chAsk")),
+          h("a", { class: "btn btn-small btn-secondary", href: "#/people" }, "☺ ", t("chPeople"))),
+        h("p", { class: "muted small-print" }, t("chDirectoryHint")),
+        h("div", { class: "case-box" }, h("div", { class: "section-row" }, h("h3", null, "🗂 ", t("chCase")), caseCount), caseList)),
+      h("section", { class: "step card" },
+        h("div", { class: "section-row" }, stepHead(3, t("chStep3"), t("chStep3Lead").replace("{n}", c.limits.actions)), moveCount),
+        moves,
+        h("details", { class: "own-words", open: state.plan ? true : null }, h("summary", null, `✍ ${t("chOwnWords")}`),
+          h("p", { class: "muted small-print" }, c.mode === "ai" ? t("chPlanAi") : t("chPlanRules")),
+          h("label", { class: "sr-only", for: "chPlan" }, t("chPlan")), plan),
+        h("div", { class: "submit-row" }, submit, status))));
   }
 
   // ------------------------------------------------------------------ verdict

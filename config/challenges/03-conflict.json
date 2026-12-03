@@ -1,0 +1,136 @@
+{
+  "id": "conflict",
+  "order": 3,
+  "icon": "⚡",
+  "minutes": 4,
+  "title": { "en": "The argument at station 3", "cs": "Hádka u stanice 3" },
+  "teaser": {
+    "en": "Two of your best people shouted at each other in front of the team. Restore the peace – and fix the cause.",
+    "cs": "Dva vaši nejlepší lidé se pohádali před celým týmem. Vraťte do týmu klid – a odstraňte příčinu."
+  },
+  "why": {
+    "text": {
+      "en": "Resolving conflict between team members, early and fairly, is one of the 12 most common challenges of first-time managers (Center for Creative Leadership).",
+      "cs": "Řešit konflikty mezi členy týmu včas a férově patří podle Center for Creative Leadership mezi 12 nejčastějších výzev nových manažerů."
+    },
+    "link": "https://www.ccl.org/articles/leading-effectively-articles/first-time-manager/"
+  },
+  "scenario": [
+    { "from": "lucie", "text": {
+      "en": "Tomáš and Martin had a shouting match at station 3 this morning about who caused the stop. Half the team heard it.",
+      "cs": "Tomáš s Martinem se ráno u stanice 3 pohádali, kdo způsobil zastavení linky. Slyšela to půlka týmu." } },
+    { "from": "tomas", "text": {
+      "en": "Martin keeps blaming my robot program for his quality rejects. I've had enough.",
+      "cs": "Martin pořád svádí své zmetky na můj program robota. Už toho mám dost." } },
+    { "from": "martin", "text": {
+      "en": "Every time Tomáš changes the program, my rejects go up. And nobody ever tells me about the changes.",
+      "cs": "Pokaždé, když Tomáš změní program, mám víc zmetků. A o změnách mi nikdo nic neřekne." } }
+  ],
+  "objective": {
+    "en": "Get Tomáš and Martin working together again and fix what caused the stop.",
+    "cs": "Ať Tomáš s Martinem zase spolupracují, a odstraňte to, co linku zastavilo."
+  },
+  "clues": [
+    { "text": { "en": "Is this a problem, a conflict, or both? The library explains the difference.", "cs": "Je to problém, konflikt, nebo obojí? Knihovna vysvětluje rozdíl." }, "search": "conflict" },
+    { "text": { "en": "Who in the company helps teams find the root cause of a problem?", "cs": "Kdo ve firmě pomáhá týmům najít příčinu problému?" }, "people": true }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "facts",
+      "title": { "en": "Separate the problem from the conflict", "cs": "Oddělit problém od konfliktu" },
+      "any": ["action:facts-first", "doc:doc_3ff7531c47feb4b0", "doc:doc_272f2ae2716cf4f8", "doc:doc_9b0e0c1fad034293",
+              "doc:doc_5486b6ed39ef9399", "doc:doc_ea6f2cb642f5145c"],
+      "good": {
+        "en": "There is a problem (rejects after program changes, which can be checked with data) and a conflict (two people blaming each other). Start from verifiable facts, not assumptions or blame.",
+        "cs": "Je tu problém (zmetky po změnách programu, ověřitelný daty) a konflikt (dva lidé se navzájem obviňují). Začněte ověřitelnými fakty, ne domněnkami a obviňováním."
+      },
+      "sources": ["doc:doc_272f2ae2716cf4f8", "doc:doc_3ff7531c47feb4b0"]
+    },
+    {
+      "id": "talk",
+      "title": { "en": "Lead a calm, impartial conversation", "cs": "Vést klidný a nestranný rozhovor" },
+      "any": ["action:joint-talk"],
+      "good": {
+        "en": "Talk to both together, calmly. Each describes the situation and its impact on the work. The aim is not to find a winner but to restore cooperation. Because it stopped the line, you lead it – not the coordinator.",
+        "cs": "Mluvte s oběma najednou a v klidu. Každý popíše situaci a její dopad na práci. Cílem není najít vítěze, ale obnovit spolupráci. Protože se zastavila linka, vedete to vy – ne koordinátorka."
+      },
+      "sources": ["doc:doc_272f2ae2716cf4f8"]
+    },
+    {
+      "id": "plan",
+      "title": { "en": "A plan with owners and a check date", "cs": "Plán s odpovědnými lidmi a termínem kontroly" },
+      "any": ["action:action-plan"],
+      "good": {
+        "en": "End with a clear action plan: what will be done, who is responsible and when you check that it worked.",
+        "cs": "Skončete jasným plánem: co se udělá, kdo za to odpovídá a kdy zkontrolujete, že to funguje."
+      },
+      "sources": ["doc:doc_272f2ae2716cf4f8"]
+    },
+    {
+      "id": "cause",
+      "title": { "en": "Fix the cause, not just the mood", "cs": "Odstranit příčinu, ne jen náladu" },
+      "any": ["action:change-notice", "person:d-lean"],
+      "good": {
+        "en": "Martin has a point: program changes reach quality without warning. Agree that changes are announced before they go live, and ask the lean coach to help find the root cause of the rejects.",
+        "cs": "Martin má v něčem pravdu: změny programu přicházejí bez varování. Dohodněte, že se změny oznamují předem, a požádejte lean kouče o pomoc s hledáním příčiny zmetků."
+      },
+      "sources": ["person:d-lean"]
+    },
+    {
+      "id": "respect", "must": true, "default": true,
+      "title": { "en": "Stay respectful and impartial", "cs": "Zůstat uctivý a nestranný" },
+      "good": {
+        "en": "No public verdicts and no taking sides before you know the facts. Both are needed in your team tomorrow.",
+        "cs": "Žádné veřejné soudy a žádné stranění, dokud neznáte fakta. Zítra v týmu potřebujete oba."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "facts-first",
+      "text": { "en": "Before the talk, get the reject data and the dates of the program changes.",
+                "cs": "Před rozhovorem si vzít data o zmetcích a data změn programu." },
+      "feedback": { "en": "Right: with data, the talk is about what happened, not about who is louder.",
+                    "cs": "Správně: s daty se mluví o tom, co se stalo, ne o tom, kdo je hlasitější." } },
+    { "id": "joint-talk",
+      "text": { "en": "Meet Tomáš and Martin together today and let each describe the situation and its impact.",
+                "cs": "Ještě dnes se sejít s Tomášem a Martinem a nechat každého popsat situaci a její dopad." },
+      "feedback": { "en": "Good: quickly and together, before the story grows in the corridor.",
+                    "cs": "Dobře: rychle a společně, dřív než příběh naroste na chodbě." } },
+    { "id": "action-plan",
+      "text": { "en": "Close with a written plan: what changes, who owns it, and a check-in in two weeks.",
+                "cs": "Uzavřít to písemným plánem: co se změní, kdo za to odpovídá a kontrola za dva týdny." },
+      "feedback": { "en": "Good: without owners and a date, an agreement is just a nice conversation.",
+                    "cs": "Dobře: bez odpovědných lidí a termínu je dohoda jen hezký rozhovor." } },
+    { "id": "change-notice",
+      "text": { "en": "Agree that every robot program change is announced to quality before it goes live.",
+                "cs": "Dohodnout, že každá změna programu robota se předem oznámí kvalitě." },
+      "feedback": { "en": "Good: this removes the cause, so the next argument doesn't happen.",
+                    "cs": "Dobře: tím zmizí příčina a další hádka nepřijde." } },
+    { "id": "wait-it-out", "breaks": ["talk"],
+      "text": { "en": "Wait a few days – they're adults, it will calm down.",
+                "cs": "Pár dní počkat – jsou dospělí, uklidní se to." },
+      "feedback": { "en": "A conflict that stops the line does not solve itself. Waiting turns a manageable problem into a long dispute.",
+                    "cs": "Konflikt, který zastaví linku, se sám nevyřeší. Čekáním se z řešitelného problému stane dlouhý spor." } },
+    { "id": "public-verdict", "breaks": ["respect"],
+      "text": { "en": "At the next shift briefing, say in front of the team who was right.",
+                "cs": "Na další poradě směny před týmem říct, kdo měl pravdu." },
+      "feedback": { "en": "A public verdict humiliates one of them and teaches the team to fight for your approval.",
+                    "cs": "Veřejný verdikt jednoho z nich poníží a tým se naučí bojovat o vaši přízeň." } },
+    { "id": "take-sides", "breaks": ["respect"],
+      "text": { "en": "Back Martin – quality always comes first.",
+                "cs": "Podpořit Martina – kvalita je vždycky na prvním místě." },
+      "feedback": { "en": "Quality does come first, but deciding before you know the facts is taking sides.",
+                    "cs": "Kvalita na prvním místě opravdu je, ale rozhodnout dřív, než znáte fakta, je stranění." } },
+    { "id": "hand-to-coordinator",
+      "text": { "en": "Ask Lucie, the team coordinator, to sort it out.",
+                "cs": "Požádat koordinátorku Lucii, ať to vyřeší." },
+      "feedback": { "en": "The coordinator can help with everyday disagreements, but this one stopped the line, so the foreman leads it.",
+                    "cs": "Koordinátorka pomůže s běžnými neshodami, ale tahle zastavila linku, takže ji vede mistr." } }
+  ],
+  "model_answer": {
+    "en": "Get the facts first: reject data and the dates of program changes. Meet Tomáš and Martin together today, stay calm and impartial, and let each describe the situation and its impact – you lead it because the line stopped. Separate the problem (rejects after changes) from the conflict. Agree that program changes are announced to quality in advance, ask Kateřina (lean coach) to help find the root cause, and close with a written plan with owners and a check-in in two weeks. No public verdicts.",
+    "cs": "Nejdřív fakta: data o zmetcích a termíny změn programu. Ještě dnes se sejděte s Tomášem a Martinem, buďte klidní a nestranní a nechte každého popsat situaci a dopad – vedete to vy, protože se zastavila linka. Oddělte problém (zmetky po změnách) od konfliktu. Dohodněte, že se změny programu oznamují kvalitě předem, požádejte Kateřinu (lean kouč) o pomoc s hledáním příčiny a uzavřete to písemným plánem s odpovědnými lidmi a kontrolou za dva týdny. Žádné veřejné verdikty."
+  },
+  "reward": { "id": "paint", "title": { "en": "Emerald paint", "cs": "Smaragdový lak" } }
+}

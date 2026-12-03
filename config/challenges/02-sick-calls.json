@@ -1,0 +1,138 @@
+{
+  "id": "sick-calls",
+  "order": 2,
+  "icon": "🤒",
+  "minutes": 3,
+  "title": { "en": "Two calls at 5:45", "cs": "Dva telefonáty v 5:45" },
+  "teaser": {
+    "en": "Two operators are off sick and the shift starts in fifteen minutes. Get the line running – safely.",
+    "cs": "Dva operátoři jsou nemocní a směna začíná za čtvrt hodiny. Rozjeďte linku – bezpečně."
+  },
+  "why": {
+    "text": {
+      "en": "Covering for absent people is one of the recurring 'fires' that fill a production supervisor's day, and the start of the shift is where it gets solved.",
+      "cs": "Zástup za chybějící lidi patří k opakovaným „požárům“, které vyplňují den mistra ve výrobě, a řeší se hned na začátku směny."
+    },
+    "link": "https://www.industryweek.com/leadership/corporate-culture/article/21938848/do-you-have-the-fire-fighting-culture"
+  },
+  "scenario": [
+    { "from": "jana", "text": {
+      "en": "Morning! Petr and Hana just called in sick – stations 6 and 7. The shift starts at 6:00.",
+      "cs": "Dobré ráno! Petr a Hana právě volali, že jsou nemocní – stanice 6 a 7. Směna začíná v 6:00." } },
+    { "from": "ondrej", "text": {
+      "en": "I can take station 7 on my own! I've watched it loads of times.",
+      "cs": "Stanici 7 zvládnu sám! Už jsem ji viděl stokrát." } },
+    { "from": "d-hall-b", "text": {
+      "en": "Hall B here – we're fully staffed today. I could lend you one person if you ask.",
+      "cs": "Tady hala B – dnes jsme v plném počtu. Kdybys potřeboval, jednoho člověka ti půjčím." } }
+  ],
+  "objective": {
+    "en": "Get the line running safely at 6:00 with two people missing, and decide what happens to the rest of the day.",
+    "cs": "Rozjeďte linku v 6:00 bezpečně se dvěma chybějícími lidmi a rozhodněte, co bude se zbytkem dne."
+  },
+  "clues": [
+    { "text": { "en": "Who knows which operators are trained for which station?", "cs": "Kdo ví, který operátor je zaškolený na kterou stanici?" }, "people": true },
+    { "text": { "en": "What does the safety standard say about training and the supervisor's duties?", "cs": "Co říká bezpečnostní standard o školení a povinnostech nadřízeného?" }, "search": "safety" },
+    { "text": { "en": "A peer in another hall can sometimes help. Find them in the company directory.", "cs": "Kolega z jiné haly někdy pomůže. Najděte ho v adresáři firmy." }, "people": true }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "trained-only", "must": true,
+      "title": { "en": "Only trained people at the stations", "cs": "Na stanicích jen zaškolení lidé" },
+      "any": ["action:skill-matrix", "person:d-trainer"],
+      "good": {
+        "en": "Check the skill matrix for who is trained on stations 6 and 7. An apprentice can learn there only next to a trained operator, never cover a station alone. Safety and quality come first.",
+        "cs": "Podívejte se do matice dovedností, kdo je zaškolený na stanice 6 a 7. Učeň se tam může učit jen vedle zaškoleného operátora, nikdy stanici sám nezastoupí. Bezpečnost a kvalita jsou na prvním místě."
+      },
+      "sources": ["person:d-trainer", "doc:doc_1b8e7756a9905db2"]
+    },
+    {
+      "id": "borrow",
+      "title": { "en": "Use your peers", "cs": "Využít kolegy z jiných hal" },
+      "any": ["action:borrow", "person:d-hall-b"],
+      "good": {
+        "en": "Ask Vojtěch in Hall B for a trained person. Lending people between halls is what peers do for each other – and you return the favour next time.",
+        "cs": "Požádejte Vojtěcha z haly B o zaškoleného člověka. Půjčovat si lidi mezi halami je běžná kolegiální pomoc – a příště to oplatíte."
+      },
+      "sources": ["person:d-hall-b"]
+    },
+    {
+      "id": "start-meeting",
+      "title": { "en": "A short start-of-shift briefing", "cs": "Krátká porada na začátku směny" },
+      "any": ["action:start-meeting"],
+      "good": {
+        "en": "Five minutes at 6:00: who works where today, the target for the shift and one safety reminder. Everyone knows the plan before the line starts.",
+        "cs": "Pět minut v 6:00: kdo dnes pracuje kde, cíl směny a jedno bezpečnostní připomenutí. Každý zná plán dřív, než se linka rozjede."
+      },
+      "sources": ["person:jana"]
+    },
+    {
+      "id": "tell-manager",
+      "title": { "en": "Tell your manager early if output is at risk", "cs": "Včas říct nadřízené, když je ohrožený výkon" },
+      "any": ["action:inform-manager", "person:veronika"],
+      "good": {
+        "en": "If the shift will produce less, tell Veronika early, with numbers and your plan – not at the end of the shift.",
+        "cs": "Když směna vyrobí méně, řekněte to Veronice včas, s čísly a svým plánem – ne až na konci směny."
+      },
+      "sources": ["person:veronika"]
+    },
+    {
+      "id": "absence-rules",
+      "title": { "en": "Handle the absence by the rules", "cs": "Nepřítomnost řešit podle pravidel" },
+      "any": ["action:record", "person:eva"],
+      "good": {
+        "en": "Record the absence properly. If absences repeat, talk to HR about support. Checking sick leave is not the supervisor's job, and questioning people's health damages trust.",
+        "cs": "Nepřítomnost řádně zapište. Když se opakuje, poraďte se s HR o podpoře. Kontrolovat pracovní neschopnost není práce mistra a zpochybňování zdraví poškozuje důvěru."
+      },
+      "sources": ["person:eva"]
+    }
+  ],
+  "actions": [
+    { "id": "skill-matrix",
+      "text": { "en": "Check the skill matrix and move trained operators to stations 6 and 7.",
+                "cs": "Podívat se do matice dovedností a přesunout na stanice 6 a 7 zaškolené operátory." },
+      "feedback": { "en": "Right: the gap moves to a station where it's safe to have one, not to the hardest one.",
+                    "cs": "Správně: mezera se přesune tam, kde je to bezpečné, ne na nejtěžší stanici." } },
+    { "id": "borrow",
+      "text": { "en": "Call Vojtěch in Hall B and ask to borrow one trained operator for today.",
+                "cs": "Zavolat Vojtěchovi do haly B a půjčit si na dnešek jednoho zaškoleného operátora." },
+      "feedback": { "en": "Good: a trained pair of hands in ten minutes, and a good relationship with a peer.",
+                    "cs": "Dobře: zaškolené ruce za deset minut a dobrý vztah s kolegou." } },
+    { "id": "start-meeting",
+      "text": { "en": "Hold a five-minute briefing at 6:00: who is where, today's target, one safety point.",
+                "cs": "V 6:00 udělat pětiminutovou poradu: kdo je kde, dnešní cíl a jeden bod k bezpečnosti." },
+      "feedback": { "en": "Good: five minutes now saves an hour of confusion later.",
+                    "cs": "Dobře: pět minut teď ušetří hodinu zmatků později." } },
+    { "id": "inform-manager",
+      "text": { "en": "Message Veronika before 6:30 with the expected output and your plan.",
+                "cs": "Do 6:30 napsat Veronice očekávaný výkon a svůj plán." },
+      "feedback": { "en": "Good: no surprises for your manager, and she can help if the plan isn't enough.",
+                    "cs": "Dobře: žádné překvapení pro nadřízenou a může pomoct, když plán nestačí." } },
+    { "id": "record",
+      "text": { "en": "Record both absences in the system and keep an eye on whether they repeat.",
+                "cs": "Zapsat obě nepřítomnosti do systému a sledovat, jestli se opakují." },
+      "feedback": { "en": "Good: correct records protect both the people and you.",
+                    "cs": "Dobře: správné záznamy chrání lidi i vás." } },
+    { "id": "apprentice-alone", "breaks": ["trained-only"],
+      "text": { "en": "Let Ondřej run station 7 alone – he's keen and it's only one shift.",
+                "cs": "Nechat Ondřeje na stanici 7 samotného – je šikovný a je to jen jedna směna." },
+      "feedback": { "en": "An untrained person alone at a station is a safety and quality risk, and you are responsible for it. Let him learn there next to a trained operator.",
+                    "cs": "Nezaškolený člověk sám na stanici je riziko pro bezpečnost i kvalitu a odpovídáte za něj vy. Ať se tam učí vedle zaškoleného operátora." } },
+    { "id": "call-sick", "breaks": ["absence-rules"],
+      "text": { "en": "Call Petr and Hana to check they are really ill.",
+                "cs": "Zavolat Petrovi a Haně a ověřit si, že jsou opravdu nemocní." },
+      "feedback": { "en": "Questioning whether someone is really ill damages trust, and sick leave is checked through official channels, not by the supervisor.",
+                    "cs": "Zpochybňovat, jestli je někdo opravdu nemocný, ničí důvěru. Pracovní neschopnost se kontroluje úředně, ne mistrem." } },
+    { "id": "run-it-yourself",
+      "text": { "en": "Take station 6 yourself for the whole shift.",
+                "cs": "Vzít si stanici 6 na celou směnu sám." },
+      "feedback": { "en": "Jumping in for a moment is fine, but if you work a station all day, nobody leads the shift.",
+                    "cs": "Na chvíli zaskočit je v pořádku, ale když celý den stojíte u stanice, směnu nikdo nevede." } }
+  ],
+  "model_answer": {
+    "en": "Check the skill matrix (Simona keeps it) and move trained operators to stations 6 and 7; Ondřej can learn next to one of them, not alone. Call Vojtěch in Hall B to borrow one trained operator. Hold a five-minute briefing at 6:00. Tell Veronika before 6:30 what output to expect and what you are doing. Record both absences and leave sick-leave checks to the official process.",
+    "cs": "Podívejte se do matice dovedností (vede ji Simona) a přesuňte na stanice 6 a 7 zaškolené operátory; Ondřej se může učit vedle jednoho z nich, ne sám. Zavolejte Vojtěchovi do haly B a půjčte si jednoho zaškoleného operátora. V 6:00 udělejte pětiminutovou poradu. Do 6:30 řekněte Veronice, jaký výkon čekat a co děláte. Obě nepřítomnosti zapište a kontrolu nemocenské nechte úřednímu postupu."
+  },
+  "reward": { "id": "lights", "title": { "en": "LED headlights", "cs": "LED světlomety" } }
+}

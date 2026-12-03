@@ -77,6 +77,12 @@ def validate(challenges: list[dict[str, Any]], person_ids: set[str]) -> list[str
                     errors.append(f"{cid}: unknown action {token}")
                 elif match[1] == "person" and match[2] not in person_ids:
                     errors.append(f"{cid}: unknown person {token}")
+        why = c.get("why") or {}
+        if not _both(why.get("text")) or not str(why.get("link", "")).startswith("https://"):
+            errors.append(f"{cid}: 'why' needs 'text' in cs and en and an https 'link' to its source")
+        for clue in c.get("clues", []):
+            if not _both(clue.get("text")) or (clue.get("search") is not None and not str(clue["search"]).strip()):
+                errors.append(f"{cid}: each clue needs 'text' in cs and en (and a non-empty 'search' if given)")
         if not _both((c.get("reward") or {}).get("title")):
             errors.append(f"{cid}: 'reward' needs an id and a title in cs and en")
     return errors
@@ -117,7 +123,7 @@ def list_view(challenges: list[dict[str, Any]], player: dict[str, Any], ai: bool
     for c in challenges:
         record = progress.get(c["id"], {})
         items.append({"id": c["id"], "icon": c.get("icon", "🎯"), "minutes": c.get("minutes", 4), "title": c["title"],
-                      "teaser": c["teaser"], "unlocked": c["id"] in open_ids, "attempts": record.get("attempts", 0),
+                      "teaser": c["teaser"], "why": c.get("why"), "unlocked": c["id"] in open_ids, "attempts": record.get("attempts", 0),
                       "stars": record.get("best_stars", 0), "reward": {"id": c["reward"]["id"], "title": c["reward"]["title"]}})
     return {"mode": "ai" if ai else "rules", "challenges": items,
             "stars": sum(i["stars"] for i in items), "max_stars": 3 * len(items),
@@ -129,6 +135,8 @@ def public(challenge: dict[str, Any], people: dict[str, dict[str, Any]], ai: boo
     return {
         "id": challenge["id"], "icon": challenge.get("icon", "🎯"), "minutes": challenge.get("minutes", 4),
         "title": challenge["title"], "objective": challenge["objective"], "mode": "ai" if ai else "rules",
+        "why": challenge.get("why"),
+        "clues": [{"text": k["text"], "search": k.get("search"), "people": bool(k.get("people"))} for k in challenge.get("clues", [])],
         "limits": {"pins": challenge.get("limits", {}).get("pins", 6), "actions": challenge.get("limits", {}).get("actions", 4)},
         "scenario": [{"from": _person_card(people.get(line["from"])), "text": line["text"]} for line in challenge.get("scenario", [])],
         "criteria": [{"id": k["id"], "title": k["title"], "must": bool(k.get("must"))} for k in challenge.get("criteria", [])],

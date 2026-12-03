@@ -1,0 +1,130 @@
+{
+  "id": "same-mistake",
+  "order": 4,
+  "icon": "🔁",
+  "minutes": 4,
+  "title": { "en": "The same mistake again", "cs": "Zase ta samá chyba" },
+  "teaser": {
+    "en": "The third defect this month from the same station. Give feedback that fixes it – without breaking the person.",
+    "cs": "Třetí vada tento měsíc ze stejné stanice. Dejte zpětnou vazbu, která to vyřeší – a člověka nezlomí."
+  },
+  "why": {
+    "text": {
+      "en": "Holding people accountable – and getting over the discomfort of giving negative feedback – is one of the 12 most common challenges of first-time managers (Center for Creative Leadership).",
+      "cs": "Vést lidi k odpovědnosti – a překonat nepohodlí z negativní zpětné vazby – patří podle Center for Creative Leadership mezi 12 nejčastějších výzev nových manažerů."
+    },
+    "link": "https://www.ccl.org/articles/leading-effectively-articles/first-time-manager/"
+  },
+  "scenario": [
+    { "from": "martin", "text": {
+      "en": "Third time this month: missing clips on the door panels from station 5. That's Ondřej's station.",
+      "cs": "Potřetí tento měsíc: chybějící klipy na dveřních panelech ze stanice 5. To je Ondřejova stanice." } },
+    { "from": "ondrej", "text": {
+      "en": "I know, I know… The new clip is fiddly and the cycle time is tight. I didn't want to complain.",
+      "cs": "Já vím, já vím… Nový klip je nešikovný a takt je napjatý. Nechtěl jsem si stěžovat." } },
+    { "from": "veronika", "text": {
+      "en": "Quality is asking what we're doing about it. I'd like to hear your plan by Friday.",
+      "cs": "Kvalita se ptá, co s tím děláme. Do pátku bych ráda slyšela váš plán." } }
+  ],
+  "objective": {
+    "en": "Stop the repeated defect and help Ondřej improve, without killing his motivation.",
+    "cs": "Zastavte opakovanou vadu a pomozte Ondřejovi se zlepšit, aniž byste mu vzali motivaci."
+  },
+  "clues": [
+    { "text": { "en": "How should feedback sound at Škoda? Look for the behavioural model with its Dos and Don'ts.", "cs": "Jak má znít zpětná vazba ve Škodě? Hledejte behaviorální model s Dos a Don'ts." }, "search": "behaviour" },
+    { "text": { "en": "Three repeats point to a cause. Who can look at the workstation with you?", "cs": "Tři opakování ukazují na příčinu. Kdo se s vámi může podívat na pracoviště?" }, "people": true }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "feedback",
+      "title": { "en": "Specific feedback, in private, soon", "cs": "Konkrétní zpětná vazba, v soukromí, hned" },
+      "any": ["action:feedback-1to1"],
+      "good": {
+        "en": "Talk to Ondřej privately and soon: the specific defect, its impact on the customer and the team, and then ask for his view before you decide anything.",
+        "cs": "Promluvte si s Ondřejem v soukromí a hned: konkrétní vada, její dopad na zákazníka a tým, a pak se zeptejte na jeho pohled, než cokoli rozhodnete."
+      },
+      "sources": ["doc:doc_b71505a02ced27c8", "doc:doc_ade880a31d7b5df7"]
+    },
+    {
+      "id": "cause",
+      "title": { "en": "Look for the cause, not just the person", "cs": "Hledat příčinu, ne jen viníka" },
+      "any": ["action:check-station", "person:d-ergonomics", "person:d-lean"],
+      "good": {
+        "en": "A fiddly part and a tight cycle time are facts about the station, not about Ondřej. Look at it with him; the ergonomics specialist or the lean coach can help.",
+        "cs": "Nešikovný díl a napjatý takt jsou fakta o stanici, ne o Ondřejovi. Podívejte se na ni s ním; pomoct může specialistka na ergonomii nebo lean kouč."
+      },
+      "sources": ["person:d-ergonomics", "person:d-lean", "doc:doc_272f2ae2716cf4f8"]
+    },
+    {
+      "id": "support",
+      "title": { "en": "Agree concrete support", "cs": "Dohodnout konkrétní podporu" },
+      "any": ["action:retrain", "person:d-trainer"],
+      "good": {
+        "en": "Agree a refresher on the new clip with the production trainer, and a simple check at the station until the defect is gone.",
+        "cs": "Dohodněte s výrobní trenérkou zaškolení na nový klip a jednoduchou kontrolu na stanici, dokud vada nezmizí."
+      },
+      "sources": ["person:d-trainer"]
+    },
+    {
+      "id": "follow-up",
+      "title": { "en": "Follow up and report back", "cs": "Ověřit výsledek a dát vědět" },
+      "any": ["action:follow-up", "person:veronika"],
+      "good": {
+        "en": "Set a date to check the results together, and give Veronika your plan by Friday so quality hears it from you.",
+        "cs": "Stanovte termín, kdy spolu výsledky zkontrolujete, a do pátku pošlete Veronice svůj plán, ať ho kvalita slyší od vás."
+      },
+      "sources": ["person:veronika", "doc:doc_272f2ae2716cf4f8"]
+    },
+    {
+      "id": "fair", "must": true, "default": true,
+      "title": { "en": "Fair and respectful", "cs": "Férově a s respektem" },
+      "good": {
+        "en": "No public shaming and no threats before you have heard him and looked for the cause. Formal steps, if ever needed, go through HR – not as a first move.",
+        "cs": "Žádné veřejné ponižování a žádné výhrůžky, dokud jste ho nevyslechli a nehledali příčinu. Formální kroky, pokud vůbec, jdou přes HR – ne jako první tah."
+      }
+    }
+  ],
+  "actions": [
+    { "id": "feedback-1to1",
+      "text": { "en": "Talk to Ondřej privately today: the three defects, their impact, and his view.",
+                "cs": "Ještě dnes si s Ondřejem promluvit v soukromí: tři vady, jejich dopad a jeho pohled." },
+      "feedback": { "en": "Right: specific, private and soon. He finally gets to say what's hard at the station.",
+                    "cs": "Správně: konkrétně, v soukromí a hned. Konečně může říct, co je na stanici těžké." } },
+    { "id": "check-station",
+      "text": { "en": "Watch a few cycles at station 5 with him to see why the clip gets missed.",
+                "cs": "Sledovat s ním pár taktů na stanici 5, proč se klip vynechává." },
+      "feedback": { "en": "Good: you see the real problem instead of guessing.",
+                    "cs": "Dobře: uvidíte skutečný problém místo hádání." } },
+    { "id": "retrain",
+      "text": { "en": "Book a refresher on the new clip with the production trainer.",
+                "cs": "Domluvit s výrobní trenérkou přeškolení na nový klip." },
+      "feedback": { "en": "Good: support that matches the cause.",
+                    "cs": "Dobře: podpora, která odpovídá příčině." } },
+    { "id": "follow-up",
+      "text": { "en": "Agree to review the results together in two weeks and send Veronika the plan by Friday.",
+                "cs": "Domluvit společnou kontrolu výsledků za dva týdny a do pátku poslat plán Veronice." },
+      "feedback": { "en": "Good: Ondřej knows you will come back to it, and your manager isn't surprised.",
+                    "cs": "Dobře: Ondřej ví, že se k tomu vrátíte, a nadřízenou nic nepřekvapí." } },
+    { "id": "public-board", "breaks": ["fair"],
+      "text": { "en": "Put the defect count with his name on the team board.",
+                "cs": "Dát počet vad s jeho jménem na týmovou nástěnku." },
+      "feedback": { "en": "Public shaming makes people hide mistakes instead of reporting them.",
+                    "cs": "Veřejné ponižování naučí lidi chyby schovávat, ne hlásit." } },
+    { "id": "threaten", "breaks": ["fair"],
+      "text": { "en": "Tell him the next miss means a formal warning.",
+                "cs": "Říct mu, že příští chyba znamená písemné napomenutí." },
+      "feedback": { "en": "A threat before you have looked for the cause is unfair, and the clip will still be fiddly.",
+                    "cs": "Výhrůžka dřív, než hledáte příčinu, je nefér – a klip zůstane nešikovný." } },
+    { "id": "say-nothing", "breaks": ["feedback"],
+      "text": { "en": "Say nothing – he's young, he'll learn by himself.",
+                "cs": "Nic neříkat – je mladý, naučí se to sám." },
+      "feedback": { "en": "Avoiding the talk is the most common feedback mistake. Silence tells him it doesn't matter.",
+                    "cs": "Vyhnout se rozhovoru je nejčastější chyba ve zpětné vazbě. Mlčení mu říká, že na tom nezáleží." } }
+  ],
+  "model_answer": {
+    "en": "Talk to Ondřej privately today: the three defects, their impact, and ask for his view. He tells you the clip is fiddly and the cycle tight – so watch a few cycles at station 5 together and ask Barbora (ergonomics) or Kateřina (lean) to help. Book a refresher on the new clip with Simona. Agree to review the results in two weeks and send Veronika your plan by Friday. No names on the board and no threats.",
+    "cs": "Ještě dnes si s Ondřejem promluvte v soukromí: tři vady, jejich dopad, a zeptejte se na jeho pohled. Řekne vám, že klip je nešikovný a takt napjatý – tak spolu sledujte pár taktů na stanici 5 a požádejte o pomoc Barboru (ergonomie) nebo Kateřinu (lean). Domluvte se Simonou přeškolení na nový klip. Dohodněte kontrolu výsledků za dva týdny a do pátku pošlete plán Veronice. Žádná jména na nástěnce a žádné výhrůžky."
+  },
+  "reward": { "id": "spoiler", "title": { "en": "Rear spoiler", "cs": "Zadní spoiler" } }
+}

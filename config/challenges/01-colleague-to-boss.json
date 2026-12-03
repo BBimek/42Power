@@ -1,0 +1,127 @@
+{
+  "id": "colleague-to-boss",
+  "order": 1,
+  "icon": "🤝",
+  "minutes": 4,
+  "title": { "en": "From colleague to boss", "cs": "Z kolegy šéfem" },
+  "teaser": {
+    "en": "Yesterday you were one of the team. Today you lead it – including your friends.",
+    "cs": "Včera jste byli jedním z týmu. Dnes ho vedete – i své kamarády."
+  },
+  "why": {
+    "text": {
+      "en": "Leading former peers is the number one challenge first-time managers report, in a Center for Creative Leadership study of nearly 300 new leaders.",
+      "cs": "Vedení bývalých kolegů je podle studie Center for Creative Leadership s téměř 300 novými lídry výzva číslo jedna, kterou noví manažeři zmiňují."
+    },
+    "link": "https://www.ccl.org/articles/leading-effectively-articles/first-time-manager/"
+  },
+  "scenario": [
+    { "from": "veronika", "text": {
+      "en": "Congratulations! From today you lead the team you worked in for five years. Your first weeks will set the tone.",
+      "cs": "Gratuluji! Ode dneška vedete tým, ve kterém jste pět let pracovali. První týdny nastaví tón." } },
+    { "from": "martin", "text": {
+      "en": "Hey, boss! Ha. Beers on Friday as usual? And you'll keep covering for me when I'm ten minutes late, right?",
+      "cs": "Ahoj, šéfe! Haha. V pátek pivo jako vždycky? A dál mě budeš krýt, když přijdu o deset minut později, ne?" } },
+    { "from": "lucie", "text": {
+      "en": "Just so you know: some people think you'll favour your old friends. Others are waiting to see if you change everything at once.",
+      "cs": "Jen abyste věděli: někteří čekají, že budete nadržovat starým kamarádům. Jiní čekají, jestli hned všechno převrátíte." } }
+  ],
+  "objective": {
+    "en": "Start your new role well: keep the relationships, earn respect and make expectations clear to everyone.",
+    "cs": "Začněte v nové roli dobře: udržte vztahy, získejte respekt a ujasněte všem, co od nich čekáte."
+  },
+  "clues": [
+    { "text": { "en": "The library has a workshop that helps a new manager and the team agree how they work together.", "cs": "V knihovně je workshop, který novému vedoucímu a týmu pomůže dohodnout se, jak spolu pracovat." }, "search": "manual" },
+    { "text": { "en": "How do you talk about a problem without blaming? Look for the guide on problems and conflicts.", "cs": "Jak mluvit o problému bez obviňování? Hledejte návod k problémům a konfliktům." }, "search": "conflict" },
+    { "text": { "en": "Who can you ask the 'silly' questions about your new role?", "cs": "Komu můžete klást „hloupé“ otázky o své nové roli?" }, "people": true }
+  ],
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "one-to-ones",
+      "title": { "en": "Talk to each person one to one", "cs": "Promluvit si s každým zvlášť" },
+      "any": ["action:one-to-ones"],
+      "good": {
+        "en": "Meet each team member one to one in the first weeks and talk openly about the changed relationship: what stays, what changes and what they need from you.",
+        "cs": "V prvních týdnech se sejděte s každým členem týmu zvlášť a otevřeně mluvte o změněném vztahu: co zůstává, co se mění a co od vás potřebuje."
+      },
+      "sources": ["person:pavel"]
+    },
+    {
+      "id": "same-rules", "must": true, "default": true,
+      "title": { "en": "The same rules for everyone", "cs": "Stejná pravidla pro všechny" },
+      "good": {
+        "en": "Friendship can stay, special treatment cannot. If old friends get exceptions, you lose the trust of the rest of the team on day one.",
+        "cs": "Přátelství zůstat může, výjimky ne. Když staří kamarádi dostanou výjimky, ztratíte hned první den důvěru zbytku týmu."
+      }
+    },
+    {
+      "id": "expectations",
+      "title": { "en": "Make expectations and ways of working visible", "cs": "Zviditelnit očekávání a způsob práce" },
+      "any": ["action:team-manual", "doc:doc_18cfa46fcc28c57d", "doc:doc_b7a0c2f1cbc83563", "doc:doc_d13fab3a4a12b341",
+              "doc:doc_55e3747dac358146"],
+      "good": {
+        "en": "A team manual workshop: write your own manual first, give everyone a template of five to seven questions and a week to prepare, then turn shared needs into a few practical agreements.",
+        "cs": "Workshop týmového manuálu: nejdřív napište vlastní manuál, dejte všem šablonu s pěti až sedmi otázkami a týden na přípravu a společné potřeby pak převeďte na pár praktických dohod."
+      },
+      "sources": ["doc:doc_b7a0c2f1cbc83563", "doc:doc_18cfa46fcc28c57d"]
+    },
+    {
+      "id": "lateness",
+      "title": { "en": "Address the lateness early, in private, with facts", "cs": "Řešit pozdní příchody hned, v soukromí a s fakty" },
+      "any": ["action:talk-martin"],
+      "good": {
+        "en": "Don't wait for it to sort itself out. Talk to Martin privately about the facts and the impact on the shift, and agree what happens next.",
+        "cs": "Nečekejte, že se to vyřeší samo. Promluvte si s Martinem v soukromí o faktech a dopadu na směnu a dohodněte se, co bude dál."
+      },
+      "sources": ["doc:doc_272f2ae2716cf4f8"]
+    },
+    {
+      "id": "support",
+      "title": { "en": "Get support for your own transition", "cs": "Mít oporu pro vlastní přechod do role" },
+      "any": ["person:pavel", "person:veronika"],
+      "good": {
+        "en": "You don't have to figure it out alone. A leadership mentor helps with your first 90 days, and your manager can tell you what she expects.",
+        "cs": "Nemusíte na to přijít sami. Mentor pro vedoucí pomůže s prvními 90 dny a nadřízená vám řekne, co od vás čeká."
+      },
+      "sources": ["person:pavel", "person:veronika"]
+    }
+  ],
+  "actions": [
+    { "id": "one-to-ones",
+      "text": { "en": "Book a 1:1 with each team member in the first two weeks to talk about the new roles.",
+                "cs": "V prvních dvou týdnech si s každým domluvit 1:1 a probrat nové role." },
+      "feedback": { "en": "Right: people hear it from you, not from the corridor, and you learn what each person needs.",
+                    "cs": "Správně: lidé to uslyší od vás, ne z chodby, a vy zjistíte, co kdo potřebuje." } },
+    { "id": "team-manual",
+      "text": { "en": "Run a team manual workshop so everyone shares how they like to work and the team agrees a few rules.",
+                "cs": "Uspořádat workshop týmového manuálu: každý řekne, jak rád pracuje, a tým se dohodne na pár pravidlech." },
+      "feedback": { "en": "Good: expectations become visible and agreed by the team, not dictated by you.",
+                    "cs": "Dobře: očekávání jsou vidět a tým se na nich dohodl, nikdo je nediktoval." } },
+    { "id": "talk-martin",
+      "text": { "en": "Talk to Martin privately: the late arrivals affect the shift, and from now on the same rule applies to him.",
+                "cs": "Promluvit si s Martinem v soukromí: pozdní příchody dopadají na směnu a odteď pro něj platí stejné pravidlo." },
+      "feedback": { "en": "Good: friendly, clear and private. The longer you wait, the harder this talk gets.",
+                    "cs": "Dobře: přátelsky, jasně a v soukromí. Čím déle čekáte, tím je ten rozhovor těžší." } },
+    { "id": "cover-martin", "breaks": ["same-rules"],
+      "text": { "en": "Keep covering for Martin's ten minutes – he's a friend and good at his job.",
+                "cs": "Dál krýt Martinových deset minut – je to kamarád a práci dělá dobře." },
+      "feedback": { "en": "The whole team sees it. The first exception for a friend is the moment the others stop trusting you.",
+                    "cs": "Vidí to celý tým. První výjimka pro kamaráda je chvíle, kdy vám ostatní přestanou věřit." } },
+    { "id": "big-bang",
+      "text": { "en": "Announce on day one that things will change: new rules and a new shift plan.",
+                "cs": "Hned první den oznámit, že se věci změní: nová pravidla a nový plán směn." },
+      "feedback": { "en": "Big changes before you have listened feel like distrust. Learn first, change later – with the team.",
+                    "cs": "Velké změny dřív, než jste naslouchali, působí jako nedůvěra. Nejdřív poznávejte, měňte potom – s týmem." } },
+    { "id": "cut-friends",
+      "text": { "en": "Stop going for Friday beers so nobody can say you have favourites.",
+                "cs": "Přestat chodit na páteční pivo, ať nikdo nemůže říct, že máte oblíbence." },
+      "feedback": { "en": "You don't have to end friendships. What matters is that at work everyone gets the same rules and the same chances.",
+                    "cs": "Přátelství ukončovat nemusíte. Důležité je, aby v práci platila pro všechny stejná pravidla a stejné šance." } }
+  ],
+  "model_answer": {
+    "en": "Book a 1:1 with everyone in the first two weeks and talk openly about the new roles. Talk to Martin privately now: friendship stays, but the start time applies to him like everyone else. Run a team manual workshop so the team agrees how it works together, starting with your own manual. Don't announce big changes before you have listened. Ask Pavel (mentor) and Veronika for support with your first 90 days.",
+    "cs": "V prvních dvou týdnech si se všemi domluvte 1:1 a otevřeně mluvte o nových rolích. S Martinem si hned promluvte v soukromí: přátelství zůstává, ale začátek směny platí i pro něj. Uspořádejte workshop týmového manuálu, ať se tým dohodne, jak spolu pracovat – začněte vlastním manuálem. Velké změny neohlašujte, dokud jste nenaslouchali. O podporu v prvních 90 dnech požádejte Pavla (mentor) a Veroniku."
+  },
+  "reward": { "id": "rims", "title": { "en": "Alloy wheels", "cs": "Litá kola" } }
+}

@@ -45,7 +45,7 @@ class ContentTest(unittest.TestCase):
             actions, pins = [], []
             for crit in challenge["criteria"]:
                 need = crit.get("min", 1) if crit.get("any") else 0
-                for token in crit.get("any", []):
+                for token in sorted(crit.get("any", []), key=lambda t: t.startswith("action:")):  # pins first, moves are scarce
                     if need <= 0:
                         break
                     kind, _, item = token.partition(":")
@@ -124,15 +124,16 @@ class JudgingTest(unittest.TestCase):
 
     def test_challenges_unlock_in_order_and_rewards_are_recorded(self) -> None:
         player = {"user": "leader"}
-        self.assertEqual(challenges.unlocked(CONTENT, {}), {"first-monday"})
-        saved = challenges.record(player, "first-monday", {"stars": 2}, "now")
+        first, second, third = (c["id"] for c in CONTENT[:3])
+        self.assertEqual(challenges.unlocked(CONTENT, {}), {first})
+        saved = challenges.record(player, first, {"stars": 2}, "now")
         self.assertTrue(saved["new_part"])
-        self.assertFalse(challenges.record(player, "first-monday", {"stars": 3}, "now")["new_part"])
+        self.assertFalse(challenges.record(player, first, {"stars": 3}, "now")["new_part"])
         view = challenges.list_view(CONTENT, player, ai=False)
-        self.assertEqual(view["parts"], ["rims"])
+        self.assertEqual(view["parts"], [CONTENT[0]["reward"]["id"]])
         self.assertEqual(view["stars"], 3)
-        self.assertTrue(next(c for c in view["challenges"] if c["id"] == "unhappy-employee")["unlocked"])
-        self.assertFalse(next(c for c in view["challenges"] if c["id"] == "shutdown")["unlocked"])
+        self.assertTrue(next(c for c in view["challenges"] if c["id"] == second)["unlocked"])
+        self.assertFalse(next(c for c in view["challenges"] if c["id"] == third)["unlocked"])
 
     def test_the_public_view_hides_the_answers(self) -> None:
         shown = json.dumps(challenges.public(FIRST, {p["id"]: p for p in GAME["people"] + GAME["directory"]}, ai=False))
@@ -179,23 +180,26 @@ class ChallengeApiTest(unittest.TestCase):
         status, listing = self.request(opener, "GET", "/api/challenges")
         self.assertEqual((status, listing["mode"], listing["done"]), (200, "rules", 0))
         self.assertEqual(self.request(opener, "GET", "/api/challenges/shutdown")[0], 403)
+        self.assertEqual(self.request(opener, "GET", "/api/challenges/first-monday")[0], 403)
         self.assertEqual(self.request(opener, "GET", "/api/challenges/nope")[0], 422)
 
-        status, challenge = self.request(opener, "GET", "/api/challenges/first-monday")
+        status, challenge = self.request(opener, "GET", "/api/challenges/colleague-to-boss")
         self.assertEqual(status, 200)
         self.assertNotIn("model_answer", challenge)
-        self.assertEqual(self.request(opener, "POST", "/api/challenges/first-monday/submit", {})[0], 422)
+        self.assertTrue(challenge["why"]["link"].startswith("https://"))
+        self.assertTrue(any(c["search"] for c in challenge["clues"]))
+        self.assertEqual(self.request(opener, "POST", "/api/challenges/colleague-to-boss/submit", {})[0], 422)
 
-        status, verdict = self.request(opener, "POST", "/api/challenges/first-monday/submit", {
-            "pins": [{"kind": "person", "id": "radek"}, {"kind": "person", "id": "d-maintenance"}],
-            "actions": ["secure-report", "call-logistics"], "plan": "Fix the oil first.", "seconds": 95})
+        status, verdict = self.request(opener, "POST", "/api/challenges/colleague-to-boss/submit", {
+            "pins": [{"kind": "person", "id": "pavel"}], "actions": ["one-to-ones", "talk-martin"],
+            "plan": "Talk to everyone first.", "seconds": 95})
         self.assertEqual(status, 200)
         self.assertTrue(verdict["accepted"])
-        self.assertEqual(verdict["met"], 3)
+        self.assertEqual(verdict["met"], 4)
         self.assertTrue(verdict["new_part"])
         self.assertIn("rims", verdict["progress"]["parts"])
-        self.assertEqual(verdict["criteria"][1]["sources"][0]["name"], "Radek Veselý")
-        self.assertEqual(self.request(opener, "GET", "/api/challenges/unhappy-employee")[0], 200)
+        self.assertEqual(verdict["criteria"][0]["sources"][0]["name"], "Pavel Černý")
+        self.assertEqual(self.request(opener, "GET", "/api/challenges/sick-calls")[0], 200)
 
 
 if __name__ == "__main__":

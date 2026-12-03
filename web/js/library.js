@@ -916,7 +916,14 @@
     bindEvents();
     bindUpload();
     state.linkedId = docId || "";
-    loadData();
+    // A challenge hint can open the library with a search already typed in (web/js/challenges.js).
+    const query = L.takeLibraryQuery ? L.takeLibraryQuery() : "";
+    loadData().then(() => {
+      if (!query || !elements.searchInput) return;
+      elements.searchInput.value = query;
+      applyFilters();
+      elements.searchInput.scrollIntoView({ block: "center" });
+    });
   }
 
   if (window.LeaderHub) window.LeaderHub.VIEWS.library = (arg) => mountLibrary(arg ? decodeURIComponent(arg) : "");

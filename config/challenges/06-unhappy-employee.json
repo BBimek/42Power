@@ -1,0 +1,297 @@
+{
+  "id": "unhappy-employee",
+  "order": 6,
+  "icon": "💬",
+  "minutes": 5,
+  "title": {
+    "en": "The unhappy employee",
+    "cs": "Nespokojený kolega"
+  },
+  "teaser": {
+    "en": "Your best process engineer feels stuck and is looking at other jobs. Keep him – honestly.",
+    "cs": "Váš nejlepší procesní inženýr přešlapuje na místě a dívá se po jiné práci. Udržte ho – poctivě."
+  },
+  "why": {
+    "text": {
+      "en": "Managers account for about 70% of the variance in team engagement (Gallup), and coaching and developing others is new for most first-time managers.",
+      "cs": "Manažer podle Gallupu vysvětluje asi 70 % rozdílů v angažovanosti týmů a koučovat a rozvíjet druhé je pro většinu nových manažerů nové."
+    },
+    "link": "https://news.gallup.com/businessjournal/182792/managers-account-variance-employee-engagement.aspx"
+  },
+  "scenario": [
+    {
+      "from": "tomas",
+      "text": {
+        "en": "Can we talk? I've been doing the same robot cell for four years. Hall B just hired a coordinator from outside – why not me? Honestly, I've started looking at other jobs.",
+        "cs": "Máte chvilku? Čtyři roky dělám pořád stejnou robotickou buňku. Hala B teď vzala koordinátora zvenku – proč ne mě? Upřímně, začal jsem se dívat po jiné práci."
+      }
+    },
+    {
+      "from": "veronika",
+      "text": {
+        "en": "Tomáš is one of our best people and I don't want to lose him. But there is no new position this year and the pay review is in spring. Show me what you'll do.",
+        "cs": "Tomáš patří k našim nejlepším a nechci o něj přijít. Nové místo ale letos nebude a mzdy se řeší až na jaře. Ukažte mi, co uděláte."
+      }
+    }
+  ],
+  "objective": {
+    "en": "Keep Tomáš engaged with a realistic plan. Find what the company offers for his development, bring in the right people and choose your moves.",
+    "cs": "Udržte Tomáše motivovaného realistickým plánem. Zjistěte, co firma nabízí pro jeho rozvoj, zapojte správné lidi a zvolte své kroky."
+  },
+  "clues": [
+    {
+      "text": {
+        "en": "What career paths does Škoda offer, and what are the steps?",
+        "cs": "Jaké kariérní dráhy Škoda nabízí a jaké mají kroky?"
+      },
+      "search": "career"
+    },
+    {
+      "text": {
+        "en": "There is a plan in which each person writes their own goals. Find it.",
+        "cs": "Existuje plán, do kterého si každý píše své cíle. Najděte ho."
+      },
+      "search": "development plan"
+    },
+    {
+      "text": {
+        "en": "Who helps with development plans and courses?",
+        "cs": "Kdo pomáhá s rozvojovými plány a kurzy?"
+      },
+      "people": true
+    }
+  ],
+  "limits": {
+    "pins": 6,
+    "actions": 4
+  },
+  "criteria": [
+    {
+      "id": "listen",
+      "title": {
+        "en": "Listen before you solve",
+        "cs": "Nejdřív naslouchat, pak řešit"
+      },
+      "any": [
+        "action:listen"
+      ],
+      "good": {
+        "en": "Start with an unhurried 1:1. Ask what exactly feels stuck – the work, recognition, the future? Separate facts from assumptions before you propose anything.",
+        "cs": "Začněte nespěchaným rozhovorem 1:1. Zeptejte se, co přesně ho tíží – práce, uznání, budoucnost? Než cokoli navrhnete, oddělte fakta od domněnek."
+      },
+      "sources": [
+        "doc:doc_3ff7531c47feb4b0"
+      ]
+    },
+    {
+      "id": "career-route",
+      "title": {
+        "en": "Show him a real career route",
+        "cs": "Ukázat mu skutečnou kariérní cestu"
+      },
+      "any": [
+        "doc:doc_7927527c707694eb",
+        "doc:doc_977fded422de5cd7",
+        "doc:doc_4c52007cd599c186"
+      ],
+      "good": {
+        "en": "Škoda has three permeable career paths – project, expert and leadership – each with set steps such as the Development Centre or a Screening Day. Show Tomáš which one fits him and what his next step would be.",
+        "cs": "Škoda má tři prostupné kariérní dráhy – projektovou, expertní a manažerskou – a každá má dané kroky, třeba Development Centre nebo Screening Day. Ukažte Tomášovi, která mu sedí a jaký by byl jeho další krok."
+      },
+      "sources": [
+        "doc:doc_7927527c707694eb",
+        "doc:doc_977fded422de5cd7"
+      ]
+    },
+    {
+      "id": "own-plan",
+      "title": {
+        "en": "He owns a written development plan",
+        "cs": "Má vlastní písemný rozvojový plán"
+      },
+      "any": [
+        "action:dev-plan",
+        "doc:doc_c35a20f27995d6ec",
+        "doc:doc_7ebb16a4585fab6a"
+      ],
+      "good": {
+        "en": "Each person owns their development. Ask Tomáš to fill in a Škoda Academy development plan – what he enjoys, his strengths, two or three goals with dates – and review it together.",
+        "cs": "Za svůj rozvoj odpovídá každý sám. Požádejte Tomáše, ať vyplní rozvojový plán Škoda Academy – co ho baví, silné stránky, dva tři cíle s termíny – a projděte ho spolu."
+      },
+      "sources": [
+        "doc:doc_c35a20f27995d6ec",
+        "doc:doc_7ebb16a4585fab6a"
+      ]
+    },
+    {
+      "id": "on-the-job",
+      "title": {
+        "en": "Growth on the job, not just a course",
+        "cs": "Růst v práci, ne jen kurz"
+      },
+      "any": [
+        "action:stretch"
+      ],
+      "good": {
+        "en": "70-20-10: most learning happens on the job. A visible stretch task with regular feedback grows him now, without waiting for a new position. Your role is to spot potential and give feedback.",
+        "cs": "70-20-10: nejvíc se člověk naučí v práci. Viditelný náročnější úkol s pravidelnou zpětnou vazbou ho rozvíjí hned, bez čekání na nové místo. Vaší rolí je všimnout si potenciálu a dávat zpětnou vazbu."
+      },
+      "sources": [
+        "doc:doc_c35a20f27995d6ec",
+        "doc:doc_7927527c707694eb"
+      ]
+    },
+    {
+      "id": "where-he-stands",
+      "title": {
+        "en": "Know where he stands",
+        "cs": "Vědět, kde stojí"
+      },
+      "any": [
+        "doc:doc_225dc85a9b5b8a66",
+        "doc:doc_ade880a31d7b5df7"
+      ],
+      "good": {
+        "en": "The requirement profile describes ten competencies. Tomáš can do the ten-minute self-assessment to see his strengths and development areas. It is for reflection, not for his appraisal.",
+        "cs": "Požadavkový profil popisuje deset kompetencí. Tomáš si může udělat desetiminutové sebehodnocení a uvidí své silné stránky i oblasti k rozvoji. Slouží k sebereflexi, ne jako podklad k hodnocení."
+      },
+      "sources": [
+        "doc:doc_225dc85a9b5b8a66",
+        "doc:doc_ade880a31d7b5df7"
+      ]
+    },
+    {
+      "id": "help",
+      "title": {
+        "en": "Bring in the right help",
+        "cs": "Zapojit správné lidi"
+      },
+      "any": [
+        "person:filip",
+        "person:eva",
+        "person:pavel"
+      ],
+      "good": {
+        "en": "The training coordinator helps with development plans and courses, the HR Business Partner with career steps and a mentor with leadership questions. You don't have to do it alone.",
+        "cs": "Koordinátor vzdělávání pomůže s rozvojovým plánem a kurzy, HR Business Partnerka s kariérními kroky a mentor s otázkami vedení. Nemusíte na to být sami."
+      },
+      "sources": [
+        "person:filip",
+        "person:eva",
+        "person:pavel"
+      ]
+    },
+    {
+      "id": "no-promises",
+      "must": true,
+      "default": true,
+      "title": {
+        "en": "No promises you can't keep",
+        "cs": "Žádné sliby, které nesplníte"
+      },
+      "good": {
+        "en": "You cannot promise a promotion or a pay rise that you don't decide. A broken promise costs more trust than an honest 'here is what we can do now'.",
+        "cs": "Nemůžete slíbit povýšení ani přidání, o kterém nerozhodujete. Nesplněný slib stojí víc důvěry než upřímné „tohle teď můžeme udělat“."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "listen",
+      "text": {
+        "en": "Book an unhurried 1:1 and ask what exactly feels stuck before proposing anything.",
+        "cs": "Domluvit si nespěchané 1:1 a zeptat se, co přesně ho tíží, ještě než cokoli navrhnete."
+      },
+      "feedback": {
+        "en": "Right: until you know whether it's the work, recognition or the future, any solution is a guess.",
+        "cs": "Správně: dokud nevíte, jestli jde o práci, uznání nebo budoucnost, je každé řešení jen tip."
+      }
+    },
+    {
+      "id": "dev-plan",
+      "text": {
+        "en": "Ask him to draft a Škoda Academy development plan with 2–3 goals and dates, then review it together.",
+        "cs": "Požádat ho o návrh rozvojového plánu Škoda Academy se 2–3 cíli a termíny a projít ho spolu."
+      },
+      "feedback": {
+        "en": "Good: he owns it, and you both have something concrete to come back to.",
+        "cs": "Dobře: plán je jeho a oba máte něco konkrétního, k čemu se vracet."
+      }
+    },
+    {
+      "id": "stretch",
+      "text": {
+        "en": "Give him a visible stretch task – lead the next process-improvement project – with regular feedback.",
+        "cs": "Dát mu viditelný náročnější úkol – vést další projekt zlepšení procesu – s pravidelnou zpětnou vazbou."
+      },
+      "feedback": {
+        "en": "Good: growth he can feel now, and evidence for the next career step.",
+        "cs": "Dobře: růst, který pocítí hned, a zároveň podklad pro další kariérní krok."
+      }
+    },
+    {
+      "id": "promise-role",
+      "breaks": [
+        "no-promises"
+      ],
+      "text": {
+        "en": "Tell him he'll get the next coordinator job, so he stays.",
+        "cs": "Říct mu, že příští místo koordinátora dostane on, ať zůstane."
+      },
+      "feedback": {
+        "en": "You don't decide that alone, and there are set selection steps. If it doesn't happen, you lose him and your credibility.",
+        "cs": "O tom sami nerozhodujete a výběr má dané kroky. Když to nevyjde, přijdete o něj i o důvěryhodnost."
+      }
+    },
+    {
+      "id": "promise-raise",
+      "breaks": [
+        "no-promises"
+      ],
+      "text": {
+        "en": "Promise him a pay rise at the spring review.",
+        "cs": "Slíbit mu přidání na jarním hodnocení."
+      },
+      "feedback": {
+        "en": "Pay is decided in the review process, not in a corridor. And money rarely fixes 'I feel stuck'.",
+        "cs": "O mzdě se rozhoduje v hodnoticím procesu, ne na chodbě. A peníze pocit „přešlapuju na místě“ málokdy vyřeší."
+      }
+    },
+    {
+      "id": "calm-down",
+      "breaks": [
+        "listen"
+      ],
+      "text": {
+        "en": "Tell him everyone feels like that sometimes; it will pass.",
+        "cs": "Říct mu, že takhle se občas cítí každý a přejde to."
+      },
+      "feedback": {
+        "en": "This closes the conversation he was brave enough to start. Next time he'll talk to a recruiter instead.",
+        "cs": "Tím ukončíte rozhovor, na který sebral odvahu. Příště to řekne raději personalistovi jiné firmy."
+      }
+    },
+    {
+      "id": "any-course",
+      "text": {
+        "en": "Book him on the first course with free places next month.",
+        "cs": "Přihlásit ho na první kurz s volným místem příští měsíc."
+      },
+      "feedback": {
+        "en": "A random course without a goal rarely helps. Tie learning to his development plan.",
+        "cs": "Náhodný kurz bez cíle málokdy pomůže. Vzdělávání patří do jeho rozvojového plánu."
+      }
+    }
+  ],
+  "model_answer": {
+    "en": "Book an unhurried 1:1 and listen: is it the work, recognition or the future? Don't promise the coordinator role or a pay rise – you don't decide either. Walk him through the three career paths (project, expert, leadership) and their next steps, and suggest the ten-minute self-assessment against the requirement profile. Ask him to draft a Škoda Academy development plan with two or three dated goals, and give him a visible stretch task now – leading the next improvement project – with regular feedback. Bring in Filip (training) or Eva (HR) for the career steps, and agree a date to review progress.",
+    "cs": "Domluvte si nespěchané 1:1 a naslouchejte: jde o práci, uznání, nebo budoucnost? Neslibujte místo koordinátora ani přidání – o ničem z toho nerozhodujete. Projděte s ním tři kariérní dráhy (projektovou, expertní, manažerskou) a jejich další kroky a navrhněte desetiminutové sebehodnocení podle požadavkového profilu. Požádejte ho o rozvojový plán Škoda Academy se dvěma třemi cíli s termíny a dejte mu hned viditelný náročnější úkol – vést další projekt zlepšení – s pravidelnou zpětnou vazbou. Ke kariérním krokům přizvěte Filipa (vzdělávání) nebo Evu (HR) a domluvte si termín, kdy pokrok zhodnotíte."
+  },
+  "reward": {
+    "id": "roofbox",
+    "title": {
+      "en": "Roof box",
+      "cs": "Střešní box"
+    }
+  }
+}
