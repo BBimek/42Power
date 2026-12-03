@@ -3,125 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10141c">
-    <title>CarAutomotive — Management Simulator</title>
+    <title>CarAutomotive — Manager Simulator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="game-container">
+<main class="app">
 
-    <!-- Welcome -->
-    <section id="welcome-screen" class="screen">
-        <div class="company-label">CARAUTOMOTIVE A. S.</div>
-        <div class="welcome-content">
-            <p class="eyebrow">WELCOME TO YOUR NEW JOB</p>
-            <h1>YOUR CAREER<br>STARTS TODAY.</h1>
-            <p class="subtitle">
-                Congratulations! You have been hired by CarAutomotive a. s.
-                as our new <strong>Production Workshop Manager.</strong>
-            </p>
-            <div class="rules">
-                <h2>HOW TO PLAY</h2>
-                <ul>
-                    <li>Make smart decisions to help the company succeed.</li>
-                    <li>You have <strong>30 seconds</strong> to make each decision.</li>
-                    <li>If time runs out, the last option is selected automatically.</li>
-                    <li>Your decisions affect your reputation and the company.</li>
-                </ul>
+    <!-- 1. Start: language + name -->
+    <section id="screen-start" class="screen">
+        <p class="brand">CarAutomotive a. s.</p>
+        <h1 data-i18n="startTitle"></h1>
+        <p class="muted" data-i18n="startIntro"></p>
+
+        <div class="field">
+            <span class="label" data-i18n="chooseLang"></span>
+            <div class="lang-switch">
+                <button type="button" class="lang-btn" data-lang="en">English</button>
+                <button type="button" class="lang-btn" data-lang="cs">Čeština</button>
             </div>
-            <label for="player-name">ENTER YOUR NAME</label>
-            <input type="text" id="player-name" placeholder="Your name..."
-                   maxlength="30" autocomplete="off">
-            <button id="start-button" class="primary-button">START YOUR FIRST DAY →</button>
         </div>
-        <footer>CAR AUTOMOTIVE MANAGEMENT SIMULATOR · 2026</footer>
+
+        <div class="field">
+            <label for="player-name" class="label" data-i18n="enterName"></label>
+            <input type="text" id="player-name" maxlength="30" autocomplete="off">
+            <p id="name-error" class="error hidden" data-i18n="nameError"></p>
+        </div>
+
+        <div class="box">
+            <h2 data-i18n="rulesTitle"></h2>
+            <ul id="rules-list"></ul>
+        </div>
+
+        <button id="btn-start" class="btn primary" data-i18n="startButton"></button>
     </section>
 
-    <!-- Active mission -->
-    <section id="mission-screen" class="screen hidden">
-        <header class="mission-header">
+    <!-- 2. Mission -->
+    <section id="screen-game" class="screen hidden">
+        <header class="topbar">
             <div>
-                <span class="company-label">CARAUTOMOTIVE A. S.</span>
-                <h2 id="mission-number">MISSION 01</h2>
+                <p class="brand" id="mission-label"></p>
+                <strong id="player-label"></strong>
             </div>
-            <div class="player-info">MANAGER: <strong id="display-name"></strong></div>
+            <div class="stats">
+                <div><span data-i18n="statTime"></span><strong id="stat-time"></strong></div>
+                <div><span data-i18n="statDeadline"></span><strong id="stat-deadline"></strong></div>
+                <div><span data-i18n="statLeft"></span><strong id="stat-left"></strong></div>
+                <div><span data-i18n="statRep"></span><strong id="stat-rep"></strong></div>
+            </div>
         </header>
 
-        <div class="mission-banner">
-            <p class="eyebrow" id="mission-eyebrow">YOUR FIRST DAY AT WORK</p>
-            <h1 id="mission-heading">DON'T BE LATE!</h1>
-            <p id="mission-intro">Your shift starts at 7:15 AM. You woke up at 6:40 AM.</p>
+        <div id="timer" class="timer">
+            <div class="timer-row">
+                <span data-i18n="timeToDecide"></span>
+                <strong><span id="timer-count"></span> s</strong>
+            </div>
+            <div class="timer-track"><div id="timer-bar"></div></div>
         </div>
 
-        <div class="status-panel">
-            <div class="status-item">
-                <span>TIME NOW</span>
-                <strong id="game-clock">06:40 AM</strong>
-            </div>
-            <div class="status-item">
-                <span>DEADLINE</span>
-                <strong id="deadline-display">07:15 AM</strong>
-            </div>
-            <div class="status-item">
-                <span>TIME LEFT</span>
-                <strong id="time-left">35 MIN</strong>
-            </div>
-            <div class="status-item reputation-item">
-                <span>REPUTATION</span>
-                <strong id="reputation">50/100</strong>
-            </div>
-        </div>
+        <h1 id="mission-title"></h1>
+        <p id="mission-intro" class="muted"></p>
+        <div id="mission-body"></div>
 
-        <div id="decision-panel" class="decision-panel">
-            <div class="decision-top">
-                <span id="step-label">MORNING ROUTINE</span>
-                <span class="timer"><span id="countdown">30</span> SEC</span>
+        <div class="side">
+            <div class="box log">
+                <h2 data-i18n="logTitle"></h2>
+                <ul id="log-list"></ul>
             </div>
-            <div class="timer-track"><div id="timer-progress"></div></div>
-            <h2 id="decision-title">Your alarm is ringing!</h2>
-            <p id="decision-description">How would you like to spend your morning?</p>
-            <div id="decision-options" class="options"></div>
-        </div>
-
-        <div id="story-panel" class="story-panel hidden" aria-live="polite">
-            <p id="story-text"></p>
-            <button id="story-continue" class="secondary-button">CONTINUE →</button>
-        </div>
-
-        <div id="activity-log" class="activity-log">
-            <h3>ACTIVITY LOG</h3>
-            <p>No decisions made yet.</p>
+            <div class="box">
+                <h2><span data-i18n="contactsTitle"></span> (<span id="contacts-count">0</span>)</h2>
+                <ul id="contacts-list" class="contacts"></ul>
+            </div>
         </div>
     </section>
 
-    <!-- Mission result -->
-    <section id="result-screen" class="screen hidden">
-        <div class="result-content">
-            <p class="eyebrow" id="result-eyebrow">MISSION 01 · COMPLETED</p>
-            <h1 id="result-title">MISSION RESULT</h1>
-            <p id="result-message"></p>
-
-            <div class="result-card">
-                <p>EMPLOYEE</p>
-                <strong id="result-name"></strong>
-                <p>ARRIVAL TIME</p>
-                <strong id="result-arrival"></strong>
-                <p>MISSION STATUS</p>
-                <strong id="result-status"></strong>
-                <p>MANAGER REPUTATION</p>
-                <strong id="result-reputation"></strong>
-                <p>CONTACTS</p>
-                <strong id="result-contacts"></strong>
-                <p>COMPANY IMPACT</p>
-                <strong id="result-impact"></strong>
-            </div>
-
-            <button id="continue-button" class="primary-button">CONTINUE TO MISSION 02 →</button>
-            <button id="restart-button" class="secondary-button">RESTART GAME</button>
+    <!-- 3. Mission result / final evaluation -->
+    <section id="screen-result" class="screen hidden">
+        <p class="brand" id="result-eyebrow"></p>
+        <h1 id="result-title"></h1>
+        <p id="result-message"></p>
+        <dl id="result-details" class="details"></dl>
+        <div class="box">
+            <h2 id="result-list-title"></h2>
+            <ul id="result-list"></ul>
         </div>
+        <button id="btn-next" class="btn primary"></button>
+        <button id="btn-restart" class="btn" data-i18n="restart"></button>
     </section>
 
 </main>
+<script src="data.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

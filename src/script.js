@@ -1,597 +1,695 @@
-// CarAutomotive Management Simulator
-// Mission state is kept in one object so future missions can build on past decisions.
+// CarAutomotive — Manager Simulator: engine
+//
+// Files
+//   index.html  — three screens: start, mission, result
+//   style.css   — minimal styling
+//   data.js     — people, contacts, missions (all game content)
+//   script.js   — this file: i18n, state, timer, dialogue, phone, screens
+//
+// Engine parts
+//   1. UI strings (EN / CS) and text helpers
+//   2. State
+//   3. Universal timer: Timer.start(seconds, onExpire)
+//   4. Effects: reputation, log, contacts
+//   5. Renderers: "multi" mission, "steps" mission, dialogue, phone
+//   6. Screens and events
+
+"use strict";
 
 const $ = (id) => document.getElementById(id);
 
-const welcomeScreen = $("welcome-screen");
-const missionScreen = $("mission-screen");
-const resultScreen = $("result-screen");
+/* ------------------------------------------------------------------ */
+/* 1. UI strings                                                       */
+/* ------------------------------------------------------------------ */
 
-const DECISION_TIME = 30;
-const SHIFT_START = 7 * 60 + 15;
-const PRODUCTION_DEADLINE = 7 * 60 + 30;
-
-const gameState = {
-    playerName: "",
-    currentMission: 1,
-    currentTime: 6 * 60 + 40,
-    reputation: 50,
-    contacts: [],
-    warnings: 0,
-    productionImpact: [],
-    activityLog: [],
-    arrivedOnTime: false,
-    mission2Outcome: null
+const UI = {
+    en: {
+        startTitle: "Your career starts today.",
+        startIntro: "CarAutomotive a. s. has hired you as the new Production Workshop Manager. Your first week starts on Monday. Every decision affects your reputation.",
+        chooseLang: "Language",
+        enterName: "Your name",
+        namePlaceholder: "Enter your name…",
+        nameError: "Please enter your name first.",
+        rulesTitle: "How to play",
+        rules: [
+            "10 missions, Monday to Friday. Each decision has a time limit.",
+            "If time runs out, the last option is chosen automatically.",
+            "Use your phone. The right person makes a problem much easier; the wrong one costs you minutes.",
+            "You gain new contacts through your choices. Being kind to people pays off.",
+            "Your reputation starts at 50/100. Keep it high."
+        ],
+        startButton: "Start your first week →",
+        statTime: "Time",
+        statDeadline: "Deadline",
+        statLeft: "Time left",
+        statRep: "Reputation",
+        timeToDecide: "Time to decide",
+        logTitle: "Activity log",
+        logEmpty: "No decisions yet.",
+        contactsTitle: "Phone contacts",
+        mission: "Mission {n}",
+        manager: "Manager",
+        minLeft: "{n} min",
+        minLate: "{n} min late",
+        auto: " (automatic choice: time expired)",
+        repDelta: "{n} reputation",
+        next: "Next ›",
+        continue: "Continue →",
+        skip: "Skip conversation",
+        you: "You",
+        calling: "Calling {name}…",
+        phoneTitle: "Phone: who will you call?",
+        phoneHint: "A call takes a few minutes. The timer pauses while you talk.",
+        called: "called",
+        callNoHelp: "Called {name}, who couldn't help (+2 min).",
+        newContact: "New contact: {name} ({role}).",
+        projected: "Projected arrival",
+        chooseAll: "Choose one option in every row.",
+        tiredNote: "You are tired today, so you only get 20 seconds per decision.",
+        completed: "Mission {n} · completed",
+        resultGood: "Well done, manager!",
+        resultBad: "That could have gone better…",
+        resTime: "Time",
+        resStatus: "Status",
+        resRepChange: "Reputation change",
+        resRep: "Reputation",
+        resContacts: "Contacts",
+        resWarnings: "Official warnings",
+        resHelpers: "People who helped you",
+        noContacts: "None",
+        nobody: "Nobody",
+        yourDecisions: "Your decisions",
+        missionResults: "Mission results",
+        nextMission: "Continue to mission {n} →",
+        toFinal: "See final evaluation →",
+        restart: "Restart game",
+        finalEyebrow: "End of week one · final evaluation",
+        days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    },
+    cs: {
+        startTitle: "Vaše kariéra začíná dnes.",
+        startIntro: "Společnost CarAutomotive a. s. vás přijala jako nového vedoucího výrobní dílny. Váš první týden začíná v pondělí. Každé rozhodnutí ovlivní vaši reputaci.",
+        chooseLang: "Jazyk",
+        enterName: "Vaše jméno",
+        namePlaceholder: "Zadejte své jméno…",
+        nameError: "Nejprve zadejte své jméno.",
+        rulesTitle: "Jak hrát",
+        rules: [
+            "10 misí, od pondělí do pátku. Každé rozhodnutí má časový limit.",
+            "Když čas vyprší, automaticky se vybere poslední možnost.",
+            "Používejte telefon. Správný člověk problém hodně usnadní, špatný vás stojí minuty.",
+            "Nové kontakty získáváte svými rozhodnutími. Laskavost k lidem se vyplácí.",
+            "Vaše reputace začíná na 50/100. Udržujte ji vysoko."
+        ],
+        startButton: "Začít první týden →",
+        statTime: "Čas",
+        statDeadline: "Termín",
+        statLeft: "Zbývá",
+        statRep: "Reputace",
+        timeToDecide: "Čas na rozhodnutí",
+        logTitle: "Záznam činností",
+        logEmpty: "Zatím žádná rozhodnutí.",
+        contactsTitle: "Kontakty v telefonu",
+        mission: "Mise {n}",
+        manager: "Vedoucí",
+        minLeft: "{n} min",
+        minLate: "zpoždění {n} min",
+        auto: " (automatická volba: čas vypršel)",
+        repDelta: "{n} reputace",
+        next: "Dál ›",
+        continue: "Pokračovat →",
+        skip: "Přeskočit rozhovor",
+        you: "Vy",
+        calling: "Voláte: {name}…",
+        phoneTitle: "Telefon: komu zavoláte?",
+        phoneHint: "Hovor trvá pár minut. Během hovoru se časovač zastaví.",
+        called: "voláno",
+        callNoHelp: "Volali jste: {name}, nemohl(a) pomoct (+2 min).",
+        newContact: "Nový kontakt: {name} ({role}).",
+        projected: "Předpokládaný příjezd",
+        chooseAll: "V každém řádku vyberte jednu možnost.",
+        tiredNote: "Dnes jste unavení, proto máte na každé rozhodnutí jen 20 sekund.",
+        completed: "Mise {n} · dokončena",
+        resultGood: "Výborně, vedoucí!",
+        resultBad: "Mohlo to dopadnout lépe…",
+        resTime: "Čas",
+        resStatus: "Stav",
+        resRepChange: "Změna reputace",
+        resRep: "Reputace",
+        resContacts: "Kontakty",
+        resWarnings: "Oficiální napomenutí",
+        resHelpers: "Kdo vám pomohl",
+        noContacts: "Žádné",
+        nobody: "Nikdo",
+        yourDecisions: "Vaše rozhodnutí",
+        missionResults: "Výsledky misí",
+        nextMission: "Pokračovat na misi {n} →",
+        toFinal: "Zobrazit závěrečné hodnocení →",
+        restart: "Začít znovu",
+        finalEyebrow: "Konec prvního týdne · závěrečné hodnocení",
+        days: ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek"],
+        daysShort: ["Po", "Út", "St", "Čt", "Pá"]
+    }
 };
 
-let currentStepIndex = 0;
-let activeSteps = [];
-let timerInterval = null;
-let decisionStartedAt = 0;
-let decisionLocked = false;
-let storyCallback = null;
+let lang = navigator.language && navigator.language.startsWith("cs") ? "cs" : "en";
 
-const morningSteps = [
-    {
-        label: "BREAKFAST",
-        title: "Are you hungry?",
-        description: "You have time for a quick breakfast. What do you decide?",
-        options: [
-            { text: "Have breakfast (10 min)", minutes: 10, log: "Had breakfast (+10 min)." },
-            { text: "Skip breakfast", minutes: 0, log: "Skipped breakfast." }
-        ]
+function t(key, vars = {}) {
+    let s = UI[lang][key] ?? UI.en[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+    return s;
+}
+
+// Content text: string, {en, cs}, or a function of state returning either.
+// "{name}" is replaced with the player's name.
+function tr(value) {
+    if (value == null) return "";
+    if (typeof value === "function") return tr(value(state));
+    const s = typeof value === "string" ? value : (value[lang] ?? value.en);
+    return s.replaceAll("{name}", state.name || "");
+}
+
+const resolve = (v) => (typeof v === "function" ? v(state) : v);
+const pad = (n) => String(n).padStart(2, "0");
+const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+function formatTime(total) {
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    if (lang === "cs") return `${h}:${pad(m)}`;
+    return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? "PM" : "AM"}`;
+}
+const dayName = (d) => UI[lang].days[d - 1];
+const dayShort = (d) => UI[lang].daysShort[d - 1];
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. State                                                            */
+/* ------------------------------------------------------------------ */
+
+const state = {};
+
+function resetState(name) {
+    Object.assign(state, {
+        name,
+        day: 1,
+        time: MISSIONS[0].startTime,
+        rep: 50,
+        warnings: 0,
+        contacts: [...START_CONTACTS],
+        helpers: [],      // contacts who actually helped
+        flags: {},        // decisions later missions react to
+        called: {},       // step key -> contacts already called there
+        seen: {},         // step key -> dialogue already shown
+        log: [],
+        results: [],
+        missionIndex: 0,
+        missionRepStart: 50
+    });
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Universal timer                                                  */
+/* ------------------------------------------------------------------ */
+
+const Timer = {
+    handle: null,
+
+    start(seconds, onExpire) {
+        this.stop();
+        const box = $("timer");
+        box.classList.remove("hidden", "danger");
+        const endsAt = Date.now() + seconds * 1000;
+        const warnAt = Math.min(10, seconds * 0.2);
+
+        const tick = () => {
+            const remaining = Math.max(0, (endsAt - Date.now()) / 1000);
+            $("timer-count").textContent = Math.ceil(remaining);
+            $("timer-bar").style.width = `${(remaining / seconds) * 100}%`;
+            box.classList.toggle("danger", remaining <= warnAt);
+            if (remaining <= 0) {
+                this.stop();
+                onExpire();
+            }
+        };
+        tick();
+        this.handle = setInterval(tick, 100);
     },
-    {
-        label: "MORNING ROUTINE",
-        title: "Time to get ready!",
-        description: "Would you like to take a shower before work?",
-        options: [
-            { text: "Take a shower (10 min)", minutes: 10, log: "Took a shower (+10 min)." },
-            { text: "Skip the shower", minutes: 0, log: "Skipped the shower." }
-        ]
+
+    stop() {
+        clearInterval(this.handle);
+        this.handle = null;
     },
-    {
-        label: "COFFEE BREAK",
-        title: "Need some caffeine?",
-        description: "Would you like to make yourself a coffee?",
-        options: [
-            { text: "Make coffee (5 min)", minutes: 5, log: "Made coffee (+5 min)." },
-            { text: "No coffee today", minutes: 0, log: "Skipped coffee." }
-        ]
-    },
-    {
-        label: "TRANSPORT",
-        title: "How will you get to work?",
-        description: "Your shift starts at 7:15 AM. Choose wisely!",
-        options: [
-            { text: "Take a Bolt (10 min)", minutes: 10, transport: "bolt", log: "Took a Bolt to work (+10 min)." },
-            { text: "Take the bus (30 min)", minutes: 30, transport: "bus", log: "Took the bus to work (+30 min)." }
-        ]
+
+    hide() {
+        this.stop();
+        $("timer").classList.add("hidden");
     }
-];
+};
 
-function formatTime(totalMinutes) {
-    const safeMinutes = Math.max(0, totalMinutes);
-    const hours = Math.floor(safeMinutes / 60);
-    const minutes = safeMinutes % 60;
-    const period = hours >= 12 ? "PM" : "AM";
-    const displayHours = hours % 12 || 12;
-    return `${String(displayHours).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
-}
+/* ------------------------------------------------------------------ */
+/* 4. Effects                                                          */
+/* ------------------------------------------------------------------ */
 
-function updateStatus(deadline) {
-    $("game-clock").textContent = formatTime(gameState.currentTime);
-    $("deadline-display").textContent = formatTime(deadline);
-    const difference = deadline - gameState.currentTime;
-    $("time-left").textContent = difference >= 0
-        ? `${difference} MIN`
-        : `${Math.abs(difference)} MIN LATE`;
-    $("reputation").textContent = `${gameState.reputation}/100`;
-}
+const currentMission = () => MISSIONS[state.missionIndex];
+const repClass = (r) => (r >= 60 ? "good" : r >= 40 ? "warn" : "bad");
+const personName = (id) => tr(PEOPLE[id].name);
 
-function changeReputation(amount) {
-    gameState.reputation = Math.max(0, Math.min(100, gameState.reputation + amount));
-    $("reputation").textContent = `${gameState.reputation}/100`;
-}
-
-function addLog(message) {
-    gameState.activityLog.push(message);
-    renderLog();
+function renderStats() {
+    const deadline = currentMission().deadline;
+    const diff = deadline - state.time;
+    $("stat-time").textContent = `${dayShort(state.day)} ${formatTime(state.time)}`;
+    $("stat-deadline").textContent = formatTime(deadline);
+    $("stat-left").textContent = diff >= 0 ? t("minLeft", { n: diff }) : t("minLate", { n: -diff });
+    $("stat-left").className = diff >= 0 ? "" : "bad";
+    $("stat-rep").textContent = `${state.rep}/100`;
+    $("stat-rep").className = repClass(state.rep);
 }
 
 function renderLog() {
-    const container = $("activity-log");
-    container.replaceChildren();
+    const list = $("log-list");
+    list.replaceChildren();
+    if (!state.log.length) {
+        list.append(el("li", "", t("logEmpty")));
+        return;
+    }
+    state.log.forEach((line) => list.append(el("li", "", line)));
+}
 
-    const heading = document.createElement("h3");
-    heading.textContent = "ACTIVITY LOG";
-    container.appendChild(heading);
+function renderContacts() {
+    const list = $("contacts-list");
+    list.replaceChildren();
+    state.contacts.forEach((id) => {
+        const li = el("li");
+        li.append(el("strong", "", personName(id)), document.createTextNode(` · ${tr(PEOPLE[id].role)}`));
+        list.append(li);
+    });
+    $("contacts-count").textContent = state.contacts.length;
+}
 
-    if (gameState.activityLog.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No decisions made yet.";
-        container.appendChild(empty);
+function changeRep(amount) {
+    state.rep = clamp(state.rep + amount, 0, 100);
+    renderStats();
+}
+
+function addLog(line) {
+    state.log.push(line);
+    renderLog();
+}
+
+function addContacts(ids, announce = true) {
+    [].concat(ids).forEach((id) => {
+        if (state.contacts.includes(id)) return;
+        state.contacts.push(id);
+        if (announce) {
+            const p = PEOPLE[id];
+            addLog(p.met ? tr(p.met) : t("newContact", { name: tr(p.name), role: tr(p.role) }));
+        }
+    });
+    renderContacts();
+}
+
+function applyOption(opt, auto) {
+    state.time += opt.minutes || 0;
+    let line = tr(opt.log || opt.text);
+    if (opt.rep) {
+        changeRep(opt.rep);
+        line += ` (${t("repDelta", { n: signed(opt.rep) })})`;
+    }
+    if (auto) line += t("auto");
+    addLog(line);
+    if (opt.set) Object.assign(state.flags, opt.set);
+    if (opt.contact) addContacts(opt.contact);
+    renderStats();
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Renderers                                                        */
+/* ------------------------------------------------------------------ */
+
+const body = () => $("mission-body");
+
+function showScreen(id) {
+    ["screen-start", "screen-game", "screen-result"].forEach((s) =>
+        $(s).classList.toggle("hidden", s !== id));
+    window.scrollTo(0, 0);
+}
+
+function startMission(index) {
+    state.missionIndex = index;
+    const m = currentMission();
+    state.log = [];
+    state.missionRepStart = state.rep;
+
+    if (m.day !== state.day) {          // a new day: new clock, fresh energy
+        state.day = m.day;
+        state.time = m.startTime;
+        state.flags.tired = false;
+    } else {
+        state.time = Math.max(state.time, m.startTime); // no time travel
+    }
+
+    showScreen("screen-game");
+    $("mission-label").textContent =
+        `${t("mission", { n: pad(index + 1) })} / ${MISSIONS.length} · ${dayName(state.day)} · ${tr(m.eyebrow)}`;
+    $("player-label").textContent = `${t("manager")}: ${state.name}`;
+    $("mission-title").textContent = tr(m.title);
+    let intro = tr(m.intro);
+    if (m.type === "steps" && state.flags.tired) intro += " " + t("tiredNote");
+    $("mission-intro").textContent = intro;
+    renderStats();
+    renderLog();
+    renderContacts();
+
+    if (m.onStart) m.onStart(state);
+
+    if (m.type === "multi") renderMulti(m);
+    else renderStep(m, resolve(m.start));
+}
+
+/* Dialogue: lines appear one by one. Timer is paused. */
+function renderDialogue(lines, onDone, header) {
+    Timer.hide();
+    const root = body();
+    root.replaceChildren();
+    if (header) root.append(el("p", "step-label", header));
+
+    const list = lines.map((l) => resolve(l)).filter(Boolean);
+    const chat = el("div", "dialogue");
+    const controls = el("div", "dialogue-controls");
+    const nextBtn = el("button", "btn primary");
+    const skipBtn = el("button", "btn link", t("skip"));
+    controls.append(nextBtn, skipBtn);
+    root.append(chat, controls);
+
+    let i = 0;
+    const showLine = () => {
+        const line = list[i++];
+        const mine = line.who === "me";
+        const bubble = el("div", mine ? "line me" : "line");
+        bubble.append(
+            el("span", "speaker", mine ? `${t("you")} (${state.name})` : personName(line.who)),
+            el("p", "", tr(line.text))
+        );
+        chat.append(bubble);
+        const last = i >= list.length;
+        nextBtn.textContent = last ? t("continue") : t("next");
+        skipBtn.classList.toggle("hidden", last);
+        bubble.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    const finish = () => {
+        nextBtn.disabled = true;
+        onDone();
+    };
+    nextBtn.addEventListener("click", () => (i < list.length ? showLine() : finish()));
+    skipBtn.addEventListener("click", () => {
+        while (i < list.length) showLine();
+    });
+
+    if (list.length) showLine();
+    else onDone();
+}
+
+/* Mission type "multi": every choice on one screen, one timer */
+function renderMulti(m) {
+    const root = body();
+    root.replaceChildren();
+    const choices = {};
+    let locked = false;
+
+    m.groups.forEach((group) => {
+        const row = el("div", "group");
+        row.append(el("div", "group-label", tr(group.label)));
+        const opts = el("div", "group-options");
+        group.options.forEach((opt) => {
+            const btn = el("button", "option", tr(opt.text));
+            btn.type = "button";
+            btn.addEventListener("click", () => {
+                if (locked) return;
+                choices[group.id] = opt;
+                opts.querySelectorAll(".option").forEach((b) => b.classList.toggle("selected", b === btn));
+                update();
+            });
+            opts.append(btn);
+        });
+        row.append(opts);
+        root.append(row);
+    });
+
+    const summary = el("p", "summary");
+    const submit = el("button", "btn primary", tr(m.submitLabel));
+    root.append(summary, submit);
+
+    function update() {
+        const extra = Object.values(choices).reduce((sum, o) => sum + (o.minutes || 0), 0);
+        const projected = state.time + extra;
+        const complete = m.groups.every((g) => choices[g.id]);
+        summary.textContent = `${t("projected")}: ${formatTime(projected)}` + (complete ? "" : ` · ${t("chooseAll")}`);
+        summary.classList.toggle("late", projected > m.deadline);
+        submit.disabled = !complete;
+    }
+
+    function finish(auto) {
+        if (locked) return;
+        locked = true;
+        Timer.stop();
+        root.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        m.groups.forEach((g) => {
+            const picked = choices[g.id];
+            applyOption(picked || g.options[g.options.length - 1], auto && !picked);
+        });
+        setTimeout(() => finishMission(m), 800);
+    }
+
+    submit.addEventListener("click", () => finish(false));
+    update();
+    Timer.start(resolve(m.timeLimit), () => finish(true));
+}
+
+/* Mission type "steps": dialogue → choices + phone → next step */
+function renderStep(m, stepId) {
+    const step = m.steps[stepId];
+    const key = `${state.missionIndex}:${stepId}`;
+
+    if (step.dialogue && !state.seen[key]) {
+        state.seen[key] = true;
+        renderDialogue(step.dialogue, () => renderStep(m, stepId));
         return;
     }
 
-    gameState.activityLog.forEach((entry) => {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = entry;
-        container.appendChild(paragraph);
+    const root = body();
+    root.replaceChildren();
+    const options = step.options.filter((o) => !o.condition || o.condition(state));
+    let locked = false;
+
+    root.append(
+        el("p", "step-label", tr(step.label)),
+        el("h2", "", tr(step.title)),
+        el("p", "muted", tr(step.text))
+    );
+
+    const go = (next) => (next ? renderStep(m, next) : finishMission(m));
+    const lockAll = () => {
+        locked = true;
+        Timer.stop();
+        root.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    };
+
+    const choose = (opt, auto) => {
+        if (locked) return;
+        lockAll();
+        applyOption(opt, auto);
+        const next = resolve(opt.next);
+        setTimeout(() => {
+            if (opt.dialogue) renderDialogue(opt.dialogue, () => go(next));
+            else go(next);
+        }, 400);
+    };
+
+    const list = el("div", "options");
+    options.forEach((opt) => {
+        const btn = el("button", "option", tr(opt.text));
+        btn.type = "button";
+        btn.addEventListener("click", () => choose(opt, false));
+        list.append(btn);
     });
+    root.append(list);
+
+    // Phone: every contact can be called; the right one helps.
+    if (step.calls) {
+        const called = state.called[key] || [];
+        const phone = el("div", "phone");
+        phone.append(el("p", "phone-title", t("phoneTitle")), el("p", "phone-hint", t("phoneHint")));
+        const grid = el("div", "phone-list");
+        state.contacts.forEach((id) => {
+            const btn = el("button", "contact");
+            btn.type = "button";
+            btn.append(
+                el("strong", "", personName(id)),
+                el("span", "", tr(PEOPLE[id].role) + (called.includes(id) ? ` · ${t("called")}` : ""))
+            );
+            btn.disabled = called.includes(id);
+            btn.addEventListener("click", () => {
+                if (locked) return;
+                lockAll();
+                makeCall(m, stepId, key, id);
+            });
+            grid.append(btn);
+        });
+        phone.append(grid);
+        root.append(phone);
+    }
+
+    Timer.start(resolve(m.timeLimit), () => choose(options[options.length - 1], true));
 }
 
-function showMissionHeader(number, eyebrow, heading, intro, deadline) {
-    $("mission-number").textContent = `MISSION ${String(number).padStart(2, "0")}`;
-    $("mission-eyebrow").textContent = eyebrow;
-    $("mission-heading").textContent = heading;
-    $("mission-intro").textContent = intro;
-    updateStatus(deadline);
+function makeCall(m, stepId, key, id) {
+    const step = m.steps[stepId];
+    (state.called[key] = state.called[key] || []).push(id);
+
+    const call = resolve(step.calls[id]) || {
+        log: t("callNoHelp", { name: personName(id) }),
+        minutes: 2,
+        back: true,
+        dialogue: [
+            { who: "me", text: step.ask || L("Hi, it's {name}. Can you help me with something?", "Ahoj, tady {name}. Můžeš mi s něčím pomoct?") },
+            { who: id, text: PEOPLE[id].noHelp || L("Sorry, I can't help with that.", "Promiň, s tím ti nepomůžu.") }
+        ]
+    };
+
+    applyOption(call, false);
+    if (call.helped && !state.helpers.includes(id)) state.helpers.push(id);
+
+    const next = call.back ? stepId : resolve(call.next);
+    renderDialogue(call.dialogue || [], () => (next ? renderStep(m, next) : finishMission(m)),
+        t("calling", { name: personName(id) }));
 }
 
-function showMissionScreen() {
-    welcomeScreen.classList.add("hidden");
-    resultScreen.classList.add("hidden");
-    missionScreen.classList.remove("hidden");
-    $("display-name").textContent = gameState.playerName;
-    $("story-panel").classList.add("hidden");
-    $("decision-panel")?.classList.remove("hidden");
+function finishMission(m) {
+    Timer.hide();
+    const r = m.evaluate(state);
+    if (r.rep) changeRep(r.rep);
+    const delta = state.rep - state.missionRepStart;
+    state.results.push({ title: tr(m.title), status: tr(r.status), success: r.success, delta });
+    showMissionResult(r, delta);
 }
 
-$("start-button").addEventListener("click", () => {
+/* ------------------------------------------------------------------ */
+/* 6. Screens                                                          */
+/* ------------------------------------------------------------------ */
+
+function fillDetails(rows) {
+    const dl = $("result-details");
+    dl.replaceChildren();
+    rows.forEach(([label, value, cls]) => dl.append(el("dt", "", label), el("dd", cls || "", value)));
+}
+
+function fillList(title, lines) {
+    $("result-list-title").textContent = title;
+    const ul = $("result-list");
+    ul.replaceChildren();
+    lines.forEach((line) => ul.append(el("li", "", line)));
+}
+
+const namesOf = (ids, empty) => (ids.length ? ids.map(personName).join(", ") : empty);
+
+function showMissionResult(r, delta) {
+    showScreen("screen-result");
+    const n = state.missionIndex + 1;
+    $("result-eyebrow").textContent = `${t("completed", { n: pad(n) })} · ${dayName(state.day)}`;
+    $("result-title").textContent = r.success ? t("resultGood") : t("resultBad");
+    $("result-message").textContent = r.message;
+
+    fillDetails([
+        [t("resStatus"), tr(r.status), r.success ? "good" : "bad"],
+        [t("resTime"), `${dayName(state.day)} ${formatTime(state.time)}`],
+        [t("resRepChange"), signed(delta), delta >= 0 ? "good" : "bad"],
+        [t("resRep"), `${state.rep}/100`, repClass(state.rep)],
+        [t("resContacts"), String(state.contacts.length)]
+    ]);
+    fillList(t("yourDecisions"), state.log);
+
+    const btn = $("btn-next");
+    btn.classList.remove("hidden");
+    btn.textContent = n < MISSIONS.length ? t("nextMission", { n: pad(n + 1) }) : t("toFinal");
+}
+
+function showFinal() {
+    showScreen("screen-result");
+    const rank = RANKS.find((r) => state.rep >= r.min);
+    $("result-eyebrow").textContent = t("finalEyebrow");
+    $("result-title").textContent = `${state.name}: ${tr(rank.title)}`;
+    $("result-message").textContent = tr(rank.text);
+
+    fillDetails([
+        [t("resRep"), `${state.rep}/100`, rank.cls],
+        [t("resWarnings"), String(state.warnings), state.warnings ? "bad" : "good"],
+        [t("resHelpers"), namesOf(state.helpers, t("nobody"))],
+        [t("resContacts"), namesOf(state.contacts, t("noContacts"))]
+    ]);
+    fillList(
+        t("missionResults"),
+        state.results.map((r, i) => `${t("mission", { n: pad(i + 1) })} · ${r.title}: ${r.status} (${signed(r.delta)})`)
+    );
+    $("btn-next").classList.add("hidden");
+}
+
+function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = t(node.dataset.i18n);
+    });
+    $("player-name").placeholder = t("namePlaceholder");
+    const rules = $("rules-list");
+    rules.replaceChildren();
+    UI[lang].rules.forEach((rule) => rules.append(el("li", "", rule)));
+    document.querySelectorAll(".lang-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.lang === lang));
+}
+
+/* ---------- Events ---------- */
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        lang = btn.dataset.lang;
+        applyLanguage();
+    });
+});
+
+function startGame() {
     const name = $("player-name").value.trim();
     if (!name) {
-        alert("Please enter your name first!");
+        $("name-error").classList.remove("hidden");
         $("player-name").focus();
         return;
     }
+    $("name-error").classList.add("hidden");
+    resetState(name);
+    startMission(0);
+}
 
-    gameState.playerName = name;
-    gameState.currentMission = 1;
-    gameState.currentTime = 6 * 60 + 40;
-    gameState.reputation = 50;
-    gameState.contacts = [];
-    gameState.warnings = 0;
-    gameState.productionImpact = [];
-    gameState.activityLog = [];
-    gameState.mission2Outcome = null;
-
-    startMissionOne();
+$("btn-start").addEventListener("click", startGame);
+$("player-name").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") startGame();
 });
 
-function startMissionOne() {
-    gameState.currentMission = 1;
-    currentStepIndex = 0;
-    activeSteps = morningSteps;
-    gameState.activityLog = [];
-
-    showMissionScreen();
-    showMissionHeader(
-        1,
-        "YOUR FIRST DAY AT WORK",
-        "DON'T BE LATE!",
-        "Your shift starts at 7:15 AM. You woke up at 6:40 AM.",
-        SHIFT_START
-    );
-    renderLog();
-    showDecision();
-}
-
-function showDecision() {
-    if (currentStepIndex >= activeSteps.length) {
-        clearInterval(timerInterval);
-        if (gameState.currentMission === 1) {
-            finishMissionOne();
-        } else {
-            finishMissionTwo();
-        }
-        return;
-    }
-
-    const step = activeSteps[currentStepIndex];
-    $("step-label").textContent = step.label;
-    $("decision-title").textContent = step.title;
-    $("decision-description").textContent = step.description;
-    $("decision-options").replaceChildren();
-    $("story-panel").classList.add("hidden");
-    decisionLocked = false;
-
-    step.options.forEach((option) => {
-        const button = document.createElement("button");
-        button.className = "option-button";
-        button.textContent = option.text;
-        button.addEventListener("click", () => makeDecision(option));
-        $("decision-options").appendChild(button);
-    });
-
-    startDecisionTimer();
-}
-
-function startDecisionTimer() {
-    clearInterval(timerInterval);
-    decisionStartedAt = Date.now();
-    $("countdown").textContent = DECISION_TIME;
-    $("timer-progress").style.width = "100%";
-    $("timer-progress").style.background = "var(--accent)";
-
-    timerInterval = setInterval(() => {
-        const elapsed = (Date.now() - decisionStartedAt) / 1000;
-        const remaining = Math.max(0, DECISION_TIME - elapsed);
-        $("countdown").textContent = Math.ceil(remaining);
-        $("timer-progress").style.width = `${(remaining / DECISION_TIME) * 100}%`;
-
-        if (remaining <= 5) {
-            $("timer-progress").style.background = "var(--danger)";
-        }
-        if (remaining <= 0) {
-            clearInterval(timerInterval);
-            const step = activeSteps[currentStepIndex];
-            makeDecision(step.options[step.options.length - 1], true);
-        }
-    }, 100);
-}
-
-function makeDecision(option, timedOut = false) {
-    if (decisionLocked) return;
-    decisionLocked = true;
-    clearInterval(timerInterval);
-
-    gameState.currentTime += option.minutes || 0;
-
-    const timeoutNote = timedOut ? " (Automatic choice: time expired)" : "";
-    addLog(`${option.log || option.text}${timeoutNote}`);
-
-    if (gameState.currentMission === 1 && option.transport === "bolt") {
-        if (!gameState.contacts.includes("Vasil — Bolt driver")) {
-            gameState.contacts.push("Vasil — Bolt driver");
-        }
-        addLog("You met Vasil, a Bolt driver, and saved his phone number.");
-        addLog("You may be able to contact him if the factory needs help finding staff.");
-    }
-
-    $("decision-options").querySelectorAll("button").forEach((button) => {
-        button.disabled = true;
-    });
-
-    updateStatus(gameState.currentMission === 1 ? SHIFT_START : PRODUCTION_DEADLINE);
-
-    if (gameState.currentMission === 2) {
-        if (option.action === "call") {
-            changeReputation(2);
-            setTimeout(showVasilResponse, 450);
-            return;
-        }
-
-        if (option.action === "internal") {
-            activeSteps = [
-                {
-                    label: "PRODUCTION PLAN",
-                    title: "Choose an internal solution.",
-                    description: "One operator is missing. How will you protect the production schedule?",
-                    options: [
-                        {
-                            text: "Reassign a trained operator (5 min)",
-                            minutes: 5,
-                            action: "reassign",
-                            log: "Reassigned a trained operator from another workstation."
-                        },
-                        {
-                            text: "Start one operator short",
-                            minutes: 0,
-                            action: "short",
-                            log: "Started production with one operator missing."
-                        }
-                    ]
-                }
-            ];
-            currentStepIndex = 0;
-            setTimeout(showDecision, 450);
-            return;
-        }
-
-        if (["wait", "reassign", "short", "agency"].includes(option.action)) {
-            gameState.mission2Outcome = option.action;
-            currentStepIndex += 1;
-            setTimeout(showDecision, 450);
-            return;
-        }
-    }
-
-    currentStepIndex += 1;
-    setTimeout(showDecision, 450);
-}
-
-function showResult({ eyebrow, title, message, arrival, status, impact, continueLabel }) {
-    clearInterval(timerInterval);
-    missionScreen.classList.add("hidden");
-    welcomeScreen.classList.add("hidden");
-    resultScreen.classList.remove("hidden");
-
-    $("result-eyebrow").textContent = eyebrow;
-    $("result-title").textContent = title;
-    $("result-message").textContent = message;
-    $("result-name").textContent = gameState.playerName;
-    $("result-arrival").textContent = arrival;
-    $("result-status").textContent = status;
-    $("result-reputation").textContent = `${gameState.reputation}/100`;
-    $("result-contacts").textContent = gameState.contacts.length
-        ? gameState.contacts.join(", ")
-        : "No contacts saved";
-    $("result-impact").textContent = impact;
-    $("continue-button").textContent = continueLabel;
-}
-
-function finishMissionOne() {
-    gameState.arrivedOnTime = gameState.currentTime <= SHIFT_START;
-
-    if (gameState.arrivedOnTime) {
-        changeReputation(10);
-        showResult({
-            eyebrow: "MISSION 01 · COMPLETED",
-            title: "WELL DONE, MANAGER!",
-            message: "You arrived before your shift started. Your first day begins with a good impression.",
-            arrival: formatTime(gameState.currentTime),
-            status: "ON TIME",
-            impact: "Positive first impression (+10 reputation)",
-            continueLabel: "CONTINUE TO MISSION 02 →"
-        });
-        $("result-status").className = "success";
-    } else {
-        changeReputation(-15);
-        gameState.warnings += 1;
-        showResult({
-            eyebrow: "MISSION 01 · COMPLETED",
-            title: "NOT A GREAT START...",
-            message: "You arrived late on your first day. Your supervisor has issued an official warning.",
-            arrival: formatTime(gameState.currentTime),
-            status: "WARNING RECEIVED",
-            impact: "Late arrival and one official warning (-15 reputation)",
-            continueLabel: "CONTINUE TO MISSION 02 →"
-        });
-        $("result-status").className = "warning";
-    }
-}
-
-$("continue-button").addEventListener("click", () => {
-    if (gameState.currentMission === 1) {
-        startMissionTwo();
-    } else {
-        showFinalCampaignScreen();
-    }
+$("btn-next").addEventListener("click", () => {
+    if (state.missionIndex < MISSIONS.length - 1) startMission(state.missionIndex + 1);
+    else showFinal();
 });
 
-function startMissionTwo() {
-    gameState.currentMission = 2;
-    currentStepIndex = 0;
-    gameState.activityLog = [];
-
-    // Production is scheduled for 07:30. The manager cannot travel back in time.
-    gameState.currentTime = Math.max(gameState.currentTime, SHIFT_START);
-
-    showMissionScreen();
-    showMissionHeader(
-        2,
-        "THE MORNING SHIFT",
-        "THE MISSING EMPLOYEE",
-        "One operator has failed to show up. Production is scheduled to start at 7:30 AM.",
-        PRODUCTION_DEADLINE
-    );
-
-    addLog("You arrive at the workshop and check the shift attendance.");
-    addLog("One assembly-line operator is absent. The production line is short-staffed.");
-
-    const hasVasil = gameState.contacts.includes("Vasil — Bolt driver");
-
-    if (hasVasil) {
-        activeSteps = [
-            {
-                label: "URGENT STAFFING",
-                title: "You remember Vasil.",
-                description: "You saved his number during your Bolt ride. What do you do?",
-                options: [
-                    {
-                        text: "Call Vasil (3 min)",
-                        minutes: 3,
-                        action: "call",
-                        log: "Called Vasil to ask for help finding a replacement."
-                    },
-                    {
-                        text: "Handle the problem internally",
-                        minutes: 0,
-                        action: "internal",
-                        log: "Decided to handle the staffing shortage internally."
-                    }
-                ]
-            }
-        ];
-    } else {
-        activeSteps = [
-            {
-                label: "URGENT STAFFING",
-                title: "You need a replacement.",
-                description: "You do not have Vasil's contact. How will you deal with the missing operator?",
-                options: [
-                    {
-                        text: "Ask the staffing agency (45 min)",
-                        minutes: 45,
-                        action: "agency",
-                        log: "Contacted the staffing agency. A replacement will take time to arrive."
-                    },
-                    {
-                        text: "Reassign a trained operator (5 min)",
-                        minutes: 5,
-                        action: "reassign",
-                        log: "Started arranging an internal reassignment."
-                    },
-                    {
-                        text: "Start one operator short",
-                        minutes: 0,
-                        action: "short",
-                        log: "Decided to start production with one operator missing."
-                    }
-                ]
-            }
-        ];
-    }
-
-    renderLog();
-    showDecision();
-}
-
-// After the call, Vasil explains that he cannot leave his driving shift.
-// He knows Petr, a former automotive assembly worker, who may be available.
-function showVasilResponse() {
-    $("decision-options").replaceChildren();
-    $("decision-panel").classList.add("hidden");
-    $("story-panel").classList.remove("hidden");
-    $("story-text").textContent =
-        "Vasil answers. He cannot leave his driving shift, but he knows Petr, " +
-        "a former automotive assembly worker. Petr may be able to come to the factory, " +
-        "but it will take him about 25 minutes to get there.";
-    addLog("Vasil cannot come himself. He recommends Petr, a former assembly worker, who can arrive in about 25 minutes.");
-
-    storyCallback = () => {
-        $("story-panel").classList.add("hidden");
-        $("decision-panel").classList.remove("hidden");
-        activeSteps = [
-            {
-                label: "PRODUCTION PLAN",
-                title: "How will you cover the empty workstation?",
-                description: "Production is due to start at 7:30 AM. Choose the best operational response.",
-                options: [
-                    {
-                        text: "Wait for Petr (25 min)",
-                        minutes: 25,
-                        action: "wait",
-                        log: "Waited for Petr to arrive. The production start was delayed."
-                    },
-                    {
-                        text: "Reassign a trained operator (5 min)",
-                        minutes: 5,
-                        action: "reassign",
-                        log: "Reassigned a trained operator from another workstation."
-                    },
-                    {
-                        text: "Start one operator short",
-                        minutes: 0,
-                        action: "short",
-                        log: "Started production with one operator missing."
-                    }
-                ]
-            }
-        ];
-        currentStepIndex = 0;
-        showDecision();
-    };
-}
-
-$("story-continue").addEventListener("click", () => {
-    if (storyCallback) {
-        const callback = storyCallback;
-        storyCallback = null;
-        callback();
-    }
-});
-
-
-function finishMissionTwo() {
-    // The final decision is stored on the last log entry's associated action.
-    const finalStep = activeSteps[activeSteps.length - 1];
-    const chosenText = gameState.activityLog[gameState.activityLog.length - 1] || "";
-    let outcome = "short";
-
-    if (chosenText.toLowerCase().includes("petr") || chosenText.toLowerCase().includes("waited")) {
-        outcome = "wait";
-    } else if (chosenText.toLowerCase().includes("reassigned")) {
-        outcome = "reassign";
-    } else if (chosenText.toLowerCase().includes("staffing agency")) {
-        outcome = "agency";
-    } else if (chosenText.toLowerCase().includes("started production")) {
-        outcome = "short";
-    }
-
-    // The action is captured directly from the selected option.
-    outcome = gameState.mission2Outcome || outcome;
-
-    let status;
-    let impact;
-    let message;
-    let reputationChange = 0;
-
-    if (outcome === "wait") {
-        status = "PRODUCTION DELAYED";
-        const delay = Math.max(0, gameState.currentTime - PRODUCTION_DEADLINE);
-        impact = delay > 0
-            ? `Petr arrives, but production starts ${delay} minutes late.`
-            : "Petr arrives before the production deadline.";
-        message = "You chose to wait for Petr. The line gets a qualified operator, but the production start may be delayed.";
-        reputationChange = -5;
-    } else if (outcome === "reassign") {
-        status = "PRODUCTION STARTED";
-        impact = "The line starts on time; another workstation loses one trained operator.";
-        message = "You reassigned a trained operator. Production can start, but another workstation will need to adjust.";
-        reputationChange = 5;
-    } else if (outcome === "agency") {
-        status = "MAJOR DELAY";
-        impact = "The staffing agency needs 45 minutes to provide a replacement.";
-        message = "You contacted the staffing agency. It is a safe long-term option, but too slow for today's production start.";
-        reputationChange = -10;
-    } else {
-        status = "OPERATIONAL RISK";
-        impact = "Production starts short-staffed. Workload and quality risks increase.";
-        message = "You started production without a replacement. The schedule is protected, but the remaining team is under pressure.";
-        reputationChange = -10;
-    }
-
-    changeReputation(reputationChange);
-    gameState.mission2Outcome = outcome;
-    gameState.productionImpact.push(impact);
-    addLog(`Mission outcome: ${status}. Reputation change: ${reputationChange >= 0 ? "+" : ""}${reputationChange}.`);
-
-    showResult({
-        eyebrow: "MISSION 02 · COMPLETED",
-        title: outcome === "reassign" ? "A MANAGER'S DECISION" : "DECISION RECORDED",
-        message,
-        arrival: formatTime(gameState.currentTime),
-        status,
-        impact: `${impact} (${reputationChange >= 0 ? "+" : ""}${reputationChange} reputation)`,
-        continueLabel: "FINISH DAY →"
-    });
-
-    $("result-status").className = outcome === "reassign" ? "success" : "warning";
-}
-
-
-function showFinalCampaignScreen() {
-    resultScreen.classList.remove("hidden");
-    $("result-eyebrow").textContent = "END OF CURRENT DEMO";
-    $("result-title").textContent = "SHIFT ONE COMPLETE";
-    $("result-message").textContent =
-        "You have completed the first two missions. Your decisions will shape the next stage of your management career.";
-    $("result-status").textContent = "DEMO COMPLETED";
-    $("result-status").className = "success";
-    $("result-arrival").textContent = formatTime(gameState.currentTime);
-    $("result-reputation").textContent = `${gameState.reputation}/100`;
-    $("result-impact").textContent = gameState.productionImpact.join(" ");
-    $("continue-button").classList.add("hidden");
-}
-
-$("restart-button").addEventListener("click", () => {
-    clearInterval(timerInterval);
-    gameState.playerName = "";
-    gameState.currentMission = 1;
-    gameState.currentTime = 6 * 60 + 40;
-    gameState.reputation = 50;
-    gameState.contacts = [];
-    gameState.warnings = 0;
-    gameState.productionImpact = [];
-    gameState.activityLog = [];
-    gameState.mission2Outcome = null;
-
-    $("continue-button").classList.remove("hidden");
-    $("result-status").className = "";
-    $("player-name").value = "";
-    resultScreen.classList.add("hidden");
-    welcomeScreen.classList.remove("hidden");
+$("btn-restart").addEventListener("click", () => {
+    Timer.hide();
+    showScreen("screen-start");
     $("player-name").focus();
 });
+
+applyLanguage();
