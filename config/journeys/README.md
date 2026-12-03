@@ -17,6 +17,8 @@ All user-facing text is bilingual: `{ "cs": "…", "en": "…" }`.
   "levels": [
     {
       "id": "level-1",                      // unique in the journey
+      "label": { "cs": "1. týden", "en": "Week 1" },  // optional: shown instead of "Level 1"
+      "anytime": false,                     // optional: true = always open, does not block later levels
       "title": { "cs": "…", "en": "…" },
       "description": { "cs": "…", "en": "…" },
       "icon": "🚀",                          // one emoji
@@ -34,6 +36,7 @@ All user-facing text is bilingual: `{ "cs": "…", "en": "…" }`.
       ]
     }
   ],
+  "assistant_prompts": [ { "cs": "…", "en": "…" } ],  // optional: suggested questions on the assistant page
   "badges": [
     {
       "id": "first-mission",

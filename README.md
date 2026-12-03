@@ -12,8 +12,8 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 
 ## Features
 
-- **Gamified journey:** 5 levels, 18 missions, XP, ranks, badges, daily streak, celebrations. The next level unlocks when the required missions are done.
-- **Personalisation:** first-time vs experienced leader (some missions are only for one group) and up to 3 priority topics, which are marked "For you".
+- **Your first 90 days:** the journey is a timeline guide in five phases (Week 1, Days 8–30, Days 31–60, Days 61–90, Day 90) plus "When it comes up" for yearly events, which is always open. Each mission is a short quiz with explanations, a real situation to decide and a checklist for the week. XP, ranks, badges, daily streak and celebrations stay; the next phase unlocks when the required missions are done.
+- **Personalisation:** first-time vs experienced leader (a mission can be limited to one group with `audience`) and up to 3 priority topics, which are marked "For you".
 - **Mixed content:** videos and audio from `data/raw/` play inside missions; slides, PDFs and documents open from mission steps.
 - **AI assistant (RAG):** splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.

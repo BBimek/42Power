@@ -99,6 +99,21 @@ class GameRulesTest(unittest.TestCase):
         self.assertEqual(outcome["levels_unlocked"], ["l2"])  # optional mission not needed
         self.assertCountEqual(outcome["new_badges"], ["first", "ace", "l1done"])
 
+    def test_anytime_level_is_open_and_does_not_block(self) -> None:
+        anytime = {"id": "any", "anytime": True, "title": T("Any time"), "missions": [
+            {"id": "m-any", "title": T("Any"), "category": "communication", "audience": "all", "required": True,
+             "steps": [{"id": "z", "type": "article", "xp": 5, "title": T("Z")}]}]}
+        self.journey["levels"].insert(1, anytime)
+        self.assertEqual(game.validate_journey(self.journey), [])
+        states = {s["id"]: s for s in game.level_states(self.journey, self.progress)}
+        self.assertTrue(states["any"]["unlocked"])
+        self.assertFalse(states["any"]["completed"])
+        self.assertFalse(states["l2"]["unlocked"])
+        self.complete("m1", "a")
+        self.complete("m1", "q", {"answers": [1, 0]})
+        states = {s["id"]: s for s in game.level_states(self.journey, self.progress)}
+        self.assertTrue(states["l2"]["unlocked"])  # the unfinished anytime level does not hold it back
+
     def test_quiz_scoring_and_retry_awards_only_the_difference(self) -> None:
         first = self.complete("m1", "q", {"answers": [0, 0]})
         self.assertEqual(first["xp_gained"], 10)

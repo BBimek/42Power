@@ -16,7 +16,7 @@
       chooseExperience: "Choose your experience first.",
       yourJourney: "Your journey", rank: "Rank", nextRank: "Next rank", maxRank: "Top rank reached",
       missionsDone: "missions done", streakDays: "day streak", level: "Level", locked: "Locked",
-      lockedHint: "Finish the required missions of the previous level to unlock.", completed: "Completed",
+      lockedHint: "Finish the required missions of the previous phase to unlock.", completed: "Completed",
       optional: "Optional", recommended: "For you", youAreHere: "You are here", allDoneNext: "Keep using the assistant and library whenever you need them.", retry: "Try again", loadError: "The app could not load your journey.", noJourney: "No journey found.", noJourneyHint: "Add a journey file to config/journeys or create one in the admin view.", adminOnly: "Admin access required", adminOnlyHint: "Log in with the admin account to edit content.", minutes: "min", continueWhere: "Up next",
       allDone: "You have completed the whole journey. Well done!", badges: "Badges", startMission: "Start",
       changeProfile: "Change my focus", resetProgress: "Reset my progress", resetConfirm: "Delete all your progress in this journey?",
@@ -66,7 +66,7 @@
       chooseExperience: "Nejdřív vyberte své zkušenosti.",
       yourJourney: "Vaše cesta", rank: "Hodnost", nextRank: "Další hodnost", maxRank: "Nejvyšší hodnost",
       missionsDone: "splněných misí", streakDays: "dní v řadě", level: "Úroveň", locked: "Zamčeno",
-      lockedHint: "Odemkne se po splnění povinných misí předchozí úrovně.", completed: "Splněno",
+      lockedHint: "Odemkne se po splnění povinných misí předchozí fáze.", completed: "Splněno",
       optional: "Volitelné", recommended: "Pro vás", youAreHere: "Jste tady", allDoneNext: "Asistenta a knihovnu můžete dál používat, kdykoli je budete potřebovat.", retry: "Zkusit znovu", loadError: "Vaši cestu se nepodařilo načíst.", noJourney: "Žádná cesta nenalezena.", noJourneyHint: "Přidejte soubor cesty do config/journeys nebo ji vytvořte ve správě.", adminOnly: "Je potřeba přístup správce", adminOnlyHint: "Pro úpravu obsahu se přihlaste jako admin.", minutes: "min", continueWhere: "Pokračujte",
       allDone: "Dokončili jste celou cestu. Skvělá práce!", badges: "Odznaky", startMission: "Začít",
       changeProfile: "Změnit zaměření", resetProgress: "Smazat můj postup", resetConfirm: "Smazat celý váš postup v této cestě?",
@@ -415,11 +415,13 @@
       const state = levelsById[level.id] || { unlocked: false, missions: [] };
       const visible = (level.missions || []).filter((m) => state.missions.some((x) => x.id === m.id));
       const done = state.missions.filter((m) => m.status === "completed").length;
-      return h("section", { class: `level ${state.unlocked ? "" : "locked"} ${state.completed ? "done" : ""}`, "aria-label": `${t("level")} ${li + 1}` },
+      // A phase label such as "Week 1" replaces the plain "Level N" when the journey gives one.
+      const label = level.label ? tx(level.label) : `${t("level")} ${li + 1}`;
+      return h("section", { class: `level ${state.unlocked ? "" : "locked"} ${state.completed ? "done" : ""}`, "aria-label": label },
         h("div", { class: "level-header" },
-          h("span", { class: "milestone", "aria-hidden": "true" }, h("small", null, state.unlocked ? (level.icon || "") : "🔒"), `L${li + 1}`),
+          h("span", { class: "milestone", "aria-hidden": "true" }, h("small", null, state.unlocked ? (level.icon || "") : "🔒"), level.anytime ? "∞" : `${li + 1}`),
           h("div", { class: "level-copy" },
-            h("p", { class: "eyebrow" }, `${t("level")} ${li + 1} · ${done}/${state.missions.length}${state.completed ? " · ✓ " + t("completed") : ""}`),
+            h("p", { class: "eyebrow" }, `${label} · ${done}/${state.missions.length}${state.completed ? " · ✓ " + t("completed") : ""}`),
             h("h2", null, tx(level.title)),
             h("p", null, state.unlocked ? tx(level.description) : t("lockedHint")))),
         h("ol", { class: "route" }, visible.map((mission) => {
@@ -816,7 +818,7 @@
   }
 
   function renderAssistant() {
-    const suggestions = [];
+    const suggestions = (S.journey.assistant_prompts || []).map(tx);
     for (const level of S.journey.levels) for (const m of level.missions || []) for (const st of m.steps || []) if (st.type === "assistant" && st.prompt) suggestions.push(tx(st.prompt));
     const chat = miniChat("", null);
     const input = chat.querySelector("input");

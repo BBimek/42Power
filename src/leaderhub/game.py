@@ -207,7 +207,9 @@ def level_states(journey: dict[str, Any], progress: dict[str, Any]) -> list[dict
     previous_done = True
     for level in journey.get("levels", []):
         missions = [m for m in level.get("missions", []) if mission_visible(m, profile)]
-        unlocked = previous_done
+        # An "anytime" level is always open and does not hold back the levels after it.
+        anytime = bool(level.get("anytime"))
+        unlocked = previous_done or anytime
         mission_states = []
         for mission in missions:
             done_steps = sum(1 for s in mission.get("steps", [])
@@ -221,10 +223,14 @@ def level_states(journey: dict[str, Any], progress: dict[str, Any]) -> list[dict
                 "recommended": mission.get("category") in priorities,
             })
         required = [s for s, m in zip(mission_states, missions) if m.get("required", True)]
-        completed = all(s["status"] == "completed" for s in required) if required else unlocked
+        if anytime:  # optional events: done only when every mission is done
+            completed = bool(mission_states) and all(s["status"] == "completed" for s in mission_states)
+        else:
+            completed = all(s["status"] == "completed" for s in required) if required else unlocked
         states.append({"id": level["id"], "unlocked": unlocked, "completed": unlocked and completed,
                        "missions": mission_states})
-        previous_done = unlocked and completed
+        if not anytime:
+            previous_done = unlocked and completed
     return states
 
 

@@ -1,54 +1,183 @@
 {
   "id": "new-leader",
-  "version": 1,
+  "version": 2,
   "title": {
-    "cs": "Cesta nového lídra",
-    "en": "New leader journey"
+    "cs": "Vašich prvních 90 dní",
+    "en": "Your first 90 days"
   },
   "description": {
-    "cs": "Hravý onboarding pro nové vedoucí: od prvního týdne přes tým, kulturu a HR procesy až po rozvoj lidí a prvních 90 dní.",
-    "en": "A playful onboarding for new leaders: from your first week through team, culture and HR processes to developing people and your first 90 days."
+    "cs": "Praktický průvodce pro nového vedoucího týmu. Každá fáze říká, na co se zaměřit; krátké kvízy a reálné situace ověří, že to dává smysl i v praxi.",
+    "en": "A practical guide for a new team leader. Each phase tells you what to focus on; short quizzes and real situations check that it works in practice."
   },
   "levels": [
     {
       "id": "level-1",
+      "label": {
+        "cs": "1. týden",
+        "en": "Week 1"
+      },
       "title": {
-        "cs": "První kroky",
-        "en": "First steps"
+        "cs": "Přijďte a poslouchejte",
+        "en": "Arrive and listen"
       },
       "description": {
-        "cs": "Váš první týden: očekávání, kontakty, bezpečnost a nástroje.",
-        "en": "Your first week: expectations, contacts, safety and tools."
+        "cs": "Zatím nic neměňte. Vyjasněte si očekávání s nadřízeným, dbejte na bezpečnost a zjistěte, kdo vám s čím pomůže.",
+        "en": "Don't change anything yet. Agree expectations with your manager, keep people safe and learn who helps with what."
       },
       "icon": "🚀",
       "missions": [
         {
           "id": "m-welcome",
           "title": {
-            "cs": "Vítejte v roli lídra",
-            "en": "Welcome to your leadership role"
+            "cs": "Vyjasněte si očekávání s nadřízeným",
+            "en": "Agree expectations with your manager"
           },
           "summary": {
-            "cs": "Zorientujte se v prvním týdnu a vyjasněte si očekávání se svým nadřízeným.",
-            "en": "Find your feet in week one and clarify expectations with your manager."
+            "cs": "Na co se zaměřit v prvním týdnu a co si domluvit s nadřízeným.",
+            "en": "What to focus on in week one, and what to agree with your manager."
           },
           "category": "transition_leadership",
           "audience": "all",
           "required": true,
-          "estimated_minutes": 15,
+          "estimated_minutes": 10,
           "steps": [
             {
-              "id": "s1-welcome",
-              "type": "article",
+              "id": "s1-quiz",
+              "type": "quiz",
               "title": {
-                "cs": "Vaše cesta začíná",
-                "en": "Your journey starts here"
+                "cs": "Kvíz: váš první týden",
+                "en": "Quiz: your first week"
               },
-              "xp": 10,
+              "xp": 25,
               "body": {
-                "cs": "Gratulujeme k nové roli! Vedení lidí znamená, že váš úspěch se teď měří úspěchem týmu.\n\nTato cesta vás provede pěti úrovněmi: od prvních kroků přes poznání týmu a kultury, každodenní HR procesy a rozvoj lidí až po strategii, rozpočet a ohlédnutí za prvními 90 dny. Každá mise je krátká – článek, video, kvíz, situace k rozhodnutí nebo úkol z reálného života.\n\nNemusíte vědět všechno hned. Ptejte se, poslouchejte a dělejte malé kroky každý den. (A ano, i gumová kachnička souhlasí: „the rubber duck has approved this message“.)",
-                "en": "Congratulations on your new role! Leading people means your success is now measured by your team's success.\n\nThis journey takes you through five levels: from first steps, through getting to know your team and culture, everyday HR processes and developing people, to strategy, budget and a review of your first 90 days. Each mission is short – an article, a video, a quiz, a decision scenario or a real-life task.\n\nYou don't need to know everything at once. Ask, listen and take small steps every day. (And yes – the rubber duck has approved this message.)"
-              }
+                "cs": "Váš úspěch se teď měří úspěchem týmu. V prvním týdnu víc poslouchejte, než mluvte, a domluvte se s nadřízeným, jak vypadá dobrý výsledek.\n\nNemusíte vědět všechno hned. (A ano – the rubber duck has approved this message.)",
+                "en": "Your success is now measured by your team's success. In week one, listen more than you talk and agree with your manager what good looks like.\n\nYou don't need to know everything at once. (And yes – the rubber duck has approved this message.)"
+              },
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Co je v prvním týdnu nejdůležitější?",
+                    "en": "What matters most in your first week?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Oznámit týmu své plány",
+                      "en": "Announce your plans for the team"
+                    },
+                    {
+                      "cs": "Poslouchat, poznat, jak tým funguje, a vyjasnit si očekávání s nadřízeným",
+                      "en": "Listen, learn how the team works and agree expectations with your manager"
+                    },
+                    {
+                      "cs": "Hned opravit největší problém, který uvidíte",
+                      "en": "Fix the biggest problem you notice"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Nového lídra lidé nejdřív posuzují podle toho, jak naslouchá. Změny bez znalosti souvislostí se často musí vracet.",
+                    "en": "People judge a new leader first by how they listen. Changes made without context often have to be undone."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co si máte na první schůzce s nadřízeným domluvit?",
+                    "en": "What should you agree with your manager at your first meeting?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Jen termín prvního hodnocení",
+                      "en": "Only the date of your first appraisal"
+                    },
+                    {
+                      "cs": "Tři priority na prvních 90 dní, jak často se budete scházet 1:1 a o čem rozhodujete sami",
+                      "en": "Three priorities for the first 90 days, how often you meet 1:1 and what you decide yourself"
+                    },
+                    {
+                      "cs": "Nic – počkat, až vám to řekne",
+                      "en": "Nothing – wait until they tell you"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Jasné priority a hranice rozhodování vám ušetří hádání. Domluvte je brzy a zapište si je.",
+                    "en": "Clear priorities and decision limits save you from guessing. Agree them early and write them down."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Tým se ptá, co se teď s vaším příchodem změní. Jaká odpověď je nejlepší?",
+                    "en": "Your team asks what will change now that you are here. What is the best answer?"
+                  },
+                  "options": [
+                    {
+                      "cs": "„Všechno, od pondělí.“",
+                      "en": "“Everything, starting Monday.”"
+                    },
+                    {
+                      "cs": "„Nic se nezmění.“",
+                      "en": "“Nothing will change.”"
+                    },
+                    {
+                      "cs": "„Nejdřív chci pochopit, jak pracujete. Za pár týdnů se vrátím s tím, co zachovat a co zlepšit.“",
+                      "en": "“First I want to understand how you work. In a few weeks I'll come back with what to keep and what to improve.”"
+                    }
+                  ],
+                  "correct": 2,
+                  "explanation": {
+                    "cs": "Upřímné a klidné: slíbíte, že nejdřív posloucháte, a řeknete, kdy se k tomu vrátíte.",
+                    "en": "Honest and calm: you promise to listen first and say when you will come back to it."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Rychlý výsledek třetí den",
+                "en": "A quick win on day three"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Třetí den vás nadřízený požádá o plán, jak snížit přesčasy týmu o 20 %. Tým ani důvody přesčasů zatím neznáte.",
+                "en": "On your third day your manager asks for a plan to cut the team's overtime by 20 %. You don't know the team or the reasons for the overtime yet."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Slíbím plán s čísly do pátku.",
+                    "en": "I promise a plan with numbers by Friday."
+                  },
+                  "feedback": {
+                    "cs": "Hádali byste. Plán bez faktů se špatně obhajuje a tým mu nebude věřit.",
+                    "en": "You would be guessing. A plan without facts is hard to defend and the team won't trust it."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Souhlasím s cílem, požádám o dva týdny na data a rozhovory s týmem a pak navrhnu plán.",
+                    "en": "I agree with the goal, ask for two weeks to look at the data and talk to the team, then propose a plan."
+                  },
+                  "feedback": {
+                    "cs": "Správně. Cíl berete vážně a plán stavíte na faktech a na lidech, kteří práci dělají.",
+                    "en": "Right. You take the goal seriously and base the plan on facts and on the people who do the work."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Řeknu, že je na to ještě brzy.",
+                    "en": "I say it's too early for me to deal with this."
+                  },
+                  "feedback": {
+                    "cs": "Brzy to je, ale odmítnutí bez návrhu působí jako vyhýbání se úkolu. Nabídněte raději termín.",
+                    "en": "It is early, but saying no without an alternative looks like avoiding the task. Offer a timeline instead."
+                  },
+                  "score": 1
+                }
+              ]
             },
             {
               "id": "s2-expectations",
@@ -80,214 +209,24 @@
                   "en": "I asked what success looks like after the first year"
                 }
               ]
-            },
-            {
-              "id": "s3-intentions",
-              "type": "reflect",
-              "title": {
-                "cs": "Můj první dojem",
-                "en": "My first impression"
-              },
-              "xp": 15,
-              "prompt": {
-                "cs": "Co chcete, aby o vás tým věděl po prvním měsíci? Napište 2–3 věty o tom, jakým lídrem chcete být.",
-                "en": "What do you want your team to know about you after the first month? Write 2–3 sentences about the kind of leader you want to be."
-              },
-              "min_chars": 80
-            },
-            {
-              "id": "s4-ask-assistant",
-              "type": "assistant",
-              "title": {
-                "cs": "Zeptejte se asistenta",
-                "en": "Ask the assistant"
-              },
-              "xp": 10,
-              "prompt": {
-                "cs": "Jaká onboardingová témata jsou připravena pro nové přímé nadřízené a čím mám začít?",
-                "en": "Which onboarding topics are available for new direct supervisors and where should I start?"
-              }
-            }
-          ]
-        },
-        {
-          "id": "m-key-contacts",
-          "title": {
-            "cs": "Vaši klíčoví partneři",
-            "en": "Your key contacts"
-          },
-          "summary": {
-            "cs": "Zjistěte, na koho se obrátit s lidmi, náborem, akcemi i rozvojem.",
-            "en": "Learn who to turn to for people topics, hiring, team events and development."
-          },
-          "category": "communication",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 15,
-          "steps": [
-            {
-              "id": "s1-contacts",
-              "type": "article",
-              "title": {
-                "cs": "Kdo vám pomůže",
-                "en": "Who can help you"
-              },
-              "xp": 10,
-              "body": {
-                "cs": "Jako vedoucí nejste na nic sami. Tyto kontakty budete potřebovat nejčastěji:\n\nVáš nadřízený – priority, personální cíle útvaru, schůzky 1:1 a váš rozvoj.\n\nHR Business Partner (HRBP) – personální otázky, nová pozice, rozvoj talentů ve vašem týmu. Spolu s náborem s ním konzultujete každé nové místo.\n\nÚtvar SE/2 – podpora při plánování týmových workshopů. Škoda Academy – školení, kurzy a rozvojové programy.\n\nOdbory KOVO – předává se jim plán dovolených a dohoduje se s nimi termín hromadné dovolené.",
-                "en": "As a leader you are not on your own. These are the contacts you will need most often:\n\nYour line manager – priorities, departmental staffing targets, 1:1 meetings and your development.\n\nHR Business Partner (HRBP) – people questions, new positions and talent development in your team. You consult every new position with them and with Recruitment.\n\nDepartment SE/2 – support with planning team workshops. Škoda Academy – trainings, courses and development programmes.\n\nKOVO trade union – receives the vacation plan and agrees the company-wide holiday date in advance."
-              }
-            },
-            {
-              "id": "s2-meet-hrbp",
-              "type": "real_life",
-              "title": {
-                "cs": "Seznamte se se svým HRBP",
-                "en": "Meet your HR Business Partner"
-              },
-              "xp": 25,
-              "body": {
-                "cs": "Domluvte si krátké představení se svým HR Business Partnerem. Dobrý vztah vám ušetří čas, až budete řešit nábor, rozvoj nebo složitou situaci v týmu.",
-                "en": "Arrange a short introduction with your HR Business Partner. A good relationship will save you time when you deal with hiring, development or a difficult team situation."
-              },
-              "checklist": [
-                {
-                  "cs": "Představil(a) jsem svůj tým a jeho hlavní úkoly",
-                  "en": "I introduced my team and its main tasks"
-                },
-                {
-                  "cs": "Vím, jak HRBP kontaktovat a kdy se mu ozvat",
-                  "en": "I know how to reach my HRBP and when to get in touch"
-                },
-                {
-                  "cs": "Zeptal(a) jsem se na aktuální náborovou strategii",
-                  "en": "I asked about the current recruitment strategy"
-                }
-              ]
-            },
-            {
-              "id": "s3-find-se2",
-              "type": "discovery",
-              "title": {
-                "cs": "Kdo pomůže s workshopem?",
-                "en": "Who helps with a workshop?"
-              },
-              "xp": 15,
-              "body": {
-                "cs": "Chystáte letní týmový workshop a potřebujete podporu s plánováním. Najděte v knihovně, který útvar vám pomůže.",
-                "en": "You are planning a summer team workshop and need help with the planning. Find in the library which department can support you."
-              },
-              "answer_hint": {
-                "cs": "Podívejte se do materiálu „Letní týmový WS“.",
-                "en": "Look at the “Summer team WS” material."
-              },
-              "accepted_answers": [
-                "se/2",
-                "se2",
-                "se 2",
-                "útvar se/2",
-                "oddělení se/2",
-                "department se/2"
-              ]
-            },
-            {
-              "id": "s4-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Kvíz: kdo je kdo",
-                "en": "Quiz: who is who"
-              },
-              "xp": 20,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "S kým musíte probrat vytvoření nového pracovního místa?",
-                    "en": "Who must you discuss a new position with?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Pouze s týmem",
-                      "en": "Only with the team"
-                    },
-                    {
-                      "cs": "S nadřízeným a s HRBP / náborem",
-                      "en": "With your line manager and the HRBP / Recruitment"
-                    },
-                    {
-                      "cs": "S nikým, stačí vytvořit požadavek",
-                      "en": "No one, just create the requisition"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Nové místo se probírá s nadřízeným (personální cíle útvaru) a s HRBP nebo náborem (aktuální náborová strategie).",
-                    "en": "A new position is discussed with your line manager (departmental staffing targets) and with the HRBP or Recruitment (current recruitment strategy)."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Komu se předává schválený plán dovolených?",
-                    "en": "Who receives the approved vacation plan?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Odborům",
-                      "en": "The trade unions"
-                    },
-                    {
-                      "cs": "Škoda Academy",
-                      "en": "Škoda Academy"
-                    },
-                    {
-                      "cs": "Útvaru SE/2",
-                      "en": "Department SE/2"
-                    },
-                    {
-                      "cs": "Nikomu, zůstává v týmu",
-                      "en": "No one, it stays within the team"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Nadřízený plán schválí do konce ledna a předá jej Odborům.",
-                    "en": "The line manager approves the plan by the end of January and forwards it to the trade unions."
-                  }
-                }
-              ]
             }
           ]
         },
         {
           "id": "m-safety-first",
           "title": {
-            "cs": "Bezpečnost na prvním místě",
-            "en": "Safety first"
+            "cs": "Bezpečnost od prvního dne",
+            "en": "Safety from day one"
           },
           "summary": {
-            "cs": "Pochopte svou odpovědnost za bezpečnost práce od prvního dne.",
-            "en": "Understand your responsibility for workplace safety from day one."
+            "cs": "Vaše povinnosti přímého nadřízeného a co dělat, když vidíte riziko.",
+            "en": "Your duties as a direct supervisor and what to do when you see a risk."
           },
           "category": "legal_safety",
           "audience": "all",
           "required": true,
-          "estimated_minutes": 20,
+          "estimated_minutes": 15,
           "steps": [
-            {
-              "id": "s1-listen",
-              "type": "audio",
-              "title": {
-                "cs": "Podcast: jak funguje bezpečnost práce",
-                "en": "Podcast: how workplace safety works"
-              },
-              "xp": 15,
-              "sources": [
-                "32_ON_1_059_en.wav"
-              ],
-              "body": {
-                "cs": "Anglický podcast o interní normě bezpečnosti práce. Zaměřte se na to, co dělá přímý nadřízený: školení na pracovišti, záznamy a každodenní kontrola.",
-                "en": "A podcast about the internal occupational safety standard. Focus on what the direct supervisor does: on-the-job training, records and daily checks."
-              }
-            },
             {
               "id": "s2-quiz",
               "type": "quiz",
@@ -296,6 +235,13 @@
                 "en": "Quiz: the supervisor's safety role"
               },
               "xp": 25,
+              "body": {
+                "cs": "Jako přímý nadřízený školíte nováčky přímo na pracovišti, vedete záznamy o bezpečnosti a jednáte hned, když vidíte riziko. Podrobnosti najdete v podcastu (anglicky).",
+                "en": "As the direct supervisor you train newcomers at the workplace, keep the safety records and act the moment you see a risk. The podcast gives the details."
+              },
+              "sources": [
+                "32_ON_1_059_en.wav"
+              ],
               "questions": [
                 {
                   "question": {
@@ -371,6 +317,79 @@
                     "cs": "Právo odmítnout nebezpečnou práci je chráněné – nelze ho považovat za porušení povinností.",
                     "en": "The right to refuse dangerous work is protected – it cannot be treated as a breach of duty."
                   }
+                },
+                {
+                  "question": {
+                    "cs": "Jak často nadřízený kontroluje bezpečnost na pracovišti?",
+                    "en": "How often does the supervisor check safety at the workplace?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Jen když se stane úraz",
+                      "en": "Only when an accident happens"
+                    },
+                    {
+                      "cs": "Průběžně – a k tomu měsíční, periodické a mimořádné kontroly",
+                      "en": "Continuously – plus monthly, periodic and extraordinary checks"
+                    },
+                    {
+                      "cs": "Jednou ročně při auditu",
+                      "en": "Once a year at the audit"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Kontroly probíhají ve čtyřech úrovních: průběžné, měsíční, periodické a mimořádné. Ta každodenní je na vás.",
+                    "en": "Safety checks run at four levels: continuous, monthly, periodic and extraordinary. The everyday one is yours."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Zkratka pod tlakem",
+                "en": "A shortcut under pressure"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Je konec směny, plán se nestíhá a vidíte, že zkušený člen týmu pracuje bez předepsaných ochranných brýlí.",
+                "en": "It's the end of the shift, the plan is behind, and you see an experienced team member working without the required safety glasses."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Nechám to být – je zkušený a plán je teď priorita.",
+                    "en": "I let it go – they are experienced and the plan is the priority now."
+                  },
+                  "feedback": {
+                    "cs": "Bezpečnost má přednost před výkonem. Tolerance zkratek je cesta k úrazu.",
+                    "en": "Safety comes before output. Tolerating shortcuts leads to accidents."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Zastavím ho, vysvětlím riziko, zajistím pomůcky a porušení zaznamenám podle pravidel.",
+                    "en": "I stop them, explain the risk, make sure they use the equipment and record the violation according to the rules."
+                  },
+                  "feedback": {
+                    "cs": "Správně. Nadřízený zasahuje hned a porušení pravidel se zaznamenává.",
+                    "en": "Correct. The supervisor acts immediately and rule violations are recorded."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Připomenu to celému týmu na příští měsíční poradě.",
+                    "en": "I'll remind the whole team at next month's meeting."
+                  },
+                  "feedback": {
+                    "cs": "Připomenutí je dobré, ale riziko trvá teď. Zasáhněte hned.",
+                    "en": "A reminder helps, but the risk is happening now. Act immediately."
+                  },
+                  "score": 1
                 }
               ]
             },
@@ -404,71 +423,165 @@
           ]
         },
         {
-          "id": "m-digital-toolkit",
+          "id": "m-key-contacts",
           "title": {
-            "cs": "Digitální výbava lídra",
-            "en": "Your digital toolkit"
+            "cs": "Vězte, kdo s čím pomůže",
+            "en": "Know who helps with what"
           },
           "summary": {
-            "cs": "Škoda Space, ŠkoPilot a HR aplikace, které budete používat.",
-            "en": "Škoda Space, ŠkoPilot and the HR apps you will use."
+            "cs": "Nejste na to sami: lidé a nástroje, které budete potřebovat nejčastěji.",
+            "en": "You are not on your own: the people and tools you will need most often."
           },
-          "category": "digital_tools_ai",
+          "category": "communication",
           "audience": "all",
-          "required": false,
+          "required": true,
           "estimated_minutes": 10,
           "steps": [
             {
-              "id": "s1-tools",
-              "type": "article",
+              "id": "s4-quiz",
+              "type": "quiz",
               "title": {
-                "cs": "Nástroje, které se vyplatí znát",
-                "en": "Tools worth knowing"
+                "cs": "Kvíz: kdo je kdo",
+                "en": "Quiz: who is who"
               },
-              "xp": 10,
+              "xp": 20,
               "body": {
-                "cs": "Škoda Space je intranet. Najdete tu například Metodiku pracovní doby a sekci Dovolená nebo informace o kariérních drahách.\n\nŠkoPilot je AI asistent. Pomůže rychle najít odpověď, ale u pravidel si vždy ověřte platný předpis.\n\neNepřítomnost slouží k plánování dovolených – plán se připravuje v lednu. V SAP SuccessFactors vytváříte požadavek na nové pracovní místo.\n\nV Outlooku a Teams nastavte před nepřítomností automatickou odpověď s kontaktem na zástupce.",
-                "en": "Škoda Space is the intranet. Here you find, for example, the Working Hours Methodology and Vacation section, or information on career paths.\n\nŠkoPilot is the AI assistant. It helps you find answers fast, but always check the current regulation for rules.\n\neAbsence is used for vacation planning – the plan is prepared in January. In SAP SuccessFactors you create a requisition for a new position.\n\nBefore any absence, set up an automatic reply in Outlook and Teams with your deputy's contact."
-              }
-            },
-            {
-              "id": "s2-find-methodology",
-              "type": "discovery",
-              "title": {
-                "cs": "Najděte metodiku dovolené",
-                "en": "Find the vacation methodology"
+                "cs": "Nadřízený – priority, personální cíle útvaru a váš rozvoj.\n\nHR Business Partner (HRBP) – personální otázky, nové pozice a talenty v týmu.\n\nÚtvar SE/2 – pomoc s plánováním týmových workshopů. Škoda Academy – školení a rozvojové programy.\n\nOdbory KOVO – dostávají plán dovolené a předem schvalují termín hromadné dovolené.\n\nNástroje: Škoda Space (intranet a pravidla), eAbsence (dovolená), SAP SuccessFactors (nové pozice), ŠkoPilot (AI asistent).",
+                "en": "Line manager – priorities, departmental staffing targets and your development.\n\nHR Business Partner (HRBP) – people questions, new positions and talent in your team.\n\nDepartment SE/2 – help with planning team workshops. Škoda Academy – trainings and development programmes.\n\nKOVO trade union – receives the vacation plan and agrees the company-wide holiday date in advance.\n\nTools: Škoda Space (intranet and rules), eAbsence (vacation), SAP SuccessFactors (new positions), ŠkoPilot (AI assistant)."
               },
-              "xp": 15,
-              "body": {
-                "cs": "Do týmu nastoupí kolega v polovině roku a vy nevíte, jaký má nárok na dovolenou. Kde ověříte správný postup?",
-                "en": "A colleague joins your team mid-year and you are not sure about their vacation entitlement. Where do you check the correct procedure?"
-              },
-              "answer_hint": {
-                "cs": "Hledejte v materiálech k dovolené – snímek o situacích vyžadujících zvláštní pozornost.",
-                "en": "Look in the vacation materials – the slide about situations requiring special attention."
-              },
-              "accepted_answers": [
-                "škoda space",
-                "skoda space",
-                "on.1.020",
-                "organizace pracovní doby",
-                "organization of working hours",
-                "metodika pracovní doby",
-                "working hours methodology"
+              "questions": [
+                {
+                  "question": {
+                    "cs": "S kým musíte probrat vytvoření nového pracovního místa?",
+                    "en": "Who must you discuss a new position with?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Pouze s týmem",
+                      "en": "Only with the team"
+                    },
+                    {
+                      "cs": "S nadřízeným a s HRBP / náborem",
+                      "en": "With your line manager and the HRBP / Recruitment"
+                    },
+                    {
+                      "cs": "S nikým, stačí vytvořit požadavek",
+                      "en": "No one, just create the requisition"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Nové místo se probírá s nadřízeným (personální cíle útvaru) a s HRBP nebo náborem (aktuální náborová strategie).",
+                    "en": "A new position is discussed with your line manager (departmental staffing targets) and with the HRBP or Recruitment (current recruitment strategy)."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Komu se předává schválený plán dovolených?",
+                    "en": "Who receives the approved vacation plan?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Odborům",
+                      "en": "The trade unions"
+                    },
+                    {
+                      "cs": "Škoda Academy",
+                      "en": "Škoda Academy"
+                    },
+                    {
+                      "cs": "Útvaru SE/2",
+                      "en": "Department SE/2"
+                    },
+                    {
+                      "cs": "Nikomu, zůstává v týmu",
+                      "en": "No one, it stays within the team"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Nadřízený plán schválí do konce ledna a předá jej Odborům.",
+                    "en": "The line manager approves the plan by the end of January and forwards it to the trade unions."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Plánujete letní týmový workshop a potřebujete pomoc s přípravou. Kdo vás podpoří?",
+                    "en": "You are planning a summer team workshop and need help with it. Who supports you?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Útvar SE/2",
+                      "en": "Department SE/2"
+                    },
+                    {
+                      "cs": "Nábor",
+                      "en": "Recruitment"
+                    },
+                    {
+                      "cs": "Odbory",
+                      "en": "The trade union"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Útvar SE/2 pomáhá s plánováním týmových workshopů.",
+                    "en": "Department SE/2 helps with planning team workshops."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "ŠkoPilot (AI asistent) vám odpoví na otázku k pravidlům. Co uděláte?",
+                    "en": "ŠkoPilot (the AI assistant) answers a question about a rule. What do you do?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Použiji odpověď tak, jak je",
+                      "en": "Use the answer as it is"
+                    },
+                    {
+                      "cs": "Vezmu ji jako výchozí bod a ověřím si aktuální předpis",
+                      "en": "Use it as a starting point and check the current regulation"
+                    },
+                    {
+                      "cs": "AI nástroje nepoužívám nikdy",
+                      "en": "Never use AI tools"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Asistent vám pomůže rychle najít odpověď, ale pravidla se mění – vždy si ověřte aktuální předpis.",
+                    "en": "The assistant helps you find answers fast, but rules change – always check the current regulation."
+                  }
+                }
               ]
             },
             {
-              "id": "s3-ask",
-              "type": "assistant",
+              "id": "s2-meet-hrbp",
+              "type": "real_life",
               "title": {
-                "cs": "Vyzkoušejte AI asistenta",
-                "en": "Try the AI assistant"
+                "cs": "Seznamte se se svým HRBP",
+                "en": "Meet your HR Business Partner"
               },
-              "xp": 10,
-              "prompt": {
-                "cs": "V jaké aplikaci se připravuje plán dovolených a do kdy ho musím schválit?",
-                "en": "In which application is the vacation plan prepared and by when must I approve it?"
-              }
+              "xp": 25,
+              "body": {
+                "cs": "Domluvte si krátké představení se svým HR Business Partnerem. Dobrý vztah vám ušetří čas, až budete řešit nábor, rozvoj nebo složitou situaci v týmu.",
+                "en": "Arrange a short introduction with your HR Business Partner. A good relationship will save you time when you deal with hiring, development or a difficult team situation."
+              },
+              "checklist": [
+                {
+                  "cs": "Představil(a) jsem svůj tým a jeho hlavní úkoly",
+                  "en": "I introduced my team and its main tasks"
+                },
+                {
+                  "cs": "Vím, jak HRBP kontaktovat a kdy se mu ozvat",
+                  "en": "I know how to reach my HRBP and when to get in touch"
+                },
+                {
+                  "cs": "Zeptal(a) jsem se na aktuální náborovou strategii",
+                  "en": "I asked about the current recruitment strategy"
+                }
+              ]
             }
           ]
         },
@@ -507,65 +620,217 @@
     },
     {
       "id": "level-2",
+      "label": {
+        "cs": "Dny 8–30",
+        "en": "Days 8–30"
+      },
       "title": {
-        "cs": "Tým a kultura",
-        "en": "Team and culture"
+        "cs": "Poznejte svůj tým",
+        "en": "Get to know your team"
       },
       "description": {
-        "cs": "Poznejte své lidi a hodnoty, na kterých stojí spolupráce.",
-        "en": "Get to know your people and the values behind working together."
+        "cs": "Promluvte si s každým a zjistěte, jak tým funguje a jak vypadají firemní hodnoty v každodenní práci.",
+        "en": "Talk to every person, learn how the team works and what the company values look like in daily work."
       },
       "icon": "🤝",
       "missions": [
         {
-          "id": "m-culture-values",
+          "id": "m-first-conversations",
           "title": {
-            "cs": "Kultura a hodnoty",
-            "en": "Culture and values"
+            "cs": "První rozhovor 1:1 s každým",
+            "en": "A first 1:1 with everyone"
           },
           "summary": {
-            "cs": "Poznejte firemní hodnoty a to, jak se promítají do každodenního chování.",
-            "en": "Learn the company values and how they show in everyday behaviour."
+            "cs": "Než cokoli změníte, vyslechněte každého.",
+            "en": "Listen to each person before you change anything."
+          },
+          "category": "communication",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 15,
+          "steps": [
+            {
+              "id": "s1-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Kvíz: první rozhovory 1:1",
+                "en": "Quiz: first 1:1s"
+              },
+              "xp": 25,
+              "body": {
+                "cs": "První rozhovory nejsou hodnocení. Jsou o naslouchání.\n\nZeptejte se, na čem člověk pracuje, co mu jde dobře a co ho brzdí. Zjistěte, jakým kanálem preferuje komunikaci a jak chce dostávat zpětnou vazbu – písemně, nebo hned ústně.\n\nNastavte realistická očekávání a nic neslibujte unáhleně. Na závěr se domluvte, jak často se budete potkávat. Pravidelné schůzky 1:1 jsou místem pro zpětnou vazbu oběma směry i pro rozvoj.",
+                "en": "First conversations are not appraisals. They are about listening.\n\nAsk what the person is working on, what goes well and what holds them back. Find out which channel they prefer and how they like to receive feedback – in writing, or immediately and verbally.\n\nSet realistic expectations and avoid hasty promises. Finally, agree how often you will meet. Regular 1:1s are the place for feedback in both directions and for development."
+              },
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Jaký je hlavní účel prvního rozhovoru 1:1?",
+                    "en": "What is the main purpose of a first 1:1?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Zhodnotit výkon člověka",
+                      "en": "To appraise the person's performance"
+                    },
+                    {
+                      "cs": "Naslouchat: na čem pracuje, co jde dobře a co ho brzdí",
+                      "en": "To listen: what they work on, what goes well and what holds them back"
+                    },
+                    {
+                      "cs": "Vysvětlit svá nová pravidla",
+                      "en": "To explain your new rules"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "První rozhovor není hodnocení. Jste tu, abyste se učili a budovali důvěru.",
+                    "en": "A first conversation is not an appraisal. You are there to learn and to build trust."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "V prvním rozhovoru vás člen týmu požádá o zvýšení platu. Co uděláte?",
+                    "en": "In your first 1:1 a team member asks for a pay rise. What do you do?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Slíbím to, abych si ho získal(a)",
+                      "en": "Promise it, to win them over"
+                    },
+                    {
+                      "cs": "Hned odmítnu",
+                      "en": "Say no straight away"
+                    },
+                    {
+                      "cs": "Vyslechnu ho, řeknu, že nejdřív potřebuji znát pravidla a rozpočet, a domluvíme se, kdy se k tomu vrátím",
+                      "en": "Listen, say you need to understand the rules and the budget first, and agree when you will come back"
+                    }
+                  ],
+                  "correct": 2,
+                  "explanation": {
+                    "cs": "Neslibujte, co nemůžete splnit, a téma ani neuzavírejte. Domluvte konkrétní další krok.",
+                    "en": "Don't promise what you can't keep, and don't shut the topic down. Agree a concrete next step."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Která otázka vám v prvním rozhovoru pomůže nejvíc?",
+                    "en": "Which question helps you most in a first 1:1?"
+                  },
+                  "options": [
+                    {
+                      "cs": "„Jak chceš dostávat zpětnou vazbu – písemně, nebo hned osobně?“",
+                      "en": "“How do you prefer to get feedback – in writing, or straight away in person?”"
+                    },
+                    {
+                      "cs": "„Proč to předchozí vedoucí nevyřešil?“",
+                      "en": "“Why didn't the previous manager fix this?”"
+                    },
+                    {
+                      "cs": "„Kdo v týmu dělá problémy?“",
+                      "en": "“Who in the team causes problems?”"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Zjistěte, jak chce každý komunikovat. Otázky po vině nebo drby ničí důvěru.",
+                    "en": "Learn how each person likes to communicate. Questions about blame or gossip damage trust."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "„Vždycky jsme to dělali takhle“",
+                "en": "“We've always done it this way”"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Zkušený kolega vám na první schůzce řekne: „Předchozí vedoucí se nám do práce nepletl. Dělali jsme to vždycky takhle.“",
+                "en": "At your first meeting an experienced colleague says: “The previous manager never interfered. We've always done it this way.”"
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Hned oznámím, že teď se bude postupovat jinak.",
+                    "en": "I immediately announce that things will be done differently now."
+                  },
+                  "feedback": {
+                    "cs": "Bez porozumění situaci ztratíte důvěru zkušeného kolegy.",
+                    "en": "Without understanding the situation you will lose an experienced colleague's trust."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Poděkuji, zeptám se, co funguje dobře a co by zlepšil, a domluvím se, že se k tomu po zmapování vrátíme.",
+                    "en": "I thank them, ask what works well and what they would improve, and agree to come back to it once I have the full picture."
+                  },
+                  "feedback": {
+                    "cs": "Výborně. Respektujete zkušenost, sbíráte fakta a necháváte si prostor pro rozhodnutí.",
+                    "en": "Great. You respect experience, collect facts and keep room for a decision."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Nic neřeknu a nechám vše při starém.",
+                    "en": "I say nothing and leave everything as it is."
+                  },
+                  "feedback": {
+                    "cs": "Klid je v pořádku, ale bez dialogu nezjistíte, co je potřeba změnit.",
+                    "en": "Staying calm is fine, but without dialogue you won't learn what needs to change."
+                  },
+                  "score": 1
+                }
+              ]
+            },
+            {
+              "id": "s3-do-it",
+              "type": "real_life",
+              "title": {
+                "cs": "Schůzka 1:1 s každým",
+                "en": "A 1:1 with everyone"
+              },
+              "xp": 30,
+              "body": {
+                "cs": "Během prvního měsíce absolvujte úvodní schůzku 1:1 s každým členem týmu.",
+                "en": "During your first month, hold an introductory 1:1 with every team member."
+              },
+              "checklist": [
+                {
+                  "cs": "Mluvil(a) jsem s každým členem týmu",
+                  "en": "I talked to every team member"
+                },
+                {
+                  "cs": "Znám preferovaný způsob komunikace každého",
+                  "en": "I know each person's preferred way of communicating"
+                },
+                {
+                  "cs": "Domluvili jsme pravidelný rytmus schůzek 1:1",
+                  "en": "We agreed a regular rhythm of 1:1s"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-culture-values",
+          "title": {
+            "cs": "Jak se u nás pracuje",
+            "en": "How we work here"
+          },
+          "summary": {
+            "cs": "Firemní hodnoty a co znamenají ve vašich každodenních rozhodnutích.",
+            "en": "The company values and what they mean in your daily decisions."
           },
           "category": "culture_values",
           "audience": "all",
           "required": true,
-          "estimated_minutes": 20,
+          "estimated_minutes": 15,
           "steps": [
-            {
-              "id": "s1-values",
-              "type": "module",
-              "title": {
-                "cs": "Poslání a hodnoty",
-                "en": "Purpose and values"
-              },
-              "xp": 15,
-              "sources": [
-                "Company_Culture_EN_new.pdf",
-                "Company_Culture_EN_CZ.pdf"
-              ],
-              "body": {
-                "cs": "Poslání: „Pomůžeme světu žít chytřeji.“ Hodnoty značky: Lidská, Zjednodušující, Překvapující. Kulturní hodnoty: Otevřeně a odvážně, Chytře a prakticky, Ohleduplně a lidsky.",
-                "en": "Purpose: “We will help the world live smarter.” Brand values: Human, Simplifying, Surprising. Culture values: Open & Courageous, Smart & Pragmatic, Thoughtful & Caring."
-              }
-            },
-            {
-              "id": "s2-behaviours",
-              "type": "module",
-              "title": {
-                "cs": "Behaviorální model Human Touch",
-                "en": "Human Touch behavioural model"
-              },
-              "xp": 15,
-              "sources": [
-                "Intro_ 1st part_Behavio Internal.pdf",
-                "How 2nd part_Behavio Internal_Final.pdf"
-              ],
-              "body": {
-                "cs": "Model převádí hodnoty do konkrétního chování (např. „Pomáhám druhým“, „Stavím mosty“, „Spoluvytvářím“). Popisuje čtyři úrovně vyspělosti a příklady toho, co dělat a čemu se vyhnout. Používá se pro definici chování, školení i hodnocení výkonu.",
-                "en": "The model turns values into concrete behaviour (e.g. “I help others”, “I build bridges”, “I co-create”). It describes four maturity levels with Dos and Don'ts. It is used to define behaviours, for training and for performance appraisals."
-              }
-            },
             {
               "id": "s3-quiz",
               "type": "quiz",
@@ -574,6 +839,16 @@
                 "en": "Quiz: values in practice"
               },
               "xp": 25,
+              "body": {
+                "cs": "Poslání: „Pomůžeme světu žít chytřeji.“ Hodnoty značky: Lidská, Zjednodušující, Překvapující. Kulturní hodnoty: Otevřeně a odvážně, Chytře a prakticky, Ohleduplně a lidsky.\n\nModel převádí hodnoty do konkrétního chování (např. „Pomáhám druhým“, „Stavím mosty“, „Spoluvytvářím“). Popisuje čtyři úrovně vyspělosti a příklady toho, co dělat a čemu se vyhnout. Používá se pro definici chování, školení i hodnocení výkonu.",
+                "en": "Purpose: “We will help the world live smarter.” Brand values: Human, Simplifying, Surprising. Culture values: Open & Courageous, Smart & Pragmatic, Thoughtful & Caring.\n\nThe model turns values into concrete behaviour (e.g. “I help others”, “I build bridges”, “I co-create”). It describes four maturity levels with Dos and Don'ts. It is used to define behaviours, for training and for performance appraisals."
+              },
+              "sources": [
+                "Company_Culture_EN_new.pdf",
+                "Company_Culture_EN_CZ.pdf",
+                "Intro_ 1st part_Behavio Internal.pdf",
+                "How 2nd part_Behavio Internal_Final.pdf"
+              ],
               "questions": [
                 {
                   "question": {
@@ -657,6 +932,54 @@
               ]
             },
             {
+              "id": "s5-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Kritika před týmem",
+                "en": "Criticism in front of the team"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Na poradě vás kolega před všemi upozorní na chybu ve vašem novém plánu směn.",
+                "en": "In a team meeting a colleague points out a mistake in your new shift plan in front of everyone."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Obhájím plán a přejdu k dalšímu bodu.",
+                    "en": "I defend the plan and move on to the next point."
+                  },
+                  "feedback": {
+                    "cs": "Přijdete o šanci plán opravit a tým se naučí, že ozvat se nevyplácí.",
+                    "en": "You miss a chance to fix the plan, and the team learns that speaking up doesn't pay off."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Poděkuji, ověřím si to s týmem a plán upravím, pokud má pravdu.",
+                    "en": "I thank them, check the point with the team and change the plan if they are right."
+                  },
+                  "feedback": {
+                    "cs": "Přesně tak – otevřenost a odvaha platí oběma směry. Ukazujete chování, které chcete od týmu.",
+                    "en": "Exactly – open and courageous works both ways. You show the behaviour you want from the team."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Požádám ho, ať mi to příště řekne mezi čtyřma očima.",
+                    "en": "I ask them to raise such things with me privately next time."
+                  },
+                  "feedback": {
+                    "cs": "Zpětná vazba v soukromí má své místo, ale tým z toho pochopí, že otevřená kritika není vítaná.",
+                    "en": "Private feedback has its place, but the team learns that open criticism is unwelcome."
+                  },
+                  "score": 1
+                }
+              ]
+            },
+            {
               "id": "s4-reflect",
               "type": "reflect",
               "title": {
@@ -671,12 +994,638 @@
               "min_chars": 80
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "level-3",
+      "label": {
+        "cs": "Dny 31–60",
+        "en": "Days 31–60"
+      },
+      "title": {
+        "cs": "Zvládněte každodenní provoz",
+        "en": "Run the everyday"
+      },
+      "description": {
+        "cs": "Procesy, které přicházejí každý měsíc: dovolená, nábor a první napětí v týmu.",
+        "en": "The processes that come up every month: vacation, hiring and the first tensions in the team."
+      },
+      "icon": "⚙️",
+      "missions": [
+        {
+          "id": "m-vacation",
+          "title": {
+            "cs": "Plánujte dovolenou férově",
+            "en": "Plan vacation fairly"
+          },
+          "summary": {
+            "cs": "Pravidla, plán dovolených a role vedoucího.",
+            "en": "Rules, the vacation plan and the leader's role."
+          },
+          "category": "hr_processes",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 15,
+          "steps": [
+            {
+              "id": "s3-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Kvíz: dovolená",
+                "en": "Quiz: vacation"
+              },
+              "xp": 25,
+              "body": {
+                "cs": "Plán dovolené se připravuje v lednu v eAbsence a schvalujete ho do konce ledna. Kolidující termíny řešte včas a neobvyklé případy si ověřte v pravidlech, místo abyste hádali. Podrobnosti najdete ve videu a v prezentaci.",
+                "en": "The vacation plan is prepared in January in eAbsence and you approve it by the end of January. Discuss clashing dates early, and check unusual cases in the rules instead of guessing. The video and slides give the details."
+              },
+              "sources": [
+                "Onboarding Dovolen EN (3).mp4",
+                "Shrnut Dovolen.mp4",
+                "Onboarding - vacation.pptx",
+                "Commentary - vacation.docx",
+                "Komentář - dovolená.docx",
+                "Shrnutí - dovolená.png"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Kdy a kde se připravuje plán dovolených?",
+                    "en": "When and where is the vacation plan prepared?"
+                  },
+                  "options": [
+                    {
+                      "cs": "V lednu v aplikaci eNepřítomnost",
+                      "en": "In January in the eAbsence application"
+                    },
+                    {
+                      "cs": "V červnu v e-mailu",
+                      "en": "In June by e-mail"
+                    },
+                    {
+                      "cs": "Kdykoli na papíře",
+                      "en": "Any time on paper"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Plán se připravuje v lednu v aplikaci eNepřítomnost a nadřízený ho schválí do konce ledna.",
+                    "en": "The plan is prepared in January in eAbsence and the line manager approves it by the end of January."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Jaký nárok na dovolenou dává kolektivní smlouva ve Škoda Auto?",
+                    "en": "What vacation entitlement does the Collective Agreement give at Škoda Auto?"
+                  },
+                  "options": [
+                    {
+                      "cs": "4 týdny, počítané ve dnech",
+                      "en": "4 weeks, counted in days"
+                    },
+                    {
+                      "cs": "5 týdnů, počítané v hodinách",
+                      "en": "5 weeks, calculated in hours"
+                    },
+                    {
+                      "cs": "6 týdnů, počítané ve směnách",
+                      "en": "6 weeks, counted in shifts"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Zákoník práce stanoví minimum 4 týdny, kolektivní smlouva rozšiřuje nárok na 5 týdnů počítaných v hodinách.",
+                    "en": "The Labour Code sets a minimum of 4 weeks; the Collective Agreement extends it to 5 weeks, calculated in hours."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Kolega přechází na jiný směnný režim a není jasné, jak to ovlivní jeho dovolenou. Co uděláte?",
+                    "en": "A colleague moves to a different shift pattern and the effect on their vacation is unclear. What do you do?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Odhadnu to podle zkušenosti",
+                      "en": "I estimate it from experience"
+                    },
+                    {
+                      "cs": "Necháme to na konec roku",
+                      "en": "We leave it until the end of the year"
+                    },
+                    {
+                      "cs": "Ověřím postup v předpisu Organizace pracovní doby nebo na Škoda Space",
+                      "en": "I check the procedure in the Organization of Working Hours regulation or on Škoda Space"
+                    }
+                  ],
+                  "correct": 2,
+                  "explanation": {
+                    "cs": "U zvláštních situací nespoléhejte na odhad – včasné ověření předchází chybám v plánování.",
+                    "en": "In special situations do not rely on assumptions – checking early prevents planning errors."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s4-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Dva lidé, jeden týden",
+                "en": "Two people, one week"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Dva členové týmu chtějí stejný týden v létě mimo hromadnou dovolenou. Provoz ale potřebuje, aby alespoň jeden z nich byl v práci.",
+                "en": "Two team members want the same summer week outside the company-wide holiday. Operations need at least one of them at work."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Schválím oba – dovolená je přece důležitá.",
+                    "en": "I approve both – vacation matters, after all."
+                  },
+                  "feedback": {
+                    "cs": "Dovolená je důležitá, ale musí respektovat potřeby provozu.",
+                    "en": "Vacation matters, but it must respect operational needs."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Probereme to včas s oběma, hledáme náhradní termín nebo zástup a výsledek zapíšu do plánu.",
+                    "en": "I discuss it early with both, we look for an alternative date or cover, and I record the outcome in the plan."
+                  },
+                  "feedback": {
+                    "cs": "Správně. Čím dřív se o termínech mluví, tím snáz se najde řešení pro všechny.",
+                    "en": "Right. The earlier dates are discussed, the easier it is to find a solution for everyone."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Rozhodnu sám podle toho, kdo se ozval dřív.",
+                    "en": "I decide alone based on who asked first."
+                  },
+                  "feedback": {
+                    "cs": "Rychlé, ale bez dialogu. Plánování je společná odpovědnost vedoucího i zaměstnanců.",
+                    "en": "Quick, but without dialogue. Planning is a shared responsibility of the manager and employees."
+                  },
+                  "score": 1
+                }
+              ]
+            },
+            {
+              "id": "s5-check",
+              "type": "real_life",
+              "title": {
+                "cs": "Tento měsíc: zkontrolujte plán dovolené",
+                "en": "This month: check the vacation plan"
+              },
+              "xp": 20,
+              "body": {
+                "cs": "Podívejte se na plán dovolené svého týmu čerstvým pohledem.",
+                "en": "Look at your team's vacation plan with fresh eyes."
+              },
+              "checklist": [
+                {
+                  "cs": "Vím, kde je plán týmu v eAbsence",
+                  "en": "I know where the team's plan is in eAbsence"
+                },
+                {
+                  "cs": "Zkontroloval(a) jsem, kdo má ještě hodně nevyčerpané dovolené",
+                  "en": "I checked who still has a lot of leave left"
+                },
+                {
+                  "cs": "Znám termín hromadné dovolené",
+                  "en": "I know the dates of the company-wide holiday"
+                },
+                {
+                  "cs": "Kolidující termíny jsou probrané s dotčenými lidmi",
+                  "en": "Clashing dates are discussed with the people involved"
+                }
+              ]
+            }
+          ]
         },
+        {
+          "id": "m-new-hire",
+          "title": {
+            "cs": "Přijměte člověka, kterého tým potřebuje",
+            "en": "Hire the person the team needs"
+          },
+          "summary": {
+            "cs": "Koho tým opravdu potřebuje a jak na požadavek a výběr.",
+            "en": "Who the team really needs, and how to handle the requisition and selection."
+          },
+          "category": "hr_processes",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 15,
+          "steps": [
+            {
+              "id": "s3-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Kvíz: nábor",
+                "en": "Quiz: hiring"
+              },
+              "xp": 20,
+              "body": {
+                "cs": "Nejde jen o rychlé obsazení místa. Rozhoduje, koho tým skutečně potřebuje – a jak dobře připravíte požadavek a výběr.",
+                "en": "It's not just about filling a vacancy fast. What matters is who the team really needs – and how well you prepare the requisition and selection."
+              },
+              "sources": [
+                "Onboarding - new hire.pptx",
+                "Commentary - new hire.docx"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Kde se vytváří požadavek na nové místo?",
+                    "en": "Where is a requisition for a new position created?"
+                  },
+                  "options": [
+                    {
+                      "cs": "V eNepřítomnosti",
+                      "en": "In eAbsence"
+                    },
+                    {
+                      "cs": "V SAP SuccessFactors",
+                      "en": "In SAP SuccessFactors"
+                    },
+                    {
+                      "cs": "V Teams",
+                      "en": "In Teams"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Pro interní i externí zdroje se požadavek vždy vytváří v SAP SuccessFactors.",
+                    "en": "For both internal and external sources, the requisition is always created in SAP SuccessFactors."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Který zdroj kandidátů má přednost?",
+                    "en": "Which candidate source has priority?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Interní – rotace, trainee program, absolventi odborného učiliště Škoda",
+                      "en": "Internal – job rotation, trainee programme, Škoda Vocational School graduates"
+                    },
+                    {
+                      "cs": "Agenturní pracovníci",
+                      "en": "Agency workers"
+                    },
+                    {
+                      "cs": "Kandidáti z trhu práce",
+                      "en": "Labour market candidates"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Interní zdroje jsou prioritní. Externí zdroje (agentura, stážisté, trh práce) přicházejí v úvahu také.",
+                    "en": "Internal sources are the priority. External sources (agency, interns, labour market) are also possible."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Která formulace v inzerátu je problematická?",
+                    "en": "Which wording in a job ad is problematic?"
+                  },
+                  "options": [
+                    {
+                      "cs": "„Schopný, flexibilní, samostatný“",
+                      "en": "“Capable, flexible, independent”"
+                    },
+                    {
+                      "cs": "Konkrétní popis hlavních úkolů",
+                      "en": "A concrete description of key tasks"
+                    },
+                    {
+                      "cs": "Pracoviště a směnnost",
+                      "en": "Workplace and shift pattern"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Obecné pojmy neříkají, co přesně hledáte. Inzerát musí odpovídat skutečné náplni role.",
+                    "en": "Vague terms don't say what you're actually looking for. The ad must reflect the real role."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Rychle, nebo správně?",
+                "en": "Fast or right?"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Místo je neobsazené už dva měsíce a zkušení kolegové jsou přetížení. Kolega vám doporučí známého, který může nastoupit hned.",
+                "en": "A position has been vacant for two months and senior colleagues are overloaded. A colleague recommends an acquaintance who can start immediately."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Beru ho – hlavně ať je místo obsazené.",
+                    "en": "I take them – the main thing is to fill the position."
+                  },
+                  "feedback": {
+                    "cs": "Rychlost nesmí nahradit předem dané požadavky. Sympatie ani doporučení nestačí.",
+                    "en": "Speed must not replace predefined criteria. Liking or a recommendation is not enough."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Vyjasním si, koho tým potřebuje, vytvořím požadavek v SAP SuccessFactors a kandidáta posoudím podle stejných kritérií jako ostatní.",
+                    "en": "I clarify who the team needs, create a requisition in SAP SuccessFactors and assess the candidate on the same criteria as others."
+                  },
+                  "feedback": {
+                    "cs": "Výborně. Otázka zní „koho tým opravdu potřebuje?“, ne „koho seženu nejrychleji?“.",
+                    "en": "Great. The question is “who does the team really need?”, not “who can I hire fastest?”."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Počkám, až se situace uklidní.",
+                    "en": "I wait until things calm down."
+                  },
+                  "feedback": {
+                    "cs": "Dlouho neobsazené místo zvyšuje stres, chyby a riziko dalších odchodů.",
+                    "en": "A long vacancy increases stress, errors and the risk of further departures."
+                  },
+                  "score": 0
+                }
+              ]
+            },
+            {
+              "id": "s5-before",
+              "type": "real_life",
+              "title": {
+                "cs": "Než otevřete pozici",
+                "en": "Before you open a position"
+              },
+              "xp": 20,
+              "body": {
+                "cs": "Použijte tento seznam, až příště někdo odejde nebo přibude práce.",
+                "en": "Use this list the next time someone leaves or the workload grows."
+              },
+              "checklist": [
+                {
+                  "cs": "Probral(a) jsem pozici s nadřízeným vzhledem k personálním cílům útvaru",
+                  "en": "I discussed the position with my line manager and the departmental staffing targets"
+                },
+                {
+                  "cs": "Mluvil(a) jsem s HRBP o aktuální náborové strategii",
+                  "en": "I talked to my HRBP about the current recruitment strategy"
+                },
+                {
+                  "cs": "Sepsal(a) jsem, co tým opravdu potřebuje: úkoly, směnu a dovednosti",
+                  "en": "I wrote down what the team really needs: tasks, shift and skills"
+                },
+                {
+                  "cs": "Nejdřív jsem prověřil(a) interní kandidáty",
+                  "en": "I checked internal candidates first"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m-conflict",
+          "title": {
+            "cs": "Zvládněte první napětí v týmu",
+            "en": "Handle the first tension in the team"
+          },
+          "summary": {
+            "cs": "Rozlište problém od konfliktu a veďte rozhovor od domněnek k faktům.",
+            "en": "Tell a problem from a conflict and move the conversation from assumptions to facts."
+          },
+          "category": "leadership_team",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 20,
+          "steps": [
+            {
+              "id": "s2-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Kvíz: problém, nebo konflikt?",
+                "en": "Quiz: problem or conflict?"
+              },
+              "xp": 25,
+              "body": {
+                "cs": "Čtyři kroky: popište situaci, najděte příčinu, dohodněte plán a stanovte prioritu – bezpečnost, kvalita a chod týmu jsou na prvním místě.",
+                "en": "Four steps: define the situation, identify the cause, agree on a plan and set the priority – safety, quality and team operations come first."
+              },
+              "sources": [
+                "Onboarding - problem and conflict resolution in the team.pptx",
+                "Commentary - problem and conflict resolution in the team.docx",
+                "Komentář - řešení problémů a konfliktů v týmu.docx",
+                "Shrnutí - řešení problémů a konfliktů v týmu.png"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Kdy jde o konflikt, a ne jen o problém?",
+                    "en": "When is it a conflict rather than just a problem?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Když je nesplněný úkol",
+                      "en": "When a task is unfinished"
+                    },
+                    {
+                      "cs": "Když rozdílné názory začnou ovlivňovat spolupráci a komunikaci",
+                      "en": "When differences of opinion start to affect cooperation and communication"
+                    },
+                    {
+                      "cs": "Když je chyba v kvalitě",
+                      "en": "When there is a quality defect"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Problém se týká kvality, postupu nebo organizace práce. Konflikt vzniká, když rozdílné názory narušují spolupráci.",
+                    "en": "A problem concerns quality, procedure or work organisation. A conflict arises when differences of opinion disrupt cooperation."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co má být výsledkem řešení problému?",
+                    "en": "What should be the outcome of solving a problem?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Jasný viník",
+                      "en": "A clear culprit"
+                    },
+                    {
+                      "cs": "Konkrétní plán: co se udělá, kdo odpovídá a kdy se ověří účinnost",
+                      "en": "A concrete plan: what will be done, who is responsible and when effectiveness is checked"
+                    },
+                    {
+                      "cs": "Zápis do osobního spisu",
+                      "en": "A note in the personnel file"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Místo hledání viníka se zaměřte na příčinu a dohodněte akční plán s odpovědností a kontrolou.",
+                    "en": "Instead of looking for blame, focus on the cause and agree an action plan with owners and a check."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Kdy musí vedení konfliktu převzít mistr / přímý nadřízený?",
+                    "en": "When must the foreman / direct supervisor take the lead in a conflict?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Když konflikt ovlivňuje výkon týmu, bezpečnost nebo pracovní podmínky",
+                      "en": "When the conflict affects team performance, safety or working conditions"
+                    },
+                    {
+                      "cs": "Nikdy, řeší to vždy koordinátor",
+                      "en": "Never, the coordinator always handles it"
+                    },
+                    {
+                      "cs": "Jen když si někdo stěžuje písemně",
+                      "en": "Only when someone complains in writing"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Koordinátor pomáhá s běžnými neshodami, ale při dopadu na výkon, bezpečnost nebo podmínky přebírá vedení nadřízený.",
+                    "en": "The coordinator helps with everyday disagreements, but the supervisor takes the lead when performance, safety or conditions are affected."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s3-scenario",
+              "type": "scenario",
+              "title": {
+                "cs": "Spor při předávce směny",
+                "en": "A shift handover dispute"
+              },
+              "xp": 20,
+              "situation": {
+                "cs": "Dva kolegové se opakovaně přou při předávání směny. Jeden tvrdí, že druhý „schválně“ nepředává informace. Atmosféra v týmu houstne.",
+                "en": "Two colleagues keep arguing at shift handover. One claims the other “deliberately” withholds information. The team atmosphere is getting tense."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Počkám, vyřeší si to sami.",
+                    "en": "I wait – they'll sort it out themselves."
+                  },
+                  "feedback": {
+                    "cs": "Nečekejte. Neřešený konflikt se šíří a může přerůst v dlouhodobý spor.",
+                    "en": "Don't wait. An unresolved conflict spreads and can turn into a long-term dispute."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Sejdu se s oběma, každý popíše situaci a dopad na práci, oddělíme fakta od dojmů a dohodneme pravidla předávky.",
+                    "en": "I meet both, each describes the situation and its impact on work, we separate facts from impressions and agree handover rules."
+                  },
+                  "feedback": {
+                    "cs": "Výborně. Klidně, nestranně a s respektem – cílem není vítěz, ale funkční spolupráce.",
+                    "en": "Excellent. Calm, impartial and respectful – the aim is not a winner but working cooperation."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Promluvím si jen s tím, kdo si stěžoval, a dám mu za pravdu.",
+                    "en": "I talk only to the one who complained and take their side."
+                  },
+                  "feedback": {
+                    "cs": "Bez druhé strany a faktů nejste nestranný a konflikt se může prohloubit.",
+                    "en": "Without the other side and the facts you are not impartial and the conflict may deepen."
+                  },
+                  "score": 0
+                }
+              ]
+            },
+            {
+              "id": "s4-reflect",
+              "type": "reflect",
+              "title": {
+                "cs": "Fakta vs. dojmy",
+                "en": "Facts vs. impressions"
+              },
+              "xp": 15,
+              "prompt": {
+                "cs": "Vzpomeňte si na nedávné napětí v týmu. Co byla ověřitelná fakta a co jen dojmy? Jaký by byl váš další krok?",
+                "en": "Think of a recent tension in your team. What were the verifiable facts and what were only impressions? What would your next step be?"
+              },
+              "min_chars": 100
+            }
+          ]
+        },
+        {
+          "id": "m-week-2",
+          "title": {
+            "en": "Play: vacation season",
+            "cs": "Hra: sezóna dovolených"
+          },
+          "summary": {
+            "en": "A year of HR processes in one week: vacation plan, a new hire, the company-wide holiday.",
+            "cs": "Rok personálních procesů v jednom týdnu: plán dovolených, nový kolega, celozávodní dovolená."
+          },
+          "category": "hr_processes",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 5,
+          "steps": [
+            {
+              "id": "play",
+              "type": "week",
+              "week": "week-2",
+              "xp": 60,
+              "title": {
+                "en": "Play: vacation season",
+                "cs": "Hra: sezóna dovolených"
+              },
+              "body": {
+                "en": "Use the rules from this level's missions and the people you met. Earn at least one star to finish.",
+                "cs": "Použijte pravidla z misí této úrovně a lidi, které jste poznali. K dokončení potřebujete aspoň jednu hvězdu."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "level-4",
+      "label": {
+        "cs": "Dny 61–90",
+        "en": "Days 61–90"
+      },
+      "title": {
+        "cs": "Rozvíjejte lidi i sebe",
+        "en": "Grow your people and yourself"
+      },
+      "description": {
+        "cs": "Tým už znáte. Domluvte se, jak spolu budete pracovat, mluvte o rozvoji a hospodařte jako vlastník.",
+        "en": "Now you know the team. Agree how you work together, talk about growth and handle costs like an owner."
+      },
+      "icon": "🌱",
+      "missions": [
         {
           "id": "m-team-manual",
           "title": {
-            "cs": "Workshop Týmový manuál",
-            "en": "Team manual workshop"
+            "cs": "Domluvte se, jak spolu pracovat",
+            "en": "Agree how you work together"
           },
           "summary": {
             "cs": "Poznejte pracovní preference svého týmu a domluvte si pravidla spolupráce.",
@@ -685,27 +1634,8 @@
           "category": "leadership_team",
           "audience": "all",
           "required": true,
-          "estimated_minutes": 25,
+          "estimated_minutes": 20,
           "steps": [
-            {
-              "id": "s1-learn",
-              "type": "module",
-              "title": {
-                "cs": "Jak připravit a vést workshop",
-                "en": "How to prepare and run the workshop"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - WS team manual.pptx",
-                "Onboarding - WS týmový manuál.pptx",
-                "Commentary - WS team manual.docx",
-                "Komentář - WS týmový manuál.docx"
-              ],
-              "body": {
-                "cs": "Týmový manuál pomáhá pochopit, jak kdo pracuje, komunikuje a chce dostávat zpětnou vazbu. Nový lídr díky němu rychleji pozná tým.",
-                "en": "A team manual shows how each person works, communicates and prefers to receive feedback. It helps a new leader get to know the team faster."
-              }
-            },
             {
               "id": "s2-quiz",
               "type": "quiz",
@@ -714,6 +1644,16 @@
                 "en": "Quiz: team manual"
               },
               "xp": 25,
+              "body": {
+                "cs": "Týmový manuál pomáhá pochopit, jak kdo pracuje, komunikuje a chce dostávat zpětnou vazbu. Nový lídr díky němu rychleji pozná tým.",
+                "en": "A team manual shows how each person works, communicates and prefers to receive feedback. It helps a new leader get to know the team faster."
+              },
+              "sources": [
+                "Onboarding - WS team manual.pptx",
+                "Onboarding - WS týmový manuál.pptx",
+                "Commentary - WS team manual.docx",
+                "Komentář - WS týmový manuál.docx"
+              ],
               "questions": [
                 {
                   "question": {
@@ -899,945 +1839,223 @@
           ]
         },
         {
-          "id": "m-first-conversations",
+          "id": "m-develop-your-people",
           "title": {
-            "cs": "První rozhovory s týmem",
-            "en": "First conversations with your team"
+            "cs": "Mluvte o rozvoji",
+            "en": "Talk about growth"
           },
           "summary": {
-            "cs": "Seznamte se s každým členem týmu a začněte budovat důvěru.",
-            "en": "Meet each team member and start building trust."
+            "cs": "Všímejte si potenciálu v týmu a znejte cesty, kterými se lidé mohou vydat.",
+            "en": "Spot potential in your team and know the paths people can take."
           },
-          "category": "communication",
-          "audience": "first_time",
-          "required": false,
+          "category": "team_development",
+          "audience": "all",
+          "required": true,
           "estimated_minutes": 15,
           "steps": [
             {
-              "id": "s1-one-to-ones",
-              "type": "article",
+              "id": "s6-quiz",
+              "type": "quiz",
               "title": {
-                "cs": "Jak vést první schůzky 1:1",
-                "en": "How to run your first 1:1s"
+                "cs": "Kvíz: rozvoj lidí",
+                "en": "Quiz: growing your people"
               },
-              "xp": 10,
+              "xp": 25,
               "body": {
-                "cs": "První rozhovory nejsou hodnocení. Jsou o naslouchání.\n\nZeptejte se, na čem člověk pracuje, co mu jde dobře a co ho brzdí. Zjistěte, jakým kanálem preferuje komunikaci a jak chce dostávat zpětnou vazbu – písemně, nebo hned ústně.\n\nNastavte realistická očekávání a nic neslibujte unáhleně. Na závěr se domluvte, jak často se budete potkávat. Pravidelné schůzky 1:1 jsou místem pro zpětnou vazbu oběma směry i pro rozvoj.",
-                "en": "First conversations are not appraisals. They are about listening.\n\nAsk what the person is working on, what goes well and what holds them back. Find out which channel they prefer and how they like to receive feedback – in writing, or immediately and verbally.\n\nSet realistic expectations and avoid hasty promises. Finally, agree how often you will meet. Regular 1:1s are the place for feedback in both directions and for development."
-              }
+                "cs": "Rozvoj může být horizontální (hlubší odbornost) nebo vertikální (víc odpovědnosti). Za svůj rozvoj odpovídá každý sám; vy si všímáte potenciálu, dáváte zpětnou vazbu a otevíráte dveře. Podrobnosti najdete ve videích a v přehledu.",
+                "en": "Growth can be horizontal (deeper expertise) or vertical (more responsibility). Each person owns their development; you spot potential, give feedback and open doors. The videos and the overview (in Czech) give the details."
+              },
+              "sources": [
+                "karierní dráhy.mp4",
+                "karmel wip 4.mp4",
+                "Personální rozvoj do managementu_informace v kostce_final_new.pdf",
+                "Prezentace-proces vedení v tarifu_08_2024.pdf"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Kdo odpovídá za rozvoj zaměstnance?",
+                    "en": "Who owns an employee's development?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Zaměstnanec – vedoucí si všímá potenciálu a dává zpětnou vazbu",
+                      "en": "The employee – the leader spots potential and gives feedback"
+                    },
+                    {
+                      "cs": "Jen HR",
+                      "en": "Only HR"
+                    },
+                    {
+                      "cs": "Jen vedoucí",
+                      "en": "Only the leader"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Za svůj rozvoj odpovídá každý sám. Vaší rolí je všimnout si potenciálu, dát upřímnou zpětnou vazbu a ukázat možnosti.",
+                    "en": "Everyone owns their development. Your part is to notice potential, give honest feedback and point to the options."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Specialista se chce rozvíjet, ale nechce vést lidi. Co mu můžete nabídnout?",
+                    "en": "A specialist wants to grow but doesn't want to lead people. What can you offer?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Nic – rozvoj znamená stát se manažerem",
+                      "en": "Nothing – growth means becoming a manager"
+                    },
+                    {
+                      "cs": "Horizontální rozvoj: hlubší odbornost a nové odborné úkoly",
+                      "en": "Horizontal growth: deeper expertise and new professional tasks"
+                    },
+                    {
+                      "cs": "Místo toho zvýšení platu",
+                      "en": "A pay rise instead"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Rozvoj není jen vertikální. I prohlubování odbornosti je plnohodnotná kariérní cesta.",
+                    "en": "Growth is not only vertical. Deeper expertise is a full career path too."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Kdo spravuje status „Potenciál pro management“ u člověka z vašeho týmu?",
+                    "en": "Who manages the “Potential for management” status of someone in your team?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Odbory",
+                      "en": "The trade union"
+                    },
+                    {
+                      "cs": "HR Business Partner",
+                      "en": "The HR Business Partner"
+                    },
+                    {
+                      "cs": "Sám zaměstnanec",
+                      "en": "The employee themself"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Status spravuje HRBP. Obraťte se na něj, když v týmu uvidíte potenciál pro vedení.",
+                    "en": "The HRBP manages the status. Talk to them when you see leadership potential in your team."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co je Leadership Check?",
+                    "en": "What is the Leadership Check?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Vstupní test pro nové zaměstnance",
+                      "en": "An entrance test for new hires"
+                    },
+                    {
+                      "cs": "Anonymní zpětná vazba od nadřízeného, kolegů a týmu po nejméně 6 měsících ve vedoucí roli",
+                      "en": "Anonymous feedback from your manager, peers and team after at least 6 months in a team leadership role"
+                    },
+                    {
+                      "cs": "Roční bezpečnostní audit",
+                      "en": "A yearly safety audit"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Dává vedoucímu pohled z více stran na to, jak ostatní vnímají jeho vedení.",
+                    "en": "It gives a leader a view from several sides of how others see their leadership."
+                  }
+                }
+              ]
             },
             {
-              "id": "s2-scenario",
+              "id": "s7-scenario",
               "type": "scenario",
               "title": {
-                "cs": "„Vždycky jsme to dělali takhle“",
-                "en": "“We've always done it this way”"
+                "cs": "„Jednou bych chtěl vést tým“",
+                "en": "“I'd like to lead a team one day”"
               },
               "xp": 20,
               "situation": {
-                "cs": "Zkušený kolega vám na první schůzce řekne: „Předchozí vedoucí se nám do práce nepletl. Dělali jsme to vždycky takhle.“",
-                "en": "At your first meeting an experienced colleague says: “The previous manager never interfered. We've always done it this way.”"
+                "cs": "Šikovný člen týmu vám řekne, že by jednou rád vedl tým.",
+                "en": "A strong team member tells you they would like to become a team leader one day."
               },
               "choices": [
                 {
                   "text": {
-                    "cs": "Hned oznámím, že teď se bude postupovat jinak.",
-                    "en": "I immediately announce that things will be done differently now."
+                    "cs": "Řeknu mu, ať pár let počká a nasbírá zkušenosti.",
+                    "en": "I tell them to wait a few years and gain experience first."
                   },
                   "feedback": {
-                    "cs": "Bez porozumění situaci ztratíte důvěru zkušeného kolegy.",
-                    "en": "Without understanding the situation you will lose an experienced colleague's trust."
+                    "cs": "Můžete přijít o jeho motivaci. Potenciál roste s malými příležitostmi vést, ne s čekáním.",
+                    "en": "You may lose their motivation. Potential grows with small chances to lead, not with waiting."
                   },
                   "score": 0
                 },
                 {
                   "text": {
-                    "cs": "Poděkuji, zeptám se, co funguje dobře a co by zlepšil, a domluvím se, že se k tomu po zmapování vrátíme.",
-                    "en": "I thank them, ask what works well and what they would improve, and agree to come back to it once I have the full picture."
+                    "cs": "Zeptám se, co ho na tom láká, svěřím mu malý vedoucí úkol a probereme s HRBP cestu do managementu.",
+                    "en": "I ask what attracts them, give them a small leadership task and talk to my HRBP about the path into management."
                   },
                   "feedback": {
-                    "cs": "Výborně. Respektujete zkušenost, sbíráte fakta a necháváte si prostor pro rozhodnutí.",
-                    "en": "Great. You respect experience, collect facts and keep room for a decision."
+                    "cs": "Výborně. Učí se praxí (70-20-10), vy vidíte, jak to zvládá, a HR může naplánovat další kroky.",
+                    "en": "Great. They learn by doing (70-20-10), you see how they handle it and HR can plan the next steps."
                   },
                   "score": 2
                 },
                 {
                   "text": {
-                    "cs": "Nic neřeknu a nechám vše při starém.",
-                    "en": "I say nothing and leave everything as it is."
+                    "cs": "Přihlásím ho na nejbližší školení vedení.",
+                    "en": "I sign them up for the next leadership training."
                   },
                   "feedback": {
-                    "cs": "Klid je v pořádku, ale bez dialogu nezjistíte, co je potřeba změnit.",
-                    "en": "Staying calm is fine, but without dialogue you won't learn what needs to change."
+                    "cs": "Školení pomůže, ale samo o sobě je nejmenší část učení. Spojte ho se skutečnými úkoly a zpětnou vazbou.",
+                    "en": "Training helps, but on its own it is the smallest part of learning. Combine it with real tasks and feedback."
                   },
                   "score": 1
                 }
               ]
             },
             {
-              "id": "s3-do-it",
+              "id": "s8-talk",
               "type": "real_life",
               "title": {
-                "cs": "Schůzka 1:1 s každým",
-                "en": "A 1:1 with everyone"
+                "cs": "Rozhovor o rozvoji",
+                "en": "A growth talk"
               },
-              "xp": 30,
+              "xp": 25,
               "body": {
-                "cs": "Během prvního měsíce absolvujte úvodní schůzku 1:1 s každým členem týmu.",
-                "en": "During your first month, hold an introductory 1:1 with every team member."
+                "cs": "Veďte jeden rozvojový rozhovor s někým ze svého týmu.",
+                "en": "Hold one development conversation with a person in your team."
               },
               "checklist": [
                 {
-                  "cs": "Mluvil(a) jsem s každým členem týmu",
-                  "en": "I talked to every team member"
+                  "cs": "Zeptal(a) jsem se, co se chce letos naučit nebo čeho dosáhnout",
+                  "en": "I asked what they want to learn or achieve this year"
                 },
                 {
-                  "cs": "Znám preferovaný způsob komunikace každého",
-                  "en": "I know each person's preferred way of communicating"
+                  "cs": "Domluvili jsme jeden konkrétní krok (úkol, školení nebo stínování)",
+                  "en": "We agreed one concrete step (a task, a training or shadowing)"
                 },
                 {
-                  "cs": "Domluvili jsme pravidelný rytmus schůzek 1:1",
-                  "en": "We agreed a regular rhythm of 1:1s"
+                  "cs": "Stanovili jsme termín kontroly pokroku",
+                  "en": "We set a date to check progress"
                 }
               ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "level-3",
-      "title": {
-        "cs": "Každodenní vedení a HR",
-        "en": "Everyday leadership and HR"
-      },
-      "description": {
-        "cs": "Dovolená, hromadná dovolená, nábor a bezpečnost v praxi.",
-        "en": "Vacation, company-wide holiday, hiring and safety in practice."
-      },
-      "icon": "🛠️",
-      "missions": [
-        {
-          "id": "m-vacation",
-          "title": {
-            "cs": "Dovolená v týmu",
-            "en": "Vacation in your team"
-          },
-          "summary": {
-            "cs": "Pravidla, plán dovolených a role vedoucího.",
-            "en": "Rules, the vacation plan and the leader's role."
-          },
-          "category": "hr_processes",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 20,
-          "steps": [
-            {
-              "id": "s1-watch",
-              "type": "video",
-              "title": {
-                "cs": "Video: dovolená za 2 minuty",
-                "en": "Video: vacation in 2 minutes"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding Dovolen EN (3).mp4",
-                "Shrnut Dovolen.mp4"
-              ]
-            },
-            {
-              "id": "s2-slides",
-              "type": "module",
-              "title": {
-                "cs": "Pravidla a plánování",
-                "en": "Rules and planning"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - vacation.pptx",
-                "Commentary - vacation.docx",
-                "Komentář - dovolená.docx",
-                "Shrnutí - dovolená.png"
-              ],
-              "body": {
-                "cs": "Projděte si základní rámec, roli nadřízeného a zaměstnance a situace, které vyžadují zvláštní pozornost.",
-                "en": "Go through the basic framework, the roles of the line manager and the employee, and situations requiring special attention."
-              }
-            },
-            {
-              "id": "s3-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Kvíz: dovolená",
-                "en": "Quiz: vacation"
-              },
-              "xp": 25,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "Kdy a kde se připravuje plán dovolených?",
-                    "en": "When and where is the vacation plan prepared?"
-                  },
-                  "options": [
-                    {
-                      "cs": "V lednu v aplikaci eNepřítomnost",
-                      "en": "In January in the eAbsence application"
-                    },
-                    {
-                      "cs": "V červnu v e-mailu",
-                      "en": "In June by e-mail"
-                    },
-                    {
-                      "cs": "Kdykoli na papíře",
-                      "en": "Any time on paper"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Plán se připravuje v lednu v aplikaci eNepřítomnost a nadřízený ho schválí do konce ledna.",
-                    "en": "The plan is prepared in January in eAbsence and the line manager approves it by the end of January."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Jaký nárok na dovolenou dává kolektivní smlouva ve Škoda Auto?",
-                    "en": "What vacation entitlement does the Collective Agreement give at Škoda Auto?"
-                  },
-                  "options": [
-                    {
-                      "cs": "4 týdny, počítané ve dnech",
-                      "en": "4 weeks, counted in days"
-                    },
-                    {
-                      "cs": "5 týdnů, počítané v hodinách",
-                      "en": "5 weeks, calculated in hours"
-                    },
-                    {
-                      "cs": "6 týdnů, počítané ve směnách",
-                      "en": "6 weeks, counted in shifts"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Zákoník práce stanoví minimum 4 týdny, kolektivní smlouva rozšiřuje nárok na 5 týdnů počítaných v hodinách.",
-                    "en": "The Labour Code sets a minimum of 4 weeks; the Collective Agreement extends it to 5 weeks, calculated in hours."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Kolega přechází na jiný směnný režim a není jasné, jak to ovlivní jeho dovolenou. Co uděláte?",
-                    "en": "A colleague moves to a different shift pattern and the effect on their vacation is unclear. What do you do?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Odhadnu to podle zkušenosti",
-                      "en": "I estimate it from experience"
-                    },
-                    {
-                      "cs": "Necháme to na konec roku",
-                      "en": "We leave it until the end of the year"
-                    },
-                    {
-                      "cs": "Ověřím postup v předpisu Organizace pracovní doby nebo na Škoda Space",
-                      "en": "I check the procedure in the Organization of Working Hours regulation or on Škoda Space"
-                    }
-                  ],
-                  "correct": 2,
-                  "explanation": {
-                    "cs": "U zvláštních situací nespoléhejte na odhad – včasné ověření předchází chybám v plánování.",
-                    "en": "In special situations do not rely on assumptions – checking early prevents planning errors."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s4-scenario",
-              "type": "scenario",
-              "title": {
-                "cs": "Dva lidé, jeden týden",
-                "en": "Two people, one week"
-              },
-              "xp": 20,
-              "situation": {
-                "cs": "Dva členové týmu chtějí stejný týden v létě mimo hromadnou dovolenou. Provoz ale potřebuje, aby alespoň jeden z nich byl v práci.",
-                "en": "Two team members want the same summer week outside the company-wide holiday. Operations need at least one of them at work."
-              },
-              "choices": [
-                {
-                  "text": {
-                    "cs": "Schválím oba – dovolená je přece důležitá.",
-                    "en": "I approve both – vacation matters, after all."
-                  },
-                  "feedback": {
-                    "cs": "Dovolená je důležitá, ale musí respektovat potřeby provozu.",
-                    "en": "Vacation matters, but it must respect operational needs."
-                  },
-                  "score": 0
-                },
-                {
-                  "text": {
-                    "cs": "Probereme to včas s oběma, hledáme náhradní termín nebo zástup a výsledek zapíšu do plánu.",
-                    "en": "I discuss it early with both, we look for an alternative date or cover, and I record the outcome in the plan."
-                  },
-                  "feedback": {
-                    "cs": "Správně. Čím dřív se o termínech mluví, tím snáz se najde řešení pro všechny.",
-                    "en": "Right. The earlier dates are discussed, the easier it is to find a solution for everyone."
-                  },
-                  "score": 2
-                },
-                {
-                  "text": {
-                    "cs": "Rozhodnu sám podle toho, kdo se ozval dřív.",
-                    "en": "I decide alone based on who asked first."
-                  },
-                  "feedback": {
-                    "cs": "Rychlé, ale bez dialogu. Plánování je společná odpovědnost vedoucího i zaměstnanců.",
-                    "en": "Quick, but without dialogue. Planning is a shared responsibility of the manager and employees."
-                  },
-                  "score": 1
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "m-company-holiday",
-          "title": {
-            "cs": "Hromadná dovolená",
-            "en": "Company-wide holiday"
-          },
-          "summary": {
-            "cs": "Připravte tým na odstávku a bezpečný návrat do provozu.",
-            "en": "Prepare your team for the shutdown and a safe return to operations."
-          },
-          "category": "hr_processes",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 15,
-          "steps": [
-            {
-              "id": "s1-slides",
-              "type": "module",
-              "title": {
-                "cs": "Pravidla, kapacity a odstávka",
-                "en": "Rules, capacity and shutdown"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - company-wide holiday.pptx",
-                "Commentary - company-wide holiday.docx",
-                "Komentář - hromadná dovolená.docx",
-                "Shrnutí - hromadná dovolená.png"
-              ],
-              "body": {
-                "cs": "Hromadná dovolená vyvažuje odpočinek, právní požadavky a bezpečný provoz. Připravujte se včas.",
-                "en": "The company-wide holiday balances rest, legal requirements and safe operations. Prepare early."
-              }
-            },
-            {
-              "id": "s2-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Kvíz: hromadná dovolená",
-                "en": "Quiz: company-wide holiday"
-              },
-              "xp": 20,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "S kým se předem dohoduje termín hromadné dovolené?",
-                    "en": "Who is the company-wide holiday date agreed with in advance?"
-                  },
-                  "options": [
-                    {
-                      "cs": "S každým zaměstnancem zvlášť",
-                      "en": "With each employee individually"
-                    },
-                    {
-                      "cs": "S odbory KOVO",
-                      "en": "With the KOVO trade union"
-                    },
-                    {
-                      "cs": "S externími dodavateli",
-                      "en": "With external contractors"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Termín se dohoduje s odbory KOVO a vedoucí ho musí promítnout do plánů týmu.",
-                    "en": "The date is agreed with the KOVO union and managers must reflect it in team plans."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Co platí pro první 2–3 dny po návratu?",
-                    "en": "What applies to the first 2–3 days after the return?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Ideální čas na strategické porady",
-                      "en": "Ideal time for strategy meetings"
-                    },
-                    {
-                      "cs": "Jsou kritické – vyhněte se náročným poradám a dejte prostor bezpečnému rozjezdu",
-                      "en": "They are critical – avoid demanding meetings and allow a safe ramp-up"
-                    },
-                    {
-                      "cs": "Na ničem nezáleží, tým se rozjede sám",
-                      "en": "Nothing special, the team will restart by itself"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "První dny jsou kritické. První den stačí krátký ranní check-in: kdo je zpět, co se stalo a jaké jsou priority.",
-                    "en": "The first days are critical. On day one, a short morning check-in is enough: who is back, what happened and what the priorities are."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s3-checklist",
-              "type": "real_life",
-              "title": {
-                "cs": "Checklist před odstávkou",
-                "en": "Pre-shutdown checklist"
-              },
-              "xp": 25,
-              "body": {
-                "cs": "Před příští hromadnou dovolenou projděte s týmem tento seznam.",
-                "en": "Before the next company-wide holiday, go through this list with your team."
-              },
-              "checklist": [
-                {
-                  "cs": "Do konce Q1 / začátku Q2 jsou plány v HR systémech a nárok na dovolenou ověřen",
-                  "en": "By end of Q1 / start of Q2 plans are in the HR systems and leave balances checked"
-                },
-                {
-                  "cs": "Určil(a) jsem klíčové lidi pro pohotovost",
-                  "en": "I identified key people for on-call duty"
-                },
-                {
-                  "cs": "Pracoviště je uklizené podle 5S a citlivé dokumenty zabezpečené",
-                  "en": "The workplace is tidy according to 5S and sensitive documents are secured"
-                },
-                {
-                  "cs": "Rozpracované úkoly jsou předané a automatické odpovědi nastavené",
-                  "en": "Open tasks are handed over and automatic replies are set up"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "m-new-hire",
-          "title": {
-            "cs": "Nový člen týmu",
-            "en": "Hiring a new team member"
-          },
-          "summary": {
-            "cs": "Koho tým opravdu potřebuje a jak na požadavek a výběr.",
-            "en": "Who the team really needs, and how to handle the requisition and selection."
-          },
-          "category": "hr_processes",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 20,
-          "steps": [
-            {
-              "id": "s1-slides",
-              "type": "module",
-              "title": {
-                "cs": "Nábor krok za krokem",
-                "en": "Hiring step by step"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - new hire.pptx",
-                "Commentary - new hire.docx"
-              ],
-              "body": {
-                "cs": "Nejde jen o rychlé obsazení místa. Rozhoduje, koho tým skutečně potřebuje – a jak dobře připravíte požadavek a výběr.",
-                "en": "It's not just about filling a vacancy fast. What matters is who the team really needs – and how well you prepare the requisition and selection."
-              }
-            },
-            {
-              "id": "s2-scenario",
-              "type": "scenario",
-              "title": {
-                "cs": "Rychle, nebo správně?",
-                "en": "Fast or right?"
-              },
-              "xp": 20,
-              "situation": {
-                "cs": "Místo je neobsazené už dva měsíce a zkušení kolegové jsou přetížení. Kolega vám doporučí známého, který může nastoupit hned.",
-                "en": "A position has been vacant for two months and senior colleagues are overloaded. A colleague recommends an acquaintance who can start immediately."
-              },
-              "choices": [
-                {
-                  "text": {
-                    "cs": "Beru ho – hlavně ať je místo obsazené.",
-                    "en": "I take them – the main thing is to fill the position."
-                  },
-                  "feedback": {
-                    "cs": "Rychlost nesmí nahradit předem dané požadavky. Sympatie ani doporučení nestačí.",
-                    "en": "Speed must not replace predefined criteria. Liking or a recommendation is not enough."
-                  },
-                  "score": 0
-                },
-                {
-                  "text": {
-                    "cs": "Vyjasním si, koho tým potřebuje, vytvořím požadavek v SAP SuccessFactors a kandidáta posoudím podle stejných kritérií jako ostatní.",
-                    "en": "I clarify who the team needs, create a requisition in SAP SuccessFactors and assess the candidate on the same criteria as others."
-                  },
-                  "feedback": {
-                    "cs": "Výborně. Otázka zní „koho tým opravdu potřebuje?“, ne „koho seženu nejrychleji?“.",
-                    "en": "Great. The question is “who does the team really need?”, not “who can I hire fastest?”."
-                  },
-                  "score": 2
-                },
-                {
-                  "text": {
-                    "cs": "Počkám, až se situace uklidní.",
-                    "en": "I wait until things calm down."
-                  },
-                  "feedback": {
-                    "cs": "Dlouho neobsazené místo zvyšuje stres, chyby a riziko dalších odchodů.",
-                    "en": "A long vacancy increases stress, errors and the risk of further departures."
-                  },
-                  "score": 0
-                }
-              ]
-            },
-            {
-              "id": "s3-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Kvíz: nábor",
-                "en": "Quiz: hiring"
-              },
-              "xp": 20,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "Kde se vytváří požadavek na nové místo?",
-                    "en": "Where is a requisition for a new position created?"
-                  },
-                  "options": [
-                    {
-                      "cs": "V eNepřítomnosti",
-                      "en": "In eAbsence"
-                    },
-                    {
-                      "cs": "V SAP SuccessFactors",
-                      "en": "In SAP SuccessFactors"
-                    },
-                    {
-                      "cs": "V Teams",
-                      "en": "In Teams"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Pro interní i externí zdroje se požadavek vždy vytváří v SAP SuccessFactors.",
-                    "en": "For both internal and external sources, the requisition is always created in SAP SuccessFactors."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Který zdroj kandidátů má přednost?",
-                    "en": "Which candidate source has priority?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Interní – rotace, trainee program, absolventi odborného učiliště Škoda",
-                      "en": "Internal – job rotation, trainee programme, Škoda Vocational School graduates"
-                    },
-                    {
-                      "cs": "Agenturní pracovníci",
-                      "en": "Agency workers"
-                    },
-                    {
-                      "cs": "Kandidáti z trhu práce",
-                      "en": "Labour market candidates"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Interní zdroje jsou prioritní. Externí zdroje (agentura, stážisté, trh práce) přicházejí v úvahu také.",
-                    "en": "Internal sources are the priority. External sources (agency, interns, labour market) are also possible."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Která formulace v inzerátu je problematická?",
-                    "en": "Which wording in a job ad is problematic?"
-                  },
-                  "options": [
-                    {
-                      "cs": "„Schopný, flexibilní, samostatný“",
-                      "en": "“Capable, flexible, independent”"
-                    },
-                    {
-                      "cs": "Konkrétní popis hlavních úkolů",
-                      "en": "A concrete description of key tasks"
-                    },
-                    {
-                      "cs": "Pracoviště a směnnost",
-                      "en": "Workplace and shift pattern"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Obecné pojmy neříkají, co přesně hledáte. Inzerát musí odpovídat skutečné náplni role.",
-                    "en": "Vague terms don't say what you're actually looking for. The ad must reflect the real role."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s4-ask",
-              "type": "assistant",
-              "title": {
-                "cs": "Zeptejte se asistenta",
-                "en": "Ask the assistant"
-              },
-              "xp": 10,
-              "prompt": {
-                "cs": "Co všechno musí obsahovat požadavek na nové pracovní místo v SAP SuccessFactors?",
-                "en": "What must a requisition for a new position in SAP SuccessFactors include?"
-              }
-            }
-          ]
-        },
-        {
-          "id": "m-safety-routines",
-          "title": {
-            "cs": "Bezpečnost jako každodenní rutina",
-            "en": "Safety as a daily routine"
-          },
-          "summary": {
-            "cs": "Úrovně kontrol, role odborů a jak předejít „provozní slepotě“.",
-            "en": "Control levels, the union's role and how to avoid “factory blindness”."
-          },
-          "category": "legal_safety",
-          "audience": "experienced",
-          "required": false,
-          "estimated_minutes": 15,
-          "steps": [
-            {
-              "id": "s1-listen",
-              "type": "audio",
-              "title": {
-                "cs": "Poslechněte si: kontroly a vaše práva",
-                "en": "Listen: controls and your rights"
-              },
-              "xp": 15,
-              "sources": [
-                "32_ON_1_059_en.wav"
-              ],
-              "body": {
-                "cs": "Zaměřte se na druhou polovinu podcastu: čtyři úrovně kontrol (průběžné, měsíční, periodické, mimořádné), role odborů a právo odmítnout nebezpečnou práci.",
-                "en": "Focus on the second half of the podcast: four control levels (continuous, monthly, periodic, extraordinary), the union's role and the right to refuse dangerous work."
-              }
-            },
-            {
-              "id": "s2-scenario",
-              "type": "scenario",
-              "title": {
-                "cs": "Zkratka pod tlakem",
-                "en": "A shortcut under pressure"
-              },
-              "xp": 20,
-              "situation": {
-                "cs": "Je konec směny, plán se nestíhá a vidíte, že zkušený člen týmu pracuje bez předepsaných ochranných brýlí.",
-                "en": "It's the end of the shift, the plan is behind, and you see an experienced team member working without the required safety glasses."
-              },
-              "choices": [
-                {
-                  "text": {
-                    "cs": "Nechám to být – je zkušený a plán je teď priorita.",
-                    "en": "I let it go – they are experienced and the plan is the priority now."
-                  },
-                  "feedback": {
-                    "cs": "Bezpečnost má přednost před výkonem. Tolerance zkratek je cesta k úrazu.",
-                    "en": "Safety comes before output. Tolerating shortcuts leads to accidents."
-                  },
-                  "score": 0
-                },
-                {
-                  "text": {
-                    "cs": "Zastavím ho, vysvětlím riziko, zajistím pomůcky a porušení zaznamenám podle pravidel.",
-                    "en": "I stop them, explain the risk, make sure they use the equipment and record the violation according to the rules."
-                  },
-                  "feedback": {
-                    "cs": "Správně. Nadřízený zasahuje hned a porušení pravidel se zaznamenává.",
-                    "en": "Correct. The supervisor acts immediately and rule violations are recorded."
-                  },
-                  "score": 2
-                },
-                {
-                  "text": {
-                    "cs": "Připomenu to celému týmu na příští měsíční poradě.",
-                    "en": "I'll remind the whole team at next month's meeting."
-                  },
-                  "feedback": {
-                    "cs": "Připomenutí je dobré, ale riziko trvá teď. Zasáhněte hned.",
-                    "en": "A reminder helps, but the risk is happening now. Act immediately."
-                  },
-                  "score": 1
-                }
-              ]
-            },
-            {
-              "id": "s3-reflect",
-              "type": "reflect",
-              "title": {
-                "cs": "Kde se skrývá provozní slepota?",
-                "en": "Where does factory blindness hide?"
-              },
-              "xp": 15,
-              "prompt": {
-                "cs": "Které riziko na vašem pracovišti už možná nikdo nevnímá, protože ho vidí každý den? Co s tím uděláte?",
-                "en": "Which risk in your workplace might nobody notice any more because they see it every day? What will you do about it?"
-              },
-              "min_chars": 80
-            }
-          ]
-        },
-        {
-          "id": "m-week-2",
-          "title": {
-            "en": "Play: vacation season",
-            "cs": "Hra: sezóna dovolených"
-          },
-          "summary": {
-            "en": "A year of HR processes in one week: vacation plan, a new hire, the company-wide holiday.",
-            "cs": "Rok personálních procesů v jednom týdnu: plán dovolených, nový kolega, celozávodní dovolená."
-          },
-          "category": "hr_processes",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 5,
-          "steps": [
-            {
-              "id": "play",
-              "type": "week",
-              "week": "week-2",
-              "xp": 60,
-              "title": {
-                "en": "Play: vacation season",
-                "cs": "Hra: sezóna dovolených"
-              },
-              "body": {
-                "en": "Use the rules from this level's missions and the people you met. Earn at least one star to finish.",
-                "cs": "Použijte pravidla z misí této úrovně a lidi, které jste poznali. K dokončení potřebujete aspoň jednu hvězdu."
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "level-4",
-      "title": {
-        "cs": "Rozvoj týmu a rozhovory",
-        "en": "Team development and conversations"
-      },
-      "description": {
-        "cs": "Řešte konflikty, pracujte se zpětnou vazbou a rozvíjejte sebe i tým.",
-        "en": "Handle conflicts, work with feedback and develop yourself and your team."
-      },
-      "icon": "🌱",
-      "missions": [
-        {
-          "id": "m-conflict",
-          "title": {
-            "cs": "Problémy a konflikty v týmu",
-            "en": "Problems and conflicts in the team"
-          },
-          "summary": {
-            "cs": "Rozlište problém od konfliktu a veďte rozhovor od domněnek k faktům.",
-            "en": "Tell a problem from a conflict and move the conversation from assumptions to facts."
-          },
-          "category": "leadership_team",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 25,
-          "steps": [
-            {
-              "id": "s1-slides",
-              "type": "module",
-              "title": {
-                "cs": "Od domněnek k faktům a řešení",
-                "en": "From assumptions to facts and solutions"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - problem and conflict resolution in the team.pptx",
-                "Commentary - problem and conflict resolution in the team.docx",
-                "Komentář - řešení problémů a konfliktů v týmu.docx",
-                "Shrnutí - řešení problémů a konfliktů v týmu.png"
-              ],
-              "body": {
-                "cs": "Čtyři kroky: popište situaci, najděte příčinu, dohodněte plán a stanovte prioritu – bezpečnost, kvalita a chod týmu jsou na prvním místě.",
-                "en": "Four steps: define the situation, identify the cause, agree on a plan and set the priority – safety, quality and team operations come first."
-              }
-            },
-            {
-              "id": "s2-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Kvíz: problém, nebo konflikt?",
-                "en": "Quiz: problem or conflict?"
-              },
-              "xp": 25,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "Kdy jde o konflikt, a ne jen o problém?",
-                    "en": "When is it a conflict rather than just a problem?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Když je nesplněný úkol",
-                      "en": "When a task is unfinished"
-                    },
-                    {
-                      "cs": "Když rozdílné názory začnou ovlivňovat spolupráci a komunikaci",
-                      "en": "When differences of opinion start to affect cooperation and communication"
-                    },
-                    {
-                      "cs": "Když je chyba v kvalitě",
-                      "en": "When there is a quality defect"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Problém se týká kvality, postupu nebo organizace práce. Konflikt vzniká, když rozdílné názory narušují spolupráci.",
-                    "en": "A problem concerns quality, procedure or work organisation. A conflict arises when differences of opinion disrupt cooperation."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Co má být výsledkem řešení problému?",
-                    "en": "What should be the outcome of solving a problem?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Jasný viník",
-                      "en": "A clear culprit"
-                    },
-                    {
-                      "cs": "Konkrétní plán: co se udělá, kdo odpovídá a kdy se ověří účinnost",
-                      "en": "A concrete plan: what will be done, who is responsible and when effectiveness is checked"
-                    },
-                    {
-                      "cs": "Zápis do osobního spisu",
-                      "en": "A note in the personnel file"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Místo hledání viníka se zaměřte na příčinu a dohodněte akční plán s odpovědností a kontrolou.",
-                    "en": "Instead of looking for blame, focus on the cause and agree an action plan with owners and a check."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Kdy musí vedení konfliktu převzít mistr / přímý nadřízený?",
-                    "en": "When must the foreman / direct supervisor take the lead in a conflict?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Když konflikt ovlivňuje výkon týmu, bezpečnost nebo pracovní podmínky",
-                      "en": "When the conflict affects team performance, safety or working conditions"
-                    },
-                    {
-                      "cs": "Nikdy, řeší to vždy koordinátor",
-                      "en": "Never, the coordinator always handles it"
-                    },
-                    {
-                      "cs": "Jen když si někdo stěžuje písemně",
-                      "en": "Only when someone complains in writing"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Koordinátor pomáhá s běžnými neshodami, ale při dopadu na výkon, bezpečnost nebo podmínky přebírá vedení nadřízený.",
-                    "en": "The coordinator helps with everyday disagreements, but the supervisor takes the lead when performance, safety or conditions are affected."
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s3-scenario",
-              "type": "scenario",
-              "title": {
-                "cs": "Spor při předávce směny",
-                "en": "A shift handover dispute"
-              },
-              "xp": 20,
-              "situation": {
-                "cs": "Dva kolegové se opakovaně přou při předávání směny. Jeden tvrdí, že druhý „schválně“ nepředává informace. Atmosféra v týmu houstne.",
-                "en": "Two colleagues keep arguing at shift handover. One claims the other “deliberately” withholds information. The team atmosphere is getting tense."
-              },
-              "choices": [
-                {
-                  "text": {
-                    "cs": "Počkám, vyřeší si to sami.",
-                    "en": "I wait – they'll sort it out themselves."
-                  },
-                  "feedback": {
-                    "cs": "Nečekejte. Neřešený konflikt se šíří a může přerůst v dlouhodobý spor.",
-                    "en": "Don't wait. An unresolved conflict spreads and can turn into a long-term dispute."
-                  },
-                  "score": 0
-                },
-                {
-                  "text": {
-                    "cs": "Sejdu se s oběma, každý popíše situaci a dopad na práci, oddělíme fakta od dojmů a dohodneme pravidla předávky.",
-                    "en": "I meet both, each describes the situation and its impact on work, we separate facts from impressions and agree handover rules."
-                  },
-                  "feedback": {
-                    "cs": "Výborně. Klidně, nestranně a s respektem – cílem není vítěz, ale funkční spolupráce.",
-                    "en": "Excellent. Calm, impartial and respectful – the aim is not a winner but working cooperation."
-                  },
-                  "score": 2
-                },
-                {
-                  "text": {
-                    "cs": "Promluvím si jen s tím, kdo si stěžoval, a dám mu za pravdu.",
-                    "en": "I talk only to the one who complained and take their side."
-                  },
-                  "feedback": {
-                    "cs": "Bez druhé strany a faktů nejste nestranný a konflikt se může prohloubit.",
-                    "en": "Without the other side and the facts you are not impartial and the conflict may deepen."
-                  },
-                  "score": 0
-                }
-              ]
-            },
-            {
-              "id": "s4-reflect",
-              "type": "reflect",
-              "title": {
-                "cs": "Fakta vs. dojmy",
-                "en": "Facts vs. impressions"
-              },
-              "xp": 15,
-              "prompt": {
-                "cs": "Vzpomeňte si na nedávné napětí v týmu. Co byla ověřitelná fakta a co jen dojmy? Jaký by byl váš další krok?",
-                "en": "Think of a recent tension in your team. What were the verifiable facts and what were only impressions? What would your next step be?"
-              },
-              "min_chars": 100
             }
           ]
         },
         {
           "id": "m-growth-profile",
           "title": {
-            "cs": "Váš požadavkový profil a rozvoj",
-            "en": "Your requirement profile and growth"
+            "cs": "Váš vlastní rozvoj",
+            "en": "Your own development"
           },
           "summary": {
             "cs": "Zhodnoťte se podle požadavkového profilu, sestavte rozvojový plán a požádejte o zpětnou vazbu.",
@@ -1846,41 +2064,8 @@
           "category": "team_development",
           "audience": "all",
           "required": true,
-          "estimated_minutes": 30,
+          "estimated_minutes": 15,
           "steps": [
-            {
-              "id": "s1-profile",
-              "type": "module",
-              "title": {
-                "cs": "Požadavkový profil a sebehodnocení",
-                "en": "Requirement profile and self-assessment"
-              },
-              "xp": 20,
-              "sources": [
-                "requirement profie_PDF_EN.pdf",
-                "Můj požadavkový profil - sebehodnocení_CZ_2025.xlsx"
-              ],
-              "body": {
-                "cs": "Profil popisuje 10 kompetencí, např. Otevřenost novému, Efektivní spolupráce, Vedení týmů k úspěchu nebo Integrita a Compliance. Vyplňte sebehodnocení v Excelu.",
-                "en": "The profile describes 10 competencies, e.g. Be a pioneer, Perform together, Empower teams or Live integrity and compliance. Fill in the self-assessment in the Excel file."
-              }
-            },
-            {
-              "id": "s2-plan-video",
-              "type": "video",
-              "title": {
-                "cs": "Video: rozvojový plán Škoda Academy",
-                "en": "Video: Škoda Academy development plan"
-              },
-              "xp": 15,
-              "sources": [
-                "Rozvojový plán Škoda Academy CZ.mp4"
-              ],
-              "body": {
-                "cs": "Plán má dvě strany: kdo jsem a co chci (vize, silné stránky, rezervy) a konkrétní kroky k cílům.",
-                "en": "Video in Czech. The plan has two sides: who I am and what I want (vision, strengths, areas to improve) and concrete steps towards the goals."
-              }
-            },
             {
               "id": "s3-quiz",
               "type": "quiz",
@@ -1889,6 +2074,15 @@
                 "en": "Quiz: how we learn"
               },
               "xp": 20,
+              "body": {
+                "cs": "Profil popisuje 10 kompetencí, např. Otevřenost novému, Efektivní spolupráce, Vedení týmů k úspěchu nebo Integrita a Compliance. Vyplňte sebehodnocení v Excelu.",
+                "en": "The profile describes 10 competencies, e.g. Be a pioneer, Perform together, Empower teams or Live integrity and compliance. Fill in the self-assessment in the Excel file."
+              },
+              "sources": [
+                "requirement profie_PDF_EN.pdf",
+                "Můj požadavkový profil - sebehodnocení_CZ_2025.xlsx",
+                "Rozvojový plán Škoda Academy CZ.mp4"
+              ],
               "questions": [
                 {
                   "question": {
@@ -1976,102 +2170,157 @@
           ]
         },
         {
-          "id": "m-develop-your-people",
+          "id": "m-budget-basics",
           "title": {
-            "cs": "Rozvíjejte své lidi",
-            "en": "Develop your people"
+            "cs": "Hospodařte jako vlastník",
+            "en": "Spend like an owner"
           },
           "summary": {
-            "cs": "Kariérní dráhy, nabídka Škoda Academy a cesta do vedení pro talenty ve vašem týmu.",
-            "en": "Career paths, Škoda Academy offers and the path into leadership for talent in your team."
+            "cs": "Jak přemýšlet o nákladech jako vlastník – od náboru po týmové akce.",
+            "en": "How to think about costs like an owner – from hiring to team events."
           },
-          "category": "team_development",
-          "audience": "experienced",
-          "required": false,
-          "estimated_minutes": 30,
+          "category": "finance_budget",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 10,
           "steps": [
             {
-              "id": "s1-careers",
-              "type": "video",
+              "id": "s5-quiz",
+              "type": "quiz",
               "title": {
-                "cs": "Video: kariérní dráhy",
-                "en": "Video: career paths"
-              },
-              "xp": 15,
-              "sources": [
-                "karierní dráhy.mp4"
-              ],
-              "body": {
-                "cs": "Rozvoj může být horizontální (prohlubování odbornosti) i vertikální (větší odpovědnost). Za vlastní rozvoj odpovídá každý sám; vedoucí odhaluje potenciál a dává zpětnou vazbu.",
-                "en": "Video in Czech. Growth can be horizontal (deeper expertise) or vertical (more responsibility). Everyone owns their development; the leader spots potential and gives feedback."
-              }
-            },
-            {
-              "id": "s2-academy",
-              "type": "video",
-              "title": {
-                "cs": "Video: co nabízí Škoda Academy",
-                "en": "Video: what Škoda Academy offers"
-              },
-              "xp": 15,
-              "sources": [
-                "karmel wip 4.mp4"
-              ],
-              "body": {
-                "cs": "Digitální platforma s kurzy, komunity, prezenční školení, koučink a mentoring – a nové formáty s podporou AI.",
-                "en": "Video in Czech. A digital learning platform, communities, face-to-face trainings, coaching and mentoring – and new AI-supported formats."
-              }
-            },
-            {
-              "id": "s3-path",
-              "type": "module",
-              "title": {
-                "cs": "Cesta do managementu a vedení v tarifu",
-                "en": "Path into management and team leadership"
+                "cs": "Kvíz: náklady a rozpočet",
+                "en": "Quiz: costs and budget"
               },
               "xp": 20,
-              "sources": [
-                "Personální rozvoj do managementu_informace v kostce_final_new.pdf",
-                "Prezentace-proces vedení v tarifu_08_2024.pdf"
-              ],
               "body": {
-                "cs": "Přehled procesů: předvýběr, Screening Day, potvrzení na pozici a Leadership / Management Check. Status „Potenciál pro management“ spravuje HRBP.",
-                "en": "Overview of the processes (in Czech): pre-selection, Screening Day, confirmation in the position and Leadership / Management Check. The HRBP manages the “Potential for management” status."
-              }
-            },
-            {
-              "id": "s4-find",
-              "type": "discovery",
-              "title": {
-                "cs": "Najděte nástroj zpětné vazby",
-                "en": "Find the feedback tool"
+                "cs": "Požadavkový profil říká: jednáme, jako by to byla naše vlastní firma – zdroje využíváme efektivně a sledujeme účinnost opatření.\n\nV praxi: nové místo vždy proberte s nadřízeným vzhledem k personálním cílům útvaru; mzda je součástí požadavku. U workshopu nebo týmové akce si rozpočet vyjasněte hned na začátku – mnoho formátů funguje i bez něj.\n\nZeptejte se nadřízeného, za jaké náklady odpovídáte, jak se rozpočet plánuje a kdo vám s ním pomůže.",
+                "en": "The requirement profile says: we act as if it were our own company – we use resources efficiently and track whether measures work.\n\nIn practice: always discuss a new position with your line manager in relation to departmental staffing targets; the salary is part of the requisition. For a workshop or team event, clarify the budget at the start – many formats work without one.\n\nAsk your manager which costs you are responsible for, how the budget is planned and who can help you with it."
               },
-              "xp": 15,
-              "body": {
-                "cs": "Jak se jmenuje rozvojový nástroj vícenásobné anonymní zpětné vazby (nadřízený, kolegové, podřízení) po nejméně 6 měsících ve vedoucí pozici v tarifu?",
-                "en": "What is the development tool that gives multi-perspective anonymous feedback (manager, peers, team) after at least 6 months in a team leadership position?"
-              },
-              "answer_hint": {
-                "cs": "Hledejte v prezentaci „Proces vedení v tarifu“.",
-                "en": "Look in the “Proces vedení v tarifu” presentation."
-              },
-              "accepted_answers": [
-                "leadership check",
-                "lch"
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Co si ověříte s nadřízeným, než požádáte o novou pozici?",
+                    "en": "Before you ask for a new position, what do you check with your line manager?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Nic – rozhoduje HR",
+                      "en": "Nothing – HR decides"
+                    },
+                    {
+                      "cs": "Jak zapadá do personálních cílů útvaru",
+                      "en": "How it fits the departmental staffing targets"
+                    },
+                    {
+                      "cs": "Jen datum nástupu",
+                      "en": "Only the start date"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Novou pozici vždy probíráte s nadřízeným vzhledem k personálním cílům útvaru; mzda je součástí požadavku.",
+                    "en": "A new position is always discussed with your line manager against the departmental staffing targets; the salary is part of the requisition."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Plánujete týmovou akci. Kdy si vyjasníte rozpočet?",
+                    "en": "You are planning a team event. When do you clarify the budget?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Na začátku, než vyberete formát",
+                      "en": "At the start, before you choose the format"
+                    },
+                    {
+                      "cs": "Po akci, podle účtenek",
+                      "en": "After the event, from the receipts"
+                    },
+                    {
+                      "cs": "Nikdy – týmové akce rozpočet nemají",
+                      "en": "Never – team events have no budget"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Rozpočet si vyjasněte jako první. Spousta dobrých formátů potřebuje málo peněz, nebo vůbec žádné.",
+                    "en": "Clarify the budget first. Many good formats need little or no money."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co v praxi znamená „chovat se jako vlastník“?",
+                    "en": "What does “act as an owner” mean in practice?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Utratit celý rozpočet do konce roku",
+                      "en": "Spend the whole budget before the year ends"
+                    },
+                    {
+                      "cs": "Využívat zdroje efektivně a ověřovat, zda opatření opravdu fungují",
+                      "en": "Use resources efficiently and check whether measures actually work"
+                    },
+                    {
+                      "cs": "Škrtat všechny náklady bez ohledu na dopad",
+                      "en": "Cut every cost, whatever the impact"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Vlastník utrácí tam, kde to pomáhá, a kontroluje výsledek – ani plýtvání, ani slepé škrty.",
+                    "en": "An owner spends where it helps and checks the result – neither waste nor blind cuts."
+                  }
+                }
               ]
             },
             {
-              "id": "s5-ask",
-              "type": "assistant",
+              "id": "s2-scenario",
+              "type": "scenario",
               "title": {
-                "cs": "Zeptejte se asistenta",
-                "en": "Ask the assistant"
+                "cs": "Akce bez rozpočtu",
+                "en": "An event with no budget"
               },
-              "xp": 10,
-              "prompt": {
-                "cs": "Co je Manager Shadowing a jak může pomoci rozvoji člena týmu s potenciálem pro management?",
-                "en": "What is Manager Shadowing and how can it help a team member with management potential grow?"
-              }
+              "xp": 20,
+              "situation": {
+                "cs": "Chcete tým na konci roku ocenit, ale na akci nemáte žádný rozpočet.",
+                "en": "You want to recognise your team at year-end, but there is no budget for an event."
+              },
+              "choices": [
+                {
+                  "text": {
+                    "cs": "Akci zruším – bez peněz to nemá smysl.",
+                    "en": "I cancel it – without money there's no point."
+                  },
+                  "feedback": {
+                    "cs": "Ocenění nestojí na penězích. Nejdůležitější je upřímnost a konkrétní poděkování.",
+                    "en": "Recognition doesn't depend on money. Sincerity and specific thanks matter most."
+                  },
+                  "score": 0
+                },
+                {
+                  "text": {
+                    "cs": "Zvolím jednoduchý formát – společnou snídani, krátké setkání na pracovišti nebo procházku – a připravím konkrétní poděkování každému.",
+                    "en": "I choose a simple format – a team breakfast, a short workplace gathering or a walk – and prepare specific thanks for each person."
+                  },
+                  "feedback": {
+                    "cs": "Přesně tak. Setkání nemusí být dlouhé ani drahé, aby mělo smysl.",
+                    "en": "Exactly. A meeting doesn't need to be long or expensive to be meaningful."
+                  },
+                  "score": 2
+                },
+                {
+                  "text": {
+                    "cs": "Zaplatím vše ze svého.",
+                    "en": "I pay for everything myself."
+                  },
+                  "feedback": {
+                    "cs": "Hezké gesto, ale není nutné. Vhodný formát lze zvolit podle dostupného rozpočtu.",
+                    "en": "A nice gesture, but not necessary. Choose a format that fits the available budget."
+                  },
+                  "score": 1
+                }
+              ]
             }
           ]
         }
@@ -2079,16 +2328,338 @@
     },
     {
       "id": "level-5",
+      "label": {
+        "cs": "Den 90",
+        "en": "Day 90"
+      },
       "title": {
-        "cs": "Strategie, rozpočet a 90 dní",
-        "en": "Strategy, budget and 90 days"
+        "cs": "Ohlédněte se a plánujte dál",
+        "en": "Look back and plan ahead"
       },
       "description": {
-        "cs": "Priority na další období, zodpovědné hospodaření a ohlédnutí za začátkem.",
-        "en": "Priorities for the next period, cost awareness and a look back at your start."
+        "cs": "Projděte si s nadřízeným, co jste se naučili, a vyberte tři věci, které změníte.",
+        "en": "Review with your manager what you learned and choose three things to change."
       },
-      "icon": "🎯",
+      "icon": "🏁",
       "missions": [
+        {
+          "id": "m-90-day-review",
+          "title": {
+            "cs": "Ohlédnutí za 90 dny",
+            "en": "Your 90-day review"
+          },
+          "summary": {
+            "cs": "Zastavte se, zhodnoťte svou roli a naplánujte další kroky.",
+            "en": "Pause, review your role and plan your next steps."
+          },
+          "category": "transition_leadership",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 20,
+          "steps": [
+            {
+              "id": "s5-final-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Závěrečný kvíz",
+                "en": "Final quiz"
+              },
+              "xp": 30,
+              "body": {
+                "cs": "Devadesát dní za vámi: čas se zastavit, ohlédnout a naplánovat další kroky. Materiály k manažerskému restartu ukazují, jak si na to vyhradit čas.",
+                "en": "Ninety days in: time to stop, look back and plan. The manager's restart materials show how to make protected time for it."
+              },
+              "sources": [
+                "Shrnut ManaErsk Letn Restart.mp4",
+                "Onboarding - manager's summer restart.pptx",
+                "Commentary - manager's summer restart.docx",
+                "Komentář - manažerský letní restart.docx",
+                "Shrnutí - manažerský letní restart.png"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "Co po 90 dnech přinesete nadřízenému?",
+                    "en": "After 90 days, what do you bring to your manager?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Seznam všeho, co je v týmu špatně",
+                      "en": "A list of everything that is wrong in the team"
+                    },
+                    {
+                      "cs": "Výsledky vůči třem domluveným prioritám, co jste se naučili, a tři konkrétní změny",
+                      "en": "Results against the three priorities you agreed, what you learned and three concrete changes"
+                    },
+                    {
+                      "cs": "Nic – ohlédnutí je jen pro vás",
+                      "en": "Nothing – the review is just for you"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Uzavřete kruh: porovnejte výsledky s prioritami z prvního týdne a domluvte, co bude dál.",
+                    "en": "Close the loop: compare results with the priorities from week one and agree what comes next."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Jak připravit manažerský restart?",
+                    "en": "How do you prepare a manager's restart?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Rezervovat čas asi měsíc předem, nastavit nepřítomnost a určit zástupce",
+                      "en": "Book the time about a month ahead, set Out of Office and appoint a deputy"
+                    },
+                    {
+                      "cs": "Pracovat z domova a sledovat e-maily",
+                      "en": "Work from home and keep an eye on e-mail"
+                    },
+                    {
+                      "cs": "Vzít si ho až při vyhoření",
+                      "en": "Take it only once burnt out"
+                    }
+                  ],
+                  "correct": 0,
+                  "explanation": {
+                    "cs": "Chráněný čas, nastavená nepřítomnost, zástupce pro urgentní věci a vypnuté pracovní notifikace.",
+                    "en": "Protected time, Out of Office status, a deputy for urgent matters and work notifications turned off."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Jaký je cíl rozhovoru při konfliktu?",
+                    "en": "What is the aim of a conflict conversation?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Určit vítěze",
+                      "en": "Determine a winner"
+                    },
+                    {
+                      "cs": "Obnovit funkční spolupráci a dohodnout další kroky",
+                      "en": "Restore effective cooperation and agree on next steps"
+                    },
+                    {
+                      "cs": "Najít viníka",
+                      "en": "Find someone to blame"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Cílem není vítěz ani viník, ale funkční spolupráce a jasné další kroky.",
+                    "en": "The aim is neither a winner nor a culprit, but working cooperation and clear next steps."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co je podle materiálů nejsilnějším zdrojem učení?",
+                    "en": "According to the materials, what is the strongest source of learning?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Formální školení",
+                      "en": "Formal training"
+                    },
+                    {
+                      "cs": "Čtení předpisů",
+                      "en": "Reading regulations"
+                    },
+                    {
+                      "cs": "Vlastní zkušenost z každodenní práce",
+                      "en": "Your own experience in everyday work"
+                    }
+                  ],
+                  "correct": 2,
+                  "explanation": {
+                    "cs": "Podle principu 70-20-10 se nejvíc učíme z vlastní zkušenosti – i z neúspěchů, pokud s nimi pracujeme.",
+                    "en": "Following 70-20-10, we learn most from our own experience – including setbacks, if we reflect on them."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s3-learnings",
+              "type": "reflect",
+              "title": {
+                "cs": "Moje 3 největší poznatky",
+                "en": "My 3 biggest learnings"
+              },
+              "xp": 30,
+              "prompt": {
+                "cs": "Napište své 3 největší poznatky z prvních měsíců ve vedoucí roli. Co se povedlo, co vás vyčerpávalo a kdo v týmu potřebuje více podpory nebo více samostatnosti?",
+                "en": "Write your 3 biggest learnings from your first months as a leader. What went well, what drained your energy, and who in the team needs more support or more autonomy?"
+              },
+              "min_chars": 150
+            },
+            {
+              "id": "s4-share",
+              "type": "real_life",
+              "title": {
+                "cs": "Sdílejte priority s nadřízeným",
+                "en": "Share your priorities with your manager"
+              },
+              "xp": 30,
+              "body": {
+                "cs": "Na příští schůzce 1:1 představte nadřízenému své rozvojové priority a tři změny, které zavedete.",
+                "en": "At your next 1:1, present your development priorities and the three changes you will make to your line manager."
+              },
+              "checklist": [
+                {
+                  "cs": "Mám zapsané 3 konkrétní změny (např. pravidelný čas na soustředěnou práci)",
+                  "en": "I wrote down 3 concrete changes (e.g. regular focus time)"
+                },
+                {
+                  "cs": "Probral(a) jsem rozvojové priority s nadřízeným",
+                  "en": "I discussed my development priorities with my manager"
+                },
+                {
+                  "cs": "Naplánoval(a) jsem další restart, třeba v zimě",
+                  "en": "I scheduled my next restart, for example in winter"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "level-anytime",
+      "label": {
+        "cs": "Kdykoli",
+        "en": "Any time"
+      },
+      "title": {
+        "cs": "Když přijde na řadu",
+        "en": "When it comes up"
+      },
+      "description": {
+        "cs": "Události v roce, které dříve či později povedete. Otevřete je, až se termín přiblíží.",
+        "en": "Yearly events you will lead sooner or later. Open them when the date gets close."
+      },
+      "icon": "📅",
+      "anytime": true,
+      "missions": [
+        {
+          "id": "m-company-holiday",
+          "title": {
+            "cs": "Hromadná dovolená",
+            "en": "Company-wide holiday"
+          },
+          "summary": {
+            "cs": "Připravte tým na odstávku a bezpečný návrat do provozu.",
+            "en": "Prepare your team for the shutdown and a safe return to operations."
+          },
+          "category": "hr_processes",
+          "audience": "all",
+          "required": false,
+          "estimated_minutes": 10,
+          "steps": [
+            {
+              "id": "s2-quiz",
+              "type": "quiz",
+              "title": {
+                "cs": "Kvíz: hromadná dovolená",
+                "en": "Quiz: company-wide holiday"
+              },
+              "xp": 20,
+              "body": {
+                "cs": "Hromadná dovolená vyvažuje odpočinek, právní požadavky a bezpečný provoz. Připravujte se včas.",
+                "en": "The company-wide holiday balances rest, legal requirements and safe operations. Prepare early."
+              },
+              "sources": [
+                "Onboarding - company-wide holiday.pptx",
+                "Commentary - company-wide holiday.docx",
+                "Komentář - hromadná dovolená.docx",
+                "Shrnutí - hromadná dovolená.png"
+              ],
+              "questions": [
+                {
+                  "question": {
+                    "cs": "S kým se předem dohoduje termín hromadné dovolené?",
+                    "en": "Who is the company-wide holiday date agreed with in advance?"
+                  },
+                  "options": [
+                    {
+                      "cs": "S každým zaměstnancem zvlášť",
+                      "en": "With each employee individually"
+                    },
+                    {
+                      "cs": "S odbory KOVO",
+                      "en": "With the KOVO trade union"
+                    },
+                    {
+                      "cs": "S externími dodavateli",
+                      "en": "With external contractors"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "Termín se dohoduje s odbory KOVO a vedoucí ho musí promítnout do plánů týmu.",
+                    "en": "The date is agreed with the KOVO union and managers must reflect it in team plans."
+                  }
+                },
+                {
+                  "question": {
+                    "cs": "Co platí pro první 2–3 dny po návratu?",
+                    "en": "What applies to the first 2–3 days after the return?"
+                  },
+                  "options": [
+                    {
+                      "cs": "Ideální čas na strategické porady",
+                      "en": "Ideal time for strategy meetings"
+                    },
+                    {
+                      "cs": "Jsou kritické – vyhněte se náročným poradám a dejte prostor bezpečnému rozjezdu",
+                      "en": "They are critical – avoid demanding meetings and allow a safe ramp-up"
+                    },
+                    {
+                      "cs": "Na ničem nezáleží, tým se rozjede sám",
+                      "en": "Nothing special, the team will restart by itself"
+                    }
+                  ],
+                  "correct": 1,
+                  "explanation": {
+                    "cs": "První dny jsou kritické. První den stačí krátký ranní check-in: kdo je zpět, co se stalo a jaké jsou priority.",
+                    "en": "The first days are critical. On day one, a short morning check-in is enough: who is back, what happened and what the priorities are."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s3-checklist",
+              "type": "real_life",
+              "title": {
+                "cs": "Checklist před odstávkou",
+                "en": "Pre-shutdown checklist"
+              },
+              "xp": 25,
+              "body": {
+                "cs": "Před příští hromadnou dovolenou projděte s týmem tento seznam.",
+                "en": "Before the next company-wide holiday, go through this list with your team."
+              },
+              "checklist": [
+                {
+                  "cs": "Do konce Q1 / začátku Q2 jsou plány v HR systémech a nárok na dovolenou ověřen",
+                  "en": "By end of Q1 / start of Q2 plans are in the HR systems and leave balances checked"
+                },
+                {
+                  "cs": "Určil(a) jsem klíčové lidi pro pohotovost",
+                  "en": "I identified key people for on-call duty"
+                },
+                {
+                  "cs": "Pracoviště je uklizené podle 5S a citlivé dokumenty zabezpečené",
+                  "en": "The workplace is tidy according to 5S and sensitive documents are secured"
+                },
+                {
+                  "cs": "Rozpracované úkoly jsou předané a automatické odpovědi nastavené",
+                  "en": "Open tasks are handed over and automatic replies are set up"
+                }
+              ]
+            }
+          ]
+        },
         {
           "id": "m-summer-team-ws",
           "title": {
@@ -2101,28 +2672,9 @@
           },
           "category": "strategy_goals",
           "audience": "all",
-          "required": true,
-          "estimated_minutes": 25,
+          "required": false,
+          "estimated_minutes": 15,
           "steps": [
-            {
-              "id": "s1-slides",
-              "type": "module",
-              "title": {
-                "cs": "Cíle, příprava a navazující kroky",
-                "en": "Objectives, preparation and follow-up"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - summer team WS.pptx",
-                "Commentary - summer team WS.docx",
-                "Komentář - letní týmový WS.docx",
-                "Shrnutí - letní týmový WS.png"
-              ],
-              "body": {
-                "cs": "Workshop je restart v polovině roku: oslavit úspěchy, otevřeně probrat, co nevyšlo, a dohodnout priority na náročný podzim.",
-                "en": "The workshop is a mid-year restart: celebrate successes, openly discuss what didn't work and agree priorities for the demanding autumn."
-              }
-            },
             {
               "id": "s2-quiz",
               "type": "quiz",
@@ -2131,6 +2683,16 @@
                 "en": "Quiz: summer workshop"
               },
               "xp": 25,
+              "body": {
+                "cs": "Workshop je restart v polovině roku: oslavit úspěchy, otevřeně probrat, co nevyšlo, a dohodnout priority na náročný podzim.",
+                "en": "The workshop is a mid-year restart: celebrate successes, openly discuss what didn't work and agree priorities for the demanding autumn."
+              },
+              "sources": [
+                "Onboarding - summer team WS.pptx",
+                "Commentary - summer team WS.docx",
+                "Komentář - letní týmový WS.docx",
+                "Shrnutí - letní týmový WS.png"
+              ],
               "questions": [
                 {
                   "question": {
@@ -2291,122 +2853,6 @@
           ]
         },
         {
-          "id": "m-budget-basics",
-          "title": {
-            "cs": "Rozpočet a zodpovědné hospodaření",
-            "en": "Budget and cost awareness"
-          },
-          "summary": {
-            "cs": "Jak přemýšlet o nákladech jako vlastník – od náboru po týmové akce.",
-            "en": "How to think about costs like an owner – from hiring to team events."
-          },
-          "category": "finance_budget",
-          "audience": "first_time",
-          "required": true,
-          "estimated_minutes": 15,
-          "steps": [
-            {
-              "id": "s1-owner",
-              "type": "article",
-              "title": {
-                "cs": "Jednejte jako vlastník",
-                "en": "Act as an owner"
-              },
-              "xp": 10,
-              "body": {
-                "cs": "Požadavkový profil říká: jednáme, jako by to byla naše vlastní firma – zdroje využíváme efektivně a sledujeme účinnost opatření.\n\nV praxi: nové místo vždy proberte s nadřízeným vzhledem k personálním cílům útvaru; mzda je součástí požadavku. U workshopu nebo týmové akce si rozpočet vyjasněte hned na začátku – mnoho formátů funguje i bez něj.\n\nZeptejte se nadřízeného, za jaké náklady odpovídáte, jak se rozpočet plánuje a kdo vám s ním pomůže.",
-                "en": "The requirement profile says: we act as if it were our own company – we use resources efficiently and track whether measures work.\n\nIn practice: always discuss a new position with your line manager in relation to departmental staffing targets; the salary is part of the requisition. For a workshop or team event, clarify the budget at the start – many formats work without one.\n\nAsk your manager which costs you are responsible for, how the budget is planned and who can help you with it."
-              }
-            },
-            {
-              "id": "s2-scenario",
-              "type": "scenario",
-              "title": {
-                "cs": "Akce bez rozpočtu",
-                "en": "An event with no budget"
-              },
-              "xp": 20,
-              "situation": {
-                "cs": "Chcete tým na konci roku ocenit, ale na akci nemáte žádný rozpočet.",
-                "en": "You want to recognise your team at year-end, but there is no budget for an event."
-              },
-              "choices": [
-                {
-                  "text": {
-                    "cs": "Akci zruším – bez peněz to nemá smysl.",
-                    "en": "I cancel it – without money there's no point."
-                  },
-                  "feedback": {
-                    "cs": "Ocenění nestojí na penězích. Nejdůležitější je upřímnost a konkrétní poděkování.",
-                    "en": "Recognition doesn't depend on money. Sincerity and specific thanks matter most."
-                  },
-                  "score": 0
-                },
-                {
-                  "text": {
-                    "cs": "Zvolím jednoduchý formát – společnou snídani, krátké setkání na pracovišti nebo procházku – a připravím konkrétní poděkování každému.",
-                    "en": "I choose a simple format – a team breakfast, a short workplace gathering or a walk – and prepare specific thanks for each person."
-                  },
-                  "feedback": {
-                    "cs": "Přesně tak. Setkání nemusí být dlouhé ani drahé, aby mělo smysl.",
-                    "en": "Exactly. A meeting doesn't need to be long or expensive to be meaningful."
-                  },
-                  "score": 2
-                },
-                {
-                  "text": {
-                    "cs": "Zaplatím vše ze svého.",
-                    "en": "I pay for everything myself."
-                  },
-                  "feedback": {
-                    "cs": "Hezké gesto, ale není nutné. Vhodný formát lze zvolit podle dostupného rozpočtu.",
-                    "en": "A nice gesture, but not necessary. Choose a format that fits the available budget."
-                  },
-                  "score": 1
-                }
-              ]
-            },
-            {
-              "id": "s3-ask",
-              "type": "assistant",
-              "title": {
-                "cs": "Zeptejte se asistenta",
-                "en": "Ask the assistant"
-              },
-              "xp": 10,
-              "prompt": {
-                "cs": "Jak uspořádat smysluplné předvánoční setkání týmu s malým nebo žádným rozpočtem?",
-                "en": "How can I organise a meaningful pre-Christmas team meeting with little or no budget?"
-              }
-            },
-            {
-              "id": "s4-find",
-              "type": "discovery",
-              "title": {
-                "cs": "Najděte materiál o formátech akcí",
-                "en": "Find the event formats material"
-              },
-              "xp": 15,
-              "body": {
-                "cs": "Který onboardingový materiál uvádí formáty týmového setkání „s rozpočtem / bez rozpočtu“?",
-                "en": "Which onboarding material lists team meeting formats “with a budget / without a budget”?"
-              },
-              "answer_hint": {
-                "cs": "Jde o setkání na konci roku.",
-                "en": "It's about a meeting at the end of the year."
-              },
-              "accepted_answers": [
-                "pre-christmas team meeting",
-                "pre-christmas",
-                "christmas",
-                "předvánoční setkání",
-                "předvánoční setkání s týmem",
-                "předvánoční"
-              ]
-            }
-          ]
-        },
-        {
           "id": "m-year-end-meeting",
           "title": {
             "cs": "Předvánoční setkání s týmem",
@@ -2419,27 +2865,8 @@
           "category": "communication",
           "audience": "all",
           "required": false,
-          "estimated_minutes": 15,
+          "estimated_minutes": 10,
           "steps": [
-            {
-              "id": "s1-slides",
-              "type": "module",
-              "title": {
-                "cs": "Smysl a příprava setkání",
-                "en": "Purpose and preparation"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - pre-christmas team meeting.pptx",
-                "Commentary - pre-christmas team meeting.docx",
-                "Komentář - předvánoční setkání s týmem.docx",
-                "Shrnutí - předvánoční setkání.png"
-              ],
-              "body": {
-                "cs": "Uzavření roku, kultura vděčnosti a posílení vztahů. Ideální termín je přelom listopadu a prosince nebo první prosincový týden.",
-                "en": "Closing the year, a culture of gratitude and stronger relationships. The best time is the turn of November and December or the first week of December."
-              }
-            },
             {
               "id": "s2-scenario",
               "type": "scenario",
@@ -2448,6 +2875,16 @@
                 "en": "An old dispute over coffee"
               },
               "xp": 20,
+              "body": {
+                "cs": "Uzavření roku, kultura vděčnosti a posílení vztahů. Ideální termín je přelom listopadu a prosince nebo první prosincový týden.",
+                "en": "Closing the year, a culture of gratitude and stronger relationships. The best time is the turn of November and December or the first week of December."
+              },
+              "sources": [
+                "Onboarding - pre-christmas team meeting.pptx",
+                "Commentary - pre-christmas team meeting.docx",
+                "Komentář - předvánoční setkání s týmem.docx",
+                "Shrnutí - předvánoční setkání.png"
+              ],
               "situation": {
                 "cs": "Během setkání otevře kolega dlouhodobý spor o rozdělení práce a nálada začne houstnout.",
                 "en": "During the meeting a colleague brings up a long-running dispute about how work is split, and the mood starts to tense up."
@@ -2516,187 +2953,30 @@
               ]
             }
           ]
-        },
-        {
-          "id": "m-90-day-review",
-          "title": {
-            "cs": "Ohlédnutí za prvními 90 dny",
-            "en": "Your first 90 days review"
-          },
-          "summary": {
-            "cs": "Zastavte se, zhodnoťte svou roli a naplánujte další kroky.",
-            "en": "Pause, review your role and plan your next steps."
-          },
-          "category": "transition_leadership",
-          "audience": "all",
-          "required": true,
-          "estimated_minutes": 30,
-          "steps": [
-            {
-              "id": "s1-video",
-              "type": "video",
-              "title": {
-                "cs": "Video: manažerský letní restart",
-                "en": "Video: manager's summer restart"
-              },
-              "xp": 15,
-              "sources": [
-                "Shrnut ManaErsk Letn Restart.mp4"
-              ],
-              "body": {
-                "cs": "Péče o vlastní kapacitu je součástí odpovědného vedení. Den nebo dva půldny na odpočinek, reflexi a rozvoj.",
-                "en": "Video in Czech. Looking after your own capacity is part of responsible leadership. One day or two half-days for rest, reflection and development."
-              }
-            },
-            {
-              "id": "s2-slides",
-              "type": "module",
-              "title": {
-                "cs": "Jak si naplánovat restart",
-                "en": "How to plan your restart"
-              },
-              "xp": 15,
-              "sources": [
-                "Onboarding - manager's summer restart.pptx",
-                "Commentary - manager's summer restart.docx",
-                "Komentář - manažerský letní restart.docx",
-                "Shrnutí - manažerský letní restart.png"
-              ],
-              "body": {
-                "cs": "Ráno pohyb a odpočinek, po obědě reflexe role v papírovém zápisníku, odpoledne rozvoj. Na závěr tři konkrétní změny.",
-                "en": "Morning: movement and rest. After lunch: a role review in a paper notebook. Afternoon: development. Finally: three concrete changes."
-              }
-            },
-            {
-              "id": "s3-learnings",
-              "type": "reflect",
-              "title": {
-                "cs": "Moje 3 největší poznatky",
-                "en": "My 3 biggest learnings"
-              },
-              "xp": 30,
-              "prompt": {
-                "cs": "Napište své 3 největší poznatky z prvních měsíců ve vedoucí roli. Co se povedlo, co vás vyčerpávalo a kdo v týmu potřebuje více podpory nebo více samostatnosti?",
-                "en": "Write your 3 biggest learnings from your first months as a leader. What went well, what drained your energy, and who in the team needs more support or more autonomy?"
-              },
-              "min_chars": 150
-            },
-            {
-              "id": "s4-share",
-              "type": "real_life",
-              "title": {
-                "cs": "Sdílejte priority s nadřízeným",
-                "en": "Share your priorities with your manager"
-              },
-              "xp": 30,
-              "body": {
-                "cs": "Na příští schůzce 1:1 představte nadřízenému své rozvojové priority a tři změny, které zavedete.",
-                "en": "At your next 1:1, present your development priorities and the three changes you will make to your line manager."
-              },
-              "checklist": [
-                {
-                  "cs": "Mám zapsané 3 konkrétní změny (např. pravidelný čas na soustředěnou práci)",
-                  "en": "I wrote down 3 concrete changes (e.g. regular focus time)"
-                },
-                {
-                  "cs": "Probral(a) jsem rozvojové priority s nadřízeným",
-                  "en": "I discussed my development priorities with my manager"
-                },
-                {
-                  "cs": "Naplánoval(a) jsem další restart, třeba v zimě",
-                  "en": "I scheduled my next restart, for example in winter"
-                }
-              ]
-            },
-            {
-              "id": "s5-final-quiz",
-              "type": "quiz",
-              "title": {
-                "cs": "Závěrečný kvíz",
-                "en": "Final quiz"
-              },
-              "xp": 30,
-              "questions": [
-                {
-                  "question": {
-                    "cs": "Jak připravit manažerský restart?",
-                    "en": "How do you prepare a manager's restart?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Rezervovat čas asi měsíc předem, nastavit nepřítomnost a určit zástupce",
-                      "en": "Book the time about a month ahead, set Out of Office and appoint a deputy"
-                    },
-                    {
-                      "cs": "Pracovat z domova a sledovat e-maily",
-                      "en": "Work from home and keep an eye on e-mail"
-                    },
-                    {
-                      "cs": "Vzít si ho až při vyhoření",
-                      "en": "Take it only once burnt out"
-                    }
-                  ],
-                  "correct": 0,
-                  "explanation": {
-                    "cs": "Chráněný čas, nastavená nepřítomnost, zástupce pro urgentní věci a vypnuté pracovní notifikace.",
-                    "en": "Protected time, Out of Office status, a deputy for urgent matters and work notifications turned off."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Jaký je cíl rozhovoru při konfliktu?",
-                    "en": "What is the aim of a conflict conversation?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Určit vítěze",
-                      "en": "Determine a winner"
-                    },
-                    {
-                      "cs": "Obnovit funkční spolupráci a dohodnout další kroky",
-                      "en": "Restore effective cooperation and agree on next steps"
-                    },
-                    {
-                      "cs": "Najít viníka",
-                      "en": "Find someone to blame"
-                    }
-                  ],
-                  "correct": 1,
-                  "explanation": {
-                    "cs": "Cílem není vítěz ani viník, ale funkční spolupráce a jasné další kroky.",
-                    "en": "The aim is neither a winner nor a culprit, but working cooperation and clear next steps."
-                  }
-                },
-                {
-                  "question": {
-                    "cs": "Co je podle materiálů nejsilnějším zdrojem učení?",
-                    "en": "According to the materials, what is the strongest source of learning?"
-                  },
-                  "options": [
-                    {
-                      "cs": "Formální školení",
-                      "en": "Formal training"
-                    },
-                    {
-                      "cs": "Čtení předpisů",
-                      "en": "Reading regulations"
-                    },
-                    {
-                      "cs": "Vlastní zkušenost z každodenní práce",
-                      "en": "Your own experience in everyday work"
-                    }
-                  ],
-                  "correct": 2,
-                  "explanation": {
-                    "cs": "Podle principu 70-20-10 se nejvíc učíme z vlastní zkušenosti – i z neúspěchů, pokud s nimi pracujeme.",
-                    "en": "Following 70-20-10, we learn most from our own experience – including setbacks, if we reflect on them."
-                  }
-                }
-              ]
-            }
-          ]
         }
       ]
+    }
+  ],
+  "assistant_prompts": [
+    {
+      "cs": "Kde mám jako nový vedoucí začít?",
+      "en": "Where should I start as a new team leader?"
+    },
+    {
+      "cs": "V jaké aplikaci se připravuje plán dovolené a do kdy ho mám schválit?",
+      "en": "In which application is the vacation plan prepared and by when must I approve it?"
+    },
+    {
+      "cs": "Co musí obsahovat požadavek na novou pozici v SAP SuccessFactors?",
+      "en": "What must a requisition for a new position in SAP SuccessFactors include?"
+    },
+    {
+      "cs": "Co je Manager Shadowing a jak může pomoci člověku s potenciálem pro management?",
+      "en": "What is Manager Shadowing and how can it help a team member with management potential grow?"
+    },
+    {
+      "cs": "Jak zorganizovat smysluplné předvánoční setkání týmu s malým nebo žádným rozpočtem?",
+      "en": "How can I organise a meaningful pre-Christmas team meeting with little or no budget?"
     }
   ],
   "badges": [
@@ -2857,7 +3137,7 @@
       "icon": "🛣️",
       "rule": {
         "type": "missions_completed",
-        "count": 9
+        "count": 8
       }
     }
   ]
