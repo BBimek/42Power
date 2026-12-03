@@ -6,6 +6,7 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["web/server.py", "--port", "8000"],
       "port": 8000
-    }
+    },
+    { "name": "leader-on-duty", "runtimeExecutable": "node", "runtimeArgs": ["src/server.js"], "port": 8080 }
   ]
 }

@@ -8,6 +8,10 @@
 docs/temp/*
 !docs/temp/README.md
 
+# Onboarding source materials (large internal files). Their content is
+# summarised in config/content/modules.json.
+/materials/
+
 # ----- Secrets and environment -----
 
 # Environment files. Example files are kept.

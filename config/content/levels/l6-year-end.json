@@ -1,0 +1,189 @@
+{
+  "id": "l6",
+  "title": { "en": "December: Close the year", "cs": "Prosinec: Uzavřete rok" },
+  "subtitle": { "en": "Thank the team, read your feedback and grow future leaders", "cs": "Poděkujte týmu, přečtěte si zpětnou vazbu a rozvíjejte budoucí vedoucí" },
+  "intro": { "en": "Six months in the role. Year-end closings are coming, people are tired and your Leadership Check report has arrived. Close the year well.", "cs": "Šest měsíců v roli. Blíží se uzávěrky, lidé jsou unavení a dorazila zpráva z vašeho Leadership Checku. Uzavřete rok dobře." },
+  "start": "07:00", "end": "13:00",
+  "team": ["jana", "tomas", "lucie", "martin", "petra", "ondrej"],
+  "stats": { "trust": 55, "reputation": 55, "budget": 6000 },
+  "stars": [260, 400, 490],
+  "badge": { "id": "year-one", "icon": "🎄", "name": { "en": "Year one closed", "cs": "První rok uzavřen" } },
+  "events": [
+    { "id": "xmas-date", "at": "07:00", "location": "office", "type": "desk", "topic": "culture", "leader": "preferred",
+      "title": { "en": "When is the Christmas get-together?", "cs": "Kdy bude předvánoční setkání?" },
+      "text": { "en": "It is mid-November. The team asks if there will be a Christmas meeting this year.", "cs": "Je polovina listopadu. Tým se ptá, jestli letos bude předvánoční setkání." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1, "finance": 1 } },
+      "decision": { "policy": "xmas-plan",
+        "prompt": { "en": "When and how?", "cs": "Kdy a jak?" },
+        "options": [
+          { "text": { "en": "22 December, a big expensive party", "cs": "22. prosince, velký drahý večírek" }, "correct": false,
+            "feedback": { "en": "Too late, people are on holiday and closings are running. It does not need to be expensive.", "cs": "Příliš pozdě, lidé mají dovolenou a běží uzávěrky. Nemusí to být drahé." }, "effects": { "budget": -1500 } },
+          { "text": { "en": "End of November or the first week of December, a team breakfast that fits our budget", "cs": "Přelom listopadu a prosince nebo první prosincový týden, týmová snídaně podle rozpočtu" }, "correct": true,
+            "feedback": { "en": "Before closings and holidays, simple and sincere.", "cs": "Před uzávěrkami a dovolenými, jednoduše a upřímně." } },
+          { "text": { "en": "Skip it this year, everyone is too busy", "cs": "Letos to vynechat, všichni mají moc práce" }, "correct": false,
+            "feedback": { "en": "Closing the year together matters most when the year was busy.", "cs": "Společné uzavření roku je nejdůležitější, když byl rok náročný." }, "effects": { "trust": -4 } }
+        ] },
+      "success": { "xp": 40, "trust": 3 }, "failure": { "trust": -3 } },
+
+    { "id": "lcheck", "at": "07:40", "location": "hr", "type": "meeting", "topic": "development", "leader": "required", "contact": "hrbp",
+      "title": { "en": "Your Leadership Check report", "cs": "Zpráva z vašeho Leadership Checku" },
+      "text": { "en": "After six months in the role, your manager, peers and team gave anonymous feedback. Eva walks you through it.", "cs": "Po šesti měsících v roli vám nadřízená, kolegové a tým dali anonymní zpětnou vazbu. Eva vás jí provede." },
+      "expires": 50, "duration": 25, "needs": { "people": 1, "skills": {} },
+      "decision": { "policy": "leadership-check",
+        "prompt": { "en": "The team says you rarely delegate. What do you do?", "cs": "Tým říká, že málo delegujete. Co uděláte?" },
+        "options": [
+          { "text": { "en": "Try to find out who wrote it", "cs": "Zjistit, kdo to napsal" }, "correct": false,
+            "feedback": { "en": "The feedback is anonymous on purpose. Hunting authors destroys trust.", "cs": "Zpětná vazba je anonymní záměrně. Hledání autorů zničí důvěru." }, "effects": { "trust": -6 } },
+          { "text": { "en": "Thank the team, pick one or two changes and tell them what you will do", "cs": "Poděkovat týmu, vybrat jednu dvě změny a říct jim, co uděláte" }, "correct": true,
+            "feedback": { "en": "Feedback is a development tool. Acting on it visibly builds trust.", "cs": "Zpětná vazba je rozvojový nástroj. Viditelná reakce buduje důvěru." }, "effects": { "trust": 3 }, "next": "delegate-try" },
+          { "text": { "en": "Ignore it, the team does not see the whole picture", "cs": "Ignorovat ji, tým nevidí celý obraz" }, "correct": false,
+            "feedback": { "en": "Your team sees how you lead every day. Use it.", "cs": "Tým vidí, jak vedete, každý den. Využijte to." } }
+        ] },
+      "success": { "xp": 45, "trust": 4 }, "failure": {} },
+
+    { "id": "xmas-prep", "at": "08:30", "location": "office", "type": "task", "topic": "culture", "leader": "required",
+      "title": { "en": "Prepare the thank-yous", "cs": "Připravte poděkování" },
+      "text": { "en": "The breakfast is soon. You want to say thank you properly.", "cs": "Snídaně bude brzy. Chcete pořádně poděkovat." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": {} },
+      "decision": { "policy": "xmas-thanks",
+        "prompt": { "en": "How do you prepare?", "cs": "Jak se připravíte?" },
+        "options": [
+          { "text": { "en": "One general speech: thanks everyone for a great year", "cs": "Jeden obecný proslov: díky všem za skvělý rok" }, "correct": false,
+            "feedback": { "en": "A generic thank-you is easy to forget.", "cs": "Obecné poděkování se snadno zapomene." } },
+          { "text": { "en": "One specific thing for each person: what they achieved, where they excelled or how they helped others", "cs": "Ke každému jednu konkrétní věc: co zvládl, v čem vynikl nebo jak pomohl ostatním" }, "correct": true,
+            "feedback": { "en": "Specific thanks show you noticed. Reliability and helping others count too.", "cs": "Konkrétní poděkování ukazuje, že jste si všimli. Počítá se i spolehlivost a pomoc druhým." }, "effects": { "trust": 4 } },
+          { "text": { "en": "Thank only the two best performers", "cs": "Poděkovat jen dvěma nejlepším" }, "correct": false,
+            "feedback": { "en": "Everyone contributed something. Find it.", "cs": "Každý něčím přispěl. Najděte to." }, "effects": { "trust": -4 } }
+        ] },
+      "success": { "xp": 40, "trust": 5 }, "failure": { "trust": -3 } },
+
+    { "id": "candidate", "at": "09:10", "location": "office", "type": "request", "topic": "development", "leader": "preferred",
+      "title": { "en": "Jana wants to lead", "cs": "Jana chce vést" },
+      "text": { "en": "Jana asks you to nominate her for leadership development right away.", "cs": "Jana vás žádá, abyste ji hned nominovali do rozvoje pro vedení." },
+      "expires": 50, "duration": 20, "needs": { "people": 1, "skills": { "people": 2 } },
+      "decision": { "policy": "pull-principle",
+        "prompt": { "en": "There is no open leadership position yet. What do you say?", "cs": "Zatím není volná žádná vedoucí pozice. Co jí řeknete?" },
+        "options": [
+          { "text": { "en": "Promise her my job when I move on", "cs": "Slíbit jí svou pozici, až odejdu" }, "correct": false,
+            "feedback": { "en": "A leadership role is not an entitlement. Do not promise what you cannot give.", "cs": "Vedoucí pozice není nároková. Neslibujte, co nemůžete dát." } },
+          { "text": { "en": "Grow her on the job now (deputising, shadowing) and ask the HR Business Partner about candidate status when a position opens", "cs": "Rozvíjet ji teď na pracovišti (zastupování, stínování) a o statusu kandidáta jednat s HR Business Partnerem, až se otevře pozice" }, "correct": true,
+            "feedback": { "en": "The position pulls the process. Until then, build her skills.", "cs": "Proces táhne pozice. Do té doby rozvíjejte její dovednosti." }, "effects": { "trust": 3 } },
+          { "text": { "en": "Tell her it is not possible", "cs": "Říct jí, že to nejde" }, "correct": false,
+            "feedback": { "en": "Hoarding talent makes the team fragile. Support her growth.", "cs": "Držet si talenty dělá tým křehkým. Podpořte její růst." }, "effects": { "trust": -5 } }
+        ] },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -3 } },
+
+    { "id": "xmas-breakfast", "at": "09:50", "location": "canteen", "type": "social", "topic": "culture", "leader": "required",
+      "title": { "en": "Team Christmas breakfast", "cs": "Týmová vánoční snídaně" },
+      "text": { "en": "Coffee, cake and the whole team. Halfway through, Tomáš brings up the overtime dispute from October.", "cs": "Káva, cukroví a celý tým. V půlce otevře Tomáš spor o přesčasy z října." },
+      "expires": 40, "duration": 30, "needs": { "people": 3, "skills": { "people": 2 } },
+      "decision": { "policy": "xmas-issues",
+        "prompt": { "en": "How do you react?", "cs": "Jak zareagujete?" },
+        "options": [
+          { "text": { "en": "Solve it right now in front of everyone", "cs": "Vyřešit to hned před všemi" }, "correct": false,
+            "feedback": { "en": "The breakfast turns into a meeting and the mood is gone.", "cs": "Ze snídaně se stane porada a nálada je pryč." }, "effects": { "trust": -3 } },
+          { "text": { "en": "Take it seriously, note it and book a proper meeting for January", "cs": "Vzít to vážně, zapsat si to a domluvit pořádnou schůzku na leden" }, "correct": true,
+            "feedback": { "en": "The topic is heard and the celebration stays a celebration.", "cs": "Téma je slyšet a oslava zůstane oslavou." } },
+          { "text": { "en": "Tell him to stop spoiling the mood", "cs": "Říct mu, ať nekazí náladu" }, "correct": false,
+            "feedback": { "en": "Shutting him down tells everyone problems are not welcome.", "cs": "Umlčení všem řekne, že problémy nejsou vítané." }, "effects": { "trust": -5 } }
+        ] },
+      "success": { "xp": 45, "trust": 6 }, "failure": { "trust": -4 }, "next": { "success": "charity" } },
+
+    { "id": "year-end-defect", "at": "10:30", "location": "quality", "type": "incident", "topic": "legal", "contact": "quality",
+      "title": { "en": "Defects just before year-end", "cs": "Vady těsně před koncem roku" },
+      "text": { "en": "Martin found a batch with a sealing defect. Reporting it now will hurt the year-end figures.", "cs": "Martin našel dávku s vadou těsnění. Nahlásit to teď zhorší výsledky za rok." },
+      "expires": 30, "duration": 25, "needs": { "people": 2, "skills": { "tech": 3, "comms": 2 } },
+      "decision": { "policy": "integrity",
+        "prompt": { "en": "Someone suggests reporting it in January. What do you do?", "cs": "Někdo navrhuje nahlásit to až v lednu. Co uděláte?" },
+        "options": [
+          { "text": { "en": "Agree, a few weeks will not matter", "cs": "Souhlasit, pár týdnů nic nezmění" }, "correct": false,
+            "feedback": { "en": "Rules apply under any time or money pressure.", "cs": "Pravidla platí pod jakýmkoli časovým či finančním tlakem." }, "next": "customer-claim" },
+          { "text": { "en": "Report it now, block the batch and tell your manager openly", "cs": "Nahlásit to hned, zablokovat dávku a otevřeně informovat nadřízenou" }, "correct": true,
+            "feedback": { "en": "Integrity: raise errors and risks openly, whatever the timing.", "cs": "Integrita: chyby a rizika řešit otevřeně, bez ohledu na načasování." }, "effects": { "reputation": 3 } },
+          { "text": { "en": "Quietly rework the parts and say nothing", "cs": "Díly potichu přepracovat a nic neříkat" }, "correct": false,
+            "feedback": { "en": "Hidden errors stop the company learning. In doubt, ask for advice.", "cs": "Skryté chyby brání firmě se poučit. V případě pochybností hledejte radu." }, "next": "customer-claim" }
+        ] },
+      "success": { "xp": 50, "reputation": 6 }, "failure": { "reputation": -6 } },
+
+    { "id": "vac-unused", "at": "11:10", "location": "office", "type": "request", "topic": "hr",
+      "title": { "en": "Unused vacation at year end", "cs": "Nevyčerpaná dovolená na konci roku" },
+      "text": { "en": "Petra still has six days left and asks whether she can move them to next year.", "cs": "Petře zbývá šest dní a ptá se, jestli si je může převést do dalšího roku." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1 } },
+      "decision": { "policy": "vacation-special",
+        "prompt": { "en": "What do you answer?", "cs": "Co odpovíte?" },
+        "options": [
+          { "text": { "en": "\"Sorry, they are lost\"", "cs": "„Bohužel, propadají“" }, "correct": false,
+            "feedback": { "en": "Unused leave is a special case. Check before you answer.", "cs": "Nevyčerpaná dovolená je zvláštní případ. Než odpovíte, ověřte si to." } },
+          { "text": { "en": "Check the working-time rules, then agree a plan with her", "cs": "Ověřit si pravidla pracovní doby a pak s ní domluvit plán" }, "correct": true,
+            "feedback": { "en": "Check, do not guess.", "cs": "Ověřit, neodhadovat." } },
+          { "text": { "en": "\"Sure, take them whenever you like\"", "cs": "„Jasně, vyber si je, kdy chceš“" }, "correct": false,
+            "feedback": { "en": "The employer sets when leave is taken, and the rules decide what can move.", "cs": "Dobu čerpání určuje zaměstnavatel a co lze převést, určují pravidla." } }
+        ] },
+      "success": { "xp": 35, "trust": 3 }, "failure": { "trust": -3 } },
+
+    { "id": "newcomer", "at": "11:50", "location": "office", "type": "meeting", "topic": "development",
+      "title": { "en": "A new colleague in January", "cs": "Nový kolega v lednu" },
+      "text": { "en": "A new operator joins in January. You want to speed up their onboarding.", "cs": "V lednu nastoupí nový operátor. Chcete urychlit jeho zapracování." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1, "comms": 1 } },
+      "decision": { "policy": "manual-after",
+        "prompt": { "en": "How do you use the team manuals?", "cs": "Jak využijete týmové manuály?" },
+        "options": [
+          { "text": { "en": "Let them read colleagues' manuals and write their own; update all manuals once a year", "cs": "Nechat ho přečíst manuály kolegů a napsat vlastní; jednou ročně všechny manuály aktualizovat" }, "correct": true,
+            "feedback": { "en": "Manuals are a great onboarding tool and a living document.", "cs": "Manuály jsou skvělý nástroj pro adaptaci a živý dokument." } },
+          { "text": { "en": "Give them the manuals as strict rules to follow", "cs": "Dát mu manuály jako závazná pravidla" }, "correct": false,
+            "feedback": { "en": "Manuals help understanding; they are not a binding rulebook.", "cs": "Manuály pomáhají porozumět; nejsou to závazná pravidla." } },
+          { "text": { "en": "Skip it, the manuals are a year old anyway", "cs": "Vynechat to, manuály jsou stejně rok staré" }, "correct": false,
+            "feedback": { "en": "That is the moment to update them, not to throw them away.", "cs": "To je chvíle je aktualizovat, ne zahodit." } }
+        ] },
+      "success": { "xp": 35, "trust": 3 }, "failure": {} }
+  ],
+  "followups": [
+    { "id": "delegate-try", "delay": 15, "bonus": true, "location": "training", "type": "request", "topic": "development", "contact": "trainer",
+      "title": { "en": "Ondřej asks for more responsibility", "cs": "Ondřej chce víc odpovědnosti" },
+      "text": { "en": "You told the team you will delegate more. Ondřej is the first to volunteer.", "cs": "Řekli jste týmu, že budete víc delegovat. Ondřej se hlásí jako první." },
+      "expires": 50, "duration": 15, "needs": { "people": 1, "skills": { "people": 1 } },
+      "decision": { "policy": "development",
+        "prompt": { "en": "What do you give him?", "cs": "Co mu svěříte?" },
+        "options": [
+          { "text": { "en": "Nothing yet, maybe in five years", "cs": "Zatím nic, možná za pět let" }, "correct": false,
+            "feedback": { "en": "You just promised to delegate more. Potential grows on the job.", "cs": "Právě jste slíbili víc delegovat. Potenciál roste na pracovišti." }, "effects": { "trust": -4 } },
+          { "text": { "en": "Let him lead the station checklist pilot, with coaching from you and Filip", "cs": "Nechat ho vést pilot kontrolního seznamu stanoviště s koučinkem od vás a Filipa" }, "correct": true,
+            "feedback": { "en": "A stretch task with support: the best way to grow.", "cs": "Náročnější úkol s podporou: nejlepší cesta k růstu." } },
+          { "text": { "en": "Promise him a team leader role next year", "cs": "Slíbit mu příští rok pozici vedoucího" }, "correct": false,
+            "feedback": { "en": "Leadership roles are not promised. They follow performance and an open position.", "cs": "Vedoucí pozice se neslibují. Přicházejí s výkonem a volnou pozicí." } }
+        ] },
+      "success": { "xp": 40, "trust": 5 }, "failure": {} },
+
+    { "id": "charity", "delay": 10, "bonus": true, "location": "canteen", "type": "social", "topic": "culture",
+      "title": { "en": "A Christmas idea from the team", "cs": "Vánoční nápad týmu" },
+      "text": { "en": "Inspired by the breakfast, Martin suggests collecting toys for a children's home. Someone says \"we never did this\".", "cs": "Martin po snídani navrhne sbírku hraček pro dětský domov. Někdo řekne „tohle jsme nikdy nedělali“." },
+      "expires": 45, "duration": 15, "needs": { "people": 1, "skills": { "people": 1, "comms": 1 } },
+      "decision": { "policy": "ht-surprise",
+        "prompt": { "en": "What do you say?", "cs": "Co řeknete?" },
+        "options": [
+          { "text": { "en": "Support it and help make it happen", "cs": "Podpořit to a pomoci to uskutečnit" }, "correct": true,
+            "feedback": { "en": "Curiosity and courage beat \"we never did this\".", "cs": "Zvědavost a odvaha vítězí nad „tohle jsme nikdy nedělali“." } },
+          { "text": { "en": "Not our business, we build cars", "cs": "To není naše věc, vyrábíme auta" }, "correct": false,
+            "feedback": { "en": "Playing it safe misses a memorable moment for the team.", "cs": "Hraní na jistotu promarní pro tým nezapomenutelný okamžik." } },
+          { "text": { "en": "Make it mandatory for everyone", "cs": "Nařídit to všem" }, "correct": false,
+            "feedback": { "en": "Inspiration works, orders do not.", "cs": "Funguje inspirace, ne příkaz." } }
+        ] },
+      "success": { "xp": 35, "trust": 5, "reputation": 3 }, "failure": {} },
+
+    { "id": "customer-claim", "delay": 30, "location": "admin", "type": "meeting", "topic": "legal", "leader": "required", "contact": "boss",
+      "title": { "en": "The customer found the defect", "cs": "Zákazník vadu našel" },
+      "text": { "en": "Cars with the sealing defect reached a dealer. Veronika calls a review.", "cs": "Auta s vadou těsnění se dostala k dealerovi. Veronika svolává přezkum." },
+      "expires": 30, "duration": 25, "needs": { "people": 1, "skills": { "comms": 2 } },
+      "decision": { "policy": "ht-surprise",
+        "prompt": { "en": "In the review, what do you do?", "cs": "Co uděláte na přezkumu?" },
+        "options": [
+          { "text": { "en": "Blame the supplier of the seals", "cs": "Svést to na dodavatele těsnění" }, "correct": false,
+            "feedback": { "en": "Shifting blame stops everyone learning.", "cs": "Přesouvání viny brání všem se poučit." }, "effects": { "reputation": -5 } },
+          { "text": { "en": "Own the mistake openly and share what we learned", "cs": "Otevřeně přiznat chybu a sdílet, co jsme se naučili" }, "correct": true,
+            "feedback": { "en": "Honest even when it is hard. Late, but the right thing.", "cs": "Upřímně, i když je to těžké. Pozdě, ale správně." } },
+          { "text": { "en": "Say you did not know about it", "cs": "Říct, že jste o tom nevěděli" }, "correct": false,
+            "feedback": { "en": "That would be a second integrity breach.", "cs": "To by bylo druhé porušení integrity." }, "effects": { "reputation": -8 } }
+        ] },
+      "success": { "xp": 30 }, "failure": { "reputation": -8 } }
+  ]
+}

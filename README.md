@@ -104,6 +104,14 @@ config/categories.json (topics) ────────────────
 - Quiz answers are not sent to leaders; the server returns the feedback after each answer. The assistant accepts one question every 2 seconds per user.
 - Work plan and demo script: `docs/PLAN.md`. Design contract and rendered evidence: `docs/design/`.
 
+## Other team prototypes
+
+Leader Hub (`make run`) is the main app. Teammates' prototypes are kept in the repository unchanged:
+
+| Prototype | Author | Files | Run |
+|---|---|---|---|
+| Leader on Duty: a plant-map dispatch game | Alex | `src/server.js`, `src/public/`, `config/content/`, `scripts/check-content.js` | `make run-duty` (Node.js 18+), then http://localhost:8080. Details: [docs/prototypes/leader-on-duty.md](docs/prototypes/leader-on-duty.md) |
+
 ## Known limitations
 
 - Users and sessions are a simple prototype: two accounts from `.env`, sessions in memory (a restart logs everyone out).

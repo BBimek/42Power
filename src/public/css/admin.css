@@ -1,0 +1,18 @@
+/* Content admin layout */
+.admin { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1rem; padding: 1rem; max-width: 1300px; margin: 0 auto; }
+.admin-files ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .3rem; }
+.admin-files { min-width: 0; }
+.admin-files li { display: flex; gap: .3rem; align-items: center; min-width: 0; }
+.admin-files li > .btn { display: block; text-align: left; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-files .btn { justify-content: flex-start; font-family: ui-monospace, monospace; font-size: .8rem; }
+.admin-files .btn.active { border-color: var(--electric); color: var(--electric); }
+.new-level { display: flex; gap: .4rem; margin-bottom: .6rem; }
+.editor-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+#editor { width: 100%; min-height: 60vh; font-family: ui-monospace, monospace; font-size: .85rem; line-height: 1.4;
+  background: #0a2c23; color: var(--text); border: 1px solid #ffffff22; border-radius: 8px; padding: .8rem; resize: vertical; }
+.event-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: .6rem; }
+.event-table th, .event-table td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #ffffff14; }
+.row-actions { white-space: nowrap; }
+.row-actions button { font: inherit; background: #0a2c23; color: var(--text); border: 1px solid #ffffff22; border-radius: 6px; cursor: pointer; padding: .1rem .45rem; }
+#event-tools { margin-bottom: 1rem; overflow-x: auto; }
+@media (max-width: 760px) { .admin { grid-template-columns: 1fr; } }
