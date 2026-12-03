@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import academy, assistant, challenges, duty, game, people, prototypes
+from . import academy, assistant, challenges, daily, duty, game, people, prototypes
 from .ai_jobs import AiUpgrader
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
@@ -71,6 +71,7 @@ class App:
         self.players = PlayerStore(settings.state_dir / "players")
         self._content: tuple[tuple, dict[str, Any]] | None = None
         self._challenges: tuple[tuple, list[dict[str, Any]]] | None = None
+        self._daily: tuple[Any, list[dict[str, Any]]] | None = None
         self.documents = DocumentIndex(settings.processed_dir, settings.raw_dir, settings.uploads_dir)
         self.sessions: dict[str, dict[str, Any]] = {}
         self._session_lock = threading.Lock()
@@ -131,6 +132,19 @@ class App:
             return True
 
     # ---------------------------------------------------------------- open challenges
+    def daily_content(self) -> list[dict[str, Any]]:
+        """config/daily, reloaded when a file changes."""
+        folder = self.settings.daily_dir
+        stamp = tuple((str(p), p.stat().st_mtime) for p in sorted(folder.glob("*.json"))) if folder.is_dir() else ()
+        if not self._daily or self._daily[0] != stamp:
+            self._daily = (stamp, daily.load_puzzles(folder))
+        return self._daily[1]
+
+    @staticmethod
+    def today() -> date:
+        """The puzzle day (server local date)."""
+        return date.today()
+
     def challenge_content(self) -> list[dict[str, Any]]:
         """config/challenges, reloaded when a file changes."""
         folder = self.settings.challenges_dir
@@ -539,6 +553,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_game(method, parts, user)
         if parts and parts[0] == "challenges":
             return self.route_challenges(method, parts[1:], user)
+        if parts and parts[0] == "daily":
+            return self.route_daily(method, parts[1:], user)
 
         if len(parts) >= 2 and parts[0] == "journeys":
             journey_id = parts[1]
@@ -700,6 +716,35 @@ class Handler(BaseHTTPRequestHandler):
         except challenges.ChallengeError as error:
             raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown challenge endpoint.")
+
+    def route_daily(self, method: str, parts: list[str], user: str) -> None:
+        """Daily Four: today's puzzle, a guess and today's leaderboard."""
+        app = self.app
+        day = app.today()
+        now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        try:
+            puzzle = daily.puzzle_for(app.daily_content(), day)
+            if parts == ["leaderboard"] and method == "GET":
+                return self.send_json(daily.leaderboard(app.players.all(), day, user))
+            if parts == ["summary"] and method == "GET":  # for the Games page; does not start the clock
+                return self.send_json(daily.summary(app.players.get(user), app.players.all(), day))
+            if parts in ([], ["guess"]) and method in ("GET", "POST"):
+                body = self.read_json() if method == "POST" else {}
+                if (method == "POST") != (parts == ["guess"]):
+                    raise ApiError(HTTPStatus.NOT_FOUND, "Unknown daily endpoint.")
+                with app._progress_lock:
+                    player = app.players.get(user)
+                    entry = daily.entry_for(player, puzzle, day, now_iso)
+                    result = daily.guess(puzzle, entry, body.get("tiles"), now_iso) if method == "POST" else None
+                    app.players.save(player)
+                    state = daily.view(puzzle, day, entry, daily.streak(player, day))
+                for group in state["found"]:  # "read more" only when the library has something
+                    if group["search"] and not app.library_has(group["search"]):
+                        group["search"] = None
+                return self.send_json({**state, "result": result} if result else state)
+        except daily.DailyError as error:
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown daily endpoint.")
 
     def route_game(self, method: str, parts: list[str], user: str) -> None:
         """'My people', the company directory and Drive through time."""

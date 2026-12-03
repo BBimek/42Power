@@ -1,0 +1,125 @@
+{
+  "id": "it-security",
+  "theme": {
+    "en": "Staying safe online",
+    "cs": "Bezpečně online"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Signs of phishing",
+        "cs": "Znaky phishingu"
+      },
+      "items": [
+        {
+          "en": "Urgent deadline",
+          "cs": "Naléhavý termín"
+        },
+        {
+          "en": "Sender address slightly off",
+          "cs": "Lehce zkomolený odesílatel"
+        },
+        {
+          "en": "Link to a strange domain",
+          "cs": "Odkaz na divnou doménu"
+        },
+        {
+          "en": "Asks for your password",
+          "cs": "Chce vaše heslo"
+        }
+      ],
+      "why": {
+        "en": "Phishing pushes you to act fast and trust a fake sender. No real company service asks for your password by email.",
+        "cs": "Phishing tlačí na rychlost a falešného odesílatele. Žádná skutečná firemní služba nechce heslo e-mailem."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Good password habits",
+        "cs": "Dobré návyky s hesly"
+      },
+      "items": [
+        {
+          "en": "Long passphrase",
+          "cs": "Dlouhá heslová fráze"
+        },
+        {
+          "en": "Password manager",
+          "cs": "Správce hesel"
+        },
+        {
+          "en": "Multi-factor login",
+          "cs": "Vícefaktorové přihlášení"
+        },
+        {
+          "en": "Unique passwords",
+          "cs": "Unikátní hesla"
+        }
+      ],
+      "why": {
+        "en": "Length beats complexity, a manager remembers for you, a second factor stops stolen passwords and unique passwords stop one leak from opening everything.",
+        "cs": "Délka vyhrává nad složitostí, správce hesel si je pamatuje za vás, druhý faktor zastaví ukradené heslo a unikátní hesla zabrání, aby jeden únik otevřel všechno."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Never do this",
+        "cs": "Tohle nikdy"
+      },
+      "items": [
+        {
+          "en": "Plug in a found USB stick",
+          "cs": "Zapojit nalezený USB disk"
+        },
+        {
+          "en": "Share your login",
+          "cs": "Půjčit svoje přihlášení"
+        },
+        {
+          "en": "Leave your screen unlocked",
+          "cs": "Nechat odemčenou obrazovku"
+        },
+        {
+          "en": "Password on a sticky note",
+          "cs": "Heslo na lepicím papírku"
+        }
+      ],
+      "why": {
+        "en": "Each of these hands your access to someone else. Found USB sticks are a classic way to bring malware into a plant.",
+        "cs": "Každé z toho předá váš přístup někomu jinému. Nalezený USB disk je klasický způsob, jak dostat do závodu malware."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Personal data under GDPR",
+        "cs": "Osobní údaje podle GDPR"
+      },
+      "items": [
+        {
+          "en": "Date of birth",
+          "cs": "Datum narození"
+        },
+        {
+          "en": "Home address",
+          "cs": "Adresa bydliště"
+        },
+        {
+          "en": "Health record",
+          "cs": "Zdravotní záznam"
+        },
+        {
+          "en": "Photo of a face",
+          "cs": "Fotka obličeje"
+        }
+      ],
+      "why": {
+        "en": "Anything that identifies a person is personal data; health data is a special, more protected category. Handle it only when the job needs it.",
+        "cs": "Cokoli, co identifikuje člověka, je osobní údaj; zdravotní údaje jsou zvlášť chráněná kategorie. Pracujte s nimi, jen když to práce vyžaduje."
+      }
+    }
+  ]
+}

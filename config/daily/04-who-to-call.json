@@ -1,0 +1,126 @@
+{
+  "id": "who-to-call",
+  "theme": {
+    "en": "Who do you call?",
+    "cs": "Komu zavoláte?"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "IT support",
+        "cs": "IT podpora"
+      },
+      "items": [
+        {
+          "en": "Laptop won't start",
+          "cs": "Notebook nenaběhne"
+        },
+        {
+          "en": "Forgotten password",
+          "cs": "Zapomenuté heslo"
+        },
+        {
+          "en": "New starter's accounts",
+          "cs": "Účty pro nováčka"
+        },
+        {
+          "en": "Suspicious email link",
+          "cs": "Podezřelý odkaz v e-mailu"
+        }
+      ],
+      "why": {
+        "en": "IT support handles devices, accounts and passwords – and wants to hear about suspicious emails before anyone clicks.",
+        "cs": "IT podpora řeší zařízení, účty a hesla – a chce vědět o podezřelých e-mailech dřív, než na ně někdo klikne."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Safety officer",
+        "cs": "Bezpečnostní technik"
+      },
+      "items": [
+        {
+          "en": "Near miss",
+          "cs": "Skoronehoda"
+        },
+        {
+          "en": "Missing machine guard",
+          "cs": "Chybějící kryt stroje"
+        },
+        {
+          "en": "New chemical on the line",
+          "cs": "Nová chemikálie na lince"
+        },
+        {
+          "en": "Blocked fire extinguisher",
+          "cs": "Zastavěný hasicí přístroj"
+        }
+      ],
+      "why": {
+        "en": "Near misses and hazards go to the safety officer (OHS): they are the cheapest lessons you will ever get.",
+        "cs": "Skoronehody a rizika patří bezpečnostnímu technikovi (BOZP): jsou to nejlevnější lekce, jaké kdy dostanete."
+      },
+      "search": "safety"
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Plant security",
+        "cs": "Ostraha závodu"
+      },
+      "items": [
+        {
+          "en": "Alcohol smell at 6:00",
+          "cs": "Cítit alkohol v 6:00"
+        },
+        {
+          "en": "Stranger without a badge",
+          "cs": "Cizí člověk bez průkazu"
+        },
+        {
+          "en": "Lost access badge",
+          "cs": "Ztracený průkaz"
+        },
+        {
+          "en": "Car broken into",
+          "cs": "Vykradené auto"
+        }
+      ],
+      "why": {
+        "en": "Plant security controls access to the site and does breath tests – so alcohol, strangers and lost badges go to them first.",
+        "cs": "Ostraha hlídá vstup do areálu a dělá dechové zkoušky – alkohol, cizí lidé a ztracené průkazy jdou nejdřív k ní."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "HR",
+        "cs": "HR"
+      },
+      "items": [
+        {
+          "en": "Harassment complaint",
+          "cs": "Oznámení o obtěžování"
+        },
+        {
+          "en": "Ending a probation",
+          "cs": "Ukončení zkušební doby"
+        },
+        {
+          "en": "Question about pay grades",
+          "cs": "Dotaz na tarifní třídy"
+        },
+        {
+          "en": "Parental leave",
+          "cs": "Rodičovská dovolená"
+        }
+      ],
+      "why": {
+        "en": "Anything about employment, pay rules or complaints between people goes through HR – especially harassment, which a manager must never handle alone.",
+        "cs": "Vše o pracovním poměru, pravidlech odměňování a stížnostech mezi lidmi jde přes HR – hlavně obtěžování, které vedoucí nikdy neřeší sám."
+      }
+    }
+  ]
+}

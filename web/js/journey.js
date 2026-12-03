@@ -266,14 +266,14 @@
 
   function updateShell(name) {
     const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play",
-      challenges: "play", challenge: "play", library: "library" }[name] || "journey";
+      challenges: "play", challenge: "play", daily: "play", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = location.hash.startsWith("#/library/ask") ? "assistant" : { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay",
+      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay", daily: "navPlay",
       library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;

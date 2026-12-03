@@ -1,0 +1,125 @@
+{
+  "id": "skoda-history",
+  "theme": {
+    "en": "Škoda through the years",
+    "cs": "Škoda v čase"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Electric Škodas",
+        "cs": "Elektrické Škodovky"
+      },
+      "items": [
+        {
+          "en": "Enyaq",
+          "cs": "Enyaq"
+        },
+        {
+          "en": "Enyaq Coupé",
+          "cs": "Enyaq Coupé"
+        },
+        {
+          "en": "Elroq",
+          "cs": "Elroq"
+        },
+        {
+          "en": "Citigo e iV",
+          "cs": "Citigo e iV"
+        }
+      ],
+      "why": {
+        "en": "The Enyaq (2020) was Škoda's first car on Volkswagen's electric MEB platform, followed by the Enyaq Coupé and the Elroq. The small Citigo e iV came first, in 2019.",
+        "cs": "Enyaq (2020) byla první Škoda na elektrické platformě MEB koncernu Volkswagen, po ní Enyaq Coupé a Elroq. Malé Citigo e iV přišlo už v roce 2019."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "SUVs with a combustion engine",
+        "cs": "SUV se spalovacím motorem"
+      },
+      "items": [
+        {
+          "en": "Kamiq",
+          "cs": "Kamiq"
+        },
+        {
+          "en": "Karoq",
+          "cs": "Karoq"
+        },
+        {
+          "en": "Kodiaq",
+          "cs": "Kodiaq"
+        },
+        {
+          "en": "Yeti",
+          "cs": "Yeti"
+        }
+      ],
+      "why": {
+        "en": "Kamiq, Karoq and Kodiaq are today's SUVs; the Yeti (2009–2017) was the first modern Škoda SUV. The Enyaq and Elroq are SUVs too – but electric, which is the trap.",
+        "cs": "Kamiq, Karoq a Kodiaq jsou dnešní SUV; Yeti (2009–2017) bylo první moderní SUV Škody. Enyaq a Elroq jsou také SUV – ale elektrická, a to je past."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Model names used twice",
+        "cs": "Jména modelů použitá dvakrát"
+      },
+      "items": [
+        {
+          "en": "Octavia",
+          "cs": "Octavia"
+        },
+        {
+          "en": "Felicia",
+          "cs": "Felicia"
+        },
+        {
+          "en": "Superb",
+          "cs": "Superb"
+        },
+        {
+          "en": "Rapid",
+          "cs": "Rapid"
+        }
+      ],
+      "why": {
+        "en": "Superb and Rapid first appeared in the 1930s, Octavia and Felicia around 1959 – and all four names came back on modern cars in the 1990s and 2000s.",
+        "cs": "Superb a Rapid se poprvé objevily ve 30. letech, Octavia a Felicia kolem roku 1959 – a všechna čtyři jména se vrátila na moderních autech v 90. letech a po roce 2000."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Milestone years",
+        "cs": "Milníky v letech"
+      },
+      "items": [
+        {
+          "en": "1895",
+          "cs": "1895"
+        },
+        {
+          "en": "1905",
+          "cs": "1905"
+        },
+        {
+          "en": "1925",
+          "cs": "1925"
+        },
+        {
+          "en": "1991",
+          "cs": "1991"
+        }
+      ],
+      "why": {
+        "en": "1895: Laurin & Klement founded in Mladá Boleslav (bicycles first). 1905: their first car, the Voiturette A. 1925: merger with Škoda Works in Plzeň. 1991: Škoda joins the Volkswagen Group.",
+        "cs": "1895: v Mladé Boleslavi vzniká Laurin & Klement (nejdřív kola). 1905: první automobil Voiturette A. 1925: spojení se Škodovými závody v Plzni. 1991: Škoda vstupuje do koncernu Volkswagen."
+      }
+    }
+  ]
+}

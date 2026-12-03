@@ -1,0 +1,125 @@
+{
+  "id": "lean-basics",
+  "theme": {
+    "en": "Lean on the shopfloor",
+    "cs": "Lean ve výrobě"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "The 5S steps",
+        "cs": "Kroky 5S"
+      },
+      "items": [
+        {
+          "en": "Sort",
+          "cs": "Třídit"
+        },
+        {
+          "en": "Shine",
+          "cs": "Čistit"
+        },
+        {
+          "en": "Standardise",
+          "cs": "Standardizovat"
+        },
+        {
+          "en": "Sustain",
+          "cs": "Udržet"
+        }
+      ],
+      "why": {
+        "en": "5S keeps a workplace safe and efficient: Sort, Set in order, Shine, Standardise, Sustain. 'Set in order' was left out to make it harder.",
+        "cs": "5S udržuje pracoviště bezpečné a efektivní: třídit, uspořádat, čistit, standardizovat, udržet. „Uspořádat“ chybí, aby to nebylo tak snadné."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Plan–Do–Check–Act",
+        "cs": "Cyklus PDCA"
+      },
+      "items": [
+        {
+          "en": "Plan",
+          "cs": "Plánuj"
+        },
+        {
+          "en": "Do",
+          "cs": "Dělej"
+        },
+        {
+          "en": "Check",
+          "cs": "Kontroluj"
+        },
+        {
+          "en": "Act",
+          "cs": "Jednej"
+        }
+      ],
+      "why": {
+        "en": "The PDCA (Deming) cycle is the basic loop of continuous improvement: try a change small, check the result, then standardise or adjust.",
+        "cs": "Cyklus PDCA (Demingův) je základní smyčka neustálého zlepšování: změnu vyzkoušet v malém, ověřit výsledek a pak ji zavést nebo upravit."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Lean words from Japanese",
+        "cs": "Lean slova z japonštiny"
+      },
+      "items": [
+        {
+          "en": "Kaizen",
+          "cs": "Kaizen"
+        },
+        {
+          "en": "Gemba",
+          "cs": "Gemba"
+        },
+        {
+          "en": "Andon",
+          "cs": "Andon"
+        },
+        {
+          "en": "Kanban",
+          "cs": "Kanban"
+        }
+      ],
+      "why": {
+        "en": "Kaizen = continuous improvement, gemba = the real place where work happens, andon = a signal that calls for help or stops the line, kanban = a card or signal that pulls material.",
+        "cs": "Kaizen = neustálé zlepšování, gemba = skutečné místo, kde se pracuje, andon = signál, který volá pomoc nebo zastaví linku, kanban = karta či signál, který „táhne“ materiál."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Types of waste (muda)",
+        "cs": "Druhy plýtvání (muda)"
+      },
+      "items": [
+        {
+          "en": "Waiting",
+          "cs": "Čekání"
+        },
+        {
+          "en": "Transport",
+          "cs": "Doprava"
+        },
+        {
+          "en": "Inventory",
+          "cs": "Zásoby"
+        },
+        {
+          "en": "Overproduction",
+          "cs": "Nadvýroba"
+        }
+      ],
+      "why": {
+        "en": "Lean names seven wastes: transport, inventory, motion, waiting, overproduction, over-processing and defects. None of them adds value for the customer.",
+        "cs": "Lean rozlišuje sedm plýtvání: doprava, zásoby, pohyb, čekání, nadvýroba, zbytečné zpracování a vady. Žádné z nich zákazníkovi nepřidává hodnotu."
+      }
+    }
+  ]
+}

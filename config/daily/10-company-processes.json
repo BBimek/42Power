@@ -1,0 +1,129 @@
+{
+  "id": "company-processes",
+  "theme": {
+    "en": "How things work here",
+    "cs": "Jak to tu chodí"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Before the company-wide holiday",
+        "cs": "Před celozávodní dovolenou"
+      },
+      "items": [
+        {
+          "en": "Name the on-call people",
+          "cs": "Určit pohotovost"
+        },
+        {
+          "en": "Switch off and secure",
+          "cs": "Vypnout a zabezpečit"
+        },
+        {
+          "en": "Automatic replies",
+          "cs": "Automatické odpovědi"
+        },
+        {
+          "en": "Do 5S at the workplace",
+          "cs": "Udělat 5S na pracovišti"
+        }
+      ],
+      "why": {
+        "en": "Before a shutdown the team names on-call people and deputies, secures equipment and data, sets automatic replies and leaves the workplace tidy for the restart.",
+        "cs": "Před odstávkou tým určí pohotovost a zástupce, zabezpečí zařízení a data, nastaví automatické odpovědi a nechá pracoviště uklizené pro restart."
+      },
+      "search": "company-wide holiday"
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Career paths at Škoda",
+        "cs": "Kariérní dráhy ve Škodě"
+      },
+      "items": [
+        {
+          "en": "Project path",
+          "cs": "Projektová dráha"
+        },
+        {
+          "en": "Expert path",
+          "cs": "Odborná dráha"
+        },
+        {
+          "en": "Leadership path",
+          "cs": "Manažerská dráha"
+        },
+        {
+          "en": "Development Centre",
+          "cs": "Development Centre"
+        }
+      ],
+      "why": {
+        "en": "Škoda describes three permeable career paths – project, expert and leadership – with set steps such as the Development Centre.",
+        "cs": "Škoda popisuje tři prostupné kariérní dráhy – projektovou, odbornou a manažerskou – s danými kroky, například Development Centre."
+      },
+      "search": "career"
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "A new manager's first weeks",
+        "cs": "První týdny nového vedoucího"
+      },
+      "items": [
+        {
+          "en": "One-to-ones with everyone",
+          "cs": "Rozhovory s každým zvlášť"
+        },
+        {
+          "en": "Team manual workshop",
+          "cs": "Workshop týmový manuál"
+        },
+        {
+          "en": "Meet your peers",
+          "cs": "Seznámit se s kolegy"
+        },
+        {
+          "en": "Expectations with your boss",
+          "cs": "Očekávání s nadřízeným"
+        }
+      ],
+      "why": {
+        "en": "Early weeks set the tone: talk to each person, agree how the team works together, build your network and align with your manager.",
+        "cs": "První týdny udávají tón: mluvit s každým, dohodnout, jak tým spolupracuje, vybudovat si síť a sladit se s nadřízeným."
+      },
+      "search": "manual"
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Your own development",
+        "cs": "Váš vlastní rozvoj"
+      },
+      "items": [
+        {
+          "en": "Development plan",
+          "cs": "Rozvojový plán"
+        },
+        {
+          "en": "Self-assessment",
+          "cs": "Sebehodnocení"
+        },
+        {
+          "en": "Requirement profile",
+          "cs": "Požadavkový profil"
+        },
+        {
+          "en": "Mentor",
+          "cs": "Mentor"
+        }
+      ],
+      "why": {
+        "en": "Each person owns their development: a Škoda Academy development plan with goals and dates, a self-assessment against the requirement profile's competencies, and a mentor.",
+        "cs": "Každý je odpovědný za svůj rozvoj: rozvojový plán Škoda Academy s cíli a termíny, sebehodnocení podle kompetencí požadavkového profilu a mentor."
+      },
+      "search": "development plan"
+    }
+  ]
+}

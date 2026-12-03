@@ -1,0 +1,125 @@
+{
+  "id": "leadership-models",
+  "theme": {
+    "en": "Leadership models",
+    "cs": "Modely vedení"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Stages of a team (Tuckman)",
+        "cs": "Fáze týmu (Tuckman)"
+      },
+      "items": [
+        {
+          "en": "Forming",
+          "cs": "Formování"
+        },
+        {
+          "en": "Storming",
+          "cs": "Bouření"
+        },
+        {
+          "en": "Norming",
+          "cs": "Normování"
+        },
+        {
+          "en": "Performing",
+          "cs": "Výkon"
+        }
+      ],
+      "why": {
+        "en": "Bruce Tuckman's model: a new team forms, argues, agrees on norms and then performs. The storm is normal – a leader's job is to get through it.",
+        "cs": "Model Bruce Tuckmana: nový tým vzniká, hádá se, dohodne se na pravidlech a pak podává výkon. Bouře je normální – úkol vedoucího je projít jí."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "SMART goals",
+        "cs": "Cíle SMART"
+      },
+      "items": [
+        {
+          "en": "Specific",
+          "cs": "Specifický"
+        },
+        {
+          "en": "Measurable",
+          "cs": "Měřitelný"
+        },
+        {
+          "en": "Achievable",
+          "cs": "Dosažitelný"
+        },
+        {
+          "en": "Time-bound",
+          "cs": "Časově ohraničený"
+        }
+      ],
+      "why": {
+        "en": "A SMART goal is Specific, Measurable, Achievable, Relevant and Time-bound. 'Relevant' was left out.",
+        "cs": "Cíl SMART je specifický, měřitelný, dosažitelný, relevantní a časově ohraničený. „Relevantní“ chybí."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "GROW coaching",
+        "cs": "Koučovací model GROW"
+      },
+      "items": [
+        {
+          "en": "Goal",
+          "cs": "Cíl"
+        },
+        {
+          "en": "Reality",
+          "cs": "Realita"
+        },
+        {
+          "en": "Options",
+          "cs": "Možnosti"
+        },
+        {
+          "en": "Will",
+          "cs": "Vůle"
+        }
+      ],
+      "why": {
+        "en": "GROW structures a coaching conversation: what do you want, where are you now, what could you do, what will you do.",
+        "cs": "GROW dává strukturu koučovacímu rozhovoru: co chcete, kde jste teď, co byste mohli udělat a co uděláte."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "DMAIC (Six Sigma)",
+        "cs": "DMAIC (Six Sigma)"
+      },
+      "items": [
+        {
+          "en": "Define",
+          "cs": "Definovat"
+        },
+        {
+          "en": "Measure",
+          "cs": "Měřit"
+        },
+        {
+          "en": "Analyse",
+          "cs": "Analyzovat"
+        },
+        {
+          "en": "Control",
+          "cs": "Řídit"
+        }
+      ],
+      "why": {
+        "en": "DMAIC is the Six Sigma improvement cycle: Define, Measure, Analyse, Improve, Control. 'Measure' vs 'Measurable' was the trap.",
+        "cs": "DMAIC je cyklus zlepšování Six Sigma: definovat, měřit, analyzovat, zlepšit, řídit. Past byla „Měřit“ vs. „Měřitelný“."
+      }
+    }
+  ]
+}

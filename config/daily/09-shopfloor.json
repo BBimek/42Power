@@ -1,0 +1,126 @@
+{
+  "id": "shopfloor",
+  "theme": {
+    "en": "On the line",
+    "cs": "Na lince"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Protective equipment",
+        "cs": "Ochranné pomůcky"
+      },
+      "items": [
+        {
+          "en": "Safety shoes",
+          "cs": "Bezpečnostní obuv"
+        },
+        {
+          "en": "Gloves",
+          "cs": "Rukavice"
+        },
+        {
+          "en": "Safety glasses",
+          "cs": "Ochranné brýle"
+        },
+        {
+          "en": "Hearing protection",
+          "cs": "Chrániče sluchu"
+        }
+      ],
+      "why": {
+        "en": "Personal protective equipment is the last line of defence – after removing the hazard and protecting the machine.",
+        "cs": "Osobní ochranné pomůcky jsou poslední obrana – až po odstranění rizika a zabezpečení stroje."
+      },
+      "search": "safety"
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Kinds of time",
+        "cs": "Druhy času"
+      },
+      "items": [
+        {
+          "en": "Takt time",
+          "cs": "Takt"
+        },
+        {
+          "en": "Cycle time",
+          "cs": "Doba cyklu"
+        },
+        {
+          "en": "Lead time",
+          "cs": "Průběžná doba"
+        },
+        {
+          "en": "Downtime",
+          "cs": "Prostoj"
+        }
+      ],
+      "why": {
+        "en": "Takt = how often the customer needs a car, cycle time = how long a station takes, lead time = order to delivery, downtime = when nothing is produced.",
+        "cs": "Takt = jak často zákazník potřebuje auto, doba cyklu = jak dlouho trvá stanice, průběžná doba = od objednávky po dodání, prostoj = kdy se nevyrábí."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Material flow",
+        "cs": "Tok materiálu"
+      },
+      "items": [
+        {
+          "en": "Kanban card",
+          "cs": "Kanbanová karta"
+        },
+        {
+          "en": "Milk run",
+          "cs": "Milk run"
+        },
+        {
+          "en": "Supermarket",
+          "cs": "Supermarket"
+        },
+        {
+          "en": "Just in sequence",
+          "cs": "Just in sequence"
+        }
+      ],
+      "why": {
+        "en": "Logistics brings the right part to the line at the right time: kanban signals a need, the milk run delivers in a loop, the supermarket stores near the line, just-in-sequence arrives in build order.",
+        "cs": "Logistika přiváží správný díl na linku ve správný čas: kanban signalizuje potřebu, milk run rozváží po okruhu, supermarket skladuje u linky a just in sequence dodává v pořadí výroby."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Maintenance",
+        "cs": "Údržba"
+      },
+      "items": [
+        {
+          "en": "TPM",
+          "cs": "TPM"
+        },
+        {
+          "en": "Preventive maintenance",
+          "cs": "Preventivní údržba"
+        },
+        {
+          "en": "MTBF",
+          "cs": "MTBF"
+        },
+        {
+          "en": "Breakdown",
+          "cs": "Porucha"
+        }
+      ],
+      "why": {
+        "en": "TPM = total productive maintenance, where operators care for their machines; MTBF = mean time between failures. 'Downtime' was the trap – it belongs to time.",
+        "cs": "TPM = totálně produktivní údržba, kde se o stroje starají i operátoři; MTBF = střední doba mezi poruchami. Past byl „Prostoj“ – ten patří k času."
+      }
+    }
+  ]
+}

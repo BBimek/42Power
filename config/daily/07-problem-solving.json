@@ -1,0 +1,126 @@
+{
+  "id": "problem-solving",
+  "theme": {
+    "en": "Solving problems",
+    "cs": "Řešení problémů"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Visual management",
+        "cs": "Vizuální řízení"
+      },
+      "items": [
+        {
+          "en": "Andon board",
+          "cs": "Andon tabule"
+        },
+        {
+          "en": "Shadow board",
+          "cs": "Stínová tabule"
+        },
+        {
+          "en": "Floor markings",
+          "cs": "Značení podlahy"
+        },
+        {
+          "en": "KPI board",
+          "cs": "KPI tabule"
+        }
+      ],
+      "why": {
+        "en": "Visual management lets anyone see the state of the work in seconds: what's wrong, where tools belong, where to walk, how we're doing.",
+        "cs": "Vizuální řízení ukáže každému během pár vteřin stav práce: co je špatně, kam patří nářadí, kudy chodit a jak se nám daří."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Quality words",
+        "cs": "Slova z kvality"
+      },
+      "items": [
+        {
+          "en": "Scrap",
+          "cs": "Šrot"
+        },
+        {
+          "en": "Rework",
+          "cs": "Přepracování"
+        },
+        {
+          "en": "Defect",
+          "cs": "Vada"
+        },
+        {
+          "en": "Customer complaint",
+          "cs": "Reklamace"
+        }
+      ],
+      "why": {
+        "en": "A defect found inside the plant costs rework or scrap; found by the customer it becomes a complaint – the most expensive kind.",
+        "cs": "Vada nalezená v závodě stojí přepracování nebo šrot; když ji najde zákazník, je z ní reklamace – ta nejdražší."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Root-cause tools",
+        "cs": "Nástroje na hledání příčin"
+      },
+      "items": [
+        {
+          "en": "5 Whys",
+          "cs": "5× Proč"
+        },
+        {
+          "en": "Fishbone diagram",
+          "cs": "Diagram rybí kosti"
+        },
+        {
+          "en": "Pareto chart",
+          "cs": "Paretův diagram"
+        },
+        {
+          "en": "Fault tree",
+          "cs": "Strom poruch"
+        }
+      ],
+      "why": {
+        "en": "These tools look for the real cause instead of the first suspect: ask why five times, sort causes into categories, focus on the vital few, trace a fault back.",
+        "cs": "Tyto nástroje hledají skutečnou příčinu místo prvního podezřelého: pětkrát se zeptat proč, roztřídit příčiny, zaměřit se na podstatné a vystopovat poruchu zpět."
+      },
+      "search": "conflict"
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "The 'Ms' of the fishbone",
+        "cs": "„M“ v rybí kosti"
+      },
+      "items": [
+        {
+          "en": "Man",
+          "cs": "Člověk"
+        },
+        {
+          "en": "Machine",
+          "cs": "Stroj"
+        },
+        {
+          "en": "Method",
+          "cs": "Metoda"
+        },
+        {
+          "en": "Material",
+          "cs": "Materiál"
+        }
+      ],
+      "why": {
+        "en": "Ishikawa's fishbone groups causes into categories, often the 6M: man, machine, method, material, measurement and mother nature (environment).",
+        "cs": "Ishikawův diagram třídí příčiny do kategorií, často 6M: člověk, stroj, metoda, materiál, měření a prostředí."
+      }
+    }
+  ]
+}

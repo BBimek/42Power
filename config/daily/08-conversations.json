@@ -1,0 +1,127 @@
+{
+  "id": "conversations",
+  "theme": {
+    "en": "Hard conversations",
+    "cs": "Těžké rozhovory"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Signs of burnout",
+        "cs": "Znaky vyhoření"
+      },
+      "items": [
+        {
+          "en": "Exhaustion",
+          "cs": "Vyčerpání"
+        },
+        {
+          "en": "Cynicism",
+          "cs": "Cynismus"
+        },
+        {
+          "en": "Irritability",
+          "cs": "Podrážděnost"
+        },
+        {
+          "en": "Trouble sleeping",
+          "cs": "Potíže se spánkem"
+        }
+      ],
+      "why": {
+        "en": "Burnout shows as exhaustion, distance and cynicism about work, and lower performance. You can't diagnose it – but you can notice, ask and point to help.",
+        "cs": "Vyhoření se projevuje vyčerpáním, odstupem a cynismem vůči práci a nižším výkonem. Diagnostikovat ho nemůžete – ale můžete si všimnout, zeptat se a nasměrovat na pomoc."
+      }
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Active listening",
+        "cs": "Aktivní naslouchání"
+      },
+      "items": [
+        {
+          "en": "Paraphrase",
+          "cs": "Parafrázovat"
+        },
+        {
+          "en": "Open questions",
+          "cs": "Otevřené otázky"
+        },
+        {
+          "en": "Don't interrupt",
+          "cs": "Nepřerušovat"
+        },
+        {
+          "en": "Summarise",
+          "cs": "Shrnout"
+        }
+      ],
+      "why": {
+        "en": "Active listening proves you understood: say it back in your words, ask open questions, let them finish and summarise what you agreed.",
+        "cs": "Aktivní naslouchání dokazuje, že jste rozuměli: zopakovat vlastními slovy, ptát se otevřeně, nechat domluvit a shrnout, na čem jste se shodli."
+      },
+      "search": "conflict"
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Good feedback is…",
+        "cs": "Dobrá zpětná vazba je…"
+      },
+      "items": [
+        {
+          "en": "Specific",
+          "cs": "Konkrétní"
+        },
+        {
+          "en": "Timely",
+          "cs": "Včasná"
+        },
+        {
+          "en": "About behaviour",
+          "cs": "O chování"
+        },
+        {
+          "en": "Given in private",
+          "cs": "Dávaná v soukromí"
+        }
+      ],
+      "why": {
+        "en": "Feedback works when it names a concrete behaviour soon after it happened – and criticism belongs in private, not in front of the team.",
+        "cs": "Zpětná vazba funguje, když pojmenuje konkrétní chování brzy poté, co se stalo – a kritika patří do soukromí, ne před tým."
+      },
+      "search": "behaviour"
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Phrases that backfire",
+        "cs": "Věty, které se vymstí"
+      },
+      "items": [
+        {
+          "en": "\"You always…\"",
+          "cs": "„Ty vždycky…“"
+        },
+        {
+          "en": "Sarcasm",
+          "cs": "Sarkasmus"
+        },
+        {
+          "en": "Comparing with others",
+          "cs": "Srovnávání s ostatními"
+        },
+        {
+          "en": "Hints instead of words",
+          "cs": "Narážky místo slov"
+        }
+      ],
+      "why": {
+        "en": "Generalising, sarcasm, comparisons and vague hints make people defend themselves instead of listening. Say what you saw, plainly and kindly.",
+        "cs": "Zobecňování, sarkasmus, srovnávání a mlhavé narážky lidi nutí bránit se místo naslouchání. Řekněte, co jste viděli, jasně a laskavě."
+      }
+    }
+  ]
+}

@@ -76,6 +76,7 @@
   let libraryQuery = "";
   L.takeLibraryQuery = () => { const q = libraryQuery; libraryQuery = ""; return q; };
   const openLibrarySearch = (q) => { libraryQuery = q; location.hash = "#/library"; };
+  L.openLibrarySearch = openLibrarySearch;
 
   const whyLine = (why) => why ? h("p", { class: "why-line" }, h("span", { class: "why-label" }, "📊 ", t("chWhy"), ": "), tx(why.text), " ",
     h("a", { href: why.link, target: "_blank", rel: "noopener noreferrer" }, t("chSource"), " ↗")) : null;

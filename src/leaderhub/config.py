@@ -75,6 +75,11 @@ class Settings:
         return self.root / "config" / "duty"
 
     @property
+    def daily_dir(self) -> Path:
+        """Daily Four puzzles, one file each, rotating by date (config/daily)."""
+        return self.root / "config" / "daily"
+
+    @property
     def challenges_dir(self) -> Path:
         """Open challenges: scenarios, judging criteria and moves (config/challenges)."""
         return self.root / "config" / "challenges"

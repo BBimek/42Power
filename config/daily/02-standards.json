@@ -1,0 +1,126 @@
+{
+  "id": "standards",
+  "theme": {
+    "en": "Standards and rules",
+    "cs": "Normy a pravidla"
+  },
+  "groups": [
+    {
+      "level": 1,
+      "title": {
+        "en": "Safety at work",
+        "cs": "Bezpečnost práce"
+      },
+      "items": [
+        {
+          "en": "ISO 45001",
+          "cs": "ISO 45001"
+        },
+        {
+          "en": "Risk assessment",
+          "cs": "Hodnocení rizik"
+        },
+        {
+          "en": "Lockout–tagout",
+          "cs": "Lockout–tagout"
+        },
+        {
+          "en": "Protective equipment",
+          "cs": "Ochranné pomůcky"
+        }
+      ],
+      "why": {
+        "en": "ISO 45001 is the standard for occupational health and safety. Risk assessment, locking out energy before maintenance and protective equipment are the everyday tools.",
+        "cs": "ISO 45001 je norma pro bezpečnost a ochranu zdraví při práci. Hodnocení rizik, uzamčení energií před údržbou a ochranné pomůcky jsou každodenní nástroje."
+      },
+      "search": "safety"
+    },
+    {
+      "level": 2,
+      "title": {
+        "en": "Environment and energy",
+        "cs": "Životní prostředí a energie"
+      },
+      "items": [
+        {
+          "en": "ISO 14001",
+          "cs": "ISO 14001"
+        },
+        {
+          "en": "ISO 50001",
+          "cs": "ISO 50001"
+        },
+        {
+          "en": "EMAS",
+          "cs": "EMAS"
+        },
+        {
+          "en": "REACH",
+          "cs": "REACH"
+        }
+      ],
+      "why": {
+        "en": "ISO 14001 = environmental management, ISO 50001 = energy management, EMAS = the EU eco-management scheme, REACH = the EU regulation on chemicals.",
+        "cs": "ISO 14001 = environmentální management, ISO 50001 = energetický management, EMAS = evropský systém ekologického řízení, REACH = nařízení EU o chemických látkách."
+      }
+    },
+    {
+      "level": 3,
+      "title": {
+        "en": "Information security and data",
+        "cs": "Informační bezpečnost a data"
+      },
+      "items": [
+        {
+          "en": "ISO/IEC 27001",
+          "cs": "ISO/IEC 27001"
+        },
+        {
+          "en": "TISAX",
+          "cs": "TISAX"
+        },
+        {
+          "en": "GDPR",
+          "cs": "GDPR"
+        },
+        {
+          "en": "NIS2",
+          "cs": "NIS2"
+        }
+      ],
+      "why": {
+        "en": "ISO/IEC 27001 = information security management, TISAX = the car industry's security assessment, GDPR = EU personal data protection, NIS2 = EU cybersecurity directive.",
+        "cs": "ISO/IEC 27001 = řízení bezpečnosti informací, TISAX = bezpečnostní hodnocení v automotive, GDPR = ochrana osobních údajů v EU, NIS2 = směrnice EU o kybernetické bezpečnosti."
+      }
+    },
+    {
+      "level": 4,
+      "title": {
+        "en": "Quality in the car industry",
+        "cs": "Kvalita v automotive"
+      },
+      "items": [
+        {
+          "en": "ISO 9001",
+          "cs": "ISO 9001"
+        },
+        {
+          "en": "IATF 16949",
+          "cs": "IATF 16949"
+        },
+        {
+          "en": "VDA 6.3",
+          "cs": "VDA 6.3"
+        },
+        {
+          "en": "Formel Q",
+          "cs": "Formel Q"
+        }
+      ],
+      "why": {
+        "en": "ISO 9001 is the general quality standard; IATF 16949 adds automotive requirements; VDA 6.3 is the German process audit; Formel Q are Volkswagen Group quality requirements for suppliers.",
+        "cs": "ISO 9001 je obecná norma kvality; IATF 16949 přidává požadavky automotive; VDA 6.3 je německý procesní audit; Formel Q jsou požadavky koncernu Volkswagen na kvalitu dodavatelů."
+      }
+    }
+  ]
+}

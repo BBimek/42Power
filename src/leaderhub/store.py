@@ -175,6 +175,16 @@ class PlayerStore:
             return json.loads(path.read_text(encoding="utf-8"))
         return {"user": user, "people": {}, "contacts": []}
 
+    def all(self) -> list[dict[str, Any]]:
+        """Every saved player (for the daily leaderboard)."""
+        players = []
+        for path in sorted(self.directory.glob("*.json")) if self.directory.is_dir() else []:
+            try:
+                players.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                continue
+        return players
+
     def save(self, player: dict[str, Any]) -> None:
         with self._lock:
             write_json_atomic(self._path(player["user"]), player)
