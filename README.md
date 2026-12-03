@@ -135,6 +135,7 @@ Leader Hub (`make run`) is the main app. Teammates' earlier prototypes are kept 
 | `prototypes/leader-on-duty/` (plant-map dispatch game) | Alex | `make run-duty` (Node.js 18+), then http://localhost:8080. Content check: `make check` |
 | `prototypes/manager-simulator/` (dialogue game) | Denis | Served by Leader Hub at `/prototypes/manager-simulator/index.html` |
 | `prototypes/routine-budget/` (10-level mock-up) | johtadro | Served by Leader Hub at `/prototypes/routine-budget/index.html` |
+| `prototypes/training-academy/` (2D campus with an AI coach) | johtadro | Served by Leader Hub at `/prototypes/training-academy/index.html`; for the AI coach run `make run-academy` (needs `GROQ_API_KEY` in `.env`) |
 
 To remove a prototype, delete its folder; see [prototypes/README.md](prototypes/README.md).
 
