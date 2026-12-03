@@ -124,7 +124,7 @@ When the video ends (about 2:26), press →.
 - [ ] Have a backup on a USB stick: `leader-on-duty.pdf` and `assets/demo.mp4`.
 
 **If the video does not play in the deck,** open `assets/demo.mp4` in a video player and narrate from the table above.
-**If you want a live demo instead,** run `make run`, open http://localhost:8080 and sign in as `leader` / `leader123` (dummy test login from `.env.example`). A live demo takes longer than the video; keep it to the email, the quiz and the voucher.
+**If you want a live demo instead,** run `make run`, open http://127.0.0.1:8000/web/, sign in as `leader` / `leader123` (dummy test login from `.env.example`) and open **Games → Leader on Duty**. (`tools/record-demo.mjs` still expects the old standalone game on port 8080.) A live demo takes longer than the video; keep it to the email, the quiz and the voucher.
 
 ## Rebuilding the video and the deck
 

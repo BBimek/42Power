@@ -9,7 +9,7 @@ docs/temp/*
 !docs/temp/README.md
 
 # Onboarding source materials (large internal files). Their content is
-# summarised in config/content/modules.json.
+# summarised in config/duty/modules.json.
 /materials/
 
 # Lock files that office apps create while a document is open.

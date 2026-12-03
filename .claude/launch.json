@@ -4,15 +4,24 @@
     {
       "name": "leader-hub",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["web/server.py", "--port", "8000"],
+      "runtimeArgs": [
+        "web/server.py",
+        "--port",
+        "8000"
+      ],
       "port": 8000
     },
     {
       "name": "leader-hub-wsl",
       "runtimeExecutable": "wsl.exe",
-      "runtimeArgs": ["--", ".venv/bin/python", "web/server.py", "--port", "8000"],
+      "runtimeArgs": [
+        "--",
+        ".venv/bin/python",
+        "web/server.py",
+        "--port",
+        "8000"
+      ],
       "port": 8000
-    },
-    { "name": "leader-on-duty", "runtimeExecutable": "node", "runtimeArgs": ["prototypes/leader-on-duty/server.js"], "port": 8080 }
+    }
   ]
 }

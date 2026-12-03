@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'content');
+const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'config', 'duty');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const errors = [];
 

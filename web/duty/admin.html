@@ -4,23 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leader on Duty — Content admin</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-star">★</span> Leader on Duty · Content admin</div>
-    <nav class="top-actions"><a class="btn ghost" href="/">← Game</a></nav>
+    <nav class="top-actions"><a class="btn ghost" href="/web/#/duty">← Game</a></nav>
   </header>
 
   <section id="admin-login" class="center" hidden>
-    <form id="admin-login-form" class="card login-card">
-      <h2>Admin sign in</h2>
-      <label>Username<input name="user" autocomplete="username" required></label>
-      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-      <p id="admin-login-error" class="error" hidden>Admin login required.</p>
-      <button class="btn primary" type="submit">Sign in</button>
-    </form>
+    <div class="card login-card">
+      <h2>Admin access required</h2>
+      <p id="admin-login-error" class="muted">Log in to <a class="btn link" href="/web/">Leader Hub</a> with an admin account, then open this page again.</p>
+    </div>
   </section>
 
   <main id="admin-main" class="admin" hidden>
@@ -56,6 +53,6 @@
       <textarea id="editor" spellcheck="false" aria-label="JSON content"></textarea>
     </section>
   </main>
-  <script type="module" src="/js/admin.js"></script>
+  <script type="module" src="js/admin.js"></script>
 </body>
 </html>

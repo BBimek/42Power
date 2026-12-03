@@ -70,6 +70,11 @@ class Settings:
         return self.root / "config" / "game"
 
     @property
+    def duty_dir(self) -> Path:
+        """Content of the Leader on Duty game (config/duty)."""
+        return self.root / "config" / "duty"
+
+    @property
     def prototypes_dir(self) -> Path:
         return self.root / "prototypes"
 

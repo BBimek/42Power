@@ -267,14 +267,14 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play", drive: "play" }[name] || "journey";
+    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play", drive: "play", duty: "play" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay", drive: "navPlay" }[name] || "navJourney";
+      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay", drive: "navPlay", duty: "navPlay" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");

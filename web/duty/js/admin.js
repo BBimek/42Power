@@ -1,19 +1,19 @@
 // Content admin: edit, reorder and add game content without touching code.
-import { login, currentSession } from './data.js';
+import { currentSession } from './data.js';
 import { esc } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const BASE_FILES = ['journey.json', 'team.json', 'contacts.json', 'policies.json', 'modules.json', 'quiz.json', 'locations.json'];
-let session = currentSession();
+let session = null; // the Leader Hub user; only admins can save
 let files = [];
 let currentFile = null;
 
 const status = (msg, bad = false) => { $('#status').textContent = msg; $('#status').className = `small ${bad ? 'error' : 'muted'}`; };
-const getJSON = async (f) => (await fetch(`/content/${f}`, { cache: 'no-store' })).json();
+const getJSON = async (f) => (await fetch(`/api/duty/content/${f}`, { cache: 'no-store', credentials: 'same-origin' })).json();
 
 async function save(file, data) {
-  const res = await fetch(`/api/content/${file}`, {
-    method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+  const res = await fetch(`/api/duty/content/${file}`, {
+    method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error((await res.json()).error || res.statusText);
@@ -152,12 +152,6 @@ function wire() {
       status(`Created ${file} and added it to the journey.`);
     } catch (err) { status(`Create failed: ${err.message}`, true); }
   };
-  $('#admin-login-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const s = await login(f.get('user'), f.get('password'));
-    if (s?.role === 'admin') { session = s; start(); } else $('#admin-login-error').hidden = false;
-  };
 }
 
 async function start() {
@@ -168,4 +162,7 @@ async function start() {
 }
 
 wire();
-if (session?.role === 'admin') start(); else $('#admin-login').hidden = false;
+currentSession().then((s) => {
+  session = s;
+  if (session?.role === 'admin') start(); else $('#admin-login').hidden = false;
+});

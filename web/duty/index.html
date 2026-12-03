@@ -5,22 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leader on Duty — New leader onboarding</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Login -->
-  <section id="screen-login" class="screen center" hidden>
-    <form id="login-form" class="card login-card">
-      <div class="brand big"><span class="brand-star">★</span> <span data-t="appName"></span></div>
-      <p class="muted" data-t="tagline"></p>
-      <label><span data-t="username"></span><input name="user" autocomplete="username" required></label>
-      <label><span data-t="password"></span><input name="password" type="password" autocomplete="current-password" required></label>
-      <p id="login-error" class="error" hidden></p>
-      <button class="btn primary" type="submit" data-t="login"></button>
-      <p class="muted small" data-t="loginHint"></p>
-      <button type="button" class="btn link lang-toggle"></button>
-    </form>
-  </section>
 
   <!-- Journey (home) -->
   <section id="screen-journey" class="screen" hidden>
@@ -29,9 +16,8 @@
       <nav class="top-actions">
         <button class="btn ghost" data-go="contacts" data-t="contacts"></button>
         <button class="btn ghost" data-go="handbook" data-t="handbook"></button>
-        <a class="btn ghost" id="admin-link" href="/admin.html" hidden data-t="admin"></a>
+        <a class="btn ghost" id="admin-link" href="admin.html" target="_top" hidden data-t="admin"></a>
         <button class="btn ghost lang-toggle"></button>
-        <button class="btn ghost" id="logout" data-t="logout"></button>
       </nav>
     </header>
     <main class="journey-wrap">
@@ -122,6 +108,6 @@
   </div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
-  <script type="module" src="/js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

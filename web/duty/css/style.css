@@ -375,3 +375,6 @@ button.badge:hover, .stats-mini button:hover { border-color: var(--electric); fi
 /* Chips on the light email background need dark text. */
 .mail-view .chip.bonus { background: #f6c344; color: #3a2b00; }
 .mail-view .chip.follow { background: #ffd6d6; color: #6b1010; }
+
+/* Inside Leader Hub (#/duty) the hub sets the language, so the game hides its own switch. */
+.in-hub .lang-toggle { display: none !important; }

@@ -337,8 +337,10 @@
     loading();
     let weeks;
     let drive = null;
+    let duty = null;
     try {
-      [weeks, drive] = await Promise.all([api("GET", "/api/weeks"), L.driveProgress ? L.driveProgress().catch(() => null) : null]);
+      [weeks, drive, duty] = await Promise.all([api("GET", "/api/weeks"), L.driveProgress ? L.driveProgress().catch(() => null) : null,
+        L.dutySummary ? L.dutySummary().catch(() => null) : null]);
     } catch (err) { return failed(err); }
     const best = speedBest();
     show(h("div", { class: "play-hub" },
@@ -361,6 +363,13 @@
           h("span", { class: "hub-meta" },
             drive.earned || drive.plays ? h("span", null, `🏅 ${drive.earned}/${drive.total} ${t("milestones")}`) : h("span", { class: "muted" }, t("notPlayed")),
             drive.best ? h("span", { class: "muted" }, `${t("speedBest")}: ${drive.best.score}`) : null),
+          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null,
+        duty ? h("a", { class: "hub-tile hub-duty", href: "#/duty" },
+          h("span", { class: "hub-number", "aria-hidden": "true" }, "★"),
+          h("span", { class: "hub-body" }, h("strong", null, t("dutyTitle")), h("span", { class: "muted" }, t("dutyLead"))),
+          h("span", { class: "hub-meta" },
+            duty.played ? h("span", null, `★ ${duty.stars}/${duty.max_stars} ${t("dutyStars")}`) : h("span", { class: "muted" }, t("notPlayed")),
+            duty.played ? h("span", { class: "muted" }, `${duty.xp}${duty.xp_goal ? ` / ${duty.xp_goal}` : ""} XP`) : null),
           h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null)));
   };
 

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import assistant, game, prototypes, week
+from . import assistant, duty, game, prototypes, week
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, PlayerStore, ProgressStore, safe_id
@@ -44,6 +44,12 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; media-src 'self'; "
                                 "style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"),
+}
+# Leader on Duty (web/duty/) is shown in a frame on #/duty, so only Leader Hub itself may frame it.
+DUTY_FRAME_HEADERS = {
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+                                "script-src 'self'; frame-ancestors 'self'"),
 }
 
 
@@ -370,7 +376,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/web/"):
             relative = path[len("/web/"):] or "index.html"
-            return self.send_file(self.app.settings.web_dir, relative, cache="no-cache")
+            extra = DUTY_FRAME_HEADERS if relative.startswith("duty/") else None
+            return self.send_file(self.app.settings.web_dir, relative, cache="no-cache", extra=extra)
         if path.startswith("/data/processed/"):
             self.require_user()
             name = path.rsplit("/", 1)[-1]
@@ -498,6 +505,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
         if parts[:2] == ["library", "uploads"]:
             return self.route_uploads(method, parts[2:], session)
+        if parts and parts[0] == "duty":
+            return self.route_duty(method, parts[1:], session)
         if parts and parts[0] in {"people", "weeks", "directory", "history"}:
             return self.route_game(method, parts, user)
 
@@ -560,6 +569,39 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_admin(method, parts[1:])
 
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown API endpoint.")
+
+    def route_duty(self, method: str, parts: list[str], session: dict[str, Any]) -> None:
+        """Leader on Duty: content files (admins can edit them) and the player's progress."""
+        app = self.app
+        duty_dir = app.settings.duty_dir
+        try:
+            if parts and parts[0] == "content" and len(parts) >= 2:
+                relative = "/".join(parts[1:])
+                if method == "GET":
+                    duty.content_file(duty_dir, relative)
+                    return self.send_file(duty_dir, relative, cache="no-cache")
+                if method == "PUT":
+                    if session["role"] != "admin":
+                        raise ApiError(HTTPStatus.FORBIDDEN, "Admin access required.")
+                    path, text = duty.save_content(duty_dir, relative, self.read_json())
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(text, encoding="utf-8")
+                    return self.send_json({"ok": True})
+            if parts in (["progress"], ["summary"]):
+                body = self.read_json() if method == "PUT" and parts == ["progress"] else None
+                with app._progress_lock:
+                    player = app.players.get(session["user"])
+                    if body is not None:
+                        player["duty"] = duty.clean_progress(body)
+                        app.players.save(player)
+                    progress = duty.clean_progress(player.get("duty"))
+                if parts == ["summary"] and method == "GET":
+                    return self.send_json(duty.summary(duty_dir, progress))
+                if method in {"GET", "PUT"} and parts == ["progress"]:
+                    return self.send_json(progress)
+        except duty.DutyError as error:
+            raise ApiError(HTTPStatus.NOT_FOUND, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
 
     def route_game(self, method: str, parts: list[str], user: str) -> None:
         """'My people' and the week game."""

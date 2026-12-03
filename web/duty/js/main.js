@@ -1,6 +1,6 @@
 // App shell: login, journey map of levels, contacts and handbook, and level start.
 import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
-import { loadContent, login, currentSession, logout, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, claimVoucher, isUnlocked, totalStars, totalXp } from './data.js';
+import { loadContent, currentSession, initProgress, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, claimVoucher, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
 import { openModal, closeModal, toast } from './ui-common.js';
 import { TestSession, LevelQuiz, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
@@ -352,29 +352,40 @@ function wire() {
     if (!currentTest?.result && currentTest?.answers.length && !confirm(t('quitTest'))) return;
     currentTest = null; show('journey');
   };
-  $('#logout').onclick = () => { logout(); session = null; show('login'); };
-  $('#login-form').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const s = await login(f.get('user'), f.get('password'));
-    $('#login-error').hidden = !!s;
-    $('#login-error').textContent = t('loginFailed');
-    if (s) { session = s; show('journey'); }
-  };
+}
+
+// Leader Hub tells the game when its language changes (the game runs in a frame inside #/duty).
+function onHubMessage(event) {
+  if (event.origin !== window.location.origin || event.source !== window.parent) return;
+  if (event.data?.type === 'lang' && ['en', 'cs'].includes(event.data.lang) && event.data.lang !== getLang()) {
+    setLang(event.data.lang);
+    translateStatic();
+    if (screen === 'journey') renderJourney();
+    if (screen === 'library') renderLibrary();
+    if (current) current.renderAll();
+    if (currentTest && screen === 'test') currentTest.render();
+  }
 }
 
 async function init() {
-  setLang(getLang());
+  const params = new URLSearchParams(window.location.search);
+  setLang(['en', 'cs'].includes(params.get('lang')) ? params.get('lang') : getLang());
+  if (window.parent !== window) document.documentElement.classList.add('in-hub'); // hides the game's own top bar items
+  window.addEventListener('message', onHubMessage);
   wire();
   translateStatic();
-  try {
-    content = await loadContent();
-  } catch (err) {
-    document.body.innerHTML = `<p style="padding:2rem">Could not load game content: ${esc(err.message)}. Start the app with <code>make run</code>.</p>`;
+  session = await currentSession();
+  if (!session) { // the game uses the Leader Hub login
+    window.top.location.href = '/web/';
     return;
   }
-  session = currentSession();
-  show(session ? 'journey' : 'login');
+  try {
+    [content] = await Promise.all([loadContent(), initProgress()]);
+  } catch (err) {
+    document.body.innerHTML = `<p style="padding:2rem">Could not load the game: ${esc(err.message)}. Start Leader Hub with <code>make run</code>.</p>`;
+    return;
+  }
+  show('journey');
 }
 
 init();
