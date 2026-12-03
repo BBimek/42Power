@@ -3,6 +3,7 @@ import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
 import { loadContent, currentSession, initProgress, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, claimVoucher, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
 import { openModal, closeModal, toast } from './ui-common.js';
+import { setupHubFrame, screenShown } from './hub-frame.js';
 import { TestSession, LevelQuiz, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -16,6 +17,7 @@ let libraryKind = 'contacts';
 function show(name) {
   screen = name;
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
+  screenShown(name);
   translateStatic();
   if (name === 'journey') renderJourney();
   if (name === 'library') renderLibrary();
@@ -372,6 +374,7 @@ async function init() {
   setLang(['en', 'cs'].includes(params.get('lang')) ? params.get('lang') : getLang());
   if (window.parent !== window) document.documentElement.classList.add('in-hub'); // hides the game's own top bar items
   window.addEventListener('message', onHubMessage);
+  setupHubFrame();
   wire();
   translateStatic();
   session = await currentSession();

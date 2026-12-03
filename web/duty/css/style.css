@@ -378,3 +378,8 @@ button.badge:hover, .stats-mini button:hover { border-color: var(--electric); fi
 
 /* Inside Leader Hub (#/duty) the hub sets the language, so the game hides its own switch. */
 .in-hub .lang-toggle { display: none !important; }
+/* In Leader Hub the frame grows to the screen's height (js/hub-frame.js); the map screen fills the hub window. */
+html.in-hub, .in-hub body { overflow: hidden; min-height: 0; }
+.in-hub .screen { min-height: 0; }
+.in-hub .game { height: var(--hub-view, 100vh); }
+@media (max-width: 760px) { .in-hub .game { height: auto; } }

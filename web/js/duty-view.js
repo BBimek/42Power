@@ -33,8 +33,19 @@
   L.dutySummary = () => api("GET", "/api/duty/summary");
 
   // The game reports saved progress; refresh the hub's own numbers if needed later.
+  let alignUntil = { time: 0, game: false };
   window.addEventListener("message", (event) => {
     if (event.origin !== window.location.origin || !frame() || event.source !== frame().contentWindow) return;
     if (event.data?.type === "duty-progress") document.dispatchEvent(new Event("leaderhub:duty-progress"));
+    // The game reports the height of its screen; the frame grows to fit it.
+    const height = Number(event.data?.height);
+    if (event.data?.type === "duty-size" && height > 0) frame().style.height = `${Math.min(height, 20000)}px`;
+    // A new screen starts at its top; the map screen is scrolled into full view. The frame may still grow
+    // just after the screen changes, so the scroll is repeated with each size update for a moment.
+    if (event.data?.type === "duty-screen") alignUntil = { time: Date.now() + 1500, game: event.data.screen === "game" };
+    const bar = document.getElementById("topbar"); // pinned at the top on phones
+    const target = (bar && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().bottom : 0) + 12;
+    const top = frame().getBoundingClientRect().top;
+    if (Date.now() < alignUntil.time && (alignUntil.game ? Math.abs(top - target) > 2 : top < target)) window.scrollBy(0, top - target);
   });
 })();
