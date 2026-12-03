@@ -1,0 +1,100 @@
+# Leader Hub ingestion targets.
+# Add this line to your existing root Makefile (do not replace that Makefile):
+#     include Makefile.ingestion
+#
+# Designed for Linux / WSL (Ubuntu). Run `make ingest-help` for commands.
+
+INGESTION_VENV ?= .venv
+INGESTION_PYTHON := $(INGESTION_VENV)/bin/python
+INGESTION_ARGS ?= --verbose
+INGESTION_REQUIREMENTS := requirements.txt requirements-media.txt requirements-ocr.txt
+
+.PHONY: ingest-help ingest-system-deps ingest-venv ingest-python-deps ingest-setup \
+        ingestion-requirements-check ingest-check ingest ingest-test ingest-clean ingest-legacy-doc-deps
+
+ingest-help:
+	@echo "Leader Hub ingestion commands:"
+	@echo "  make ingest-setup       Install/check system tools, create .venv and install Python dependencies"
+	@echo "  make ingest             Set up dependencies, then incrementally process data/raw"
+	@echo "  make ingest-test        Set up dependencies and run the ingestion unit tests"
+	@echo "  make ingest-check       Check installed Python and system dependencies (also installs missing dependencies)"
+	@echo "  make ingest-clean       Delete generated data/processed contents (keeps data/raw unchanged)"
+	@echo "  make ingest-legacy-doc-deps  Install LibreOffice support for legacy .doc files"
+	@echo ""
+	@echo "Options:"
+	@echo "  make ingest INGESTION_ARGS='--verbose --force'  Re-extract every supported file"
+	@echo "  make ingest INGESTION_ARGS='--verbose --retry-failed'  Retry files with failed/empty extraction"
+	@echo "  make ingest INGESTION_ARGS='--verbose --raw ./other-input'"
+	@echo "  LEADER_HUB_WHISPER_MODEL=small make ingest"
+
+ingest-system-deps:
+	@bash scripts/check_ingestion_system_deps.sh --install
+
+ingest-venv: ingest-system-deps
+	@if ! command -v python3 >/dev/null 2>&1; then \
+		echo "ERROR: python3 is not installed or not on PATH." >&2; exit 1; \
+	fi
+	@if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then \
+		echo "ERROR: Python 3.10 or newer is required. Found: $$(python3 --version 2>&1)" >&2; exit 1; \
+	fi
+	@if [ ! -x "$(INGESTION_PYTHON)" ]; then \
+		echo "Creating virtual environment at $(INGESTION_VENV)..."; \
+		python3 -m venv "$(INGESTION_VENV)" || { \
+			echo "ERROR: Could not create the virtual environment." >&2; \
+			echo "On Ubuntu/WSL, try: sudo apt install python3-venv" >&2; exit 1; \
+		}; \
+	fi
+	@if ! "$(INGESTION_PYTHON)" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then \
+		echo "ERROR: $(INGESTION_VENV) uses an unsupported Python version." >&2; \
+		echo "Remove it with 'rm -rf $(INGESTION_VENV)' and rerun make ingest-setup." >&2; exit 1; \
+	fi
+	@echo "Virtual environment ready: $(INGESTION_VENV)"
+
+ingestion-requirements-check:
+	@for file in $(INGESTION_REQUIREMENTS); do \
+		if [ ! -f "$$file" ]; then \
+			echo "ERROR: Missing $$file. Copy the ingestion requirements files into the repository root." >&2; exit 1; \
+		fi; \
+	done
+
+ingest-python-deps: ingestion-requirements-check ingest-venv
+	@"$(INGESTION_PYTHON)" -m ensurepip --upgrade >/dev/null 2>&1 || true
+	@"$(INGESTION_PYTHON)" -m pip install --disable-pip-version-check --upgrade pip
+	@"$(INGESTION_PYTHON)" -m pip install --disable-pip-version-check \
+		-r requirements.txt -r requirements-media.txt -r requirements-ocr.txt
+
+ingest-check: ingest-python-deps
+	@"$(INGESTION_PYTHON)" -c 'import docx, fitz, pptx, openpyxl, langdetect, faster_whisper, PIL, pytesseract; print("Python dependencies: OK")'
+	@command -v ffmpeg >/dev/null 2>&1 || { echo "ERROR: ffmpeg is missing." >&2; exit 1; }
+	@command -v tesseract >/dev/null 2>&1 || { echo "ERROR: tesseract is missing." >&2; exit 1; }
+	@tesseract --list-langs 2>/dev/null | grep -Fxq eng || { echo "ERROR: Tesseract English language pack (eng) is missing." >&2; exit 1; }
+	@tesseract --list-langs 2>/dev/null | grep -Fxq ces || { echo "ERROR: Tesseract Czech language pack (ces) is missing." >&2; exit 1; }
+	@echo "All ingestion dependencies: OK"
+	@if find data/raw -type f -iname '*.doc' -print -quit 2>/dev/null | grep -q .; then \
+		if command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1; then \
+			echo "Legacy .doc support: OK"; \
+		else \
+			echo "WARNING: .doc files found, but LibreOffice is missing. Run 'make ingest-legacy-doc-deps'."; \
+		fi; \
+	fi
+
+ingest-setup: ingest-check
+	@echo "Leader Hub ingestion setup complete."
+
+ingest: ingest-setup
+	@mkdir -p data/raw data/processed
+	@if ! find data/raw -type f ! -name '.gitkeep' -print -quit | grep -q .; then \
+		echo "ERROR: data/raw is empty. Add the source files before running ingestion." >&2; exit 1; \
+	fi
+	@"$(INGESTION_PYTHON)" -m pipelines.ingest $(INGESTION_ARGS)
+
+ingest-test: ingest-setup
+	@"$(INGESTION_PYTHON)" -m unittest discover -s tests -v
+
+ingest-clean:
+	@mkdir -p data/processed
+	@find data/processed -mindepth 1 -maxdepth 1 ! -name '.gitkeep' -exec rm -rf {} +
+	@echo "Generated data/processed contents removed. data/raw was not changed."
+
+ingest-legacy-doc-deps:
+	@bash scripts/check_ingestion_system_deps.sh --legacy-doc

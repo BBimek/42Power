@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "segments": [
+    {
+      "id": "people_and_leadership",
+      "name": "People & leadership",
+      "name_cs": "Lidé a vedení",
+      "description": "Leading people, developing teams, communication and the transition into a leadership role.",
+      "category_ids": [
+        "leadership_team",
+        "transition_leadership",
+        "team_development",
+        "communication"
+      ]
+    },
+    {
+      "id": "business_and_strategy",
+      "name": "Business & strategy",
+      "name_cs": "Byznys a strategie",
+      "description": "Company priorities, strategic decisions, finance, budget, culture and values.",
+      "category_ids": [
+        "strategy_goals",
+        "finance_budget",
+        "culture_values"
+      ]
+    },
+    {
+      "id": "company_operations",
+      "name": "Company operations",
+      "name_cs": "Provoz a procesy společnosti",
+      "description": "HR processes, digital tools, legal requirements and workplace safety.",
+      "category_ids": [
+        "hr_processes",
+        "digital_tools_ai",
+        "legal_safety"
+      ]
+    }
+  ]
+}

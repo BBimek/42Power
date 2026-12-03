@@ -1,0 +1,3 @@
+Pillow>=10.0.0,<13.0
+pytesseract>=0.3.13,<1.0
+# Also install the Tesseract OCR application with Czech and English language packs.

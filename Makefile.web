@@ -1,0 +1,17 @@
+# Local static website for browsing data/processed.
+# Include this file from the repository root Makefile.
+
+WEB_HOST ?= 127.0.0.1
+WEB_PORT ?= 8000
+WEB_PYTHON ?= python3
+
+.PHONY: web-serve web-help
+
+web-help:
+	@echo "Leader Hub website commands:"
+	@echo "  make web-serve                 Start the local website"
+	@echo "  make web-serve WEB_PORT=8080   Use a different port"
+	@echo "  make run                       Use this if run depends on web-serve"
+
+web-serve:
+	@$(WEB_PYTHON) web/server.py --host "$(WEB_HOST)" --port "$(WEB_PORT)"

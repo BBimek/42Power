@@ -183,6 +183,7 @@ celerybeat-schedule
 # Virtual environments
 # .python-version is tracked because uv reads it to pick the Python version.
 .venv
+.venv/*
 venv/
 env/
 ENV/
