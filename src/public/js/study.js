@@ -1,4 +1,4 @@
-// Study modules and the knowledge test: building a test, grading it and
+// Study modules, the knowledge test and the level quiz: building a test, grading it and
 // recommending levels or reading for weak topics.
 import { t, tc, esc } from './i18n.js';
 import { totalStars, totalXp } from './data.js';
@@ -51,6 +51,24 @@ export function buildTest(content, progress, mode) {
   return shuffle(picked).map((q) => ({ q, order: shuffle(q.options.map((_, i) => i)) }));
 }
 
+// Modules whose rules a level teaches.
+export const levelModules = (content, index) => new Set(content.modules.modules
+  .filter((m) => levelsForModule(content, m.id).some((l) => l.index === index)).map((m) => m.id));
+
+// Level quiz: the level's own dilemmas (with their situation as context) plus
+// knowledge-test questions from the modules the level teaches. Random mix of "questions" items.
+export function buildLevelQuiz(content, index) {
+  const level = content.levels[index];
+  const dilemmas = level.events.filter((e) => e.decision).map((e) => ({
+    context: { title: e.title, text: e.text }, text: e.decision.prompt,
+    options: e.decision.options.map((o) => o.text), correct: e.decision.options.findIndex((o) => o.correct),
+    explain: e.decision.options.find((o) => o.correct)?.feedback,
+  }));
+  const modules = levelModules(content, index);
+  const pool = [...dilemmas, ...content.quiz.questions.filter((q) => modules.has(q.module))];
+  return shuffle(pool).slice(0, content.quiz.level.questions).map((q) => ({ q, order: shuffle(q.options.map((_, i) => i)) }));
+}
+
 export function bestTest(progress) {
   return progress.tests.reduce((best, r) => (!best || r.percent > best.percent ? r : best), null);
 }
@@ -75,30 +93,51 @@ export function openModule(content, id, onPlay) {
 
 // One run of the knowledge test, rendered into #test-main.
 export class TestSession {
-  constructor(content, progress, mode, { onSave, onExit, onPlay, isOpen }) {
-    Object.assign(this, { content, progress, mode, onSave, onExit, onPlay, isOpen });
-    this.items = buildTest(content, progress, mode);
-    this.answers = [];
-    this.index = 0;
-    this.result = null;
+  constructor(content, progress, mode, handlers) {
+    Object.assign(this, { content, progress, mode, ...handlers });
+    this.restart();
+  }
+
+  build() { return buildTest(this.content, this.progress, this.mode); }
+  title() { return `🎓 ${t(this.mode === 'short' ? 'testShort' : 'testFull')}`; }
+  tag(q) { const m = findModule(this.content, q.module); return `${m.icon} ${esc(tc(m.title))}`; }
+
+  restart() {
+    Object.assign(this, { items: this.build(), answers: [], index: 0, result: null });
     this.render();
   }
 
   render() {
-    document.querySelector('#test-title').textContent = `🎓 ${t(this.mode === 'short' ? 'testShort' : 'testFull')}`;
+    document.querySelector('#test-title').textContent = this.title();
     if (this.result) this.renderResult(); else this.renderQuestion();
+  }
+
+  // Score of the current answers: one row per question.
+  grade() {
+    const rows = this.items.map(({ q, order }, i) => ({ q, ok: order[this.answers[i]] === q.correct, chosen: order[this.answers[i]] }));
+    const right = rows.filter((r) => r.ok).length;
+    return { rows, right, percent: Math.round((right / rows.length) * 100) };
+  }
+
+  // Wrong answers with the right one and why.
+  mistakesHtml(rows) {
+    return rows.filter((x) => !x.ok).map((x) => `<li>
+      <b>${esc(tc(x.q.text))}</b>${x.q.context ? ` <span class="muted small">(${esc(tc(x.q.context.title))})</span>` : ''}<br>
+      <span class="small">❌ ${t('yourAnswer')}: ${esc(tc(x.q.options[x.chosen]))}</span><br>
+      <span class="small">✅ ${t('correctAnswer')}: ${esc(tc(x.q.options[x.q.correct]))}</span>
+      <p class="small muted">${esc(tc(x.q.explain))}</p></li>`).join('');
   }
 
   renderQuestion() {
     const { q, order } = this.items[this.index];
-    const m = findModule(this.content, q.module);
     const n = this.items.length;
     const chosen = this.answers[this.index];
     const main = document.querySelector('#test-main');
     main.innerHTML = `<div class="card test-q">
       <div class="test-progress"><span class="small muted">${t('questionOf', { i: this.index + 1, n })}</span>
         <span class="bar"><i style="width:${(this.index / n) * 100}%"></i></span></div>
-      <span class="tag">${m.icon} ${esc(tc(m.title))}</span>
+      <span class="tag">${this.tag(q)}</span>
+      ${q.context ? `<div class="q-context"><b>${esc(tc(q.context.title))}</b><p class="small">${esc(tc(q.context.text))}</p></div>` : ''}
       <h2>${esc(tc(q.text))}</h2>
       <div class="options" role="group">${order.map((orig, i) =>
         `<button class="option ${chosen === i ? 'selected' : ''}" aria-pressed="${chosen === i}" data-i="${i}">${esc(tc(q.options[orig]))}</button>`).join('')}</div>
@@ -116,9 +155,7 @@ export class TestSession {
   }
 
   finish() {
-    const rows = this.items.map(({ q, order }, i) => ({ q, ok: order[this.answers[i]] === q.correct, chosen: order[this.answers[i]] }));
-    const right = rows.filter((r) => r.ok).length;
-    const percent = Math.round((right / rows.length) * 100);
+    const { rows, right, percent } = this.grade();
     const passed = percent >= this.content.quiz.passPercent;
     const byModule = {};
     for (const r of rows) {
@@ -155,11 +192,7 @@ export class TestSession {
             : `<span class="small muted">🔒 ${index + 1}. ${esc(tc(level.title))}</span>`).join('')}
         </div></li>`;
     }).join('');
-    const wrong = r.rows.filter((x) => !x.ok).map((x) => `<li>
-      <b>${esc(tc(x.q.text))}</b><br>
-      <span class="small">❌ ${t('yourAnswer')}: ${esc(tc(x.q.options[x.chosen]))}</span><br>
-      <span class="small">✅ ${t('correctAnswer')}: ${esc(tc(x.q.options[x.q.correct]))}</span>
-      <p class="small muted">${esc(tc(x.q.explain))}</p></li>`).join('');
+    const wrong = this.mistakesHtml(r.rows);
     main.innerHTML = `
       <div class="card test-result ${r.passed ? 'pass' : 'fail'}">
         <div class="big-score">${r.percent}%</div>
@@ -178,10 +211,51 @@ export class TestSession {
       <p class="duck-note">🦆 ${t('duckApproved')}</p>`;
     main.querySelectorAll('[data-study]').forEach((b) => { b.onclick = () => openModule(c, b.dataset.study, this.onPlay); });
     main.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => this.onPlay(Number(b.dataset.play)); });
-    main.querySelector('#test-retake').onclick = () => {
-      Object.assign(this, { items: buildTest(c, this.progress, this.mode), answers: [], index: 0, result: null });
-      this.render();
-    };
+    main.querySelector('#test-retake').onclick = () => this.restart();
     main.querySelector('#test-done').onclick = () => this.onExit();
+  }
+}
+
+// Short quiz about one level. Offered when the best result is 2 stars:
+// passing it gives the third star without replaying the level.
+export class LevelQuiz extends TestSession {
+  constructor(content, progress, levelIndex, handlers) {
+    super(content, progress, 'level', { ...handlers, levelIndex });
+  }
+
+  get level() { return this.content.levels[this.levelIndex]; }
+  build() { return buildLevelQuiz(this.content, this.levelIndex); }
+  title() { return `🎓 ${t('levelQuizTitle', { title: tc(this.level.title) })}`; }
+  tag(q) { return q.module ? super.tag(q) : `🎮 ${esc(tc(this.level.title))}`; }
+
+  finish() {
+    const { rows, right, percent } = this.grade();
+    const passed = percent >= this.content.quiz.level.passPercent;
+    this.result = { rows, right, percent, passed };
+    this.progress = this.onSave(this.result);
+    window.scrollTo(0, 0);
+    this.render();
+  }
+
+  renderResult() {
+    const r = this.result;
+    const main = document.querySelector('#test-main');
+    const wrong = this.mistakesHtml(r.rows);
+    main.innerHTML = `
+      <div class="card test-result ${r.passed ? 'pass' : 'fail'}">
+        <div class="big-score">${r.percent}%</div>
+        <h2>${r.passed ? `🎉 ${t('levelQuizPassed')}` : t('levelQuizFailed')}</h2>
+        <p>${t('scoreLine', { right: r.right, total: r.rows.length, pass: this.content.quiz.level.passPercent })}</p>
+        ${r.passed ? '<div class="big-stars"><span>★</span><span>★</span><span class="new-star">★</span></div>' : `<p class="small">${t('levelQuizFailNote')}</p>`}
+      </div>
+      ${wrong ? `<details class="card" ${r.passed ? '' : 'open'}><summary>${t('reviewAnswers')} (${r.rows.length - r.right})</summary><ul class="review-list">${wrong}</ul></details>` : ''}
+      <div class="modal-actions">
+        ${r.passed ? '' : `<button class="btn ghost" id="quiz-retake">${t('retakeQuiz')}</button>
+          <button class="btn ghost" id="quiz-replay">${t('replayLevel')}</button>`}
+        <button class="btn primary" id="quiz-done">${t('toJourney')}</button>
+      </div>`;
+    main.querySelector('#quiz-retake')?.addEventListener('click', () => this.restart());
+    main.querySelector('#quiz-replay')?.addEventListener('click', () => this.onPlay(this.levelIndex));
+    main.querySelector('#quiz-done').onclick = () => this.onExit();
   }
 }

@@ -1,8 +1,9 @@
 {
-  "note": "Knowledge test. Questions are grouped by study module (modules.json). 'correct' is the index of the right option.",
+  "note": "Knowledge test. Questions are grouped by study module (modules.json). 'correct' is the index of the right option. 'level' is the quiz for the third star of a 2-star level.",
   "passPercent": 80,
   "full": { "perModule": 2 },
   "short": { "perModule": 1, "unlock": { "stars": 9, "xp": 2000 } },
+  "level": { "questions": 5, "passPercent": 80 },
   "questions": [
     { "id": "vac-1", "module": "vacation",
       "text": { "en": "How much vacation does an employee get under the collective agreement?", "cs": "Kolik dovolené má zaměstnanec podle kolektivní smlouvy?" },

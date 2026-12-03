@@ -320,3 +320,58 @@ button.badge:hover, .stats-mini button:hover { border-color: var(--electric); fi
 .flash { animation: flash 1.2s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 #78faaeaa; } 100% { box-shadow: 0 0 0 14px #78faae00; } }
 .attention-box .due { color: #ffd23f; white-space: nowrap; }
+
+/* ----- Two kinds of quests: map tasks and the email inbox ----- */
+.feed-tabs { display: flex; gap: .3rem; margin: 0 0 .6rem; border-bottom: 1px solid #ffffff1f; }
+.feed-tabs button { font: inherit; font-size: .9rem; font-weight: 700; background: none; color: var(--muted); border: 0; border-bottom: 3px solid transparent;
+  padding: .45rem .5rem; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; }
+.feed-tabs button.active { color: var(--text); border-bottom-color: var(--electric); }
+.feed-tabs .count:empty { display: none; }
+.feed-tabs .count { min-width: 1.4em; padding: 0 .35em; border-radius: 999px; background: var(--emerald-3); color: var(--text); font-size: .75rem; line-height: 1.4em; text-align: center; }
+.feed-tabs .count.hot { background: #7cc4ff; color: #04223a; animation: attention-glow 1.6s ease-in-out infinite; }
+.feed li.mail.st-open { border-color: #7cc4ff66; }
+.feed li.mail.st-open b { color: #fff; }
+.feed li.mail.st-failed { text-decoration: none; }
+.mail-btn { background: #7cc4ff; color: #04223a; font-weight: 700; }
+.toast.mail { border-color: #7cc4ff; }
+.mail-view { background: #f4f8f6; color: #15201b; border-radius: 10px; padding: .9rem 1rem; margin: .4rem 0 1rem; }
+.mail-view h2 { margin: .6rem 0 .4rem; font-size: 1.15rem; color: #0e3a2f; }
+.mail-view .muted { color: #50675d; }
+.mail-head { display: flex; gap: .6rem; align-items: center; font-size: .9rem; }
+.mail-head .avatar { width: 34px; height: 34px; font-size: .7rem; flex: none; color: #fff; }
+.mail-body { margin: 0; white-space: pre-line; line-height: 1.5; }
+.mail-attach { display: inline-block; margin: .6rem 0 0; padding: .25em .7em; border: 1px solid #c5d3cc; border-radius: 6px; background: #fff; }
+.option.static { cursor: default; }
+.option.static:hover { border-color: #ffffff2a; }
+.option.right { border-color: var(--electric); background: #78faae1a; }
+.option.wrong { border-color: var(--danger); background: #ff7b7b1a; }
+
+/* ----- Level quiz for the third star ----- */
+.q-context { background: #0a2c23; border-left: 3px solid var(--electric); border-radius: 8px; padding: .5rem .8rem; margin: .4rem 0 .2rem; }
+.q-context p { margin: .25rem 0 0; }
+.quiz-offer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+  background: #78faae14; border: 1px dashed var(--electric); border-radius: 10px; padding: .6rem .9rem; margin: 1rem 0 .4rem; }
+.quiz-offer p { margin: 0; flex: 1 1 220px; }
+.level-meta .stars small { font-size: .8rem; }
+.big-stars .new-star { display: inline-block; animation: star-pop .7s ease-out; }
+@keyframes star-pop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1); } }
+
+/* ----- Škoda Shop voucher for all stars ----- */
+.voucher-card h3 { margin-top: 0; }
+.voucher-progress { display: flex; align-items: center; gap: .6rem; }
+.voucher-progress .track { flex: 1; height: 10px; border-radius: 999px; background: #0a2c23; overflow: hidden; }
+.voucher-progress .track i { display: block; height: 100%; background: linear-gradient(90deg, #f6c344, var(--electric)); }
+.voucher { position: relative; border: 2px dashed var(--electric); border-radius: 12px; padding: .9rem 1rem; margin-top: .6rem;
+  background: linear-gradient(135deg, #0e3a2f, #1c5c4b); }
+.voucher-brand { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--electric); }
+.voucher-value { font-size: 1.8rem; font-weight: 800; margin: .2rem 0; }
+.voucher p { margin: .2rem 0 .6rem; }
+.voucher-code { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; background: #082920; border-radius: 8px; padding: .4rem .6rem; }
+.voucher-code b { font-family: ui-monospace, monospace; letter-spacing: .08em; color: #f6c344; overflow-wrap: anywhere; }
+.voucher-card.won { border-color: #f6c344; }
+/* Locked quiz button: visible from the start so players know the option exists. */
+.btn.quiz-locked { background: transparent; border: 1px dashed #ffffff4d; color: var(--muted); cursor: not-allowed; }
+.btn.quiz-locked:hover { border-color: #ffffff80; }
+/* Chips on the light email background need dark text. */
+.mail-view .chip.bonus { background: #f6c344; color: #3a2b00; }
+.mail-view .chip.follow { background: #ffd6d6; color: #6b1010; }

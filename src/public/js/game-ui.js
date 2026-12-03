@@ -1,6 +1,6 @@
-// In-level UI: HUD, team panel, live feed, dispatch panel and decision dialogs.
+// In-level UI: HUD, team panel, map tasks and inbox, dispatch panel and decision dialogs.
 import { t, tc, esc } from './i18n.js';
-import { Game, fmtClock } from './engine.js';
+import { Game, fmtClock, isEmail } from './engine.js';
 import { PlantMap, typeIcon } from './map.js';
 import { openModal, closeModal, toast } from './ui-common.js';
 
@@ -8,10 +8,12 @@ const $ = (sel) => document.querySelector(sel);
 const FINAL = ['done', 'failed', 'expired'];
 
 export class LevelSession {
-  constructor(level, content, onEnd) {
+  constructor(level, content, onEnd, { bestStars = 0 } = {}) {
     this.content = content;
     this.level = level;
     this.onEnd = onEnd;
+    this.bestStars = bestStars;
+    this.tab = 'tasks';
     this.game = new Game(level, content);
     this.selected = null;
     this.picked = new Set();
@@ -26,12 +28,19 @@ export class LevelSession {
   bind() {
     const g = this.game;
     g.on('spawn', (ev) => {
-      toast(`${typeIcon(ev.def.type)} ${tc(ev.def.title)}`, ev.def.type === 'incident' ? 'bad' : '');
-      if (!this.selected) this.select(ev.id);
+      // Emails wait in the inbox; map tasks open in the side panel.
+      if (isEmail(ev.def)) toast(`📧 ${t('newEmail')}: ${this.sender(ev.def).name} · ${tc(ev.def.title)}`, 'mail');
+      else {
+        toast(`${typeIcon(ev.def.type)} ${tc(ev.def.title)}`, ev.def.type === 'incident' ? 'bad' : '');
+        if (!this.selected) this.select(ev.id);
+      }
       this.renderFeed();
     });
     g.on('change', () => { this.renderFeed(); this.renderDetail(); });
-    g.on('expire', (ev) => { toast(`⌛ ${t('expired')}: ${tc(ev.def.title)}`, 'bad'); this.renderFeed(); this.renderDetail(); });
+    g.on('expire', (ev) => {
+      toast(`⌛ ${t(isEmail(ev.def) ? 'emailExpired' : 'expired')}: ${tc(ev.def.title)}`, 'bad');
+      this.renderFeed(); this.renderDetail();
+    });
     // No pop-up on arrival: the marker flashes yellow and waits until the player opens it.
     g.on('decision', (ev) => {
       toast(`⚠️ ${t('attention')}: ${tc(ev.def.title)}. ${t('attentionHint')} ${t('decisionDue', { min: Math.ceil(ev.decideBy - this.game.clock) })}`, 'warn');
@@ -45,8 +54,8 @@ export class LevelSession {
     });
     g.on('resolve', ({ ev, ok, contact, missing }) => this.onResolve(ev, ok, contact, missing));
     g.on('followup', ({ def, cause }) => {
-      // Decision follow-ups are shown in the feedback dialog; outcome follow-ups get a toast.
-      if (cause?.status !== 'decision') toast(`${def.bonus ? '🎁 ' + t('bonusUnlocked') : '↪ ' + t('followupComing')}: ${tc(def.title)}`, def.bonus ? 'good' : 'bad');
+      // Decision and email follow-ups are shown in the feedback dialog; outcome follow-ups get a toast.
+      if (cause?.status !== 'decision' && !isEmail(cause?.def)) toast(`${def.bonus ? '🎁 ' + t('bonusUnlocked') : '↪ ' + t('followupComing')}: ${tc(def.title)}`, def.bonus ? 'good' : 'bad');
     });
     g.on('absent', (s) => toast(`🤒 ${tc(s.name)}: ${t('absent')}`, 'bad'));
     g.on('back', (s) => toast(`👋 ${tc(s.name)}: ${t('idle')}`));
@@ -59,6 +68,12 @@ export class LevelSession {
       const ev = this.game.events.find((e) => e.status === 'decision');
       if (ev) this.select(ev.id);
     };
+    $('#hud-mail').onclick = () => {
+      this.setTab('inbox');
+      const ev = this.game.events.filter((e) => isEmail(e.def) && e.status === 'open').sort((a, b) => a.deadline - b.deadline)[0];
+      if (ev) this.showEmail(ev);
+    };
+    document.querySelectorAll('.feed-tabs [data-tab]').forEach((b) => { b.onclick = () => this.setTab(b.dataset.tab); });
     $('#quit-level').onclick = () => { this.stop(); this.onEnd(null); };
     this.keyHandler = (e) => {
       if (!$('#modal').hidden || e.target.tagName === 'INPUT') return;
@@ -103,7 +118,43 @@ export class LevelSession {
     $('#hud-title').textContent = tc(this.level.title);
     $('#hud-clock').textContent = fmtClock(this.game.clock);
     $('#hud-end').textContent = `→ ${this.level.end}`;
-    this.renderStats(); this.renderStaff(); this.renderFeed(); this.renderDetail(); this.renderAttention(); this.map.relabel();
+    this.renderStats(); this.renderStaff(); this.renderFeed(); this.renderDetail(); this.renderAttention(); this.setTab(this.tab); this.map.relabel();
+  }
+
+  // Side panel tabs: map tasks (send people) and the inbox (answer emails).
+  setTab(tab) {
+    this.tab = tab;
+    document.querySelectorAll('.feed-tabs [data-tab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+      b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    });
+    $('#feed').hidden = tab !== 'tasks';
+    $('#inbox').hidden = tab !== 'inbox';
+  }
+
+  // Tab counters and the HUD mail button.
+  renderCounts() {
+    const evs = this.game.events;
+    const tasks = evs.filter((e) => !isEmail(e.def) && !FINAL.includes(e.status)).length;
+    const unread = evs.filter((e) => isEmail(e.def) && e.status === 'open').length;
+    $('#count-tasks').textContent = tasks || '';
+    $('#count-inbox').textContent = unread || '';
+    $('#count-inbox').classList.toggle('hot', unread > 0);
+    const b = $('#hud-mail');
+    b.hidden = !unread;
+    b.textContent = `📧 ${unread} · ${t('unansweredMail')}`;
+  }
+
+  // Who sent an email: a team member, a contact, or a plain name.
+  sender(def) {
+    const f = def.from;
+    if (typeof f === 'string') {
+      const m = this.content.team.members.find((x) => x.id === f);
+      if (m) return { name: tc(m.name), role: tc(m.role), initials: m.initials, color: m.color };
+      const c = this.content.contacts.contacts.find((x) => x.id === f);
+      if (c) return { name: c.name, role: tc(c.role), initials: c.initials, color: '#2f6f5a' };
+    }
+    return { name: tc(f) || '?', role: '', initials: '@', color: '#6b6b6b' };
   }
 
   // HUD button that counts teams waiting for a decision and opens the first one.
@@ -169,7 +220,18 @@ export class LevelSession {
   }
 
   renderFeed() {
-    const evs = [...this.game.events].sort((a, b) => (FINAL.includes(a.status) - FINAL.includes(b.status)) || b.spawnAt - a.spawnAt);
+    const byState = (a, b) => (FINAL.includes(a.status) - FINAL.includes(b.status)) || b.spawnAt - a.spawnAt;
+    const evs = this.game.events.filter((e) => !isEmail(e.def)).sort(byState);
+    const mails = this.game.events.filter((e) => isEmail(e.def)).sort(byState);
+    $('#inbox').innerHTML = mails.length ? mails.map((ev) => {
+      const mark = { open: '✉️', done: '✅', failed: '❌', expired: '⌛' }[ev.status];
+      return `<li class="mail st-${ev.status}" data-mail="${ev.id}">
+        <span>${mark}</span>
+        <span>${this.chainTag(ev.def)}<b>${esc(tc(ev.def.title))}</b><br><span class="small">${esc(this.sender(ev.def).name)}</span> · <span class="time" data-time="${ev.id}"></span></span>
+      </li>`;
+    }).join('') : `<li class="muted">${t('inboxEmpty')}</li>`;
+    $('#inbox').querySelectorAll('li[data-mail]').forEach((li) => { li.onclick = () => this.showEmail(this.game.event(li.dataset.mail)); });
+    this.renderCounts();
     $('#feed').innerHTML = evs.length ? evs.map((ev) => `
       <li class="st-${ev.status} ${this.selected === ev.id ? 'selected' : ''}" data-id="${ev.id}" ${ev.status === 'decision' ? `title="${esc(t('attentionHint'))}"` : ''}>
         <span>${typeIcon(ev.def.type)}</span>
@@ -189,7 +251,7 @@ export class LevelSession {
     const g = this.game;
     document.querySelectorAll('[data-time]').forEach((n) => {
       const ev = g.event(n.dataset.time);
-      if (ev.status === 'open') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.deadline - g.clock))} ${t('min')}`;
+      if (ev.status === 'open') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.deadline - g.clock))} ${t('min')}${isEmail(ev.def) ? ` ${t('toReply')}` : ''}`;
       else if (ev.status === 'decision') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.decideBy - g.clock))} ${t('min')} ${t('decideIn')}`;
       else if (ev.status === 'enroute') n.textContent = `🚶 ${Math.max(0, Math.ceil(ev.arriveAt - g.clock))} ${t('min')}`;
       else if (ev.status === 'onsite') n.textContent = `🛠 ${Math.max(0, Math.ceil(ev.finishAt - g.clock))} ${t('min')}`;
@@ -198,6 +260,8 @@ export class LevelSession {
   }
 
   select(id) {
+    const target = id && this.game.event(id);
+    if (target && isEmail(target.def)) { this.showEmail(target); return; }
     this.selected = id;
     this.picked = new Set();
     this.map.selected = id;
@@ -335,19 +399,68 @@ export class LevelSession {
 
   resume() { this.setSpeed(this.resumeSpeed ?? 1); }
 
+  // Email quests open as a letter with reply options. The clock stops while it is open.
+  // An answered or missed email opens read-only, with the right reply marked.
+  showEmail(ev) {
+    if (!ev || !$('#modal').hidden) return;
+    const g = this.game;
+    const d = ev.def;
+    const s = this.sender(d);
+    const open = ev.status === 'open';
+    this.resumeSpeed = g.paused ? 0 : g.speed;
+    this.setSpeed(0);
+    const options = d.decision.options.map((o, i) => {
+      if (open) return `<button class="option" data-i="${i}">${esc(tc(o.text))}</button>`;
+      const mine = ev.choice === i;
+      return `<div class="option static ${o.correct ? 'right' : mine ? 'wrong' : ''}">${o.correct ? '✅ ' : mine ? '❌ ' : ''}${esc(tc(o.text))}${mine ? ` <span class="muted small">(${t('yourReply')})</span>` : ''}</div>`;
+    }).join('');
+    const chosen = ev.choice != null ? d.decision.options[ev.choice] : null;
+    openModal(`<span class="tag">📧 ${t('email')} · ${esc(tc(this.content.policies.topics[d.topic]))}</span>
+      <div class="mail-view">
+        <div class="mail-head"><span class="avatar" style="background:${s.color}">${esc(s.initials)}</span>
+          <div><b>${esc(s.name)}</b>${s.role ? ` <span class="muted small">· ${esc(s.role)}</span>` : ''}<br>
+          <span class="muted small">${t('mailTo')} · ${fmtClock(ev.spawnAt)}</span></div></div>
+        <h2>${this.chainTag(d)}${esc(tc(d.title))}</h2>
+        <p class="mail-body">${esc(tc(d.text))}</p>
+        ${d.attachment ? `<p class="mail-attach small">📎 ${esc(d.attachment)}</p>` : ''}
+      </div>
+      <h3>${esc(tc(d.decision.prompt))}</h3>
+      ${open ? `<p class="small warn-text">⏳ ${t('replyWithin', { min: Math.max(0, Math.ceil(ev.deadline - g.clock)) })}</p>` : ''}
+      ${ev.status === 'expired' ? `<p class="small warn-text">⌛ ${t('emailExpired')}</p>` : ''}
+      <div class="options">${options}</div>
+      ${chosen ? `<div class="feedback ${chosen.correct ? 'good' : 'bad'}">${esc(tc(chosen.feedback))}</div>` : ''}
+      <div class="modal-actions"><button class="btn ${open ? 'ghost small' : 'primary'}" id="later">${t(open ? 'later' : 'close')}</button></div>`, (card) => {
+      card.querySelectorAll('button.option').forEach((b) => { b.onclick = () => this.replyEmail(ev, Number(b.dataset.i)); });
+      card.querySelector('#later').onclick = () => { closeModal(); this.resume(); };
+    });
+  }
+
+  replyEmail(ev, i) {
+    const res = this.game.reply(ev.id, i);
+    if (!res) return;
+    this.showFeedback(res, `📧 ${t('replySent')}`);
+    this.renderStats();
+    this.renderFeed();
+  }
+
   answer(ev, i) {
     const res = this.game.decide(ev.id, i);
     if (!res) return;
+    this.showFeedback(res);
+    this.renderStats();
+    this.renderAttention();
+  }
+
+  // Result of a decision or an email reply: why it was right or wrong, what it unlocked, the rule learned.
+  showFeedback(res, note = '') {
     const pol = this.content.policies.policies.find((p) => p.id === res.policy);
-    openModal(`<div class="feedback ${res.option.correct ? 'good' : 'bad'}">
+    openModal(`${note ? `<span class="tag">${note}</span>` : ''}<div class="feedback ${res.option.correct ? 'good' : 'bad'}">
         <b>${res.option.correct ? '✅ ' + t('correct') : '⚠️ ' + t('wrong')}</b><br>${esc(tc(res.option.feedback))}</div>
       ${res.next.map((n) => `<div class="feedback ${n.bonus ? 'good' : 'bad'} chain"><b>${n.bonus ? '🎁 ' + t('bonusUnlocked') : '↪ ' + t('followupComing')}</b><br>${esc(tc(n.title))}</div>`).join('')}
       ${pol ? `<div class="policy-card"><span class="tag">📘 ${t('policyLearned')}</span><h3>${esc(tc(pol.title))}</h3><p class="small">${esc(tc(pol.text))}</p></div>` : ''}
       <div class="modal-actions"><button class="btn primary" id="cont">${t('continue')}</button></div>`, (card) => {
       card.querySelector('#cont').onclick = () => { closeModal(); this.resume(); };
     });
-    this.renderStats();
-    this.renderAttention();
   }
 
   onResolve(ev, ok, contact, missing = []) {
@@ -376,6 +489,9 @@ export class LevelSession {
     const stars = [0, 1, 2].map((i) => `<span class="${i < r.stars ? '' : 'off'}">★</span>`).join('');
     const contacts = r.contacts.map((id) => this.content.contacts.contacts.find((c) => c.id === id)).filter(Boolean);
     const policies = r.policies.map((id) => this.content.policies.policies.find((p) => p.id === id)).filter(Boolean);
+    // With 2 stars as the best result, a short quiz can earn the third star without replaying.
+    const best = Math.max(this.bestStars, r.stars);
+    const quiz = best === 2;
     const badge = r.stars > 0 && this.level.badge ? `<p class="center-text">🏅 ${t('badgeEarned')}: <b>${this.level.badge.icon} ${esc(tc(this.level.badge.name))}</b></p>` : '';
     openModal(`<h2>${t('reportTitle')} — ${esc(tc(this.level.title))}</h2>
       <div class="big-stars">${stars}</div>${badge}
@@ -387,18 +503,22 @@ export class LevelSession {
         <div><b>${Math.round(r.stats.reputation)}</b>${t('reputation')}</div>
         <div><b>€${r.stats.budget.toLocaleString()}</b>${t('budget')}</div>
       </div>
+      ${r.emailsTotal ? `<p class="center-text small">📧 ${t('emailsAnswered')}: <b>${r.emailsRight}/${r.emailsTotal}</b></p>` : ''}
       ${r.bonusTotal ? `<p class="center-text small">🎁 ${t('bonusFound')}: <b>${r.bonusFound}/${r.bonusTotal}</b>${r.bonusFound < r.bonusTotal ? ` · <span class="muted">${t('bonusHint')}</span>` : ''}</p>` : ''}
       <h3>🤝 ${t('newContacts')} (${contacts.length})</h3>
       <p class="small">${contacts.map((c) => `${esc(c.name)} — ${esc(tc(c.role))}`).join('<br>') || '–'}</p>
       <h3>📘 ${t('newPolicies')} (${policies.length})</h3>
       <p class="small">${policies.map((p) => esc(tc(p.title))).join(' · ') || '–'}</p>
+      ${quiz ? `<div class="quiz-offer"><p class="small">🎓 ${t('quizOffer')}</p><button class="btn primary" id="quiz">${t('quizForStar')}</button></div>` : ''}
+      ${best < 3 ? `<p class="center-text small muted">🎁 ${t('voucherHint')}</p>` : ''}
       <div class="modal-actions">
         <button class="btn ghost" id="again">${t('tryAgain')}</button>
-        <button class="btn primary" id="back">${t('toJourney')}</button>
+        <button class="btn ${quiz ? '' : 'primary'}" id="back">${t('toJourney')}</button>
       </div>
       <p class="duck-note">🦆 ${t('duckApproved')}</p>`, (card) => {
-      card.querySelector('#again').onclick = () => { closeModal(); this.onEnd(r, true); };
-      card.querySelector('#back').onclick = () => { closeModal(); this.onEnd(r, false); };
+      card.querySelector('#again').onclick = () => { closeModal(); this.onEnd(r, 'again'); };
+      card.querySelector('#back').onclick = () => { closeModal(); this.onEnd(r, 'journey'); };
+      card.querySelector('#quiz')?.addEventListener('click', () => { closeModal(); this.onEnd(r, 'quiz'); });
     });
   }
 }

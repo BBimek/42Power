@@ -54,6 +54,7 @@
           </div>
         </div>
         <div class="card test-card" id="test-card"></div>
+        <div class="card voucher-card" id="voucher-card"></div>
         <div class="card"><h3 data-t="badges"></h3><div id="badge-list" class="badge-list"></div></div>
         <div class="card stats-mini" id="progress-mini"></div>
       </aside>
@@ -93,6 +94,7 @@
         <button data-speed="4">4×</button>
       </div>
       <button class="btn small attention-btn" id="hud-attention" hidden></button>
+      <button class="btn small mail-btn" id="hud-mail" hidden></button>
       <div class="hud-stats" id="hud-stats"></div>
       <button class="btn ghost small" id="end-day" data-t="endDay"></button>
     </header>
@@ -104,8 +106,12 @@
       <div class="map-wrap"><svg id="plant-map" role="img" aria-label="Plant map"></svg></div>
       <aside class="panel side-panel">
         <div id="event-detail" hidden></div>
-        <h3 data-t="feed"></h3>
-        <ul id="feed" class="feed"></ul>
+        <div class="feed-tabs" role="tablist">
+          <button role="tab" id="tab-tasks" data-tab="tasks" aria-controls="feed">🗺️ <span data-t="tasksTab"></span> <b class="count" id="count-tasks"></b></button>
+          <button role="tab" id="tab-inbox" data-tab="inbox" aria-controls="inbox">📧 <span data-t="inboxTab"></span> <b class="count" id="count-inbox"></b></button>
+        </div>
+        <ul id="feed" class="feed" role="tabpanel" aria-labelledby="tab-tasks"></ul>
+        <ul id="inbox" class="feed inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden></ul>
       </aside>
     </div>
   </section>

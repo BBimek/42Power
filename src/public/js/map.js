@@ -2,7 +2,7 @@
 import { tc } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const TYPE_ICON = { incident: '🚨', meeting: '📅', task: '📋', request: '🙋', social: '☕', desk: '📧', event: '⭐' };
+const TYPE_ICON = { incident: '🚨', meeting: '📅', task: '📋', request: '🙋', social: '☕', desk: '🗂️', event: '⭐', email: '📧' };
 export const typeIcon = (type) => TYPE_ICON[type] || '📌';
 
 const el = (tag, attrs = {}, parent) => {
@@ -71,14 +71,15 @@ export class PlantMap {
   // Sync markers with the game's events. Called every frame.
   update(game) {
     const live = new Set();
-    for (const ev of game.events) {
-      if (['done', 'failed', 'expired'].includes(ev.status)) continue;
+    // Emails live in the inbox, not on the map.
+    const onMap = game.events.filter((e) => e.def.type !== 'email' && !['done', 'failed', 'expired'].includes(e.status));
+    for (const ev of onMap) {
       live.add(ev.id);
       let m = this.markers.get(ev.id);
       const loc = game.locs[ev.def.location];
       if (!m) m = this.createMarker(ev, loc);
       // Offset markers that share a building.
-      const same = game.events.filter((e) => e.def.location === ev.def.location && !['done', 'failed', 'expired'].includes(e.status));
+      const same = onMap.filter((e) => e.def.location === ev.def.location);
       const idx = same.indexOf(ev);
       const ox = (idx - (same.length - 1) / 2) * 34;
       m.g.setAttribute('transform', `translate(${loc.x + ox},${loc.y - loc.h / 2 - 22})`);

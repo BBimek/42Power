@@ -73,10 +73,10 @@
         ] },
       "success": { "xp": 45, "reputation": 5 }, "failure": { "reputation": -5 } },
 
-    { "id": "handover", "at": "09:20", "location": "office", "type": "desk", "topic": "comms",
-      "title": { "en": "Unfinished work before the break", "cs": "Nedokončená práce před pauzou" },
-      "text": { "en": "The monthly quality report is not finished and three requests are still open.", "cs": "Měsíční zpráva o kvalitě není hotová a tři požadavky jsou stále otevřené." },
-      "expires": 50, "duration": 20, "needs": { "people": 1, "skills": { "comms": 2 } },
+    { "id": "handover", "at": "09:20", "type": "email", "topic": "comms", "from": "boss",
+      "title": { "en": "Before the shutdown", "cs": "Před odstávkou" },
+      "text": { "en": "Hello, the monthly quality report is not finished and three requests are still open. You leave for the shutdown on Friday. What is your plan? Veronika", "cs": "Dobrý den, měsíční zpráva o kvalitě není hotová a tři požadavky jsou stále otevřené. V pátek odcházíte na odstávku. Jaký máte plán? Veronika" },
+      "expires": 50,
       "decision": { "policy": "shutdown-lastweek",
         "prompt": { "en": "What do you do before you leave?", "cs": "Co uděláte před odchodem?" },
         "options": [
@@ -144,10 +144,10 @@
       "success": { "xp": 50, "reputation": 6 }, "failure": { "reputation": -6, "trust": -3 } }
   ],
   "followups": [
-    { "id": "ws-notes", "delay": 15, "bonus": true, "location": "office", "type": "desk", "topic": "development",
-      "title": { "en": "After the workshop", "cs": "Po workshopu" },
-      "text": { "en": "The team left full of ideas. Now make them stick.", "cs": "Tým odešel plný nápadů. Teď je třeba je udržet." },
-      "expires": 50, "duration": 15, "needs": { "people": 1, "skills": { "comms": 2 } },
+    { "id": "ws-notes", "delay": 15, "bonus": true, "type": "email", "topic": "development", "from": "lucie",
+      "title": { "en": "Thank you for the workshop", "cs": "Děkujeme za workshop" },
+      "text": { "en": "Thank you for the workshop, the team is full of ideas! How do we make sure they do not fade after the summer? Lucie", "cs": "Děkujeme za workshop, tým je plný nápadů! Jak zajistíme, aby po létě nevyšuměly? Lucie" },
+      "expires": 50,
       "decision": { "policy": "ws-after",
         "prompt": { "en": "What happens next?", "cs": "Co bude dál?" },
         "options": [

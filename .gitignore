@@ -12,6 +12,10 @@ docs/temp/*
 # summarised in config/content/modules.json.
 /materials/
 
+# Lock files that office apps create while a document is open.
+.~lock.*#
+~$*
+
 # ----- Secrets and environment -----
 
 # Environment files. Example files are kept.

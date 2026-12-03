@@ -71,13 +71,13 @@
         ] },
       "success": { "xp": 50, "reputation": 8 }, "failure": { "reputation": -10 } },
 
-    { "id": "sick", "at": "09:00", "location": "office", "type": "desk", "topic": "hr",
+    { "id": "sick", "at": "09:00", "type": "email", "topic": "hr", "from": "jana",
       "absent": { "staff": "jana", "until": "12:30" },
-      "title": { "en": "Phone call: Jana is sick", "cs": "Telefonát: Jana je nemocná" },
-      "text": { "en": "Jana will not be in until after lunch. Re-plan the shift.", "cs": "Jana dorazí až po obědě. Přeplánujte směnu." },
-      "expires": 30, "duration": 10, "needs": { "people": 1, "skills": { "people": 1 } },
+      "title": { "en": "Sick today", "cs": "Dnes jsem nemocná" },
+      "text": { "en": "Good morning, I am not feeling well and will not be in until after lunch. Sorry for the short notice. Jana", "cs": "Dobré ráno, není mi dobře a dorazím až po obědě. Omlouvám se, že píšu tak pozdě. Jana" },
+      "expires": 30,
       "decision": { "policy": "sick-leave",
-        "prompt": { "en": "What do you say to her?", "cs": "Co jí řeknete?" },
+        "prompt": { "en": "How do you reply?", "cs": "Jak odpovíte?" },
         "options": [
           { "text": { "en": "Ask what illness she has", "cs": "Zeptat se, jakou má nemoc" }, "correct": false,
             "feedback": { "en": "Diagnosis is private. You do not need it.", "cs": "Diagnóza je soukromá. Nepotřebujete ji." }, "effects": { "trust": -5 } },
@@ -116,10 +116,10 @@
         ] },
       "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -3 } },
 
-    { "id": "gift", "at": "10:40", "location": "logistics", "type": "request", "topic": "legal",
-      "title": { "en": "Supplier invitation: VIP box at hockey", "cs": "Pozvání od dodavatele: VIP lóže na hokej" },
-      "text": { "en": "A supplier you are negotiating with sends tickets.", "cs": "Dodavatel, se kterým vyjednáváte, posílá vstupenky." },
-      "expires": 50, "duration": 15, "needs": { "people": 1, "skills": { "comms": 1 } },
+    { "id": "gift", "at": "10:40", "type": "email", "topic": "legal", "from": { "en": "Sales manager, seat supplier", "cs": "Obchodní manažer, dodavatel sedadel" },
+      "title": { "en": "Invitation: VIP box at hockey", "cs": "Pozvánka: VIP lóže na hokej" },
+      "text": { "en": "Dear colleague, to thank you for our cooperation we invite you to our VIP box at Friday's hockey match. Two tickets are attached. We look forward to our next meeting about the new contract!", "cs": "Vážený kolego, jako poděkování za spolupráci vás zveme do naší VIP lóže na páteční hokejový zápas. Dvě vstupenky posíláme v příloze. Těšíme se na další jednání o nové smlouvě!" },
+      "attachment": "tickets.pdf", "expires": 50,
       "decision": { "policy": "gifts",
         "prompt": { "en": "What do you do with the tickets?", "cs": "Co uděláte se vstupenkami?" },
         "options": [

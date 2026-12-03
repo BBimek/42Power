@@ -1,0 +1,15 @@
+{
+  "name": "leader-on-duty-presentation-tools",
+  "private": true,
+  "description": "Optional tools that record the demo video and build the slide files. Not needed to run the game.",
+  "type": "module",
+  "scripts": {
+    "record": "node record-demo.mjs",
+    "build": "node build-deck.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.2",
+    "playwright": "1.57.0",
+    "pptxgenjs": "4.0.1"
+  }
+}

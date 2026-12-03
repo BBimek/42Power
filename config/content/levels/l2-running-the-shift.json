@@ -122,27 +122,18 @@
     {
       "id": "overtime",
       "at": "06:45",
-      "location": "office",
-      "type": "request",
+      "type": "email",
       "topic": "hr",
-      "leader": "preferred",
+      "from": "tomas",
       "title": {
         "en": "Saturday overtime?",
         "cs": "Přesčas v sobotu?"
       },
       "text": {
-        "en": "Tomáš wants the team in on Saturday to catch up on lost cars.",
-        "cs": "Tomáš chce tým v sobotu, aby dohnal ztracená auta."
+        "en": "We lost about 40 cars after the robot stop this week. Can the team come in on Saturday to catch up? I need an answer today. Tomáš",
+        "cs": "Kvůli zastavení robota jsme tento týden přišli asi o 40 aut. Může tým přijít v sobotu, abychom to dohnali? Potřebuji odpověď ještě dnes. Tomáš"
       },
       "expires": 60,
-      "duration": 15,
-      "needs": {
-        "people": 1,
-        "skills": {
-          "people": 1,
-          "finance": 1
-        }
-      },
       "decision": {
         "policy": "overtime",
         "prompt": {
@@ -592,25 +583,22 @@
     {
       "id": "phishing",
       "at": "10:40",
-      "location": "office",
-      "type": "desk",
+      "type": "email",
       "topic": "digital",
+      "from": {
+        "en": "accounts@invoice-0nline.biz",
+        "cs": "accounts@invoice-0nline.biz"
+      },
       "title": {
-        "en": "E-mail: 'URGENT unpaid invoice'",
-        "cs": "E-mail: „URGENTNÍ nezaplacená faktura“"
+        "en": "URGENT: unpaid invoice",
+        "cs": "URGENTNÍ: nezaplacená faktura"
       },
       "text": {
-        "en": "An unknown sender wants payment today. There is a ZIP attached.",
-        "cs": "Neznámý odesílatel chce platbu ještě dnes. V příloze je ZIP."
+        "en": "Your invoice is overdue. Pay today or your account will be blocked. All details are in the attached ZIP.",
+        "cs": "Vaše faktura je po splatnosti. Zaplaťte ještě dnes, jinak bude účet zablokován. Všechny podrobnosti najdete v přiloženém ZIPu."
       },
+      "attachment": "invoice_overdue.zip",
       "expires": 40,
-      "duration": 10,
-      "needs": {
-        "people": 1,
-        "skills": {
-          "tech": 1
-        }
-      },
       "decision": {
         "policy": "phishing",
         "prompt": {

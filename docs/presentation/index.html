@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leader on Duty — hackathon pitch</title>
+<!--
+  Pitch deck, 9 slides, 4 minutes with the demo video. Open this file in a browser.
+  Keys: → / Space next, ← back, F full screen, N speaker notes, T timer, Home first slide.
+  The speaker script with timings is in SCRIPT.md. tools/build-deck.mjs exports PDF and PPTX.
+-->
+<style>
+  :root {
+    --emerald: #0E3A2F; --emerald-2: #134a3c; --emerald-3: #1c5c4b; --deep: #082920;
+    --electric: #78FAAE; --text: #EAF5EF; --muted: #a9c7b9; --gold: #f6c344; --danger: #ff8a8a;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #021510; overflow: hidden; font-family: var(--font); color: var(--text); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .slide { position: absolute; inset: 0; padding: 96px 120px 110px; display: none; flex-direction: column; overflow: hidden;
+    background: radial-gradient(1200px 700px at 85% 10%, #1c5c4b 0%, transparent 60%), linear-gradient(160deg, #0E3A2F 0%, #082920 100%); }
+  .slide.active { display: flex; }
+  .export .slide { display: flex; }
+  h1, h2, h3, p { margin: 0; }
+  .kicker { font-size: 28px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--electric); margin-bottom: 22px; }
+  h2 { font-size: 72px; line-height: 1.08; font-weight: 800; letter-spacing: -.01em; }
+  .lead { font-size: 38px; line-height: 1.35; color: var(--muted); margin-top: 22px; max-width: 1500px; }
+  .accent { color: var(--electric); }
+  .gold { color: var(--gold); }
+  .shot { border-radius: 18px; border: 2px solid #ffffff26; box-shadow: 0 30px 80px #000a; display: block; }
+  .card { background: #0b3128cc; border: 2px solid #ffffff1a; border-radius: 22px; padding: 34px 34px 36px; }
+  .card .icon { font-size: 64px; line-height: 1; }
+  .card h3 { font-size: 40px; margin: 22px 0 12px; line-height: 1.15; }
+  .card p { font-size: 29px; line-height: 1.35; color: var(--muted); }
+  .footer { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; font-size: 22px; color: #a9c7b9aa; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--electric); transition: width .3s; }
+
+  /* 1. Title */
+  .title-slide { justify-content: center; }
+  .title-slide h1 { font-size: 150px; line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+  .title-slide h1 .star { color: var(--electric); }
+  .title-slide .lead { font-size: 46px; max-width: 900px; color: var(--text); margin-top: 34px; }
+  .title-slide .team { margin-top: 70px; font-size: 32px; color: var(--muted); }
+  .title-slide .team b { color: var(--text); }
+  .title-slide .shot { position: absolute; right: -150px; top: 160px; width: 1060px; transform: perspective(1800px) rotateY(-14deg) rotateX(4deg); }
+
+  /* 2. Old onboarding flow */
+  .flow { display: flex; align-items: stretch; gap: 26px; margin-top: 70px; }
+  .flow .card { flex: 1; }
+  .flow .arrow { align-self: center; font-size: 56px; color: var(--electric); }
+  .flow .final { border-color: var(--gold); background: #f6c34414; }
+  .flow .final h3 { color: var(--gold); }
+  .repeat { display: flex; align-items: center; gap: 18px; margin-top: 26px; width: calc(75% - 30px); font-size: 28px; color: var(--muted); }
+  .repeat .line { flex: 1; height: 3px; background: repeating-linear-gradient(90deg, var(--electric) 0 14px, transparent 14px 26px); opacity: .6; }
+  .bottom-line { margin-top: 110px; font-size: 44px; font-weight: 700; }
+
+  /* 3. Problem */
+  .quote { margin-top: 56px; display: flex; gap: 40px; align-items: center; background: #ff8a8a14; border: 2px solid #ff8a8a66; border-radius: 26px; padding: 40px 48px; }
+  .quote .bot { font-size: 120px; }
+  .quote p { font-size: 54px; line-height: 1.2; font-weight: 800; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }
+
+  /* 4. Idea */
+  .idea { display: grid; grid-template-columns: 760px 1fr; gap: 70px; margin-top: 50px; align-items: start; }
+  .pillars { display: grid; gap: 26px; }
+  .pillar { display: grid; grid-template-columns: 96px 1fr; gap: 8px 26px; align-items: center; }
+  .pillar .icon { font-size: 60px; width: 96px; height: 96px; display: grid; place-items: center; background: #78faae1f; border-radius: 50%; grid-row: span 2; }
+  .pillar h3 { font-size: 42px; }
+  .pillar p { font-size: 30px; color: var(--muted); line-height: 1.3; }
+  .idea .shot { width: 100%; }
+
+  /* 5. Demo */
+  .demo-slide { padding-top: 60px; align-items: center; }
+  .demo-head { width: 1536px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .demo-head h2 { font-size: 60px; }
+  .demo-head span { font-size: 26px; color: var(--muted); }
+  #demo { width: 1536px; height: 864px; border-radius: 18px; border: 2px solid #ffffff26; box-shadow: 0 30px 80px #000a; background: #000; cursor: pointer; }
+
+  /* 6. AI */
+  .ai { display: grid; grid-template-columns: 1fr 640px; gap: 70px; margin-top: 46px; align-items: start; }
+  .points { display: grid; gap: 30px; }
+  .point { display: grid; grid-template-columns: 80px 1fr; gap: 6px 24px; }
+  .point .icon { font-size: 54px; grid-row: span 2; }
+  .point h3 { font-size: 38px; }
+  .point p { font-size: 28px; color: var(--muted); line-height: 1.32; }
+  .ai .shot { width: 100%; }
+  .ai figcaption { font-size: 24px; color: var(--muted); margin-top: 16px; text-align: center; }
+
+  /* 7. Motivation */
+  .ladder { display: flex; align-items: stretch; gap: 22px; margin-top: 64px; }
+  .ladder .card { flex: 1; padding: 30px; }
+  .ladder .card h3 { font-size: 36px; margin-top: 18px; }
+  .ladder .card p { font-size: 27px; }
+  .ladder .arrow { align-self: center; font-size: 50px; color: var(--electric); }
+  .ladder .prize { border-color: var(--gold); background: linear-gradient(135deg, #0E3A2F, #1c5c4b); }
+  .ladder .prize h3 { color: var(--gold); }
+  .lock-demo { display: inline-flex; gap: 12px; margin-top: 18px; font-size: 22px; }
+  .lock-demo span { border-radius: 999px; padding: 6px 14px; }
+  .lock-demo .off { border: 2px dashed #ffffff4d; color: var(--muted); }
+  .lock-demo .on { background: var(--electric); color: var(--emerald); font-weight: 800; }
+  .test-row { margin-top: 40px; display: flex; gap: 30px; align-items: center; font-size: 30px; color: var(--muted); background: #0b3128cc; border-radius: 22px; padding: 28px 36px; border: 2px solid #ffffff1a; }
+  .test-row b { color: var(--text); }
+  .test-row .icon { font-size: 54px; }
+
+  /* 8. HR and next */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+  .cols .card h3 { margin-top: 0; font-size: 44px; }
+  .cols ul { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; }
+  .cols li { font-size: 31px; line-height: 1.32; display: grid; grid-template-columns: 52px 1fr; }
+  .cols li span { font-size: 34px; }
+  .cols .next { border-color: #78faae66; }
+
+  /* 9. Closing */
+  .closing { justify-content: center; align-items: center; text-align: center; }
+  .closing h2 { font-size: 120px; }
+  .closing .lead { font-size: 50px; margin: 30px auto 0; color: var(--text); }
+  .closing .thanks { margin-top: 80px; font-size: 44px; font-weight: 800; color: var(--electric); }
+  .closing .team { margin-top: 26px; font-size: 30px; color: var(--muted); }
+
+  /* Presenter helpers (not exported) */
+  #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40vh; overflow: auto; background: #000e; color: #fff; font: 20px/1.45 var(--font); padding: 18px 28px; display: none; z-index: 5; }
+  #notes.on { display: block; }
+  #timer { position: fixed; right: 14px; top: 10px; font: 700 20px var(--font); color: #fff; background: #000a; padding: 6px 12px; border-radius: 8px; display: none; z-index: 5; }
+  #timer.on { display: block; }
+  aside.notes { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="slide title-slide" data-time="0:00–0:10">
+    <div class="kicker">Hackathon · Gamified onboarding</div>
+    <h1><span class="star">★</span> Leader<br>on Duty</h1>
+    <p class="lead">Onboarding for new leaders that you <span class="accent">play</span>, not click through.</p>
+    <p class="team"><b>Team 42Power</b> · github.com/BBimek/42Power</p>
+    <img class="shot" src="assets/shot-journey.png" alt="Journey screen of the game with levels, XP goal and the voucher card">
+    <aside class="notes">Hi, we are team 42Power. This is Leader on Duty: onboarding for new leaders that you play instead of clicking through.</aside>
+  </section>
+
+  <section class="slide" data-time="0:10–0:35">
+    <div class="kicker">Onboarding today</div>
+    <h2>Slides, videos, quizzes. Repeat.</h2>
+    <div class="flow">
+      <div class="card"><div class="icon">📊</div><h3>Many presentations</h3><p>Each one has lots of slides and videos.</p></div>
+      <div class="arrow">➜</div>
+      <div class="card"><div class="icon">❓</div><h3>A quiz every few slides</h3><p>One question at a time.</p></div>
+      <div class="arrow">➜</div>
+      <div class="card"><div class="icon">🔁</div><h3>Next topic</h3><p>Vacation, shutdown, conflicts, culture, development…</p></div>
+      <div class="arrow">➜</div>
+      <div class="card final"><div class="icon">🎯</div><h3>Final test</h3><p>Many questions. 90–100 % needed to finish.</p></div>
+    </div>
+    <div class="repeat"><span class="line"></span><span>repeat for every topic</span><span class="line"></span></div>
+    <p class="bottom-line">Hours of passive watching. <span class="accent">The goal becomes: just get through it.</span></p>
+    <aside class="notes">Today a new leader gets many presentations, each with lots of slides and videos. Every few slides there is a quiz with one question. Then the next topic. At the very end comes a final test where you need 90 to 100 percent to finish. Hours of passive watching, and the real goal becomes: just get through it.</aside>
+  </section>
+
+  <section class="slide" data-time="0:35–0:55">
+    <div class="kicker">The problem</div>
+    <h2>The quiz is easy to outsource</h2>
+    <div class="quote"><div class="bot">🤖</div><p>Sooner or later, most people paste the questions into an AI and let it answer.</p></div>
+    <div class="three">
+      <div class="card"><div class="icon">😴</div><h3>Boring</h3><p>Passive slides and videos. Nothing to do, nothing to decide.</p></div>
+      <div class="card"><div class="icon">📋</div><h3>Copy-paste friendly</h3><p>Single questions with fixed answers are perfect for an AI.</p></div>
+      <div class="card"><div class="icon">📉</div><h3>Proves nothing</h3><p>A 100 % score, but the rules were never learned.</p></div>
+    </div>
+    <aside class="notes">And that is the problem. Sooner or later, most people paste the questions into an AI and let it answer. It is boring, single questions are perfect for copy and paste, and the perfect score at the end proves nothing.</aside>
+  </section>
+
+  <section class="slide" data-time="0:55–1:10">
+    <div class="kicker">Our idea</div>
+    <h2>Don't read the rules. <span class="accent">Live them.</span></h2>
+    <div class="idea">
+      <div class="pillars">
+        <div class="pillar"><div class="icon">🗺️</div><h3>Play a shift</h3><p>6 levels of 5–15 minutes: your first year as a leader in a fictional plant.</p></div>
+        <div class="pillar"><div class="icon">⚖️</div><h3>Make decisions</h3><p>Dilemmas built from the real onboarding materials, with consequences.</p></div>
+        <div class="pillar"><div class="icon">🎓</div><h3>Prove it</h3><p>Short quizzes and a knowledge test. Experienced leaders can skip levels.</p></div>
+      </div>
+      <img class="shot" src="assets/shot-dispatch.png" alt="Plant map with the team panel and the dispatch checklist">
+    </div>
+    <aside class="notes">Our idea: don't read the rules, live them. The same onboarding content becomes a game about your first year as a leader. Short shifts, real decisions, and a way to prove what you know. Let me show you.</aside>
+  </section>
+
+  <section class="slide demo-slide" data-time="1:10–2:30" data-video>
+    <div class="demo-head"><h2>Demo</h2><span>76 seconds · click the video to pause</span></div>
+    <video id="demo" src="assets/demo.mp4" poster="assets/demo-poster.jpg" preload="auto" muted playsinline></video>
+    <aside class="notes">The video starts by itself in the browser deck. In PowerPoint, click it to start. [0:02] This is the journey: six levels, your first year as a leader. [0:06] The quiz for the third star is always visible. It opens at two stars. [0:10] Each level is one shift. [0:16] Map tasks: I choose who goes. Skills don't add up, one person must have the level, so I take Lucie. [0:20] On site I decide by company rules. [0:24] A good call opens a bonus quest, [0:28] and it arrives as an email. [0:32] Nobody is sent. I just pick the best reply. [0:40] The report shows stars, emails and bonuses. [0:44] I had two stars, so instead of replaying I pass a five-question quiz. [0:52] Third star. [0:56] Already know the material? Take the test. [1:04] Fail it, and you get study notes and the levels to practise. [1:08] All 18 stars win a Škoda Shop voucher. [1:12] And it all works in Czech and English.</aside>
+  </section>
+
+  <section class="slide" data-time="2:30–3:00">
+    <div class="kicker">Why the AI shortcut stops paying off</div>
+    <h2>We can't block AI. <span class="accent">We make it pointless.</span></h2>
+    <div class="ai">
+      <div class="points">
+        <div class="point"><div class="icon">🎮</div><h3>Playing is the fun part</h3><p>Letting an AI play for you is like reading the walkthrough of a game you wanted to play.</p></div>
+        <div class="point"><div class="icon">🗺️</div><h3>The map can't be pasted</h3><p>Stars also come from sending the right people at the right time, not only from answers.</p></div>
+        <div class="point"><div class="icon">💡</div><h3>Mistakes teach, not block</h3><p>Feedback and a rule card after every choice. Replay any level. 80 % pass mark.</p></div>
+        <div class="point"><div class="icon">🔀</div><h3>Many small, changing decisions</h3><p>Map tasks, emails and follow-ups. Random questions with shuffled answers.</p></div>
+      </div>
+      <figure style="margin:0"><img class="shot" src="assets/card-feedback.png" alt="Feedback after a decision with the unlocked bonus quest and the rule card"><figcaption>Every choice explains the rule behind it</figcaption></figure>
+    </div>
+    <aside class="notes">Why does this help against AI cheating? We can't block AI, but we make it pointless. Playing is the fun part: letting an AI play for you is like reading a walkthrough. The map can't be pasted: stars also depend on sending the right people at the right time. Mistakes teach instead of blocking: you see the rule at once and can replay. And there are many small, changing decisions, not one list of questions.</aside>
+  </section>
+
+  <section class="slide" data-time="3:00–3:20">
+    <div class="kicker">Motivation</div>
+    <h2>A reason to get it <span class="gold">right</span>, not just done</h2>
+    <div class="ladder">
+      <div class="card"><div class="icon">⚡</div><h3>XP and ranks</h3><p>Collect 2,400 XP to finish onboarding, from Newcomer to Onboarded.</p></div>
+      <div class="arrow">➜</div>
+      <div class="card"><div class="icon">⭐</div><h3>3 stars per level</h3><p>Badges for every level you finish.</p></div>
+      <div class="arrow">➜</div>
+      <div class="card"><div class="icon">🎓</div><h3>Quiz for the 3rd star</h3><p>Visible from the start, opens at 2 stars.</p><div class="lock-demo"><span class="off">🔒 1 ★</span><span class="on">2 ★ 🎓</span></div></div>
+      <div class="arrow">➜</div>
+      <div class="card prize"><div class="icon">🎁</div><h3>Škoda Shop voucher</h3><p>For all 18 stars. A reason to play perfectly.</p></div>
+    </div>
+    <div class="test-row"><div class="icon">📝</div><p><b>Knowledge test for experienced leaders.</b> Pass: certified leader badge. Fail: study notes and the exact levels to practise, then try again.</p></div>
+    <aside class="notes">XP and ranks replace the long presentation. Each level has three stars. With two stars, a short quiz gives the third, and the button is visible from the start. All 18 stars win a Škoda Shop voucher. Experienced leaders can take the test and, if they fail, get the exact levels to practise.</aside>
+  </section>
+
+  <section class="slide" data-time="3:20–3:45">
+    <div class="kicker">Ready for HR, ready to grow</div>
+    <h2>Built to run tomorrow</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>✅ Today</h3>
+        <ul>
+          <li><span>🛠️</span>All content in JSON with an admin editor: add tasks, emails and follow-ups.</li>
+          <li><span>🔍</span>A content check catches broken links before players see them.</li>
+          <li><span>🌐</span>Czech and English.</li>
+          <li><span>💻</span>Zero dependencies: only Node.js, runs on any laptop.</li>
+        </ul>
+      </div>
+      <div class="card next">
+        <h3>🚀 Next</h3>
+        <ul>
+          <li><span>🤖</span>An AI coach that explains rules: help, not answers.</li>
+          <li><span>📊</span>Progress on the server and an HR view of weak topics.</li>
+          <li><span>🔐</span>Company sign-in and the full onboarding content.</li>
+        </ul>
+      </div>
+    </div>
+    <aside class="notes">And it's ready for HR. All content is JSON with an admin editor, so HR adds tasks, emails and follow-ups without code. A content check catches mistakes, it's in Czech and English, and it only needs Node.js. Next: an AI coach that explains rules instead of giving answers, an HR view of weak topics, and company sign-in.</aside>
+  </section>
+
+  <section class="slide closing" data-time="3:45–3:55">
+    <h2><span class="accent">★</span> Leader on Duty</h2>
+    <p class="lead">Learn the rules by living them.</p>
+    <p class="thanks">Thank you! Questions?</p>
+    <p class="team">Team 42Power · github.com/BBimek/42Power</p>
+    <aside class="notes">Leader on Duty: learn the rules by living them. Thank you, we're happy to take questions.</aside>
+  </section>
+
+</div>
+<div class="progress" id="progress"></div>
+<div id="notes"></div>
+<div id="timer"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const video = document.getElementById('demo');
+  const notes = document.getElementById('notes');
+  const timer = document.getElementById('timer');
+  let index = 0;
+  let startedAt = null;
+
+  // Keep the 1920x1080 stage fitted to the window.
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => s.classList.toggle('active', n === index));
+    document.getElementById('progress').style.width = `${((index + 1) / slides.length) * 100}%`;
+    notes.innerHTML = `<b>${index + 1}/${slides.length} · ${slides[index].dataset.time}</b><br>${slides[index].querySelector('aside.notes')?.innerHTML || ''}`;
+    // The demo plays when its slide opens and pauses when you move on.
+    if (slides[index].hasAttribute('data-video')) { video.currentTime = 0; video.play().catch(() => {}); } else video.pause();
+    if (location.hash !== `#${index + 1}`) history.replaceState(null, '', `#${index + 1}`);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); startedAt ??= Date.now(); show(index + 1); }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(index - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+    if (e.key === 't' || e.key === 'T') timer.classList.toggle('on');
+  });
+  video.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+  setInterval(() => {
+    const s = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+    timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 4:00 · slide ${index + 1} (${slides[index].dataset.time})`;
+  }, 250);
+  addEventListener('resize', fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

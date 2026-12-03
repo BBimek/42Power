@@ -58,5 +58,13 @@
         "cs": "Zaškolen"
       }
     }
-  ]
+  ],
+  "reward": {
+    "note": "Fictional demo reward for collecting 3 stars in every level. The code is generated per user and is not a real voucher.",
+    "voucher": {
+      "prefix": "SKODA-DEMO",
+      "value": { "en": "CZK 500", "cs": "500 Kč" },
+      "items": { "en": "caps, mugs, model cars and other merchandise", "cs": "kšiltovky, hrnky, modely aut a další zboží" }
+    }
+  }
 }

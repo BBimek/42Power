@@ -13,6 +13,9 @@ const DECISION_XP = 15;
 const MIN_DECISION_TIME = 15;
 const MISSED_DECISION = { xp: -15, trust: -5 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Two kinds of quests: dispatch quests on the map (send people) and email quests
+// in the inbox (answer the dilemma, nobody is sent).
+export const isEmail = (def) => def?.type === 'email';
 
 export class Game {
   constructor(level, content) {
@@ -90,7 +93,7 @@ export class Game {
   }
 
   canSend(ev, ids) {
-    if (ev.status !== 'open') return { ok: false };
+    if (ev.status !== 'open' || isEmail(ev.def)) return { ok: false };
     if (!ids.length) return { ok: false, reason: 'pickSomeone' };
     const { min, max } = this.limits(ev.def);
     if (ids.length > max) return { ok: false, reason: 'tooMany' };
@@ -133,6 +136,28 @@ export class Game {
     ev.status = 'onsite';
     this.emit('change', ev);
     return { option: opt, policy, isNew, next };
+  }
+
+  // Email quests: the reply is the decision and decides the result at once.
+  // A wrong reply counts as a failed quest, like a failed mission on the map.
+  reply(eventId, optionIndex) {
+    const ev = this.event(eventId);
+    const opt = ev?.def.decision?.options[optionIndex];
+    if (!opt || !isEmail(ev.def) || ev.status !== 'open') return null;
+    const ok = !!opt.correct;
+    ev.choice = optionIndex;
+    ev.repliedAt = this.clock;
+    if (ok) { this.decisionsRight++; this.stats.xp += DECISION_XP; }
+    this.applyEffects(opt.effects);
+    const policy = ev.def.decision.policy;
+    const isNew = policy && !this.learned.policies.has(policy);
+    if (policy) this.learned.policies.add(policy);
+    ev.status = ok ? 'done' : 'failed';
+    if (ok) this.applyEffects(ev.def.success);
+    else { this.applyEffects(ev.def.failure); this.stats.xp += Math.round((ev.def.success?.xp || 0) * 0.25); }
+    const next = [...this.trigger(opt.next, ev), ...this.trigger(ok ? ev.def.next?.success : ev.def.next?.failure, ev)];
+    this.emit('change', ev);
+    return { option: opt, policy, isNew, next, ok };
   }
 
   // No answer before the deadline: points are taken, the work counts as a wrong call,
@@ -274,6 +299,7 @@ export class Game {
     const xp = this.stats.xp;
     const stars = this.level.stars.filter((t) => xp >= t).length;
     const bonusDefs = (this.level.followups || []).filter((f) => f.bonus);
+    const emails = this.events.filter((e) => isEmail(e.def));
     this.emit('end', {
       levelId: this.level.id, xp, stars, stats: { ...this.stats }, startStats: this.startStats,
       handled: this.events.filter((e) => e.status === 'done').length,
@@ -282,6 +308,7 @@ export class Game {
       total: this.level.events.length + this.triggered.size, decisionsRight: this.decisionsRight,
       decisionsTotal: [...this.level.events, ...[...this.triggered].map((id) => this.followups[id])].filter((e) => e.decision).length,
       bonusFound: bonusDefs.filter((f) => this.triggered.has(f.id)).length, bonusTotal: bonusDefs.length,
+      emailsRight: emails.filter((e) => e.status === 'done').length, emailsTotal: emails.length,
       contacts: [...this.learned.contacts], policies: [...this.learned.policies],
       badge: this.level.badge?.id,
     });
