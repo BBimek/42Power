@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import academy, assistant, duty, game, people, prototypes
+from . import academy, assistant, challenges, duty, game, people, prototypes
 from .ai_jobs import AiUpgrader
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
@@ -70,6 +70,7 @@ class App:
         self.progress = ProgressStore(settings.state_dir / "progress")
         self.players = PlayerStore(settings.state_dir / "players")
         self._content: tuple[tuple, dict[str, Any]] | None = None
+        self._challenges: tuple[tuple, list[dict[str, Any]]] | None = None
         self.documents = DocumentIndex(settings.processed_dir, settings.raw_dir, settings.uploads_dir)
         self.sessions: dict[str, dict[str, Any]] = {}
         self._session_lock = threading.Lock()
@@ -128,6 +129,36 @@ class App:
                 return False
             self._assistant_calls[user] = now
             return True
+
+    # ---------------------------------------------------------------- open challenges
+    def challenge_content(self) -> list[dict[str, Any]]:
+        """config/challenges, reloaded when a file changes."""
+        folder = self.settings.challenges_dir
+        stamp = tuple((str(p), p.stat().st_mtime) for p in sorted(folder.glob("*.json"))) if folder.is_dir() else ()
+        if not self._challenges or self._challenges[0] != stamp:
+            self._challenges = (stamp, challenges.load_content(folder))
+        return self._challenges[1]
+
+    def people_by_id(self) -> dict[str, dict[str, Any]]:
+        """Everyone a challenge can mention or the player can pin: My people and the company directory."""
+        content = self.game_content()
+        return {p["id"]: p for p in content.get("directory", []) + content["people"]}
+
+    def describe(self, token: str) -> dict[str, Any] | None:
+        """A document or person from a challenge item ("doc:..." or "person:..."), for links in the verdict."""
+        kind, _, item_id = token.partition(":")
+        if kind == "doc":
+            doc = self.documents.by_id(item_id)
+            if not doc:
+                return None
+            title = doc.get("title_i18n") or {"cs": doc.get("title", item_id), "en": doc.get("title", item_id)}
+            return {"kind": "doc", "id": item_id, "title": title, "href": f"#/library/{quote(item_id)}"}
+        if kind == "person":
+            person = self.people_by_id().get(item_id)
+            if not person:
+                return None
+            return {"kind": "person", "id": item_id, "name": person.get("name"), "role": person.get("role"), "href": "#/people"}
+        return None
 
     # ---------------------------------------------------------------- My people and Drive through time
     def game_content(self) -> dict[str, Any]:
@@ -493,6 +524,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_academy(method, parts[1:], session)
         if parts and parts[0] in {"people", "directory", "history"}:
             return self.route_game(method, parts, user)
+        if parts and parts[0] == "challenges":
+            return self.route_challenges(method, parts[1:], user)
 
         if len(parts) >= 2 and parts[0] == "journeys":
             journey_id = parts[1]
@@ -617,6 +650,43 @@ class Handler(BaseHTTPRequestHandler):
         except academy.AcademyError as error:
             raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
+
+    def route_challenges(self, method: str, parts: list[str], user: str) -> None:
+        """Open challenges: the list, one challenge and judging a plan."""
+        app = self.app
+        items = app.challenge_content()
+        ai = app.settings.llm_enabled
+        try:
+            if not parts and method == "GET":
+                return self.send_json(challenges.list_view(items, app.players.get(user), ai))
+            if not parts:
+                raise ApiError(HTTPStatus.NOT_FOUND, "Unknown challenge endpoint.")
+            challenge = challenges.find(items, parts[0])
+            if parts[0] not in challenges.unlocked(items, challenges.progress_of(app.players.get(user))):
+                raise ApiError(HTTPStatus.FORBIDDEN, "Finish the previous challenge first.")
+            if len(parts) == 1 and method == "GET":
+                return self.send_json(challenges.public(challenge, app.people_by_id(), ai))
+            if parts[1:] == ["submit"] and method == "POST":
+                body = self.read_json()
+                submission = challenges.clean_submission(challenge, body, set(app.people_by_id()),
+                                                         lambda doc_id: app.documents.by_id(doc_id) is not None)
+                verdict = None
+                if ai and submission["plan"]:  # Claude reads the free-text plan; rules judge the rest
+                    if not app.assistant_allowed(user):
+                        raise ApiError(HTTPStatus.TOO_MANY_REQUESTS, "Please wait a moment before trying again.")
+                    request = challenges.judge_request(challenge, submission, app.describe, str(body.get("language", "en")))
+                    verdict = assistant.judge_challenge(app.settings, request)
+                outcome = challenges.result(challenge, submission, verdict, app.describe)
+                now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                with app._progress_lock:
+                    player = app.players.get(user)
+                    saved = challenges.record(player, challenge["id"], outcome, now_iso)
+                    app.players.save(player)
+                    after = challenges.list_view(items, player, ai)
+                return self.send_json({**outcome, **saved, "progress": after})
+        except challenges.ChallengeError as error:
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown challenge endpoint.")
 
     def route_game(self, method: str, parts: list[str], user: str) -> None:
         """'My people', the company directory and Drive through time."""

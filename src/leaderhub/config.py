@@ -75,6 +75,11 @@ class Settings:
         return self.root / "config" / "duty"
 
     @property
+    def challenges_dir(self) -> Path:
+        """Open challenges: scenarios, judging criteria and moves (config/challenges)."""
+        return self.root / "config" / "challenges"
+
+    @property
     def prototypes_dir(self) -> Path:
         return self.root / "prototypes"
 

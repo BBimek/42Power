@@ -14,7 +14,7 @@
       askAbout: "Ask about", room: "Room", call: "Call", email: "Email", atWork: "At work", until: "until", offNow: "Not at work", back: "back",
       today: "today", hoursNote: "Presence is based on working hours.",
       yourNote: "Your notes", notePh: "e.g. Prefers Teams for urgent things. Wants to grow into quality.", saveNote: "Save",
-      noteSaved: "Note saved.", markStatus: "Status", noMatch: "Nobody matches your search.", playTitle: "Games", playLead: "Learn by playing: run real shifts as a new leader and drive through 130 years of Škoda history.",
+      noteSaved: "Note saved.", markStatus: "Status", noMatch: "Nobody matches your search.", playTitle: "Games", playLead: "Learn by playing: solve real problems from a leader's week and drive through 130 years of Škoda history.",
       speedBest: "Your best", notPlayed: "Not played yet", played: "Played", playNow: "Play", toMap: "Back to the map", weekdays: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday", addPeople: "Add people", searchCompany: "Search the company: name, team, topic", directoryLead: "People from across the company. Add the ones you work with.",
       add: "Add", added: "Added", contactAdded: "added to My people", removeContact: "Remove from My people", contactRemoved: "Contact removed.",
       edit: "Edit", done: "Done", editTopics: "Edit topics", addTopic: "Add topic", removeTopic: "Remove topic", resetTopics: "Reset to default topics",
@@ -26,7 +26,7 @@
       askAbout: "Obraťte se kvůli", room: "Místnost", call: "Volat", email: "E-mail", atWork: "V práci", until: "do", offNow: "Mimo práci", back: "zpět",
       today: "dnes", hoursNote: "Přítomnost vychází z pracovní doby.",
       yourNote: "Vaše poznámky", notePh: "např. Na urgentní věci preferuje Teams. Chce se rozvíjet v kvalitě.", saveNote: "Uložit",
-      noteSaved: "Poznámka uložena.", markStatus: "Stav", noMatch: "Hledání neodpovídá nikdo.", playTitle: "Hry", playLead: "Učte se hrou: odřiďte skutečné směny jako nový lídr a projeďte 130 let historie Škody.",
+      noteSaved: "Poznámka uložena.", markStatus: "Stav", noMatch: "Hledání neodpovídá nikdo.", playTitle: "Hry", playLead: "Učte se hrou: vyřešte skutečné problémy z týdne lídra a projeďte 130 let historie Škody.",
       speedBest: "Váš rekord", notPlayed: "Zatím nehráno", played: "Hráno", playNow: "Hrát", toMap: "Zpět na mapu", weekdays: "Pondělí,Úterý,Středa,Čtvrtek,Pátek,Sobota,Neděle", addPeople: "Přidat lidi", searchCompany: "Hledat ve firmě: jméno, tým, téma", directoryLead: "Lidé z celé firmy. Přidejte si ty, se kterými pracujete.",
       add: "Přidat", added: "Přidáno", contactAdded: "přidáno do Mých lidí", removeContact: "Odebrat z Mých lidí", contactRemoved: "Kontakt odebrán.",
       edit: "Upravit", done: "Hotovo", editTopics: "Upravit témata", addTopic: "Přidat téma", removeTopic: "Odebrat téma", resetTopics: "Obnovit výchozí témata",
@@ -230,7 +230,8 @@
         person.phone ? h("a", { class: "contact-btn", href: `tel:${person.phone.replace(/\s+/g, "")}`, "aria-label": `${t("call")} ${person.name}: ${person.phone}` },
           h("span", { "aria-hidden": "true" }, "📞"), h("span", null, person.phone)) : null,
         person.email ? h("a", { class: "contact-btn", href: `mailto:${person.email}`, "aria-label": `${t("email")} ${person.name}: ${person.email}` },
-          h("span", { "aria-hidden": "true" }, "✉"), h("span", null, person.email)) : null),
+          h("span", { "aria-hidden": "true" }, "✉"), h("span", null, person.email)) : null,
+        L.casePinButton ? L.casePinButton("person", person.id, person.name) : null),
       noteBlock(person));
   }
 
@@ -250,6 +251,7 @@
       list.replaceChildren(...(rows.length ? rows.map((e) => h("li", { class: "directory-row" }, avatar(e),
         h("div", { class: "grow" }, h("strong", null, e.name), h("span", { class: "muted" }, `${tx(e.role)} · ${tx(e.department)}`),
           h("span", { class: "muted small-print" }, "📍 ", tx(e.where))),
+        L.casePinButton ? L.casePinButton("person", e.id, e.name) : null,
         e.added ? h("span", { class: "status-chip status-met" }, "✓ ", t("added"))
           : h("button", { class: "btn btn-small", type: "button", "aria-label": `${t("add")}: ${e.name}`, onclick: async () => {
             try {
@@ -272,17 +274,18 @@
   // ------------------------------------------------------------------ Game hub
   VIEWS.play = async () => {
     loading();
-    const [drive, duty] = await Promise.all([L.driveProgress ? L.driveProgress().catch(() => null) : null,
-      L.dutySummary ? L.dutySummary().catch(() => null) : null]);
+    // Leader on Duty (#/duty) still works, but the Games page leads with the short open challenges.
+    const [drive, ch] = await Promise.all([L.driveProgress ? L.driveProgress().catch(() => null) : null,
+      L.challengeSummary ? L.challengeSummary().catch(() => null) : null]);
     show(h("div", { class: "play-hub" },
       h("header", { class: "people-head" }, h("div", null, h("h1", null, "🎮 ", t("playTitle")), h("p", { class: "muted" }, t("playLead")))),
       h("div", { class: "hub-grid" },
-        duty ? h("a", { class: "hub-tile hub-duty", href: "#/duty" },
-          h("span", { class: "hub-number", "aria-hidden": "true" }, "★"),
-          h("span", { class: "hub-body" }, h("strong", null, t("dutyTitle")), h("span", { class: "muted" }, t("dutyLead"))),
+        ch ? h("a", { class: "hub-tile hub-duty", href: "#/challenges" },
+          h("span", { class: "hub-number", "aria-hidden": "true" }, "🎯"),
+          h("span", { class: "hub-body" }, h("strong", null, t("chTile")), h("span", { class: "muted" }, t("chTileLead"))),
           h("span", { class: "hub-meta" },
-            duty.played ? h("span", null, `★ ${duty.stars}/${duty.max_stars} ${t("dutyStars")}`) : h("span", { class: "muted" }, t("notPlayed")),
-            duty.played ? h("span", { class: "muted" }, `${duty.xp}${duty.xp_goal ? ` / ${duty.xp_goal}` : ""} XP`) : null),
+            ch.done ? h("span", null, `★ ${ch.stars}/${ch.max_stars} ${t("chStars")}`) : h("span", { class: "muted" }, t("notPlayed")),
+            h("span", { class: "muted" }, `${ch.done}/${ch.challenges.length} ${t("chDone").toLowerCase()}`)),
           h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null,
         drive ? h("a", { class: "hub-tile hub-drive", href: "#/drive" },
           h("span", { class: "hub-number", "aria-hidden": "true" }, "🚲"),

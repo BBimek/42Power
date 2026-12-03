@@ -1,0 +1,133 @@
+{
+  "id": "first-monday",
+  "order": 1,
+  "icon": "🧭",
+  "minutes": 4,
+  "title": { "en": "Your first Monday", "cs": "Vaše první pondělí" },
+  "teaser": {
+    "en": "Four problems land on your desk before lunch. Find out who solves each one.",
+    "cs": "Do oběda vám na stůl dopadnou čtyři problémy. Zjistěte, kdo který vyřeší."
+  },
+  "scenario": [
+    { "from": "veronika", "text": {
+      "en": "Welcome to your first Monday! I'm in meetings all day, so the team is yours. A few things will land on your desk by lunch – I trust you to sort them out.",
+      "cs": "Vítejte v prvním pondělí! Celý den mám porady, tým je dnes váš. Do oběda vám na stůl něco dopadne – věřím, že to vyřešíte." } },
+    { "from": "ondrej", "text": {
+      "en": "I slipped on an oil patch next to station 4. I'm fine, just a bruise. The oil is still there, though.",
+      "cs": "Uklouzl jsem na oleji u stanice 4. Nic mi není, jen modřina. Ten olej tam ale pořád je." } },
+    { "from": "jana", "text": {
+      "en": "Two people want to work overtime on Saturday to catch up. Who signs that off? I don't want trouble later.",
+      "cs": "Dva lidé chtějí v sobotu přesčas, abychom dohnali výrobu. Kdo to schvaluje? Nechci pak problémy." } },
+    { "from": "lucie", "text": {
+      "en": "Reminder: our new operator Karel starts in two weeks. Nothing is arranged yet – no access card, no training.",
+      "cs": "Připomínám: za dva týdny k nám nastupuje nový operátor Karel. Zatím není nic zařízené – ani karta, ani školení." } },
+    { "from": "d-logistics", "text": {
+      "en": "Heads-up from logistics: the door-panel clips for your line are late. You have about two hours of stock.",
+      "cs": "Upozornění z logistiky: klipy na dveřní panely pro vaši linku mají zpoždění. Zásoba vydrží asi dvě hodiny." } }
+  ],
+  "objective": {
+    "en": "Sort out all four by lunch. Find who handles each problem, pin them to your case file and choose your first moves.",
+    "cs": "Vyřešte do oběda všechny čtyři. Najděte, kdo má který problém na starosti, připněte si je do spisu a zvolte první kroky."
+  },
+  "limits": { "pins": 6, "actions": 4 },
+  "criteria": [
+    {
+      "id": "near-miss", "must": true,
+      "title": { "en": "Make the spot safe and report the near miss", "cs": "Zabezpečit místo a nahlásit skoronehodu" },
+      "any": ["action:secure-report"],
+      "good": {
+        "en": "A near miss is a warning, not luck. Make the spot safe now (cordon it off, get the leak fixed) and report the near miss the same day. As the direct supervisor you are responsible for safety at your workplace.",
+        "cs": "Skoronehoda je varování, ne štěstí. Místo hned zabezpečte (ohraďte, nechte opravit únik) a skoronehodu ještě ten den nahlaste. Jako přímý nadřízený odpovídáte za bezpečnost na svém pracovišti."
+      },
+      "sources": ["person:radek", "doc:doc_1b8e7756a9905db2"]
+    },
+    {
+      "id": "safety-people", "min": 2,
+      "title": { "en": "Safety officer and maintenance in the loop", "cs": "Bezpečák i údržba ve hře" },
+      "any": ["person:radek", "person:d-maintenance"],
+      "good": {
+        "en": "Two people: the safety officer helps you record the near miss and check the risk, and maintenance finds and fixes the source of the oil.",
+        "cs": "Dva lidé: bezpečnostní technik pomůže skoronehodu zapsat a posoudit riziko, údržba najde a opraví zdroj oleje."
+      },
+      "sources": ["person:radek", "person:d-maintenance"]
+    },
+    {
+      "id": "new-starter", "min": 2,
+      "title": { "en": "The new operator is ready on day one", "cs": "Nový operátor je první den připravený" },
+      "any": ["action:starter-plan", "person:d-it-support", "person:d-trainer", "person:filip", "person:klara",
+              "doc:doc_1b8e7756a9905db2", "doc:doc_4fff60e762a49ad3", "doc:doc_4ba06e86bac4fd5e"],
+      "good": {
+        "en": "Order the access card (IT support), book the operator training (production trainer) and plan the first-day safety instruction yourself – on-the-job safety instruction is the direct supervisor's duty.",
+        "cs": "Objednejte přístupovou kartu (IT podpora), zarezervujte zaškolení operátora (výrobní trenérka) a naplánujte si první den bezpečnostní instruktáž – instruktáž na pracovišti je povinnost přímého nadřízeného."
+      },
+      "sources": ["person:d-it-support", "person:d-trainer", "doc:doc_1b8e7756a9905db2"]
+    },
+    {
+      "id": "overtime",
+      "title": { "en": "Overtime goes through the right person", "cs": "Přesčas jde přes správného člověka" },
+      "any": ["person:eva", "action:overtime-check"],
+      "good": {
+        "en": "Overtime has rules: limits, approval and the collective agreement. Check with your HR Business Partner before you say yes, then give Jana a clear answer.",
+        "cs": "Přesčasy mají pravidla: limity, schválení a kolektivní smlouvu. Než řeknete ano, ověřte si to u HR Business Partnerky a pak dejte Janě jasnou odpověď."
+      },
+      "sources": ["person:eva"]
+    },
+    {
+      "id": "parts",
+      "title": { "en": "Missing parts escalated in time", "cs": "Chybějící díly eskalované včas" },
+      "any": ["person:d-logistics", "action:call-logistics"],
+      "good": {
+        "en": "With two hours of stock, call logistics now and tell your manager that the line may stop. Escalating early is not a weakness; finding out at the last minute is.",
+        "cs": "Se zásobou na dvě hodiny volejte logistiku hned a dejte vědět nadřízené, že se linka může zastavit. Včasná eskalace není slabost, slabost je zjistit to na poslední chvíli."
+      },
+      "sources": ["person:d-logistics", "person:veronika"]
+    }
+  ],
+  "actions": [
+    { "id": "secure-report",
+      "text": { "en": "Cordon off the oil, call maintenance and report the near miss with the safety officer today.",
+                "cs": "Ohradit olej, zavolat údržbu a ještě dnes nahlásit skoronehodu s bezpečnostním technikem." },
+      "feedback": { "en": "Right: the risk is gone for the next person, and the report helps prevent the next fall.",
+                    "cs": "Správně: riziko pro dalšího člověka zmizelo a hlášení pomůže předejít dalšímu pádu." } },
+    { "id": "skip-report", "breaks": ["near-miss"],
+      "text": { "en": "Nobody was hurt – put a cone on it and skip the paperwork.",
+                "cs": "Nikomu se nic nestalo – postavit kužel a papíry vynechat." },
+      "feedback": { "en": "Near misses must be reported: they are how injuries are prevented. A cone without a report or a fix leaves the risk for the next shift.",
+                    "cs": "Skoronehody se hlásí: právě tak se předchází úrazům. Kužel bez hlášení a bez opravy nechává riziko další směně." } },
+    { "id": "call-logistics",
+      "text": { "en": "Call logistics now about the clips and tell your manager the line may stop.",
+                "cs": "Hned zavolat logistice kvůli klipům a dát vědět nadřízené, že se linka může zastavit." },
+      "feedback": { "en": "Good: two hours is enough time to find another solution, but only if you start now.",
+                    "cs": "Dobře: dvě hodiny stačí na náhradní řešení, ale jen když začnete hned." } },
+    { "id": "wait-parts", "breaks": ["parts"],
+      "text": { "en": "Wait and see – the clips may still arrive in time.",
+                "cs": "Počkat – klipy možná ještě dorazí včas." },
+      "feedback": { "en": "Waiting turns a two-hour warning into a line stop. Escalate while there is still time to act.",
+                    "cs": "Čekáním se z dvouhodinového varování stane zastavená linka. Eskalujte, dokud je čas jednat." } },
+    { "id": "starter-plan",
+      "text": { "en": "Book Karel's access card, his operator training and a day-one safety instruction this week.",
+                "cs": "Ještě tento týden zařídit Karlovi kartu, zaškolení operátora a bezpečnostní instruktáž na první den." },
+      "feedback": { "en": "Good: two weeks is just enough. A new starter who waits for a card on day one learns that nobody expected them.",
+                    "cs": "Dobře: dva týdny tak akorát stačí. Nováček, který první den čeká na kartu, pochopí, že s ním nikdo nepočítal." } },
+    { "id": "overtime-check",
+      "text": { "en": "Tell Jana you'll confirm Saturday after checking the overtime approval with HR.",
+                "cs": "Říct Janě, že sobotu potvrdíte, jakmile si ověříte schválení přesčasu u HR." },
+      "feedback": { "en": "Good: a short delay with a clear answer beats a quick yes you have to take back.",
+                    "cs": "Dobře: krátké zdržení s jasnou odpovědí je lepší než rychlé ano, které pak musíte vzít zpět." } },
+    { "id": "overtime-yes", "breaks": ["overtime"],
+      "text": { "en": "Say yes to Saturday overtime straight away – the team needs it.",
+                "cs": "Sobotní přesčas hned odsouhlasit – tým ho potřebuje." },
+      "feedback": { "en": "A quick yes skips the approval and the rules on overtime. If it is not approved, you have to take it back in front of the team.",
+                    "cs": "Rychlé ano přeskočí schválení i pravidla pro přesčasy. Když neprojde, musíte ho před týmem odvolat." } },
+    { "id": "email-all",
+      "text": { "en": "Send one email to the whole department listing all four problems.",
+                "cs": "Poslat celému oddělení jeden e-mail se všemi čtyřmi problémy." },
+      "feedback": { "en": "One email to everyone has no owner. Each problem needs one person who acts on it, and some of these cannot wait for replies.",
+                    "cs": "Jeden e-mail všem nemá vlastníka. Každý problém potřebuje jednoho člověka, který ho řeší, a některé nepočkají na odpovědi." } }
+  ],
+  "model_answer": {
+    "en": "Make station 4 safe first: cordon off the oil, call maintenance (Lukáš) to fix the leak and report the near miss with the safety officer (Radek) today. Call logistics (Petra) about the clips straight away and warn Veronika that the line may stop. Tell Jana you'll confirm Saturday after checking the overtime approval with HR (Eva). This week, order Karel's access card (IT support), book his operator training (Simona) and plan his day-one safety instruction yourself.",
+    "cs": "Nejdřív zabezpečte stanici 4: ohraďte olej, zavolejte údržbu (Lukáš), ať opraví únik, a ještě dnes nahlaste skoronehodu s bezpečnostním technikem (Radek). Hned zavolejte logistice (Petra) kvůli klipům a upozorněte Veroniku, že se linka může zastavit. Janě řekněte, že sobotu potvrdíte po ověření schválení přesčasu u HR (Eva). Tento týden objednejte Karlovi přístupovou kartu (IT podpora), zarezervujte zaškolení (Simona) a jeho bezpečnostní instruktáž první den si naplánujte sami."
+  },
+  "reward": { "id": "rims", "title": { "en": "Alloy wheels", "cs": "Litá kola" } }
+}

@@ -524,6 +524,10 @@
     // File actions sit in a toolbar under the title, so they stay visible while the text scrolls.
     const actions = elements.detailActions;
     actions.replaceChildren();
+    // While an open challenge runs, documents can be pinned to its case file (web/js/challenges.js).
+    const pin = window.LeaderHub && window.LeaderHub.casePinButton
+      ? window.LeaderHub.casePinButton("doc", document.id, docTitle(document) || source.filename) : null;
+    if (pin) actions.append(pin);
     if (rawUrl) {
       if (canShowInBrowser(document)) actions.append(fileLink(document, rawUrl, "detail-link detail-link-main", true));
       actions.append(fileLink(document, rawUrl, "detail-link", false));

@@ -234,6 +234,7 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     const { name, arg } = route();
     document.body.classList.toggle("guest", !S.session);
+    document.dispatchEvent(new Event("leaderhub:render")); // e.g. the challenge case-file dock
     if (!S.session) return renderLogin();
     document.getElementById("adminLink").hidden = S.session.role !== "admin";
     updateShell(name);
@@ -264,14 +265,16 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play", library: "library" }[name] || "journey";
+    const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play",
+      challenges: "play", challenge: "play", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = location.hash.startsWith("#/library/ask") ? "assistant" : { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", library: "library" }[name] || "navJourney";
+      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay",
+      library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");
