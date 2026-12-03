@@ -160,7 +160,7 @@ class ProgressStore:
 
 
 class PlayerStore:
-    """Per-user state of the week game and 'My people' (met people, facts, notes, week results)."""
+    """Per-user state of 'My people' and Drive through time (people, notes, contacts, milestones)."""
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
@@ -173,7 +173,7 @@ class PlayerStore:
         path = self._path(user)
         if path.is_file():
             return json.loads(path.read_text(encoding="utf-8"))
-        return {"user": user, "people": {}, "weeks": {}}
+        return {"user": user, "people": {}, "contacts": []}
 
     def save(self, player: dict[str, Any]) -> None:
         with self._lock:

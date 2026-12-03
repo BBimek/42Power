@@ -1,12 +1,14 @@
-// App shell: login, journey map of levels, contacts and handbook, and level start.
-import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
+// App shell: journey map of levels, contacts and handbook, and level start.
+// Leader Hub puts the game into its page at #/duty with mount() and removes it with unmount() (web/js/duty-view.js).
+import { t, tc, esc, setLang, getLang } from './i18n.js';
 import { loadContent, currentSession, initProgress, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, claimVoucher, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
 import { openModal, closeModal, toast } from './ui-common.js';
-import { setupHubFrame, screenShown } from './hub-frame.js';
+import { MARKUP } from './markup.js';
 import { TestSession, LevelQuiz, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
 
 const $ = (sel) => document.querySelector(sel);
+let root = null; // the hub element the game lives in
 let content = null;
 let session = null;
 let current = null; // active LevelSession
@@ -16,17 +18,31 @@ let libraryKind = 'contacts';
 
 function show(name) {
   screen = name;
-  document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
-  screenShown(name);
+  root.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== `screen-${name}`; });
   translateStatic();
   if (name === 'journey') renderJourney();
   if (name === 'library') renderLibrary();
-  window.scrollTo(0, 0);
+  placeScreen();
+}
+
+// Height of the hub's top bar when it stays pinned at the top (on phones).
+function pinnedTop() {
+  const bar = document.getElementById('topbar');
+  return bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
+}
+
+// The map screen fills the window below the hub's pinned bar and is scrolled fully into view.
+// Other screens start at the top of the game.
+function placeScreen() {
+  if (!root) return;
+  const top = pinnedTop();
+  root.style.setProperty('--duty-top', `${top}px`);
+  const y = root.getBoundingClientRect().top + window.scrollY - top - (screen === 'game' ? 8 : 16);
+  if (screen === 'game' || window.scrollY > y) window.scrollTo(0, Math.max(0, y));
 }
 
 function translateStatic() {
-  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
-  document.querySelectorAll('.lang-toggle').forEach((b) => { b.textContent = `🌐 ${t('lang')}`; });
+  root.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
 }
 
 function renderJourney() {
@@ -320,6 +336,7 @@ function startLevel(index) {
     else if (next === 'quiz') startLevelQuiz(index);
     else show('journey');
   }, { bestStars });
+  requestAnimationFrame(placeScreen); // the map screen is filled now, so it can be scrolled fully into view
 }
 
 // Quiz for the third star of a level whose best result is 2 stars.
@@ -334,17 +351,7 @@ function startLevelQuiz(index) {
 }
 
 function wire() {
-  document.querySelectorAll('.lang-toggle').forEach((b) => {
-    b.onclick = () => {
-      toggleLang();
-      translateStatic();
-      if (screen === 'journey') renderJourney();
-      if (screen === 'library') renderLibrary();
-      if (current) current.renderAll();
-      if (currentTest && screen === 'test') currentTest.render();
-    };
-  });
-  document.querySelectorAll('[data-go]').forEach((b) => {
+  root.querySelectorAll('[data-go]').forEach((b) => {
     b.onclick = () => {
       const go = b.dataset.go;
       if (go === 'contacts' || go === 'handbook') { libraryKind = go; show('library'); } else show(go);
@@ -356,39 +363,47 @@ function wire() {
   };
 }
 
-// Leader Hub tells the game when its language changes (the game runs in a frame inside #/duty).
-function onHubMessage(event) {
-  if (event.origin !== window.location.origin || event.source !== window.parent) return;
-  if (event.data?.type === 'lang' && ['en', 'cs'].includes(event.data.lang) && event.data.lang !== getLang()) {
-    setLang(event.data.lang);
-    translateStatic();
-    if (screen === 'journey') renderJourney();
-    if (screen === 'library') renderLibrary();
-    if (current) current.renderAll();
-    if (currentTest && screen === 'test') currentTest.render();
-  }
+// The hub's language switch: redraw the current screen in the new language, keep the game running.
+export function setLanguage(lang) {
+  if (!['en', 'cs'].includes(lang) || lang === getLang()) return;
+  setLang(lang);
+  if (!root) return;
+  translateStatic();
+  if (screen === 'journey') renderJourney();
+  if (screen === 'library') renderLibrary();
+  if (current) current.renderAll();
+  if (currentTest && screen === 'test') currentTest.render();
 }
 
-async function init() {
-  const params = new URLSearchParams(window.location.search);
-  setLang(['en', 'cs'].includes(params.get('lang')) ? params.get('lang') : getLang());
-  if (window.parent !== window) document.documentElement.classList.add('in-hub'); // hides the game's own top bar items
-  window.addEventListener('message', onHubMessage);
-  setupHubFrame();
+const onResize = () => { if (root && screen === 'game') root.style.setProperty('--duty-top', `${pinnedTop()}px`); };
+
+// Puts the game into a hub element and opens the journey screen. Content is loaded once per page.
+export async function mount(element, lang) {
+  unmount();
+  root = element;
+  root.classList.add('duty-app');
+  root.innerHTML = MARKUP;
+  setLang(['en', 'cs'].includes(lang) ? lang : getLang());
   wire();
   translateStatic();
+  window.addEventListener('resize', onResize);
   session = await currentSession();
-  if (!session) { // the game uses the Leader Hub login
-    window.top.location.href = '/web/';
-    return;
-  }
+  if (!session) { location.hash = '#/login'; return; } // the game uses the Leader Hub login
   try {
-    [content] = await Promise.all([loadContent(), initProgress()]);
+    const [loaded] = await Promise.all([content ? content : loadContent(), initProgress()]);
+    content = loaded;
   } catch (err) {
-    document.body.innerHTML = `<p style="padding:2rem">Could not load the game: ${esc(err.message)}. Start Leader Hub with <code>make run</code>.</p>`;
+    if (root === element) root.innerHTML = `<p class="state-panel" role="alert">${esc(t('loadError'))}: ${esc(err.message)}</p>`;
     return;
   }
-  show('journey');
+  if (root === element) show('journey');
 }
 
-init();
+// Stops a running level (its clock and keyboard shortcuts) when the player leaves #/duty.
+export function unmount() {
+  if (current) current.stop();
+  current = null;
+  currentTest = null;
+  window.removeEventListener('resize', onResize);
+  root = null;
+}

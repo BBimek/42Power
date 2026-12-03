@@ -99,6 +99,7 @@ const STRINGS = {
     voucherWon: 'You collected every star. Here is your reward!', voucherValid: 'Valid for', voucherCode: 'Code',
     voucherDemo: 'Demo voucher for the prototype, not a real code.', voucherHint: '3 ★ in every level win a Škoda Shop voucher.',
     lang: 'Česky',
+    loadError: 'Could not load the game',
   },
   cs: {
     appName: 'Leader on Duty',
@@ -199,6 +200,7 @@ const STRINGS = {
     voucherWon: 'Máte všechny hvězdy. Tady je vaše odměna!', voucherValid: 'Platí na', voucherCode: 'Kód',
     voucherDemo: 'Ukázková poukázka pro prototyp, nejde o skutečný kód.', voucherHint: '3 ★ v každé úrovni = poukázka do Škoda Shopu.',
     lang: 'English',
+    loadError: 'Hru se nepodařilo načíst',
   },
 };
 

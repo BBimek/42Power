@@ -1,6 +1,6 @@
-// "Leader on Duty" (Alex's plant-map game) inside Leader Hub: #/duty shows the game from web/duty/ in a frame.
-// The game uses the Leader Hub login and saves progress on the hub server (/api/duty/...).
-// A frame keeps the game's own styles and screens apart from the hub page.
+// "Leader on Duty" (Alex and Denis's plant-map game) inside Leader Hub: #/duty puts the game from web/duty/js
+// into the hub page (no frame). It uses the Leader Hub login and saves progress on the hub server (/api/duty/...).
+// Styles: web/css/duty.css, scoped to .duty-app.
 (() => {
   "use strict";
   const L = window.LeaderHub;
@@ -9,43 +9,38 @@
 
   L.addText({
     en: { dutyTitle: "Leader on Duty", dutyLead: "Run real shifts on a plant map: send the right people, answer emails and make calls by company rules.",
-      dutyFrame: "Leader on Duty game", dutyStars: "stars", dutyDesktop: "Best on a computer: the plant map needs a wide screen." },
+      dutyStars: "stars", dutyDesktop: "Best on a computer: the plant map needs a wide screen.", dutyLoading: "Opening the plant…" },
     cs: { dutyTitle: "Lídr ve službě", dutyLead: "Odřiďte skutečné směny na mapě závodu: pošlete správné lidi, odpovězte na e-maily a rozhodujte podle firemních pravidel.",
-      dutyFrame: "Hra Lídr ve službě", dutyStars: "hvězd", dutyDesktop: "Nejlépe na počítači: mapa závodu potřebuje širokou obrazovku." },
+      dutyStars: "hvězd", dutyDesktop: "Nejlépe na počítači: mapa závodu potřebuje širokou obrazovku.", dutyLoading: "Otevírám závod…" },
   });
 
-  const frame = () => document.querySelector(".duty-frame");
+  let game = null;   // the loaded module (web/duty/js/main.js)
+  let host = null;   // the element the game runs in
 
-  VIEWS.duty = () => {
-    const existing = frame();
-    if (existing && existing.isConnected) { // language switch: keep the running game, just tell it
-      existing.contentWindow?.postMessage({ type: "lang", lang: S.lang }, window.location.origin);
-      existing.title = t("dutyFrame");
+  VIEWS.duty = async () => {
+    if (game && host && host.isConnected) { // language switch: keep the running game, just redraw its text
+      game.setLanguage(S.lang);
+      host.parentElement.querySelector(".duty-note").textContent = `💻 ${t("dutyDesktop")}`;
       return;
     }
-    const iframe = h("iframe", { class: "duty-frame", src: `/web/duty/?lang=${encodeURIComponent(S.lang)}`, title: t("dutyFrame") });
-    show(h("div", { class: "duty-page" },
-      h("p", { class: "muted small-print duty-note" }, "💻 ", t("dutyDesktop")),
-      iframe));
+    host = h("div", { class: "duty-app" },
+      h("div", { class: "state-panel" }, h("div", { class: "spinner", "aria-hidden": "true" }), h("span", null, t("dutyLoading"))));
+    show(h("div", { class: "duty-page" }, h("p", { class: "muted small-print duty-note" }, `💻 ${t("dutyDesktop")}`), host));
+    const mine = host;
+    try {
+      game = game || await import("/web/duty/js/main.js");
+    } catch (err) {
+      mine.replaceChildren(h("div", { class: "state-panel", role: "alert" }, h("strong", null, err.message)));
+      return;
+    }
+    if (mine === host && mine.isConnected) await game.mount(mine, S.lang);
   };
+
+  // Leaving #/duty stops a running level (its clock and keyboard shortcuts).
+  window.addEventListener("hashchange", () => {
+    if (!/^#\/duty(\/|$)/.test(location.hash) && game) { game.unmount(); host = null; }
+  });
 
   // Summary for the Games tile: XP, stars and levels played.
   L.dutySummary = () => api("GET", "/api/duty/summary");
-
-  // The game reports saved progress; refresh the hub's own numbers if needed later.
-  let alignUntil = { time: 0, game: false };
-  window.addEventListener("message", (event) => {
-    if (event.origin !== window.location.origin || !frame() || event.source !== frame().contentWindow) return;
-    if (event.data?.type === "duty-progress") document.dispatchEvent(new Event("leaderhub:duty-progress"));
-    // The game reports the height of its screen; the frame grows to fit it.
-    const height = Number(event.data?.height);
-    if (event.data?.type === "duty-size" && height > 0) frame().style.height = `${Math.min(height, 20000)}px`;
-    // A new screen starts at its top; the map screen is scrolled into full view. The frame may still grow
-    // just after the screen changes, so the scroll is repeated with each size update for a moment.
-    if (event.data?.type === "duty-screen") alignUntil = { time: Date.now() + 1500, game: event.data.screen === "game" };
-    const bar = document.getElementById("topbar"); // pinned at the top on phones
-    const target = (bar && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().bottom : 0) + 12;
-    const top = frame().getBoundingClientRect().top;
-    if (Date.now() < alignUntil.time && (alignUntil.game ? Math.abs(top - target) > 2 : top < target)) window.scrollBy(0, top - target);
-  });
 })();

@@ -1,28 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leader on Duty — New leader onboarding</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
+// The game's screens. main.js puts them into the Leader Hub page at #/duty (styles: web/css/duty.css).
+// Text comes from i18n.js through the data-t attributes; the hub's language switch drives the language.
+export const MARKUP = `
+<div class="duty-screens">
   <!-- Journey (home) -->
   <section id="screen-journey" class="screen" hidden>
-    <header class="topbar">
-      <div class="brand"><span class="brand-star">★</span> <span data-t="appName"></span></div>
-      <nav class="top-actions">
-        <button class="btn ghost" data-go="contacts" data-t="contacts"></button>
-        <button class="btn ghost" data-go="handbook" data-t="handbook"></button>
-        <a class="btn ghost" id="admin-link" href="admin.html" target="_top" hidden data-t="admin"></a>
-        <button class="btn ghost lang-toggle"></button>
+    <header class="topbar duty-head">
+      <div class="brand"><span class="brand-star" aria-hidden="true">★</span> <h1 data-t="appName"></h1></div>
+      <nav class="top-actions" aria-label="Leader on Duty">
+        <button class="btn ghost small" type="button" data-go="contacts" data-t="contacts"></button>
+        <button class="btn ghost small" type="button" data-go="handbook" data-t="handbook"></button>
+        <a class="btn ghost small" id="admin-link" href="/web/duty/admin.html" hidden data-t="admin"></a>
       </nav>
     </header>
     <main class="journey-wrap">
       <div class="journey-main">
-        <h1 id="journey-title"></h1>
+        <h2 id="journey-title"></h2>
         <p class="muted" id="journey-subtitle"></p>
         <section class="card xp-goal" id="xp-goal" aria-labelledby="xp-goal-title"></section>
         <div class="test-strip">
@@ -49,20 +41,18 @@
 
   <!-- Contacts / handbook -->
   <section id="screen-library" class="screen" hidden>
-    <header class="topbar">
-      <button class="btn ghost" data-go="journey">← <span data-t="back"></span></button>
+    <header class="topbar sub-head">
+      <button class="btn ghost small" type="button" data-go="journey">← <span data-t="back"></span></button>
       <h2 id="library-title"></h2>
-      <button class="btn ghost lang-toggle"></button>
     </header>
     <main id="library-list" class="library"></main>
   </section>
 
   <!-- Knowledge test -->
   <section id="screen-test" class="screen" hidden>
-    <header class="topbar">
-      <button class="btn ghost" id="test-quit">← <span data-t="back"></span></button>
+    <header class="topbar sub-head">
+      <button class="btn ghost small" type="button" id="test-quit">← <span data-t="back"></span></button>
       <h2 id="test-title"></h2>
-      <button class="btn ghost lang-toggle"></button>
     </header>
     <main id="test-main" class="test-wrap"></main>
   </section>
@@ -70,19 +60,19 @@
   <!-- Game -->
   <section id="screen-game" class="screen game" hidden>
     <header class="hud">
-      <button class="btn ghost icon" id="quit-level" title="Back">←</button>
+      <button class="btn ghost icon" type="button" id="quit-level" title="Back" aria-label="Back">←</button>
       <div class="hud-title" id="hud-title"></div>
       <div class="hud-clock"><span id="hud-clock">08:00</span><small id="hud-end"></small></div>
       <div class="speed" role="group" aria-label="Speed">
-        <button data-speed="0" title="Pause">⏸</button>
-        <button data-speed="1">1×</button>
-        <button data-speed="2">2×</button>
-        <button data-speed="4">4×</button>
+        <button type="button" data-speed="0" title="Pause" aria-label="Pause">⏸</button>
+        <button type="button" data-speed="1">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="4">4×</button>
       </div>
-      <button class="btn small attention-btn" id="hud-attention" hidden></button>
-      <button class="btn small mail-btn" id="hud-mail" hidden></button>
+      <button class="btn small attention-btn" type="button" id="hud-attention" hidden></button>
+      <button class="btn small mail-btn" type="button" id="hud-mail" hidden></button>
       <div class="hud-stats" id="hud-stats"></div>
-      <button class="btn ghost small" id="end-day" data-t="endDay"></button>
+      <button class="btn ghost small" type="button" id="end-day" data-t="endDay"></button>
     </header>
     <div class="game-body">
       <aside class="panel team-panel">
@@ -93,8 +83,8 @@
       <aside class="panel side-panel">
         <div id="event-detail" hidden></div>
         <div class="feed-tabs" role="tablist">
-          <button role="tab" id="tab-tasks" data-tab="tasks" aria-controls="feed">🗺️ <span data-t="tasksTab"></span> <b class="count" id="count-tasks"></b></button>
-          <button role="tab" id="tab-inbox" data-tab="inbox" aria-controls="inbox">📧 <span data-t="inboxTab"></span> <b class="count" id="count-inbox"></b></button>
+          <button type="button" role="tab" id="tab-tasks" data-tab="tasks" aria-controls="feed">🗺️ <span data-t="tasksTab"></span> <b class="count" id="count-tasks"></b></button>
+          <button type="button" role="tab" id="tab-inbox" data-tab="inbox" aria-controls="inbox">📧 <span data-t="inboxTab"></span> <b class="count" id="count-inbox"></b></button>
         </div>
         <ul id="feed" class="feed" role="tabpanel" aria-labelledby="tab-tasks"></ul>
         <ul id="inbox" class="feed inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden></ul>
@@ -102,12 +92,12 @@
     </div>
   </section>
 
+</div>
+
+  <!-- Dialogs and messages stay outside .duty-screens (a size container), so they cover the window -->
   <!-- Modal -->
   <div id="modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" id="modal-card"></div>
   </div>
   <div id="toasts" class="toasts" aria-live="polite"></div>
-
-  <script type="module" src="js/main.js"></script>
-</body>
-</html>
+`;

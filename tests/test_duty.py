@@ -115,11 +115,17 @@ class DutyApiTest(unittest.TestCase):
         self.assertEqual((summary["xp"], summary["stars"], summary["played"]), (180, 2, 1))
         self.assertEqual(summary["max_stars"], 3 * len(self.call(leader, "GET", "/api/duty/content/journey.json")[1]["levels"]))
 
-    def test_game_page_may_be_framed_by_the_hub_only(self) -> None:
-        with urllib.request.urlopen(self.base + "/web/duty/") as response:
-            self.assertEqual(response.headers["X-Frame-Options"], "SAMEORIGIN")
-            self.assertIn("frame-ancestors 'self'", response.headers["Content-Security-Policy"])
-        with urllib.request.urlopen(self.base + "/web/") as response:
+    def test_old_game_page_redirects_into_the_app(self) -> None:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+        for path in ("/web/duty/", "/web/duty/index.html"):
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                opener.open(self.base + path)
+            self.assertEqual(caught.exception.code, 301)
+            self.assertEqual(caught.exception.headers["Location"], "/web/#/duty")
+        with urllib.request.urlopen(self.base + "/web/") as response:  # the game runs in the hub page, which may not be framed
             self.assertEqual(response.headers["X-Frame-Options"], "DENY")
 
 

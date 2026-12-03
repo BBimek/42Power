@@ -406,6 +406,9 @@ small,
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
+/* One link per row, also when short labels (e.g. in Czech) would fit side by side */
+.sidebar .nav-link { display: flex; }
+
 .site-nav__link:hover,
 .nav-link:hover {
   background: var(--color-surface-soft);

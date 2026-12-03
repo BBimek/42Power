@@ -49,7 +49,7 @@ function save(p) {
     headers: { 'Content-Type': 'application/json' }, body,
   })).then((res) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    window.parent?.postMessage({ type: 'duty-progress' }, window.location.origin); // the hub refreshes its tile
+    document.dispatchEvent(new Event('leaderhub:duty-progress')); // the hub refreshes its numbers
   }).catch((err) => console.warn('Could not save progress:', err.message));
 }
 

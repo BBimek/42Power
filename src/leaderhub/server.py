@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import academy, assistant, duty, game, prototypes, week
+from . import academy, assistant, duty, game, people, prototypes
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, PlayerStore, ProgressStore, safe_id
@@ -45,7 +45,7 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; media-src 'self'; "
                                 "style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"),
 }
-# The games in web/duty/ and web/academy/ are shown in a frame (#/duty, #/academy), so only Leader Hub itself may frame them.
+# The game in web/academy/ is shown in a frame (#/academy), so only Leader Hub itself may frame it.
 GAME_FRAME_HEADERS = {
     "X-Frame-Options": "SAMEORIGIN",
     "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -124,53 +124,14 @@ class App:
             self._assistant_calls[user] = now
             return True
 
-    # ---------------------------------------------------------------- week game
+    # ---------------------------------------------------------------- My people and Drive through time
     def game_content(self) -> dict[str, Any]:
         """config/game, reloaded when a file changes (admins may edit the JSON)."""
         folder = self.settings.game_dir
         stamp = tuple((str(p), p.stat().st_mtime) for p in sorted(folder.rglob("*.json"))) if folder.is_dir() else ()
         if not self._content or self._content[0] != stamp:
-            self._content = (stamp, week.load_content(folder))
+            self._content = (stamp, people.load_content(folder))
         return self._content[1]
-
-    def source_docs(self, names: list[str]) -> list[dict[str, Any]]:
-        docs = []
-        for name in names:
-            doc = self.documents.by_file_name(name)
-            if doc:
-                public = self.documents.public(doc)
-                docs.append({key: public.get(key) for key in ("id", "title", "file_format", "file_type", "languages", "media_url")})
-        return docs
-
-    def complete_week_steps(self, user: str, week_id: str, summary: dict[str, Any], now_iso: str) -> dict[str, Any]:
-        """A finished week completes every journey step that points to it (when the mission is open)."""
-        outcomes: dict[str, Any] = {}
-        today = date.today()
-        submission = {"score": summary["score"], "max_score": summary["max"], "stars": summary["stars"]}
-        for journey_id in self.journeys.ids():
-            try:
-                journey = self.journeys.get(journey_id)
-            except (KeyError, ValueError):
-                continue
-            progress = self.progress.get(user, journey_id)
-            if not progress.get("profile"):
-                continue
-            changed = False
-            for _, _, mission in game.iter_missions(journey):
-                for step in mission.get("steps", []):
-                    if step.get("type") != "week" or step.get("week") != week_id:
-                        continue
-                    try:
-                        outcome = game.complete_step(journey, progress, mission["id"], step["id"], submission,
-                                                     now_iso, today, from_game=True)
-                    except (game.StepError, game.UnknownStepError):
-                        continue
-                    changed = True
-                    outcomes[journey_id] = {"mission_id": mission["id"], **outcome}
-            if changed:
-                self.progress.save(progress)
-                outcomes[journey_id]["summary"] = game.summary(journey, progress, today)
-        return outcomes
 
     # ---------------------------------------------------------------- journeys
     def journey_payload(self, journey_id: str, include_answers: bool = False) -> dict[str, Any]:
@@ -382,9 +343,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if path in {"/web/duty", "/web/duty/", "/web/duty/index.html"}:  # Leader on Duty is part of the app (#/duty)
+            self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+            self.send_header("Location", "/web/#/duty")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path.startswith("/web/"):
             relative = path[len("/web/"):] or "index.html"
-            extra = GAME_FRAME_HEADERS if relative.startswith(("duty/", "academy/")) else None
+            extra = GAME_FRAME_HEADERS if relative.startswith("academy/") else None
             return self.send_file(self.app.settings.web_dir, relative, cache="no-cache", extra=extra)
         if path.startswith("/data/processed/"):
             self.require_user()
@@ -517,7 +484,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_duty(method, parts[1:], session)
         if parts and parts[0] == "academy":
             return self.route_academy(method, parts[1:], session)
-        if parts and parts[0] in {"people", "weeks", "directory", "history"}:
+        if parts and parts[0] in {"people", "directory", "history"}:
             return self.route_game(method, parts, user)
 
         if len(parts) >= 2 and parts[0] == "journeys":
@@ -645,83 +612,42 @@ class Handler(BaseHTTPRequestHandler):
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
 
     def route_game(self, method: str, parts: list[str], user: str) -> None:
-        """'My people' and the week game."""
+        """'My people', the company directory and Drive through time."""
         app = self.app
         content = app.game_content()
         now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        # "start" has no body
-        needs_body = method == "PUT" or (method == "POST" and parts[-1] in {"play", "people", "answer", "finish"})
+        needs_body = method == "PUT" or (method == "POST" and parts[-1] in {"people", "answer", "finish"})
         body = self.read_json() if needs_body else {}
         with app._progress_lock:
             player = app.players.get(user)
             try:
                 if parts == ["people"] and method == "GET":
-                    return self.send_json(week.people_view(content, player))
+                    return self.send_json(people.people_view(content, player))
                 if parts == ["history"] and method == "GET":
-                    return self.send_json(week.history_view(content, player))
+                    return self.send_json(people.history_view(content, player))
                 if parts == ["history", "answer"] and method == "POST":
-                    result = week.history_answer(content, player, str(body.get("era", "")), body.get("choice"), now_iso)
+                    result = people.history_answer(content, player, str(body.get("era", "")), body.get("choice"), now_iso)
                     app.players.save(player)
                     return self.send_json(result)
                 if parts == ["history", "finish"] and method == "POST":
-                    result = week.history_finish(content, player, body, now_iso)
+                    result = people.history_finish(content, player, body, now_iso)
                     app.players.save(player)
                     return self.send_json(result)
                 if parts == ["directory"] and method == "GET":
-                    return self.send_json(week.directory_view(content, player))
+                    return self.send_json(people.directory_view(content, player))
                 if parts == ["people"] and method == "POST":
-                    week.add_contact(content, player, str(body.get("id", "")), now_iso)
+                    people.add_contact(content, player, str(body.get("id", "")), now_iso)
                     app.players.save(player)
-                    return self.send_json(week.people_view(content, player))
+                    return self.send_json(people.people_view(content, player))
                 if len(parts) == 2 and parts[0] == "people" and method == "DELETE":
-                    week.remove_contact(player, parts[1])
+                    people.remove_contact(player, parts[1])
                     app.players.save(player)
-                    return self.send_json(week.people_view(content, player))
+                    return self.send_json(people.people_view(content, player))
                 if len(parts) == 2 and parts[0] == "people" and method == "PUT":
-                    week.update_person(content, player, parts[1], body, now_iso)
+                    people.update_person(content, player, parts[1], body, now_iso)
                     app.players.save(player)
-                    return self.send_json(week.people_view(content, player))
-                if parts == ["weeks"] and method == "GET":
-                    return self.send_json([{"id": w["id"], "title": w.get("title"), "intro": w.get("intro"), "teaser": w.get("teaser"),
-                                            **{k: player["weeks"].get(w["id"], {}).get(k) for k in ("best", "plays")}}
-                                           for w in content["weeks"].values()])
-                if len(parts) >= 2 and parts[0] == "weeks":
-                    current = content["weeks"].get(parts[1])
-                    if not current:
-                        raise ApiError(HTTPStatus.NOT_FOUND, "Week not found.")
-                    if len(parts) == 2 and method == "GET":
-                        view = week.week_view(content, current, player)
-                        if view["recap"]:
-                            for item in view["recap"]["review"]:
-                                item["sources"] = app.source_docs(item["sources"])
-                        return self.send_json(view)
-                    record = player["weeks"].setdefault(current["id"], {"plays": 0, "best": None})
-                    if parts[2:] == ["start"] and method == "POST":
-                        record["run"] = week.start_run(current, now_iso)
-                        app.players.save(player)
-                        return self.send_json(week.week_view(content, current, player))
-                    if parts[2:] == ["play"] and method == "POST":
-                        run = record.get("run")
-                        if not run:
-                            raise ApiError(HTTPStatus.CONFLICT, "Start the week first.")
-                        person = body.get("person")
-                        if person is not None and not isinstance(person, str):
-                            raise ApiError(HTTPStatus.BAD_REQUEST, "Person must be an id or null.")
-                        outcome = week.play_card(content, current, run, player, person, str(body.get("action", "")), now_iso)
-                        outcome["sources"] = app.source_docs(outcome["sources"])
-                        journey_outcomes: dict[str, Any] = {}
-                        if run["finished"]:
-                            summary = week.recap(content, current, run)
-                            outcome["new_best"] = week.finish(player, current["id"], summary, now_iso)
-                            if summary["passed"]:
-                                journey_outcomes = app.complete_week_steps(user, current["id"], summary, now_iso)
-                        app.players.save(player)
-                        view = week.week_view(content, current, player)
-                        if view["recap"]:
-                            for item in view["recap"]["review"]:
-                                item["sources"] = app.source_docs(item["sources"])
-                        return self.send_json({"outcome": outcome, "view": view, "journeys": journey_outcomes})
-            except week.WeekError as error:
+                    return self.send_json(people.people_view(content, player))
+            except people.PeopleError as error:
                 raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
 

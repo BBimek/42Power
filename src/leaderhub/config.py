@@ -66,7 +66,7 @@ class Settings:
 
     @property
     def game_dir(self) -> Path:
-        """People, company compass and week cards for the week game (config/game)."""
+        """People, company compass, company directory and Drive through time (config/game)."""
         return self.root / "config" / "game"
 
     @property

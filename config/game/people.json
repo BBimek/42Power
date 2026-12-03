@@ -1,5 +1,5 @@
 {
-  "note": "Synthetic people only (cast adapted from Alex's Leader on Duty prototype). Used by 'My people' and the week game.",
+  "note": "Synthetic people only (cast adapted from Alex's Leader on Duty prototype). Used by 'My people'.",
   "groups": [
     { "id": "manager", "title": {"en": "My manager", "cs": "Můj nadřízený"} },
     { "id": "team", "title": {"en": "My team", "cs": "Můj tým"} },

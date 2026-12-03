@@ -76,16 +76,18 @@ config/duty/             Game content (JSON, editable without code)
   policies.json          Handbook rules and topics; "module" links a rule to a study module
   modules.json           Study modules summarised from the onboarding materials
   quiz.json              Knowledge test and level quiz settings, questions
-web/duty/                Front end (plain HTML, CSS and ES modules, no build step), shown in a frame on #/duty
+web/duty/                Front end (ES modules, no build step), put into the Leader Hub page on #/duty
   js/data.js             Content, the Leader Hub session and saving progress through the Leader Hub API
   js/engine.js           Simulation: clock, travel, success chance, scoring (no DOM)
   js/map.js              SVG plant map, markers and staff tokens
   js/game-ui.js          In-level UI: HUD, map tasks and inbox, dispatch panel, emails, decisions, report
-  js/main.js             Journey, voucher, Who's who, Handbook and test screens
+  js/main.js             Journey, voucher, Who's who, Handbook and test screens; mount()/unmount() for Leader Hub
+  js/markup.js           The game's screens (HTML) that main.js puts into the page
   js/study.js            Study modules, knowledge test, level quiz, grading and recommendations
   js/admin.js            Content admin (edit JSON, add events, create and reorder levels)
 src/leaderhub/duty.py    Content files and progress on the Leader Hub server
 web/js/duty-view.js      The #/duty view in Leader Hub and the Games tile summary
+web/css/duty.css         The game's styles in the Leader Hub (Škoda) look, scoped to .duty-app
 scripts/check-duty-content.mjs  Content validation used by `make check`
 docs/presentation/       Pitch deck, demo video, speaker script and the optional tools that rebuild them
 ```

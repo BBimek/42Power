@@ -1,6 +1,6 @@
 # Team prototypes
 
-Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`), and so has Škoda Training Academy (`web/academy/`, `#/academy`; its older routine-budget mock-up was removed). They are kept unchanged apart from file paths, and Leader Hub only links to them.
+Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`), and so has Škoda Training Academy (`web/academy/`, `#/academy`, hidden from the Games page for now; its older routine-budget mock-up was removed). They are kept unchanged apart from file paths, and Leader Hub only links to them.
 
 | Folder | Author | How it runs |
 |---|---|---|
