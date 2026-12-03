@@ -2,7 +2,7 @@
 
 ## Product surface and job
 
-- **Surface:** the Leader Hub app: the journey (`web/index.html`: login, profile setup, journey map, mission player, assistant, admin) and the knowledge library (`web/library.html`). Both pages share one shell: sidebar navigation, a topbar and a mobile drawer (`web/js/shell.js`).
+- **Surface:** the Leader Hub app: the journey (`web/index.html`: login, profile setup, journey map, mission player, assistant, admin) and the knowledge library (`#/library` in the same page). They share one shell: sidebar navigation, a topbar and a mobile drawer (`web/js/shell.js`).
 - **User's job:** a new leader opens the app between meetings, sees where they are and finishes the next short mission (2–15 minutes).
 - **Primary action:** "Continue" on the next mission. It must be visible in the first mobile viewport without scrolling.
 - **Hierarchy on the map:** 1) next mission and progress (XP, rank, streak), 2) the route of missions in the current level, 3) later levels, badges and tools.

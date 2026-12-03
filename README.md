@@ -18,7 +18,7 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 - **AI assistant (RAG):** splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
 - **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
-- **Knowledge library:** browse and filter all processed materials (`/web/library.html`). Click anywhere on a card to see its details (a direct link is `library.html?doc=<id>`). PDFs, video, audio, images and text open in a new browser tab; Word, PowerPoint and Excel files download with their original name (`/media/<id>?download=1` always downloads). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
+- **Knowledge library (`#/library`):** browse and filter all processed materials. Click anywhere on a card to see its details (a direct link is `#/library/<id>`; old `library.html` links redirect here). PDFs, video, audio, images and text open in a new browser tab; Word, PowerPoint and Excel files download with their original name (`/media/<id>?download=1` always downloads). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
 - **Drive through time (`#/drive`):** a side-scrolling drive through 130 years of Škoda history, from the Slavia bicycle (1895) to the electric Enyaq and Elroq. Hold → / Gas to drive and ← / Brake to slow down; every event you pass goes into a logbook (a headline plus a few sentences), yellow safety zones reward slowing down, and each of the 11 eras ends with a question in a popup, with an explanation, a takeaway for leaders and links to read more. Each question is a milestone saved on the server for your account; the start screen shows your milestones and lets you continue from the first era you have not earned yet. Only full drives from 1895 count for the best score. The occupation years are a sober stage without a points race. Works with a keyboard or the on-screen pedals on a phone. Content: `config/game/history.json`.
 - **Week game (`#/play`):** two weeks ("Your first week", "Vacation season") played as situation cards that arrive like chat messages. For each card you choose who to involve and what to do. You score points for good actions and for asking the right person, team trust goes up or down, perfect cards in a row build a streak, and some choices come back later in the week. Every card is tied to a company-compass pillar and links to its source documents. The same weeks are missions in the journey; one star completes the step.
 - **Leader on Duty (`#/duty`, by Alex and Denis):** run shifts on a plant map. Send team members with the right skills to incidents, meetings and requests, answer email quests, and make decisions by company rules; good and bad calls come back as bonus activities or follow-ups. Six levels with three stars each, a knowledge test that lets experienced leaders skip levels, a quiz for the third star, Who's who, a handbook and a demo Škoda Shop voucher. It uses the Leader Hub login and language, and progress is saved on the server for your account. Best on a computer. Content: `config/duty/` (check it with `make check`, Node.js 18+); admins can edit it at `/web/duty/admin.html`.
@@ -64,7 +64,8 @@ Unchanged files are reused, so later runs are fast. Do not edit generated data b
 make run
 ```
 
-- URL: http://127.0.0.1:8000/web/ (library: http://127.0.0.1:8000/web/library.html)
+- URL: http://127.0.0.1:8000/web/ (library: http://127.0.0.1:8000/web/#/library). `make run` opens it in your browser (from WSL: the Windows browser); skip that with `make run WEB_OPEN=0`.
+- Run the commands in this order: `make setup`, `make ingest`, `make run`. `make run` stops with a message when `.venv` (from `make setup`) or `data/processed/` (from `make ingest`) is missing.
 - Use another port: `make run WEB_PORT=8080`
 - Start the app with the `.venv` Python (`make run`). Another Python can serve pages, but uploaded PDFs, Office files, images and audio then fail with "package is not installed". On Windows, run it through WSL; the Claude preview config `leader-hub-wsl` does this.
 - A file whose extraction failed is tried again on the next ingest or upload.
@@ -112,7 +113,7 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                                                            ▼
                          web/ (vanilla JS, no build step)
                          ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
-                         ├─ library.html + js/library.js knowledge library
+                         ├─ js/library.js + css/library.css knowledge library (#/library, markup in index.html)
                          ├─ js/play.js + css/play.css     My people and the week card game
                          ├─ js/drive.js, js/duty-view.js  Drive through time; the frame for Leader on Duty
                          ├─ js/academy-view.js            the frame for Škoda Training Academy

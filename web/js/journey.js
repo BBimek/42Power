@@ -267,14 +267,14 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play", drive: "play", duty: "play", academy: "play" }[name] || "journey";
+    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play", drive: "play", duty: "play", academy: "play", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay" }[name] || "navJourney";
+      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");
@@ -603,7 +603,7 @@
       const hint = h("p", { class: "explanation", hidden: true }, tx(step.answer_hint));
       parts.push(input, h("div", { class: "btn-row" },
         step.answer_hint ? h("button", { class: "btn btn-secondary btn-small", type: "button", onclick: () => { hint.hidden = false; } }, "💡 ", t("hint")) : null,
-        h("a", { class: "btn btn-secondary btn-small", href: "/web/library.html", target: "_blank", rel: "noopener" }, "🔎 ", t("openLibrary"))), hint);
+        h("a", { class: "btn btn-secondary btn-small", href: "/web/#/library", target: "_blank", rel: "noopener" }, "🔎 ", t("openLibrary"))), hint);
     }
 
     if (step.type === "assistant") {
@@ -831,7 +831,7 @@
       h("p", { class: "assistant-meta" },
         h("span", { class: `answer-mode answer-mode-${S.session.assistant_mode}` }, S.session.assistant_mode === "ai" ? "✦ " : "⌕ ",
           S.session.assistant_mode === "ai" ? t("modeAi") : t("modeSearch")),
-        h("a", { href: "/web/library.html" }, t("uploadFiles"), " →")),
+        h("a", { href: "#/library" }, t("uploadFiles"), " →")),
       h("div", { class: "suggestions" }, suggestions.slice(0, 4).map((q) => h("button", { class: "topic-chip", type: "button",
         onclick: () => { input.value = q; input.form.requestSubmit(); } }, q))),
       chat));

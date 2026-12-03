@@ -374,6 +374,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if path == "/web/library.html":  # the library moved into the app; keep old links working
+            doc = parse_qs(urlsplit(self.path).query).get("doc", [""])[0]
+            target = "/web/#/library" + (f"/{quote(doc, safe='')}" if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", doc) else "")
+            self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+            self.send_header("Location", target)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path.startswith("/web/"):
             relative = path[len("/web/"):] or "index.html"
             extra = GAME_FRAME_HEADERS if relative.startswith(("duty/", "academy/")) else None
@@ -782,12 +790,35 @@ def make_server(settings: Settings, host: str, port: int) -> ThreadingHTTPServer
     return server
 
 
+def open_browser(url: str) -> bool:
+    """Opens the app in the default browser, also from WSL (Windows browser). Best effort, never fails."""
+    import os
+    import platform
+    import shutil
+    import subprocess
+    import webbrowser
+
+    if "microsoft" in platform.uname().release.lower():  # WSL: use the Windows browser
+        for command in ("wslview", "explorer.exe"):
+            if shutil.which(command):
+                subprocess.Popen([command, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True
+        return False
+    if platform.system() == "Linux" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return False  # no desktop: do not start a text browser in this terminal
+    try:
+        return webbrowser.open(url)
+    except Exception:  # noqa: BLE001 - opening a browser is only a convenience
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(description="Run the Leader Hub web app.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--open", action="store_true", help="open the app in the browser once the server is ready")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -798,10 +829,16 @@ def main(argv: list[str] | None = None) -> int:
     server = make_server(settings, args.host, args.port)
     print("Leader Hub is running.")
     print(f"App:     http://{args.host}:{args.port}/web/")
-    print(f"Library: http://{args.host}:{args.port}/web/library.html")
+    print(f"Library: http://{args.host}:{args.port}/web/#/library")
     if settings.using_example_env:
         print("WARNING: .env not found, using the dummy values from .env.example.")
     print(f"Assistant mode: {'Claude (LLM_API_KEY set)' if settings.llm_enabled else 'search only'}")
+    if not (settings.processed_dir / "documents.json").exists():
+        print("WARNING: data/processed is empty. Run 'make ingest' for the library and the assistant.")
+    if args.open:  # the server is already listening, so the page loads straight away
+        local = "localhost" if args.host in LOOPBACK_HOSTS else args.host
+        opened = open_browser(f"http://{local}:{server.server_address[1]}/web/")
+        print("Opened the app in your browser." if opened else "Open the App link above in your browser.")
     print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()

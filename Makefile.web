@@ -5,14 +5,26 @@ WEB_HOST ?= 127.0.0.1
 WEB_PORT ?= 8000
 # Use the project virtual environment when it exists (needed for the optional AI assistant).
 WEB_PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+# Open the app in the browser when it starts (make run WEB_OPEN=0 to skip).
+WEB_OPEN ?= 1
 
-.PHONY: web-serve web-help
+.PHONY: web-serve web-help web-check
 
 web-help:
 	@echo "Leader Hub web app commands:"
 	@echo "  make web-serve                 Start the app (journey, admin, library)"
 	@echo "  make web-serve WEB_PORT=8080   Use a different port"
+	@echo "  make web-serve WEB_OPEN=0      Do not open the browser"
 	@echo "  make run                       Use this if run depends on web-serve"
 
-web-serve:
-	@$(WEB_PYTHON) web/server.py --host "$(WEB_HOST)" --port "$(WEB_PORT)"
+# The app needs make setup (.venv) and make ingest (data/processed) first; stop with a clear message otherwise.
+web-check:
+	@if [ ! -x .venv/bin/python ]; then \
+		echo "ERROR: .venv is missing. Run 'make setup', then 'make ingest', then 'make run'." >&2; exit 1; \
+	fi
+	@if [ ! -f data/processed/documents.json ]; then \
+		echo "ERROR: data/processed is empty. Run 'make ingest', then 'make run'." >&2; exit 1; \
+	fi
+
+web-serve: web-check
+	@$(WEB_PYTHON) web/server.py --host "$(WEB_HOST)" --port "$(WEB_PORT)" $(if $(filter 1,$(WEB_OPEN)),--open)

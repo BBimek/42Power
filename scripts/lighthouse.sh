@@ -34,7 +34,7 @@ run() {
 
 for preset in mobile desktop; do
   run journey "$BASE_URL/web/#/journey" "$preset"
-  run library "$BASE_URL/web/library.html" "$preset"
+  run library "$BASE_URL/web/#/library" "$preset"
 done
 
 # Print a short score table from the JSON reports.

@@ -310,6 +310,19 @@ class UploadApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.wait(admin)
 
+    def test_old_library_page_redirects_into_the_app(self) -> None:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+        for path, target in [("/web/library.html", "/web/#/library"),
+                             ("/web/library.html?doc=doc_0123456789abcdef", "/web/#/library/doc_0123456789abcdef"),
+                             ("/web/library.html?doc=../x%22", "/web/#/library")]:
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                opener.open(self.base + path)
+            self.assertEqual(caught.exception.code, 301)
+            self.assertEqual(caught.exception.headers["Location"], target)
+
 
 if __name__ == "__main__":
     unittest.main()

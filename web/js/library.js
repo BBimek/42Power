@@ -1,3 +1,5 @@
+// Knowledge library inside Leader Hub (#/library, #/library/<document id>). The markup is the
+// <template id="libraryTemplate"> in index.html; this file fills it from data/processed/.
 (() => {
   "use strict";
 
@@ -13,7 +15,8 @@
     filtered: [],
     page: 1,
     activeTag: "",
-    loaded: false
+    loaded: false,
+    linkedId: ""  // document to open after loading (#/library/<id>)
   };
 
   const elements = {};
@@ -28,7 +31,7 @@
       "previousPage", "nextPage", "refreshButton", "retryLoadButton", "clearFilters",
       "emptyClearButton", "mobileFilterToggle", "filters-heading", "documentDialog",
       "detailTitle", "detailKicker", "detailBody", "detailActions", "closeDialog",
-      "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats"
+      "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats", "libraryFilters"
     ].forEach((id) => { elements[id] = byId(id); });
   }
 
@@ -130,13 +133,19 @@
     }
   }
 
-  // library.html?doc=<id> (opened from a card in a new tab) shows that document straight away.
+  // #/library/<id> (a shared link, or a card opened in a new tab) shows that document straight away.
   function openLinkedDocument() {
-    const id = new URLSearchParams(window.location.search).get("doc");
+    const id = state.linkedId;
+    state.linkedId = "";
     const linked = id && state.documents.find((item) => item.id === id);
     if (!linked || elements.documentDialog.open) return;
-    window.document.title = `Leader Hub · ${linked.title || "Document"}`;
     openDetails(linked);
+  }
+
+  const libraryHash = (id) => `#/library${id ? `/${encodeURIComponent(id)}` : ""}`;
+  // Show the open document in the address bar without re-rendering the view.
+  function setHash(id) {
+    if (window.location.hash !== libraryHash(id)) window.history.replaceState(null, "", libraryHash(id));
   }
 
   function showLoading(show) {
@@ -285,7 +294,7 @@
     // the href still works for "open in new tab" and for sharing.
     const title = createElement("h3", "");
     const link = createElement("a", "card-link", document.title || source.filename || "Untitled resource");
-    link.href = `library.html?doc=${encodeURIComponent(document.id)}`;
+    link.href = libraryHash(document.id);
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
@@ -423,6 +432,7 @@
   }
 
   function openDetails(document) {
+    setHash(document.id);
     const source = document.source || {};
     elements.detailTitle.textContent = document.title || source.filename || "Untitled resource";
     elements.detailKicker.textContent = `${document.file_format || "FILE"} RESOURCE`;
@@ -625,6 +635,11 @@
   function startPolling() {
     if (upload.polling) return;
     upload.polling = setInterval(async () => {
+      if (!elements.documentGrid || !elements.documentGrid.isConnected) {  // the library view was left
+        clearInterval(upload.polling);
+        upload.polling = null;
+        return;
+      }
       try {
         const info = await fetch("/api/library/uploads", { credentials: "same-origin" }).then((r) => r.json());
         const jobs = info.jobs || [];
@@ -708,31 +723,43 @@
     elements.nextPage.addEventListener("click", () => { state.page += 1; renderDocuments(); });
     elements.closeDialog.addEventListener("click", () => elements.documentDialog.close());
     elements.documentDialog.addEventListener("close", () => {
-      if (!new URLSearchParams(window.location.search).has("doc")) return;
-      window.history.replaceState(null, "", window.location.pathname);  // back to the plain library
+      setHash("");  // back to the plain library
       window.document.title = "Leader Hub · Knowledge library";
     });
     elements.documentDialog.addEventListener("click", (event) => {
       if (event.target === elements.documentDialog) elements.documentDialog.close();
     });
-    // On phones the filters live in the navigation drawer (shell.js).
+    // On narrow screens the filters fold away behind the "Filters" button.
     elements.mobileFilterToggle.addEventListener("click", () => {
-      if (window.LeaderHubShell) window.LeaderHubShell.open();
-      const heading = document.getElementById("filters-heading");
-      if (heading) heading.scrollIntoView({ block: "start" });
-    });
-    document.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        elements.searchInput.focus();
-      }
+      const open = elements.libraryFilters.classList.toggle("open");
+      elements.mobileFilterToggle.setAttribute("aria-expanded", String(open));
+      if (open) elements.libraryFilters.scrollIntoView({ block: "start", behavior: "smooth" });
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  // Ctrl/⌘ K focuses the search while the library is shown.
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && elements.searchInput && elements.searchInput.isConnected) {
+      event.preventDefault();
+      elements.searchInput.focus();
+    }
+  });
+
+  // The hub view. A language switch re-renders the view: keep the open library as it is.
+  function mountLibrary(docId) {
+    const existing = document.querySelector(".library-page");
+    if (existing && existing.isConnected) {
+      if (docId) { state.linkedId = docId; if (state.loaded) openLinkedDocument(); }
+      return;
+    }
+    const L = window.LeaderHub;
+    L.show(document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true));
     cacheElements();
     bindEvents();
     bindUpload();
+    state.linkedId = docId || "";
     loadData();
-  });
+  }
+
+  if (window.LeaderHub) window.LeaderHub.VIEWS.library = (arg) => mountLibrary(arg ? decodeURIComponent(arg) : "");
 })();
