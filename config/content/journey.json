@@ -1,0 +1,6 @@
+{
+  "id": "new-leader",
+  "title": { "en": "New Leader Journey", "cs": "Cesta nového vedoucího" },
+  "subtitle": { "en": "Your first month in a fictional car plant", "cs": "Váš první měsíc ve fiktivní automobilce" },
+  "levels": ["levels/l1-first-day.json", "levels/l2-running-the-shift.json", "levels/l3-peak-week.json"]
+}

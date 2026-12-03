@@ -1,0 +1,316 @@
+// In-level UI: HUD, team panel, live feed, dispatch panel and decision dialogs.
+import { t, tc, esc } from './i18n.js';
+import { Game, fmtClock } from './engine.js';
+import { PlantMap, typeIcon } from './map.js';
+import { openModal, closeModal, toast } from './ui-common.js';
+
+const $ = (sel) => document.querySelector(sel);
+const FINAL = ['done', 'failed', 'expired'];
+
+export class LevelSession {
+  constructor(level, content, onEnd) {
+    this.content = content;
+    this.level = level;
+    this.onEnd = onEnd;
+    this.game = new Game(level, content);
+    this.selected = null;
+    this.picked = new Set();
+    this.lastStats = { ...this.game.stats };
+    this.skills = content.team.skills;
+    this.map = new PlantMap($('#plant-map'), content.locations, (id) => this.select(id));
+    this.bind();
+    this.renderAll();
+    this.showBriefing();
+  }
+
+  bind() {
+    const g = this.game;
+    g.on('spawn', (ev) => {
+      toast(`${typeIcon(ev.def.type)} ${tc(ev.def.title)}`, ev.def.type === 'incident' ? 'bad' : '');
+      if (!this.selected) this.select(ev.id);
+      this.renderFeed();
+    });
+    g.on('change', () => { this.renderFeed(); this.renderDetail(); });
+    g.on('expire', (ev) => { toast(`⌛ ${t('expired')}: ${tc(ev.def.title)}`, 'bad'); this.renderFeed(); this.renderDetail(); });
+    g.on('decision', (ev) => { this.renderFeed(); this.select(ev.id); this.showDecision(ev); });
+    g.on('resolve', ({ ev, ok, contact }) => this.onResolve(ev, ok, contact));
+    g.on('absent', (s) => toast(`🤒 ${tc(s.name)}: ${t('absent')}`, 'bad'));
+    g.on('back', (s) => toast(`👋 ${tc(s.name)}: ${t('idle')}`));
+    g.on('end', (r) => this.showReport(r));
+
+    this.speedBtns = [...document.querySelectorAll('.speed button')];
+    this.speedBtns.forEach((b) => { b.onclick = () => this.setSpeed(Number(b.dataset.speed)); });
+    $('#end-day').onclick = () => g.finish();
+    $('#quit-level').onclick = () => { this.stop(); this.onEnd(null); };
+    this.keyHandler = (e) => {
+      if (!$('#modal').hidden || e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); this.setSpeed(g.paused ? (this.lastSpeed || 1) : 0); }
+      if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) this.setSpeed([1, 2, 4][Number(e.code.slice(-1)) - 1]);
+    };
+    document.addEventListener('keydown', this.keyHandler);
+  }
+
+  start() {
+    this.setSpeed(1);
+    let last = performance.now();
+    const loop = (now) => {
+      if (this.stopped) return;
+      this.game.tick((now - last) / 1000);
+      last = now;
+      this.frame();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  stop() { this.stopped = true; document.removeEventListener('keydown', this.keyHandler); }
+
+  setSpeed(s) {
+    const g = this.game;
+    if (g.over) return;
+    if (s === 0) g.paused = true; else { g.paused = false; g.speed = s; this.lastSpeed = s; }
+    this.speedBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === (g.paused ? 0 : g.speed)));
+  }
+
+  // Light per-frame refresh. Heavier panels re-render only on events or every few frames.
+  frame() {
+    const g = this.game;
+    $('#hud-clock').textContent = fmtClock(g.clock);
+    this.map.update(g);
+    this.tick = (this.tick || 0) + 1;
+    if (this.tick % 15 === 0) { this.renderStats(); this.renderStaff(); this.renderFeedTimes(); if (this.selected) this.renderDetailLive(); }
+  }
+
+  renderAll() {
+    $('#hud-title').textContent = tc(this.level.title);
+    $('#hud-end').textContent = `→ ${this.level.end}`;
+    this.renderStats(); this.renderStaff(); this.renderFeed(); this.renderDetail(); this.map.relabel();
+  }
+
+  renderStats() {
+    const s = this.game.stats;
+    const bar = (k, icon) => {
+      const low = s[k] < 35;
+      return `<div class="stat ${low ? 'low' : ''}" data-k="${k}" title="${t(k)}">${icon} <span class="bar"><i style="width:${s[k]}%"></i></span><b>${Math.round(s[k])}</b></div>`;
+    };
+    $('#hud-stats').innerHTML = bar('trust', '🤝') + bar('reputation', '🏭')
+      + `<div class="stat" data-k="budget" title="${t('budget')}">💶 <b>€${s.budget.toLocaleString()}</b></div>`
+      + `<div class="stat" data-k="xp" title="XP">⚡ <b>${s.xp}</b> XP</div>`;
+    for (const k of ['trust', 'reputation', 'budget', 'xp']) {
+      if (this.lastStats[k] !== s[k]) $(`#hud-stats [data-k="${k}"]`)?.classList.add('bump');
+    }
+    this.lastStats = { ...s };
+  }
+
+  skillChips(skills, only) {
+    return this.skills.filter((sk) => (only ? only[sk.id] : skills[sk.id]))
+      .map((sk) => `<span title="${esc(tc(sk.name))}">${sk.icon}${only ? only[sk.id] : skills[sk.id]}</span>`).join('');
+  }
+
+  // Only the skills this event needs, so the pick list stays readable.
+  relevantSkills(s, d) {
+    const keys = Object.keys(d.needs?.skills || {});
+    return keys.map((k) => this.skills.find((sk) => sk.id === k)).filter(Boolean)
+      .map((sk) => `<span title="${esc(tc(sk.name))}">${sk.icon}${s.skills[sk.id] || 0}</span>`).join(' ');
+  }
+
+  renderStaff() {
+    $('#staff-list').innerHTML = this.game.staff.map((s) => {
+      const busy = !this.game.isAvailable(s);
+      const ev = s.eventId ? this.game.event(s.eventId) : null;
+      const where = ev ? ` · ${esc(tc(ev.def.title))}` : '';
+      return `<li class="staff ${busy ? 'busy' : ''} ${s.status}">
+        <span class="avatar" style="background:${s.color}">${s.isLeader ? '★' : s.initials}</span>
+        <span class="staff-name">${esc(tc(s.name))}</span>
+        <span class="staff-sub">${t(s.status)}${where}</span>
+        <span class="skills">${this.skillChips(s.skills)}</span>
+        <span class="energy ${s.energy < 30 ? 'low' : ''}" title="${t('energy')} ${Math.round(s.energy)}%"><i style="width:${s.energy}%"></i></span>
+      </li>`;
+    }).join('');
+  }
+
+  statusLabel(ev) {
+    return t({ open: 'statusOpen', enroute: 'statusEnroute', onsite: 'statusOnsite', decision: 'statusDecision', done: 'statusDone', failed: 'statusFailed', expired: 'statusExpired' }[ev.status]);
+  }
+
+  renderFeed() {
+    const evs = [...this.game.events].sort((a, b) => (FINAL.includes(a.status) - FINAL.includes(b.status)) || b.spawnAt - a.spawnAt);
+    $('#feed').innerHTML = evs.length ? evs.map((ev) => `
+      <li class="st-${ev.status} ${this.selected === ev.id ? 'selected' : ''}" data-id="${ev.id}">
+        <span>${typeIcon(ev.def.type)}</span>
+        <span><b>${esc(tc(ev.def.title))}</b><br><span class="time" data-time="${ev.id}"></span> · ${this.statusLabel(ev)}</span>
+      </li>`).join('') : `<li class="muted">${t('noEvents')}</li>`;
+    $('#feed').querySelectorAll('li[data-id]').forEach((li) => { li.onclick = () => this.select(li.dataset.id); });
+    this.renderFeedTimes();
+  }
+
+  renderFeedTimes() {
+    const g = this.game;
+    document.querySelectorAll('[data-time]').forEach((n) => {
+      const ev = g.event(n.dataset.time);
+      if (ev.status === 'open') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.deadline - g.clock))} ${t('min')}`;
+      else if (ev.status === 'enroute') n.textContent = `🚶 ${Math.max(0, Math.ceil(ev.arriveAt - g.clock))} ${t('min')}`;
+      else if (ev.status === 'onsite') n.textContent = `🛠 ${Math.max(0, Math.ceil(ev.finishAt - g.clock))} ${t('min')}`;
+      else n.textContent = fmtClock(ev.spawnAt);
+    });
+  }
+
+  select(id) {
+    this.selected = id;
+    this.picked = new Set();
+    this.map.selected = id;
+    this.renderFeed();
+    this.renderDetail();
+  }
+
+  renderDetail() {
+    const box = $('#event-detail');
+    const ev = this.selected && this.game.event(this.selected);
+    if (!ev) { box.hidden = true; return; }
+    this.detailStatus = ev.status;
+    const d = ev.def;
+    const loc = this.game.locs[d.location];
+    box.hidden = false;
+    const lead = d.leader === 'required' ? `<span class="chip lead">${t('leaderRequired')}</span>`
+      : d.leader === 'preferred' ? `<span class="chip lead">${t('leaderPreferred')}</span>` : '';
+    const needs = `<span class="chip">👥 ${d.needs?.people || 1} ${t('people')}</span>${this.skillChips({}, d.needs?.skills || {}).replace(/<span/g, '<span class="chip"')}`;
+    let body = '';
+    if (ev.status === 'open') {
+      const rows = this.game.staff.map((s) => {
+        const avail = this.game.isAvailable(s);
+        const eta = Math.ceil(this.game.travelTime(s, loc));
+        return `<li><label class="${avail ? '' : 'busy'}">
+          <input type="checkbox" value="${s.id}" ${avail ? '' : 'disabled'} ${this.picked.has(s.id) ? 'checked' : ''}>
+          <span class="avatar" style="width:26px;height:26px;font-size:.65rem;background:${s.color}">${s.isLeader ? '★' : s.initials}</span>
+          <span style="flex:1">${esc(tc(s.name))} <span class="muted">${this.relevantSkills(s, d)}</span></span>
+          <span class="muted small">${avail ? `🚶${eta}′` : t(s.status)}</span></label></li>`;
+      }).join('');
+      body = `<p class="small">${t('selectStaff')}</p><ul class="pick-list">${rows}</ul>
+        <div class="small">${t('chance')}: <b id="chance-val"></b></div><div class="chance-bar"><i id="chance-bar"></i></div>
+        <p class="muted small" id="send-hint"></p>
+        <button class="btn primary" id="send-btn">${t('send')}</button>`;
+    } else {
+      const team = ev.team.map((id) => this.game.member(id)).map((s) => `<span class="avatar" style="width:26px;height:26px;font-size:.65rem;background:${s.color}">${s.isLeader ? '★' : s.initials}</span>`).join('');
+      body = `<p><b>${this.statusLabel(ev)}</b></p><div style="display:flex;gap:.3rem">${team}</div>`;
+      if (ev.status === 'decision') body += `<button class="btn primary" id="decide-btn" style="margin-top:.8rem">${t('decision')}</button>`;
+    }
+    box.innerHTML = `<div class="ev-head"><div><span class="tag">${typeIcon(d.type)} ${esc(tc(this.content.policies.topics[d.topic]))}</span>
+        <h3>${esc(tc(d.title))}</h3><div class="ev-loc">📍 ${esc(tc(loc.name))}</div></div>
+        <button class="btn ghost icon" id="close-detail" aria-label="Close">✕</button></div>
+      <p class="small">${esc(tc(d.text))}</p>
+      <div class="ev-needs">${lead}${needs}<span class="chip">⏱ ${d.duration} ${t('min')}</span></div>${body}`;
+    $('#close-detail').onclick = () => this.select(null);
+    box.querySelectorAll('.pick-list input').forEach((cb) => {
+      cb.onchange = () => { cb.checked ? this.picked.add(cb.value) : this.picked.delete(cb.value); this.renderChance(); };
+    });
+    const send = $('#send-btn');
+    if (send) send.onclick = () => { if (this.game.dispatch(ev.id, [...this.picked])) { this.picked = new Set(); this.renderStaff(); } };
+    const decide = $('#decide-btn');
+    if (decide) decide.onclick = () => this.showDecision(ev);
+    this.renderChance();
+  }
+
+  // Refresh only what changes over time, so checkboxes keep focus.
+  renderDetailLive() {
+    const ev = this.game.event(this.selected);
+    if (!ev) return;
+    if (this.detailStatus !== ev.status) { this.renderDetail(); return; }
+    if (ev.status === 'open') {
+      // A team member may have become free or busy since the panel was drawn.
+      const inputs = [...document.querySelectorAll('.pick-list input')];
+      const stale = inputs.some((cb) => cb.disabled === this.game.isAvailable(this.game.member(cb.value)));
+      if (stale) this.renderDetail();
+    }
+  }
+
+  renderChance() {
+    const ev = this.selected && this.game.event(this.selected);
+    if (!ev || ev.status !== 'open' || !$('#send-btn')) return;
+    const ids = [...this.picked];
+    const c = this.game.chance(ev.def, ids);
+    $('#chance-val').textContent = ids.length ? `${Math.round(c * 100)}%` : '–';
+    $('#chance-bar').style.width = `${ids.length ? c * 100 : 0}%`;
+    const can = this.game.canSend(ev, ids);
+    $('#send-btn').disabled = !can.ok;
+    $('#send-hint').textContent = can.reason ? t(can.reason) : '';
+  }
+
+  showDecision(ev) {
+    const d = ev.def.decision;
+    this.game.paused = true;
+    this.setSpeed(0);
+    openModal(`<span class="tag">${typeIcon(ev.def.type)} ${t('decision')}</span>
+      <h2>${esc(tc(ev.def.title))}</h2><p>${esc(tc(d.prompt))}</p>
+      <div class="options">${d.options.map((o, i) => `<button class="option" data-i="${i}">${esc(tc(o.text))}</button>`).join('')}</div>`, (card) => {
+      card.querySelectorAll('.option').forEach((b) => { b.onclick = () => this.answer(ev, Number(b.dataset.i)); });
+    });
+  }
+
+  answer(ev, i) {
+    const res = this.game.decide(ev.id, i);
+    if (!res) return;
+    const pol = this.content.policies.policies.find((p) => p.id === res.policy);
+    openModal(`<div class="feedback ${res.option.correct ? 'good' : 'bad'}">
+        <b>${res.option.correct ? '✅ ' + t('correct') : '⚠️ ' + t('wrong')}</b><br>${esc(tc(res.option.feedback))}</div>
+      ${pol ? `<div class="policy-card"><span class="tag">📘 ${t('policyLearned')}</span><h3>${esc(tc(pol.title))}</h3><p class="small">${esc(tc(pol.text))}</p></div>` : ''}
+      <div class="modal-actions"><button class="btn primary" id="cont">${t('continue')}</button></div>`, (card) => {
+      card.querySelector('#cont').onclick = () => {
+        closeModal();
+        // Two teams can arrive in the same tick: show the next pending decision first.
+        const next = this.game.events.find((e) => e.status === 'decision');
+        if (next) this.showDecision(next); else this.setSpeed(this.lastSpeed || 1);
+      };
+    });
+    this.renderStats();
+  }
+
+  onResolve(ev, ok, contact) {
+    toast(`${ok ? '✅ ' + t('success') : '❌ ' + t('failed')}: ${tc(ev.def.title)}`, ok ? '' : 'bad');
+    if (contact) {
+      const c = this.content.contacts.contacts.find((x) => x.id === contact.id);
+      if (c) toast(contact.met ? `🤝 ${t('contactMet')}: ${c.name} — ${tc(c.role)}` : `ℹ️ ${t('contactMissed', { name: c.name })}`, contact.met ? '' : 'bad');
+    }
+    this.renderFeed(); this.renderDetail(); this.renderStats(); this.renderStaff();
+  }
+
+  showBriefing() {
+    openModal(`<span class="tag">${t('tutorial')}</span><h2>${esc(tc(this.level.title))}</h2>
+      <p>${esc(tc(this.level.intro))}</p>
+      <ol class="small">${t('howTo').map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="muted small">🕗 ${this.level.start}–${this.level.end} · ⌨️ Space = ${t('pause')}, 1/2/3 = speed</p>
+      <div class="modal-actions"><button class="btn primary" id="go">${t('start')}</button></div>`, (card) => {
+      card.querySelector('#go').onclick = () => { closeModal(); this.start(); };
+    });
+  }
+
+  showReport(r) {
+    this.stop();
+    this.setSpeed(0);
+    const stars = [0, 1, 2].map((i) => `<span class="${i < r.stars ? '' : 'off'}">★</span>`).join('');
+    const contacts = r.contacts.map((id) => this.content.contacts.contacts.find((c) => c.id === id)).filter(Boolean);
+    const policies = r.policies.map((id) => this.content.policies.policies.find((p) => p.id === id)).filter(Boolean);
+    const badge = r.stars > 0 && this.level.badge ? `<p class="center-text">🏅 ${t('badgeEarned')}: <b>${this.level.badge.icon} ${esc(tc(this.level.badge.name))}</b></p>` : '';
+    openModal(`<h2>${t('reportTitle')} — ${esc(tc(this.level.title))}</h2>
+      <div class="big-stars">${stars}</div>${badge}
+      <div class="report-grid">
+        <div><b>${r.xp}</b>XP</div>
+        <div><b>${r.handled}/${r.total}</b>${t('handled')}</div>
+        <div><b>${r.decisionsRight}/${r.decisionsTotal}</b>${t('decisionsRight')}</div>
+        <div><b>${Math.round(r.stats.trust)}</b>${t('trust')}</div>
+        <div><b>${Math.round(r.stats.reputation)}</b>${t('reputation')}</div>
+        <div><b>€${r.stats.budget.toLocaleString()}</b>${t('budget')}</div>
+      </div>
+      <h3>🤝 ${t('newContacts')} (${contacts.length})</h3>
+      <p class="small">${contacts.map((c) => `${esc(c.name)} — ${esc(tc(c.role))}`).join('<br>') || '–'}</p>
+      <h3>📘 ${t('newPolicies')} (${policies.length})</h3>
+      <p class="small">${policies.map((p) => esc(tc(p.title))).join(' · ') || '–'}</p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="again">${t('tryAgain')}</button>
+        <button class="btn primary" id="back">${t('toJourney')}</button>
+      </div>
+      <p class="duck-note">🦆 ${t('duckApproved')}</p>`, (card) => {
+      card.querySelector('#again').onclick = () => { closeModal(); this.onEnd(r, true); };
+      card.querySelector('#back').onclick = () => { closeModal(); this.onEnd(r, false); };
+    });
+  }
+}

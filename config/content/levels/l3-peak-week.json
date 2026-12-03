@@ -1,0 +1,203 @@
+{
+  "id": "l3",
+  "title": { "en": "Month 1: Peak week", "cs": "Měsíc 1: Špičkový týden" },
+  "subtitle": { "en": "Budget, people, safety and a VIP visit", "cs": "Rozpočet, lidé, bezpečnost a návštěva VIP" },
+  "intro": { "en": "Full team, full pressure. Someone will call in sick, money is tight and the board is visiting. Balance energy, trust and reputation, and finish with your 30-day review.", "cs": "Celý tým, plný tlak. Někdo onemocní, peněz je málo a přijede vedení. Vyvažte energii, důvěru a reputaci a zakončete den 30denním přehledem." },
+  "start": "06:00", "end": "16:00",
+  "team": ["jana", "tomas", "lucie", "martin", "petra", "ondrej"],
+  "stats": { "trust": 55, "reputation": 55, "budget": 10000 },
+  "stars": [380, 560, 720],
+  "badge": { "id": "month-one", "icon": "🏆", "name": { "en": "Month one survivor", "cs": "Přežil první měsíc" } },
+  "events": [
+    { "id": "near-miss", "at": "06:05", "location": "assemblyB", "type": "incident", "topic": "legal", "contact": "safety",
+      "title": { "en": "Near miss: forklift and pedestrian", "cs": "Skoronehoda: vozík a chodec" },
+      "text": { "en": "A forklift almost hit a colleague at a blind corner.", "cs": "Vozík málem srazil kolegu v nepřehledné zatáčce." },
+      "expires": 20, "duration": 30, "needs": { "people": 1, "skills": { "safety": 3 } },
+      "decision": { "policy": "near-miss",
+        "prompt": { "en": "Nobody was hurt. What now?", "cs": "Nikdo se nezranil. Co teď?" },
+        "options": [
+          { "text": { "en": "Nobody got hurt, move on", "cs": "Nikdo se nezranil, jedeme dál" }, "correct": false,
+            "feedback": { "en": "Next time it may be an injury.", "cs": "Příště to může být úraz." }, "effects": { "reputation": -5 } },
+          { "text": { "en": "Stop the area, report it, fix the route with the safety officer", "cs": "Zastavit oblast, nahlásit, upravit trasu s bezpečákem" }, "correct": true,
+            "feedback": { "en": "A free lesson, used well.", "cs": "Lekce zdarma, dobře využitá." }, "effects": { "reputation": 4 } },
+          { "text": { "en": "Give the driver a warning", "cs": "Udělit řidiči napomenutí" }, "correct": false,
+            "feedback": { "en": "Blame hides the real cause: the blind corner.", "cs": "Obviňování skryje skutečnou příčinu: nepřehlednou zatáčku." }, "effects": { "trust": -4 } }
+        ] },
+      "success": { "xp": 55, "reputation": 6 }, "failure": { "reputation": -12 } },
+
+    { "id": "budget", "at": "06:40", "location": "admin", "type": "meeting", "topic": "finance", "leader": "required", "contact": "controller",
+      "title": { "en": "Budget review: 10% cut", "cs": "Revize rozpočtu: škrt 10 %" },
+      "text": { "en": "Controlling asks every cost centre to save 10%. Bring numbers.", "cs": "Controlling žádá každé středisko o úsporu 10 %. Přineste čísla." },
+      "expires": 50, "duration": 35, "needs": { "people": 2, "skills": { "finance": 4, "comms": 1 } },
+      "decision": { "policy": "budget",
+        "prompt": { "en": "Where do you save?", "cs": "Kde ušetříte?" },
+        "options": [
+          { "text": { "en": "Cancel all training, it is the easiest", "cs": "Zrušit všechna školení, je to nejjednodušší" }, "correct": false,
+            "feedback": { "en": "Easy now, expensive later. Skills and safety suffer.", "cs": "Teď snadné, později drahé. Trpí dovednosti i bezpečnost." }, "effects": { "trust": -5 } },
+          { "text": { "en": "Review costs with data, protect safety, propose savings", "cs": "Projít náklady s daty, chránit bezpečnost, navrhnout úspory" }, "correct": true,
+            "feedback": { "en": "You own your budget. Controlling notices.", "cs": "Rozpočet je váš. Controlling si toho všimne." }, "effects": { "reputation": 5 } },
+          { "text": { "en": "Refuse, your team is already lean", "cs": "Odmítnout, tým je už tak štíhlý" }, "correct": false,
+            "feedback": { "en": "Without data, a refusal is just an opinion.", "cs": "Odmítnutí bez dat je jen názor." }, "effects": { "reputation": -5 } }
+        ] },
+      "success": { "xp": 55, "reputation": 6, "budget": 1000 }, "failure": { "reputation": -8, "budget": -1000 } },
+
+    { "id": "appraisal", "at": "07:30", "location": "office", "type": "meeting", "topic": "hr", "leader": "required",
+      "title": { "en": "Appraisal talk with Tomáš", "cs": "Hodnoticí rozhovor s Tomášem" },
+      "text": { "en": "His annual review is due this week.", "cs": "Jeho roční hodnocení je na řadě tento týden." },
+      "expires": 60, "duration": 30, "needs": { "people": 1, "skills": { "people": 2 } },
+      "decision": { "policy": "appraisal",
+        "prompt": { "en": "How do you run it?", "cs": "Jak ho povedete?" },
+        "options": [
+          { "text": { "en": "Read out the form and ask him to sign", "cs": "Přečíst formulář a nechat ho podepsat" }, "correct": false,
+            "feedback": { "en": "A form is not a conversation.", "cs": "Formulář není rozhovor." }, "effects": { "trust": -4 } },
+          { "text": { "en": "Let him speak first, use examples, agree goals and growth", "cs": "Nechat ho mluvit první, použít příklady, dohodnout cíle a rozvoj" }, "correct": true,
+            "feedback": { "en": "He leaves motivated, with a plan.", "cs": "Odchází motivovaný a s plánem." }, "effects": { "trust": 5 } },
+          { "text": { "en": "Compare him with Jana", "cs": "Srovnat ho s Janou" }, "correct": false,
+            "feedback": { "en": "Comparisons create rivals, not growth.", "cs": "Srovnávání vytváří soupeře, ne rozvoj." }, "effects": { "trust": -5 } }
+        ] },
+      "success": { "xp": 45, "trust": 5 }, "failure": { "trust": -6 } },
+
+    { "id": "vip", "at": "08:10", "location": "gate1", "type": "event", "topic": "comms", "leader": "preferred",
+      "title": { "en": "VIP visit: board member arrives", "cs": "Návštěva VIP: přijíždí člen představenstva" },
+      "text": { "en": "Someone has to welcome the guest and guide the line tour.", "cs": "Někdo musí hosta přivítat a provést ho po lince." },
+      "expires": 25, "duration": 45, "needs": { "people": 2, "skills": { "comms": 4, "tech": 2 } },
+      "decision": { "policy": "photo",
+        "prompt": { "en": "The guest wants to film the new robot with a phone.", "cs": "Host chce natočit nového robota na telefon." },
+        "options": [
+          { "text": { "en": "Of course, it is a board member", "cs": "Samozřejmě, je to člen představenstva" }, "correct": false,
+            "feedback": { "en": "Rules apply to everyone. Guests respect leaders who know them.", "cs": "Pravidla platí pro všechny. Hosté respektují vedoucí, kteří je znají." }, "effects": { "reputation": -3 } },
+          { "text": { "en": "Politely explain the photo rule and offer official pictures", "cs": "Zdvořile vysvětlit pravidlo a nabídnout oficiální fotky" }, "correct": true,
+            "feedback": { "en": "Firm, polite and helpful.", "cs": "Pevně, zdvořile a vstřícně." }, "effects": { "reputation": 4 } }
+        ] },
+      "success": { "xp": 50, "reputation": 8 }, "failure": { "reputation": -10 } },
+
+    { "id": "sick", "at": "09:00", "location": "office", "type": "desk", "topic": "hr",
+      "absent": { "staff": "jana", "until": "12:30" },
+      "title": { "en": "Phone call: Jana is sick", "cs": "Telefonát: Jana je nemocná" },
+      "text": { "en": "Jana will not be in until after lunch. Re-plan the shift.", "cs": "Jana dorazí až po obědě. Přeplánujte směnu." },
+      "expires": 30, "duration": 10, "needs": { "people": 1, "skills": { "people": 1 } },
+      "decision": { "policy": "sick-leave",
+        "prompt": { "en": "What do you say to her?", "cs": "Co jí řeknete?" },
+        "options": [
+          { "text": { "en": "Ask what illness she has", "cs": "Zeptat se, jakou má nemoc" }, "correct": false,
+            "feedback": { "en": "Diagnosis is private. You do not need it.", "cs": "Diagnóza je soukromá. Nepotřebujete ji." }, "effects": { "trust": -5 } },
+          { "text": { "en": "Wish her well, confirm she reports it in the HR app", "cs": "Popřát uzdravení, ověřit nahlášení v HR aplikaci" }, "correct": true,
+            "feedback": { "en": "Caring and correct.", "cs": "Lidsky i správně." }, "effects": { "trust": 4 } },
+          { "text": { "en": "Ask her to join calls from home", "cs": "Požádat ji o hovory z domova" }, "correct": false,
+            "feedback": { "en": "Sick means off. Let her recover.", "cs": "Nemocná znamená volno. Ať se uzdraví." }, "effects": { "trust": -6 } }
+        ] },
+      "success": { "xp": 30, "trust": 3 }, "failure": { "trust": -5 } },
+
+    { "id": "complaint", "at": "09:20", "location": "quality", "type": "incident", "topic": "culture",
+      "title": { "en": "Customer complaint: paint defect", "cs": "Reklamace zákazníka: vada laku" },
+      "text": { "en": "A dealer reports bubbles in the paint on three cars.", "cs": "Dealer hlásí bubliny v laku na třech autech." },
+      "expires": 40, "duration": 40, "needs": { "people": 2, "skills": { "tech": 5, "comms": 2 } },
+      "decision": { "policy": "quality-actions",
+        "prompt": { "en": "How do you approach it?", "cs": "Jak k tomu přistoupíte?" },
+        "options": [
+          { "text": { "en": "Fix the three cars and close it", "cs": "Opravit tři auta a uzavřít to" }, "correct": false,
+            "feedback": { "en": "The cause stays, more cars will follow.", "cs": "Příčina zůstane, další auta budou následovat." }, "effects": { "reputation": -4 } },
+          { "text": { "en": "5 Whys with Paint Shop, action owner and deadline", "cs": "5x proč s lakovnou, vlastník opatření a termín" }, "correct": true,
+            "feedback": { "en": "Root cause found, problem gone.", "cs": "Příčina nalezena, problém zmizel." }, "effects": { "reputation": 5 } }
+        ] },
+      "success": { "xp": 55, "reputation": 6 }, "failure": { "reputation": -10 } },
+
+    { "id": "succession", "at": "10:00", "location": "training", "type": "meeting", "topic": "development", "leader": "preferred", "contact": "trainer",
+      "title": { "en": "Talent review: who could lead next?", "cs": "Revize talentů: kdo by mohl vést?" },
+      "text": { "en": "HR asks each leader to name people with potential.", "cs": "HR žádá vedoucí, aby jmenovali lidi s potenciálem." },
+      "expires": 60, "duration": 30, "needs": { "people": 1, "skills": { "people": 2 } },
+      "decision": { "policy": "development",
+        "prompt": { "en": "Lucie would make a great leader one day. But you need her.", "cs": "Z Lucie by jednou byla skvělá vedoucí. Ale potřebujete ji." },
+        "options": [
+          { "text": { "en": "Keep quiet, she is too valuable to lose", "cs": "Mlčet, je příliš cenná" }, "correct": false,
+            "feedback": { "en": "Hidden talent leaves eventually.", "cs": "Skryté talenty nakonec odejdou." }, "effects": { "trust": -3 } },
+          { "text": { "en": "Nominate her, plan training and stretch tasks", "cs": "Nominovat ji, naplánovat školení a náročnější úkoly" }, "correct": true,
+            "feedback": { "en": "Growing people grows the team.", "cs": "Rozvoj lidí rozvíjí celý tým." }, "effects": { "trust": 5 } }
+        ] },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -3 } },
+
+    { "id": "gift", "at": "10:40", "location": "logistics", "type": "request", "topic": "legal",
+      "title": { "en": "Supplier invitation: VIP box at hockey", "cs": "Pozvání od dodavatele: VIP lóže na hokej" },
+      "text": { "en": "A supplier you are negotiating with sends tickets.", "cs": "Dodavatel, se kterým vyjednáváte, posílá vstupenky." },
+      "expires": 50, "duration": 15, "needs": { "people": 1, "skills": { "comms": 1 } },
+      "decision": { "policy": "gifts",
+        "prompt": { "en": "What do you do with the tickets?", "cs": "Co uděláte se vstupenkami?" },
+        "options": [
+          { "text": { "en": "Accept, it is just hockey", "cs": "Přijmout, je to jen hokej" }, "correct": false,
+            "feedback": { "en": "During negotiations this is a conflict of interest.", "cs": "Během vyjednávání jde o střet zájmů." }, "effects": { "reputation": -6 } },
+          { "text": { "en": "Decline politely and tell Compliance", "cs": "Zdvořile odmítnout a informovat compliance" }, "correct": true,
+            "feedback": { "en": "Clean and transparent.", "cs": "Čistě a transparentně." }, "effects": { "reputation": 3 } }
+        ] },
+      "success": { "xp": 30, "reputation": 3 }, "failure": { "reputation": -6 } },
+
+    { "id": "power", "at": "11:10", "location": "assemblyA", "type": "incident", "topic": "strategy",
+      "title": { "en": "Line stop: power outage in Hall A", "cs": "Zastavení linky: výpadek proudu v hale A" },
+      "text": { "en": "Half the hall is dark. Restart needs a safe sequence.", "cs": "Polovina haly je bez proudu. Restart vyžaduje bezpečný postup." },
+      "expires": 25, "duration": 45, "needs": { "people": 2, "skills": { "tech": 5, "safety": 3 } },
+      "success": { "xp": 60, "reputation": 8 }, "failure": { "reputation": -12, "budget": -2000 } },
+
+    { "id": "ai", "at": "11:40", "location": "it", "type": "task", "topic": "digital", "contact": "itbp",
+      "title": { "en": "Try the AI assistant for shift planning", "cs": "Vyzkoušejte AI asistenta na plánování směn" },
+      "text": { "en": "IT offers a demo of the approved internal assistant.", "cs": "IT nabízí ukázku schváleného interního asistenta." },
+      "expires": 60, "duration": 20, "needs": { "people": 1, "skills": { "tech": 2 } },
+      "decision": { "policy": "ai-use",
+        "prompt": { "en": "A colleague suggests a free public chatbot instead. Paste in the team's absence list?", "cs": "Kolega navrhuje místo toho veřejný chatbot. Vložit do něj seznam absencí týmu?" },
+        "options": [
+          { "text": { "en": "Yes, it is faster", "cs": "Ano, je to rychlejší" }, "correct": false,
+            "feedback": { "en": "Personal data must never go into public AI tools.", "cs": "Osobní data nesmí nikdy do veřejných AI nástrojů." }, "effects": { "reputation": -6 } },
+          { "text": { "en": "Use the approved assistant and check its output", "cs": "Použít schváleného asistenta a výstup zkontrolovat" }, "correct": true,
+            "feedback": { "en": "Smart and safe.", "cs": "Chytře a bezpečně." }, "effects": { "reputation": 3 } }
+        ] },
+      "success": { "xp": 35 }, "failure": { "reputation": -3 } },
+
+    { "id": "quit", "at": "12:30", "location": "body", "type": "request", "topic": "development", "leader": "preferred",
+      "title": { "en": "Ondřej wants to quit", "cs": "Ondřej chce odejít" },
+      "text": { "en": "He feels overloaded and invisible.", "cs": "Cítí se přetížený a přehlížený." },
+      "expires": 45, "duration": 25, "needs": { "people": 1, "skills": { "people": 3 } },
+      "decision": { "policy": "development",
+        "prompt": { "en": "How do you respond?", "cs": "Jak zareagujete?" },
+        "options": [
+          { "text": { "en": "Offer more money right away", "cs": "Hned nabídnout víc peněz" }, "correct": false,
+            "feedback": { "en": "Money rarely fixes overload or feeling invisible.", "cs": "Peníze málokdy vyřeší přetížení nebo pocit přehlížení." }, "effects": { "budget": -500 } },
+          { "text": { "en": "Listen, find the causes, adjust workload, plan his growth", "cs": "Naslouchat, najít příčiny, upravit zátěž, naplánovat rozvoj" }, "correct": true,
+            "feedback": { "en": "He stays, because someone finally listened.", "cs": "Zůstane, protože ho konečně někdo vyslechl." }, "effects": { "trust": 6 } },
+          { "text": { "en": "Accept it, apprentices come and go", "cs": "Přijmout to, učni přicházejí a odcházejí" }, "correct": false,
+            "feedback": { "en": "The team notices how leavers are treated.", "cs": "Tým vnímá, jak se jedná s odcházejícími." }, "effects": { "trust": -6 } }
+        ] },
+      "success": { "xp": 45, "trust": 6 }, "failure": { "trust": -8 } },
+
+    { "id": "council-ot", "at": "13:10", "location": "council", "type": "meeting", "topic": "hr", "leader": "preferred", "contact": "council",
+      "title": { "en": "Works Council: overtime concern", "cs": "Odbory: obavy z přesčasů" },
+      "text": { "en": "Employees say overtime is unevenly shared.", "cs": "Zaměstnanci tvrdí, že přesčasy jsou rozdělené nerovně." },
+      "expires": 45, "duration": 30, "needs": { "people": 1, "skills": { "comms": 3, "people": 2 } },
+      "success": { "xp": 40, "trust": 4, "reputation": 3 }, "failure": { "trust": -6, "reputation": -4 } },
+
+    { "id": "review", "at": "14:00", "location": "admin", "type": "meeting", "topic": "transition", "leader": "required", "contact": "boss",
+      "title": { "en": "Your 30-day review", "cs": "Váš přehled po 30 dnech" },
+      "text": { "en": "Veronika wants to hear how your first month went.", "cs": "Veronika chce slyšet, jak proběhl váš první měsíc." },
+      "expires": 60, "duration": 30, "needs": { "people": 1, "skills": { "comms": 2 } },
+      "decision": { "policy": "first90",
+        "prompt": { "en": "What do you bring?", "cs": "S čím přijdete?" },
+        "options": [
+          { "text": { "en": "Only the successes", "cs": "Jen úspěchy" }, "correct": false,
+            "feedback": { "en": "She knows about the problems. Show what you learned.", "cs": "O problémech ví. Ukažte, co jste se naučili." } },
+          { "text": { "en": "Results, lessons, priorities for the next 60 days, support needed", "cs": "Výsledky, poučení, priority na dalších 60 dní, potřebná podpora" }, "correct": true,
+            "feedback": { "en": "A leader with a plan. Welcome to the team.", "cs": "Vedoucí s plánem. Vítejte v týmu." }, "effects": { "reputation": 6 } }
+        ] },
+      "success": { "xp": 60, "reputation": 8 }, "failure": { "reputation": -10 } },
+
+    { "id": "celebrate", "at": "15:00", "location": "paint", "type": "social", "topic": "culture", "leader": "preferred",
+      "title": { "en": "Celebrate the team's record week", "cs": "Oslavte rekordní týden týmu" },
+      "text": { "en": "Your team hit its target despite everything. Say thank you.", "cs": "Tým i přes všechno splnil cíl. Poděkujte." },
+      "expires": 50, "duration": 20, "needs": { "people": 1, "skills": { "people": 1 } },
+      "decision": { "policy": "recognition",
+        "prompt": { "en": "How do you celebrate?", "cs": "Jak to oslavíte?" },
+        "options": [
+          { "text": { "en": "Personal thanks to each person, coffee and cake", "cs": "Osobní poděkování každému, káva a dort" }, "correct": true,
+            "feedback": { "en": "Sincere and personal. Trust grows.", "cs": "Upřímně a osobně. Důvěra roste." }, "effects": { "trust": 6, "budget": -100 } },
+          { "text": { "en": "No need, it is their job", "cs": "Není třeba, je to jejich práce" }, "correct": false,
+            "feedback": { "en": "Unrecognised effort fades.", "cs": "Neoceněná snaha vyprchá." }, "effects": { "trust": -6 } }
+        ] },
+      "success": { "xp": 30, "trust": 5 }, "failure": { "trust": -4 } }
+  ]
+}

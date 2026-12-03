@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leader on Duty — Content admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-star">★</span> Leader on Duty · Content admin</div>
+    <nav class="top-actions"><a class="btn ghost" href="/">← Game</a></nav>
+  </header>
+
+  <section id="admin-login" class="center" hidden>
+    <form id="admin-login-form" class="card login-card">
+      <h2>Admin sign in</h2>
+      <label>Username<input name="user" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="admin-login-error" class="error" hidden>Admin login required.</p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <main id="admin-main" class="admin" hidden>
+    <aside class="card admin-files">
+      <h3>Content files</h3>
+      <ul id="file-list"></ul>
+      <h3>New level</h3>
+      <form id="new-level" class="new-level">
+        <input name="slug" placeholder="l4-my-level" pattern="[a-z0-9-]+" required>
+        <button class="btn small" type="submit">Create</button>
+      </form>
+      <p class="muted small">Changes are saved to <code>config/content/</code>. Reload the game to see them.</p>
+    </aside>
+    <section class="card admin-editor">
+      <div class="editor-head">
+        <h3 id="file-name">Select a file</h3>
+        <div class="top-actions">
+          <button class="btn small" id="btn-format">Format</button>
+          <button class="btn small" id="btn-validate">Validate</button>
+          <button class="btn primary small" id="btn-save">Save</button>
+        </div>
+      </div>
+      <p id="status" class="small muted" aria-live="polite"></p>
+      <div id="event-tools" hidden>
+        <table class="event-table">
+          <thead><tr><th>Time</th><th>Event</th><th>Location</th><th>Type</th><th></th></tr></thead>
+          <tbody id="event-rows"></tbody>
+        </table>
+        <button class="btn small" id="btn-add-event">+ Add event</button>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="JSON content"></textarea>
+    </section>
+  </main>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

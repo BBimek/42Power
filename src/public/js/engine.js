@@ -1,0 +1,225 @@
+// Game simulation: clock, staff movement, event lifecycle and scoring.
+// The engine knows nothing about the DOM; the UI listens to emitted events.
+
+export const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+export const fmtClock = (min) => {
+  const m = Math.floor(min);
+  return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+
+const DECISION_XP = 15;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export class Game {
+  constructor(level, content) {
+    this.level = level;
+    this.content = content;
+    this.listeners = {};
+    const map = content.locations;
+    this.locs = Object.fromEntries(map.locations.map((l) => [l.id, l]));
+    this.home = this.locs[map.home];
+    this.walkSpeed = map.walkSpeed || 28; // map units per game minute
+    this.clock = toMin(level.start);
+    this.end = toMin(level.end);
+    this.speed = 1;
+    this.paused = true;
+    this.over = false;
+    this.stats = { trust: 50, reputation: 50, budget: 0, xp: 0, ...level.stats };
+    this.startStats = { ...this.stats };
+    this.queue = [...level.events].sort((a, b) => toMin(a.at) - toMin(b.at));
+    this.events = []; // spawned event instances
+    this.learned = { policies: new Set(), contacts: new Set() };
+    this.decisionsRight = 0;
+    const leader = { ...content.team.leader, isLeader: true };
+    const members = level.team.map((id) => content.team.members.find((m) => m.id === id)).filter(Boolean);
+    this.staff = [leader, ...members].map((m, i) => ({
+      ...m, skills: { ...m.skills }, energy: 100, status: 'idle', eventId: null, slot: i,
+      x: this.home.x, y: this.home.y, from: null, to: null, departAt: 0, arriveAt: 0, absentUntil: 0,
+    }));
+  }
+
+  on(name, fn) { (this.listeners[name] ||= []).push(fn); return this; }
+  emit(name, data) { (this.listeners[name] || []).forEach((fn) => fn(data)); }
+
+  member(id) { return this.staff.find((s) => s.id === id); }
+  event(id) { return this.events.find((e) => e.id === id); }
+  isAvailable(s) { return s.status === 'idle' || s.status === 'return'; }
+
+  travelTime(from, loc) {
+    const d = Math.hypot(loc.x - from.x, loc.y - from.y);
+    return d < 5 ? 0 : Math.max(3, d / this.walkSpeed);
+  }
+
+  // Success chance for a team on an event, 0..1. Skills add up across the team.
+  chance(def, ids) {
+    const team = ids.map((id) => this.member(id)).filter(Boolean);
+    if (!team.length) return 0;
+    const needs = def.needs?.skills || {};
+    const keys = Object.keys(needs).filter((k) => needs[k] > 0);
+    const fatigue = (m) => (m.energy < 25 ? 0.6 : m.energy < 50 ? 0.85 : 1);
+    let coverage = 1;
+    if (keys.length) {
+      coverage = keys.reduce((acc, k) => {
+        const total = team.reduce((s, m) => s + (m.skills[k] || 0) * fatigue(m), 0);
+        return acc + Math.min(1, total / needs[k]);
+      }, 0) / keys.length;
+    }
+    const peopleNeeded = def.needs?.people || 1;
+    if (team.length < peopleNeeded) coverage *= team.length / peopleNeeded;
+    let c = 0.2 + 0.75 * coverage;
+    if (def.leader === 'preferred' && team.some((m) => m.isLeader)) c += 0.08;
+    return clamp(c, 0.05, 0.97);
+  }
+
+  canSend(ev, ids) {
+    if (ev.status !== 'open') return { ok: false };
+    if (!ids.length) return { ok: false, reason: 'pickSomeone' };
+    if (ev.def.leader === 'required' && !ids.includes('you')) return { ok: false, reason: 'needLeader' };
+    return { ok: ids.every((id) => this.isAvailable(this.member(id))) };
+  }
+
+  dispatch(eventId, ids) {
+    const ev = this.event(eventId);
+    if (!ev || !this.canSend(ev, ids).ok) return false;
+    const loc = this.locs[ev.def.location];
+    let arrive = this.clock;
+    ids.forEach((id) => {
+      const s = this.member(id);
+      const t = this.travelTime(s, loc);
+      Object.assign(s, { status: 'travel', eventId, from: { x: s.x, y: s.y }, to: loc, departAt: this.clock, arriveAt: this.clock + t });
+      arrive = Math.max(arrive, s.arriveAt);
+    });
+    Object.assign(ev, { status: 'enroute', team: ids, arriveAt: arrive, baseChance: this.chance(ev.def, ids) });
+    this.emit('change', ev);
+    return true;
+  }
+
+  // Player answered the decision prompt of an event that is on site.
+  decide(eventId, optionIndex) {
+    const ev = this.event(eventId);
+    const opt = ev?.def.decision?.options[optionIndex];
+    if (!opt || ev.status !== 'decision') return null;
+    ev.choice = optionIndex;
+    ev.chanceMod = opt.correct ? 0.25 : -0.3;
+    if (opt.correct) { this.decisionsRight++; this.stats.xp += DECISION_XP; }
+    this.applyEffects(opt.effects);
+    const policy = ev.def.decision.policy;
+    const isNew = policy && !this.learned.policies.has(policy);
+    if (policy) this.learned.policies.add(policy);
+    ev.status = 'onsite';
+    ev.finishAt = this.clock + (ev.def.duration || 20);
+    this.emit('change', ev);
+    return { option: opt, policy, isNew };
+  }
+
+  applyEffects(fx = {}) {
+    for (const k of ['trust', 'reputation']) if (fx[k]) this.stats[k] = clamp(this.stats[k] + fx[k], 0, 100);
+    if (fx.budget) this.stats.budget += fx.budget;
+    if (fx.xp) this.stats.xp += fx.xp;
+  }
+
+  sendHome(ids, eventDuration) {
+    ids.forEach((id) => {
+      const s = this.member(id);
+      s.energy = clamp(s.energy - eventDuration * 0.6, 0, 100);
+      const t = this.travelTime(s, this.home);
+      Object.assign(s, { status: t ? 'return' : 'idle', eventId: null, from: { x: s.x, y: s.y }, to: this.home, departAt: this.clock, arriveAt: this.clock + t });
+    });
+  }
+
+  resolve(ev) {
+    const hasLeader = ev.team.includes('you');
+    const p = clamp(ev.baseChance + (ev.chanceMod || 0), 0.05, 0.98);
+    const ok = Math.random() < p;
+    ev.status = ok ? 'done' : 'failed';
+    let contact = null;
+    if (ok) {
+      this.applyEffects(ev.def.success);
+      if (ev.def.contact) {
+        contact = { id: ev.def.contact, met: hasLeader };
+        if (hasLeader) this.learned.contacts.add(ev.def.contact);
+      }
+    } else {
+      this.applyEffects(ev.def.failure);
+      this.stats.xp += Math.round((ev.def.success?.xp || 0) * 0.25);
+    }
+    this.sendHome(ev.team, ev.def.duration || 20);
+    this.emit('resolve', { ev, ok, contact, chance: p });
+  }
+
+  spawn(def) {
+    const ev = { id: def.id, def, status: 'open', spawnAt: this.clock, deadline: this.clock + (def.expires || 45), team: [] };
+    if (def.absent) {
+      const s = this.member(def.absent.staff);
+      if (s) s.absentUntil = toMin(def.absent.until);
+    }
+    this.events.push(ev);
+    this.emit('spawn', ev);
+  }
+
+  // Advance the simulation. dt is real seconds; 1 real second = 1 game minute at speed 1.
+  tick(dt) {
+    if (this.paused || this.over) return;
+    const step = Math.min(dt, 1) * this.speed; // tolerate slow frames without big jumps
+    this.clock += step;
+
+    while (this.queue.length && toMin(this.queue[0].at) <= this.clock) this.spawn(this.queue.shift());
+
+    for (const s of this.staff) {
+      if (s.status === 'travel' || s.status === 'return') {
+        const span = s.arriveAt - s.departAt;
+        const k = span <= 0 ? 1 : clamp((this.clock - s.departAt) / span, 0, 1);
+        s.x = s.from.x + (s.to.x - s.from.x) * k;
+        s.y = s.from.y + (s.to.y - s.from.y) * k;
+        s.energy = clamp(s.energy - step * 0.08, 0, 100);
+        if (k >= 1) s.status = s.status === 'travel' ? 'onsite' : 'idle';
+      } else if (s.status === 'idle') {
+        s.energy = clamp(s.energy + step * 0.35, 0, 100);
+        if (s.absentUntil > this.clock) { s.status = 'absent'; this.emit('absent', s); }
+      } else if (s.status === 'absent' && this.clock >= s.absentUntil) {
+        s.status = 'idle'; s.energy = 100; this.emit('back', s);
+      }
+    }
+
+    for (const ev of this.events) {
+      if (ev.status === 'open' && this.clock >= ev.deadline) {
+        ev.status = 'expired';
+        this.applyEffects(ev.def.failure);
+        this.emit('expire', ev);
+      } else if (ev.status === 'enroute' && this.clock >= ev.arriveAt) {
+        if (ev.def.decision) {
+          ev.status = 'decision';
+          this.paused = true;
+          this.emit('decision', ev);
+        } else {
+          ev.status = 'onsite';
+          ev.finishAt = this.clock + (ev.def.duration || 20);
+          this.emit('change', ev);
+        }
+      } else if (ev.status === 'onsite' && this.clock >= ev.finishAt) {
+        this.resolve(ev);
+      }
+    }
+
+    const allDone = !this.queue.length && this.events.every((e) => ['done', 'failed', 'expired'].includes(e.status));
+    if (this.clock >= this.end || allDone) this.finish();
+  }
+
+  finish() {
+    if (this.over) return;
+    this.over = true;
+    // Anything still open at the end of the shift counts as missed.
+    for (const ev of this.events) if (['open', 'enroute', 'onsite'].includes(ev.status)) { ev.status = 'expired'; this.applyEffects(ev.def.failure); }
+    const xp = this.stats.xp;
+    const stars = this.level.stars.filter((t) => xp >= t).length;
+    this.emit('end', {
+      levelId: this.level.id, xp, stars, stats: { ...this.stats }, startStats: this.startStats,
+      handled: this.events.filter((e) => e.status === 'done').length,
+      missed: this.events.filter((e) => e.status !== 'done').length,
+      total: this.level.events.length, decisionsRight: this.decisionsRight,
+      decisionsTotal: this.level.events.filter((e) => e.decision).length,
+      contacts: [...this.learned.contacts], policies: [...this.learned.policies],
+      badge: this.level.badge?.id,
+    });
+  }
+}
