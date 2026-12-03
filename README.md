@@ -63,6 +63,8 @@ make run
 
 - URL: http://127.0.0.1:8000/web/ (library: http://127.0.0.1:8000/web/library.html)
 - Use another port: `make run WEB_PORT=8080`
+- Start the app with the `.venv` Python (`make run`). Another Python can serve pages, but uploaded PDFs, Office files, images and audio then fail with "package is not installed". On Windows, run it through WSL; the Claude preview config `leader-hub-wsl` does this.
+- A file whose extraction failed is tried again on the next ingest or upload.
 
 ### Test login
 

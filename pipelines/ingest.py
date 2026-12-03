@@ -610,6 +610,12 @@ def build_document_record(
         extraction_status = "processed" if content else "needs_attention"
         if not content and not warnings:
             warnings.append("No text was extracted from this file.")
+    except ModuleNotFoundError as exc:
+        # The Python that runs the pipeline lacks a reader library: say how to fix it.
+        content = ""
+        extraction_status = "failed"
+        warnings.append(f"Cannot read this file type: the Python package '{exc.name}' is not installed. "
+                        "Run 'make setup' (or pip install -r requirements.txt) and start the app with 'make run'.")
     except Exception as exc:
         content = ""
         extraction_status = "failed"
@@ -983,6 +989,8 @@ def run_pipeline(
             or previous is None
             or previous_hash != current_hash
             or not has_cached_content
+            # A crash (for example a missing reader package) is retried on the next run.
+            or previous_extraction_status == "failed"
         )
 
         retrying = False
