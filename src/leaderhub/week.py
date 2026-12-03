@@ -39,6 +39,7 @@ def load_content(game_dir: Path) -> dict[str, Any]:
     people = read(game_dir / "people.json") if (game_dir / "people.json").is_file() else {"groups": [], "people": []}
     company = read(game_dir / "company.json") if (game_dir / "company.json").is_file() else {"pillars": []}
     directory = read(game_dir / "directory.json") if (game_dir / "directory.json").is_file() else {"people": []}
+    history = read(game_dir / "history.json") if (game_dir / "history.json").is_file() else {"eras": []}
     weeks = {}
     weeks_dir = game_dir / "weeks"
     if weeks_dir.is_dir():
@@ -46,7 +47,7 @@ def load_content(game_dir: Path) -> dict[str, Any]:
             week = read(path)
             weeks[week["id"]] = week
     return {"groups": people.get("groups", []), "people": people.get("people", []),
-            "company": company, "weeks": weeks, "directory": directory.get("people", [])}
+            "company": company, "weeks": weeks, "directory": directory.get("people", []), "history": history}
 
 
 def validate_content(content: dict[str, Any]) -> list[str]:
@@ -97,6 +98,39 @@ def validate_content(content: dict[str, Any]) -> list[str]:
                         errors.append(f"{where}, action {action.get('id')}: unknown person to meet {met}")
                 if action.get("followup") and action["followup"] not in ids:
                     errors.append(f"{where}, action {action.get('id')}: unknown follow-up {action['followup']}")
+    errors += validate_history(content.get("history", {"eras": []}))
+    return errors
+
+
+HISTORY_VEHICLES = {"bicycle", "motorcycle", "veteran", "twenties", "thirties", "fifties", "sixties", "eighties", "nineties", "ev"}
+HISTORY_SKIES = {"sepia", "classic", "war", "modern", "electric"}
+
+
+def validate_history(history: dict[str, Any]) -> list[str]:
+    """Checks for config/game/history.json (the "Drive through time" game)."""
+    errors: list[str] = []
+    seen: set[str] = set()
+    for i, era in enumerate(history.get("eras", [])):
+        where = f"history era {era.get('id') or i + 1}"
+        if not era.get("id") or era["id"] in seen:
+            errors.append(f"{where}: needs a unique 'id'")
+        seen.add(era.get("id"))
+        vehicle = era.get("vehicle") or {}
+        if vehicle.get("kind") not in HISTORY_VEHICLES:
+            errors.append(f"{where}: vehicle kind must be one of {sorted(HISTORY_VEHICLES)}")
+        if not isinstance(vehicle.get("top_kmh"), (int, float)) or vehicle["top_kmh"] <= 0:
+            errors.append(f"{where}: vehicle needs a positive 'top_kmh'")
+        if era.get("sky") not in HISTORY_SKIES:
+            errors.append(f"{where}: sky must be one of {sorted(HISTORY_SKIES)}")
+        if not era.get("facts"):
+            errors.append(f"{where}: needs at least one fact")
+        question = era.get("question") or {}
+        options = question.get("options") or []
+        if len(options) < 2 or not isinstance(question.get("correct"), int) or not 0 <= question["correct"] < len(options):
+            errors.append(f"{where}: question needs 2+ options and a valid 'correct' index")
+        for link in era.get("links", []) + (history.get("sources", []) if i == 0 else []):
+            if not str(link.get("url", "")).startswith("https://"):
+                errors.append(f"{where}: link '{link.get('label')}' must use https://")
     return errors
 
 

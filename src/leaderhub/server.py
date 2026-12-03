@@ -498,7 +498,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
         if parts[:2] == ["library", "uploads"]:
             return self.route_uploads(method, parts[2:], session)
-        if parts and parts[0] in {"people", "weeks", "directory"}:
+        if parts and parts[0] in {"people", "weeks", "directory", "history"}:
             return self.route_game(method, parts, user)
 
         if len(parts) >= 2 and parts[0] == "journeys":
@@ -574,6 +574,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if parts == ["people"] and method == "GET":
                     return self.send_json(week.people_view(content, player))
+                if parts == ["history"] and method == "GET":
+                    return self.send_json(content["history"])
                 if parts == ["directory"] and method == "GET":
                     return self.send_json(week.directory_view(content, player))
                 if parts == ["people"] and method == "POST":

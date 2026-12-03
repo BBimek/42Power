@@ -36,7 +36,7 @@
       openFile: "Open", notePlaceholder: "Optional note: what happened?", answerPlaceholder: "Your answer",
       typeArticle: "Article", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Learning module", typeQuiz: "Quiz",
       typeScenario: "Scenario", typeReflect: "Reflect", typeReal_life: "Real-life action", typeDiscovery: "Discovery",
-      typeAssistant: "AI assistant", typeWeek: "Card game", navPeople: "My people", navPlay: "Week game", weekCrumb: "Week game",
+      typeAssistant: "AI assistant", typeWeek: "Card game", navPeople: "My people", navPlay: "Games", weekCrumb: "Week game",
       playWeek: "Play the week", playAgain: "Play again", weekBest: "Your best", weekNotPlayed: "Not played yet",
       weekNeedStar: "Earn at least one star in the week to complete this step.", missingFile: "This file is not in data/raw yet. Run the ingest pipeline.",
       networkError: "Something went wrong. Please try again.",
@@ -86,7 +86,7 @@
       openFile: "Otevřít", notePlaceholder: "Poznámka (nepovinné): jak to proběhlo?", answerPlaceholder: "Vaše odpověď",
       typeArticle: "Článek", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Výukový modul", typeQuiz: "Kvíz",
       typeScenario: "Situace", typeReflect: "Reflexe", typeReal_life: "Akce v praxi", typeDiscovery: "Pátrání",
-      typeAssistant: "AI asistent", typeWeek: "Karetní hra", navPeople: "Moji lidé", navPlay: "Hra týdne", weekCrumb: "Hra týdne",
+      typeAssistant: "AI asistent", typeWeek: "Karetní hra", navPeople: "Moji lidé", navPlay: "Hry", weekCrumb: "Hra týdne",
       playWeek: "Hrát týden", playAgain: "Hrát znovu", weekBest: "Váš nejlepší výsledek", weekNotPlayed: "Zatím nehráno",
       weekNeedStar: "K dokončení tohoto kroku získejte v týdnu aspoň jednu hvězdu.", missingFile: "Soubor zatím není v data/raw. Spusťte ingest pipeline.",
       networkError: "Něco se pokazilo. Zkuste to prosím znovu.",
@@ -267,14 +267,14 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play" }[name] || "journey";
+    const section = { assistant: "assistant", admin: "admin", people: "people", play: "play", week: "play", speed: "play", drive: "play" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay" }[name] || "navJourney";
+      people: "navPeople", week: "weekCrumb", play: "navPlay", speed: "navPlay", drive: "navPlay" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");

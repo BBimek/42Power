@@ -78,6 +78,16 @@ class WeekRulesTest(unittest.TestCase):
         linked = {s["week"] for l in journey["levels"] for m in l["missions"] for s in m["steps"] if s["type"] == "week"}
         self.assertTrue(linked <= set(content["weeks"]), linked)
 
+    def test_history_validation(self) -> None:
+        good = week.load_content(ROOT / "config" / "game")["history"]
+        self.assertEqual(week.validate_history(good), [])
+        broken = json.loads(json.dumps(good))
+        broken["eras"][0]["question"]["correct"] = 9
+        broken["eras"][1]["vehicle"]["kind"] = "tank"
+        broken["eras"][2]["links"] = [{"label": "x", "url": "http://example.com"}]
+        errors = week.validate_history(broken)
+        self.assertEqual(len(errors), 3, errors)
+
     def test_good_week_meets_people_and_learns_facts(self) -> None:
         self.assertEqual(week.deck_ids(self.content, self.player), ["boss", "jana"])
         first = self.play(None, "a")  # nobody is right when the card has no helpers
@@ -288,6 +298,14 @@ class WeekApiTest(unittest.TestCase):
         admin = self.login("admin", "admin-pass")
         _, people = self.call(admin, "GET", "/api/people")
         self.assertEqual(next(p for p in people["people"] if p["id"] == "jana")["note"], "")
+
+    def test_history_api(self) -> None:
+        leader = self.login()
+        status, history = self.call(leader, "GET", "/api/history")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(len(history["eras"]), 5)
+        self.assertEqual(history["eras"][0]["vehicle"]["kind"], "bicycle")
+        self.assertEqual(self.call(urllib.request.build_opener(), "GET", "/api/history")[0], 401)
 
     def test_contacts_api(self) -> None:
         leader = self.login()

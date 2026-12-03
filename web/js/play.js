@@ -16,7 +16,7 @@
       yourNote: "Your notes", notePh: "e.g. Prefers Teams for urgent things. Wants to grow into quality.", saveNote: "Save",
       noteSaved: "Note saved.", markStatus: "Status", noMatch: "Nobody matches your search.", playToMeet: "Play the week game",
       metYou: "Marked by you", compass: "Company compass",
-      playTitle: "Week game", playLead: "Live through real weeks as a new team leader. Pick who you involve and what you do: good calls build team trust, bad ones come back to bite you.",
+      playTitle: "Games", playLead: "Learn by playing: live through real weeks as a new team leader, learn who to call and drive through 130 years of Škoda history.",
       speedTitle: "Who do you call?", speedLead: "10 seconds per question. Learn who helps with what, fast.", speedStart: "Start the speed round",
       speedQ: "Who do you call about", speedNext: "Next", speedDone: "Speed round done!", speedScore: "points", speedCorrect: "correct",
       speedBest: "Your best", speedAgain: "Play again", timeUp: "Time's up!", speedFew: "Meet a few more people in the week game first.",
@@ -50,7 +50,7 @@
       yourNote: "Vaše poznámky", notePh: "např. Na urgentní věci preferuje Teams. Chce se rozvíjet v kvalitě.", saveNote: "Uložit",
       noteSaved: "Poznámka uložena.", markStatus: "Stav", noMatch: "Hledání neodpovídá nikdo.", playToMeet: "Zahrát hru týdne",
       metYou: "Označeno vámi", compass: "Firemní kompas",
-      playTitle: "Hra týdne", playLead: "Prožijte skutečné týdny nového vedoucího týmu. Vyberte, koho zapojíte a co uděláte: dobrá rozhodnutí budují důvěru týmu, špatná se vám vrátí.",
+      playTitle: "Hry", playLead: "Učte se hrou: prožijte skutečné týdny nového vedoucího týmu, zjistěte, komu volat, a projeďte 130 let historie Škody.",
       speedTitle: "Komu zavoláte?", speedLead: "10 sekund na otázku. Rychle se naučte, kdo s čím pomáhá.", speedStart: "Spustit rychlé kolo",
       speedQ: "Komu zavoláte kvůli", speedNext: "Další", speedDone: "Rychlé kolo hotovo!", speedScore: "bodů", speedCorrect: "správně",
       speedBest: "Váš rekord", speedAgain: "Hrát znovu", timeUp: "Čas vypršel!", speedFew: "Nejdřív poznejte ve hře týdne pár dalších lidí.",
@@ -330,6 +330,8 @@
     search.focus();
   }
 
+  L.fx = { confetti, stars };
+
   // ------------------------------------------------------------------ Game hub
   VIEWS.play = async () => {
     loading();
@@ -349,7 +351,16 @@
           h("span", { class: "hub-number", "aria-hidden": "true" }, "⚡"),
           h("span", { class: "hub-body" }, h("strong", null, t("speedTitle")), h("span", { class: "muted" }, t("speedLead"))),
           h("span", { class: "hub-meta" }, best ? h("span", null, `${t("speedBest")}: ${best}`) : h("span", { class: "muted" }, t("notPlayed"))),
-          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))))));
+          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))),
+        L.driveBest ? (() => {
+          const drive = L.driveBest();
+          return h("a", { class: "hub-tile hub-drive", href: "#/drive" },
+            h("span", { class: "hub-number", "aria-hidden": "true" }, "🚲"),
+            h("span", { class: "hub-body" }, h("strong", null, t("driveTitle")), h("span", { class: "muted" }, t("driveLead"))),
+            h("span", { class: "hub-meta" }, drive ? stars(drive.stars) : h("span", { class: "muted" }, t("notPlayed")),
+              drive ? h("span", { class: "muted" }, `${t("speedBest")}: ${drive.score}`) : null),
+            h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow")));
+        })() : null)));
   };
 
   // ------------------------------------------------------------------ Week game
