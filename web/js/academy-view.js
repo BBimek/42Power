@@ -36,5 +36,8 @@
   window.addEventListener("message", (event) => {
     if (event.origin !== window.location.origin || !frame() || event.source !== frame().contentWindow) return;
     if (event.data?.type === "academy-progress") document.dispatchEvent(new Event("leaderhub:academy-progress"));
+    // The game reports its height; the frame grows to fit it.
+    const height = Number(event.data?.height);
+    if (event.data?.type === "academy-size" && height > 0) frame().style.height = `${Math.min(height, 20000)}px`;
   });
 })();

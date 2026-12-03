@@ -1338,8 +1338,22 @@ mapCanvas.addEventListener('click',e=>{if(isCurrentDone())return;const r=mapCanv
     document.addEventListener('click', e => { const el = e.target.closest('[data-click]'); if (el && !el.disabled) runAction(el.dataset.click); });
     document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el) runAction(el.dataset.change); });
 
+    // In the hub the frame is as tall as the game, so only the hub page scrolls (no box with its own scrollbar).
+    function reportHeight() {
+      let last = 0;
+      const app = document.getElementById('appRoot');
+      const send = () => {
+        const height = Math.ceil(app.getBoundingClientRect().bottom + window.scrollY + parseFloat(getComputedStyle(document.body).paddingBottom));
+        if (Math.abs(height - last) < 2) return;
+        last = height;
+        window.parent.postMessage({type: 'academy-size', height}, window.location.origin);
+      };
+      new ResizeObserver(send).observe(app);
+      send();
+    }
+
     async function hubStart() {
-      if (IN_HUB) document.body.classList.add('in-hub');
+      if (IN_HUB) { document.documentElement.classList.add('in-hub'); document.body.classList.add('in-hub'); reportHeight(); }
       const lang = HUB_LANG[new URLSearchParams(window.location.search).get('lang')];
       if (lang) state.lang = lang;
       let session = null;

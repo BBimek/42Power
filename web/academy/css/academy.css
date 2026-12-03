@@ -184,5 +184,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
 
 /* Leader Hub: the hub has its own language switch. */
 .ai-status{font-size:11px;color:var(--muted)}
+html.in-hub,body.in-hub{overflow:hidden}
+body.in-hub{padding:12px}
 .in-hub #btnEn,.in-hub #btnCz,.in-hub #btnAr,.in-hub #btnToggleAr{display:none!important}
 
