@@ -13,6 +13,8 @@ One JSON file per challenge, played in `order`. Synthetic content only. Every te
 - `model_answer`: shown after submitting.
 - `reward`: `id` (`rims`, `lights`, `paint`, `spoiler`, `tint`, `roofbox` and `plate` are drawn on the car; add the drawing in `web/js/challenges.js` for a new one) and `title`.
 
-Document ids are the library ids (`doc_…` in `data/processed/documents.json`), which stay the same for the same file in `data/raw`. Use files from `data/raw`, not uploads, so every teammate has them. A document that is not in the library is left out of the verdict links.
+Document ids are the library ids (`doc_…` in `data/processed/documents.json`), which stay the same for the same file in `data/raw`. Use files from `data/raw`, not uploads, so every teammate has them. A document that is not in the library is left out of the verdict links, and a search hint that finds nothing is not shown.
+
+Documents must help, never be required: every criterion that lists documents also needs a move or a person, so a challenge can get three stars with an empty library (another company's files). The tests check this.
 
 When `LLM_API_KEY` is set, Claude also reads the player's own words against `title` and `good`. Run `make test` after editing: `tests/test_challenges.py` checks the content and that every challenge can get three stars within its limits.

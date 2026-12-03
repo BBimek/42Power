@@ -130,13 +130,18 @@ def list_view(challenges: list[dict[str, Any]], player: dict[str, Any], ai: bool
             "done": sum(1 for i in items if i["attempts"]), "parts": [i["reward"]["id"] for i in items if i["stars"] >= 1]}
 
 
-def public(challenge: dict[str, Any], people: dict[str, dict[str, Any]], ai: bool) -> dict[str, Any]:
-    """What the player sees: no answers, no feedback, no model answer."""
+def public(challenge: dict[str, Any], people: dict[str, dict[str, Any]], ai: bool,
+           search_finds: Callable[[str], bool] = lambda _query: True) -> dict[str, Any]:
+    """What the player sees: no answers, no feedback, no model answer.
+
+    A search hint is left out when the library has nothing for it (another company's files, an empty library).
+    """
     return {
         "id": challenge["id"], "icon": challenge.get("icon", "🎯"), "minutes": challenge.get("minutes", 4),
         "title": challenge["title"], "objective": challenge["objective"], "mode": "ai" if ai else "rules",
         "why": challenge.get("why"),
-        "clues": [{"text": k["text"], "search": k.get("search"), "people": bool(k.get("people"))} for k in challenge.get("clues", [])],
+        "clues": [{"text": k["text"], "search": k.get("search"), "people": bool(k.get("people"))}
+                  for k in challenge.get("clues", []) if not k.get("search") or search_finds(k["search"])],
         "limits": {"pins": challenge.get("limits", {}).get("pins", 6), "actions": challenge.get("limits", {}).get("actions", 4)},
         "scenario": [{"from": _person_card(people.get(line["from"])), "text": line["text"]} for line in challenge.get("scenario", [])],
         "criteria": [{"id": k["id"], "title": k["title"], "must": bool(k.get("must"))} for k in challenge.get("criteria", [])],

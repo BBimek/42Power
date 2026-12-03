@@ -41,11 +41,24 @@ class ContentTest(unittest.TestCase):
         self.assertEqual(challenges.validate(CONTENT, PEOPLE), [])
 
     def test_every_challenge_can_get_three_stars_within_its_limits(self) -> None:
+        self.check_three_stars(with_documents=True)
+
+    def test_every_challenge_can_get_three_stars_with_an_empty_library(self) -> None:
+        # Another company may load its own files: documents help, but no challenge may need them.
+        self.check_three_stars(with_documents=False)
+
+    def test_hints_the_library_cannot_answer_are_left_out(self) -> None:
+        shown = challenges.public(FIRST, {}, False, search_finds=lambda _query: False)["clues"]
+        self.assertTrue(shown)
+        self.assertTrue(all(not clue["search"] for clue in shown))
+
+    def check_three_stars(self, with_documents: bool) -> None:
         for challenge in CONTENT:
             actions, pins = [], []
             for crit in challenge["criteria"]:
                 need = crit.get("min", 1) if crit.get("any") else 0
-                for token in sorted(crit.get("any", []), key=lambda t: t.startswith("action:")):  # pins first, moves are scarce
+                tokens = [t for t in crit.get("any", []) if with_documents or not t.startswith("doc:")]
+                for token in sorted(tokens, key=lambda t: t.startswith("action:")):  # pins first, moves are scarce
                     if need <= 0:
                         break
                     kind, _, item = token.partition(":")
@@ -187,7 +200,8 @@ class ChallengeApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotIn("model_answer", challenge)
         self.assertTrue(challenge["why"]["link"].startswith("https://"))
-        self.assertTrue(any(c["search"] for c in challenge["clues"]))
+        # The test library has none of the real files, so only the "My people" hint is left.
+        self.assertEqual([c["people"] for c in challenge["clues"]], [True])
         self.assertEqual(self.request(opener, "POST", "/api/challenges/colleague-to-boss/submit", {})[0], 422)
 
         status, verdict = self.request(opener, "POST", "/api/challenges/colleague-to-boss/submit", {

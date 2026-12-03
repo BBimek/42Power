@@ -156,6 +156,7 @@
         "cs": "Využít firemní podklady"
       },
       "any": [
+        "action:get-checklist",
         "doc:doc_fc279ffbded6cd89",
         "doc:doc_5a3971dc26f88475",
         "doc:doc_70bcc206b372e28c",
@@ -163,8 +164,8 @@
         "doc:doc_b4e2d21e8635d701"
       ],
       "good": {
-        "en": "The onboarding deck and the commentary on the company-wide holiday list what to do before, during and after the shutdown. Two minutes of reading saves a lot of guessing.",
-        "cs": "Onboardingová prezentace a komentář k hromadné dovolené vyjmenovávají, co udělat před odstávkou, během ní i po ní. Dvě minuty čtení ušetří spoustu hádání."
+        "en": "The onboarding deck and the commentary on the company-wide holiday list what to do before, during and after the shutdown. Two minutes of reading saves a lot of guessing. If you can't find them, ask HR for the checklist.",
+        "cs": "Onboardingová prezentace a komentář k hromadné dovolené vyjmenovávají, co udělat před odstávkou, během ní i po ní. Dvě minuty čtení ušetří spoustu hádání. Když je nenajdete, požádejte HR o checklist."
       },
       "sources": [
         "doc:doc_5ab7a43bf5ea6139",
@@ -229,6 +230,17 @@
       "feedback": {
         "en": "Good: the hall is safe while it's empty, and nobody waits three weeks for your answer.",
         "cs": "Dobře: hala je prázdná v bezpečí a nikdo nečeká tři týdny na vaši odpověď."
+      }
+    },
+    {
+      "id": "get-checklist",
+      "text": {
+        "en": "Get the company's shutdown checklist (before, during, after) and go through it with the team.",
+        "cs": "Sehnat firemní checklist k celozávodní dovolené (před, během, po) a projít ho s týmem."
+      },
+      "feedback": {
+        "en": "Good: two minutes of reading saves a lot of guessing.",
+        "cs": "Dobře: dvě minuty čtení ušetří spoustu dohadů."
       }
     },
     {

@@ -144,6 +144,19 @@ class App:
         content = self.game_content()
         return {p["id"]: p for p in content.get("directory", []) + content["people"]}
 
+    def library_has(self, query: str) -> bool:
+        """True when a library search for this text finds something (the same fields web/js/library.js searches)."""
+        needle = query.casefold()
+        for doc in self.documents.all():
+            source = doc.get("source") or {}
+            parts = [doc.get("title"), doc.get("summary"), *(doc.get("title_i18n") or {}).values(),
+                     *(doc.get("summary_i18n") or {}).values(), *(doc.get("questions") or []), doc.get("text"),
+                     source.get("filename"), source.get("relative_path"), *(doc.get("tags") or []),
+                     *(doc.get("categories") or []), *[w for ws in (doc.get("matched_keywords") or {}).values() for w in ws]]
+            if needle in " ".join(str(p) for p in parts if p).casefold():
+                return True
+        return False
+
     def describe(self, token: str) -> dict[str, Any] | None:
         """A document or person from a challenge item ("doc:..." or "person:..."), for links in the verdict."""
         kind, _, item_id = token.partition(":")
@@ -665,7 +678,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[0] not in challenges.unlocked(items, challenges.progress_of(app.players.get(user))):
                 raise ApiError(HTTPStatus.FORBIDDEN, "Finish the previous challenge first.")
             if len(parts) == 1 and method == "GET":
-                return self.send_json(challenges.public(challenge, app.people_by_id(), ai))
+                return self.send_json(challenges.public(challenge, app.people_by_id(), ai, app.library_has))
             if parts[1:] == ["submit"] and method == "POST":
                 body = self.read_json()
                 submission = challenges.clean_submission(challenge, body, set(app.people_by_id()),

@@ -92,15 +92,17 @@
       "any": [
         "doc:doc_7927527c707694eb",
         "doc:doc_977fded422de5cd7",
-        "doc:doc_4c52007cd599c186"
+        "doc:doc_4c52007cd599c186",
+        "person:eva"
       ],
       "good": {
-        "en": "Škoda has three permeable career paths – project, expert and leadership – each with set steps such as the Development Centre or a Screening Day. Show Tomáš which one fits him and what his next step would be.",
-        "cs": "Škoda má tři prostupné kariérní dráhy – projektovou, expertní a manažerskou – a každá má dané kroky, třeba Development Centre nebo Screening Day. Ukažte Tomášovi, která mu sedí a jaký by byl jeho další krok."
+        "en": "Škoda has three permeable career paths – project, expert and leadership – each with set steps such as the Development Centre or a Screening Day. Show Tomáš which one fits him and what his next step would be. The HR Business Partner can explain the steps.",
+        "cs": "Škoda má tři prostupné kariérní dráhy – projektovou, expertní a manažerskou – a každá má dané kroky, třeba Development Centre nebo Screening Day. Ukažte Tomášovi, která mu sedí a jaký by byl jeho další krok. Kroky vysvětlí HR Business Partner."
       },
       "sources": [
         "doc:doc_7927527c707694eb",
-        "doc:doc_977fded422de5cd7"
+        "doc:doc_977fded422de5cd7",
+        "person:eva"
       ]
     },
     {
@@ -148,6 +150,7 @@
         "cs": "Vědět, kde stojí"
       },
       "any": [
+        "action:self-assessment",
         "doc:doc_225dc85a9b5b8a66",
         "doc:doc_ade880a31d7b5df7"
       ],
@@ -227,6 +230,17 @@
       "feedback": {
         "en": "Good: growth he can feel now, and evidence for the next career step.",
         "cs": "Dobře: růst, který pocítí hned, a zároveň podklad pro další kariérní krok."
+      }
+    },
+    {
+      "id": "self-assessment",
+      "text": {
+        "en": "Suggest the ten-minute competency self-assessment – just for him – and talk about what he finds.",
+        "cs": "Navrhnout desetiminutové sebehodnocení kompetencí – jen pro něj – a probrat, co zjistil."
+      },
+      "feedback": {
+        "en": "Good: he sees his strengths and gaps himself, without it turning into an appraisal.",
+        "cs": "Dobře: silné stránky a mezery uvidí sám, aniž by z toho bylo hodnocení."
       }
     },
     {
