@@ -87,6 +87,7 @@ export class PlantMap {
       let frac = 0;
       if (ev.status === 'open') frac = Math.max(0, (ev.deadline - game.clock) / (ev.deadline - ev.spawnAt));
       else if (ev.status === 'onsite') frac = Math.max(0, 1 - (ev.finishAt - game.clock) / (ev.def.duration || 20));
+      else if (ev.status === 'decision') frac = Math.max(0, (ev.decideBy - game.clock) / (ev.decideBy - ev.arrivedAt)); // time left to answer
       else if (ev.status === 'enroute') frac = 1;
       m.ring.setAttribute('stroke-dashoffset', String(m.len * (1 - frac)));
     }
@@ -116,6 +117,10 @@ export class PlantMap {
     const ring = el('circle', { r: 19, class: 'ring', 'stroke-dasharray': len, transform: 'rotate(-90)' }, g);
     el('text', { y: 6, class: 'pin-icon' }, g).textContent = typeIcon(ev.def.type);
     if (ev.def.leader === 'required') el('text', { x: 14, y: -10, class: 'pin-star' }, g).textContent = '⭐';
+    // "!" badge, shown by CSS only while the team waits on site for a decision.
+    const alert = el('g', { class: 'pin-alert', transform: 'translate(-15,-15)' }, g);
+    el('circle', { r: 8 }, alert);
+    el('text', { y: 4 }, alert).textContent = '!';
     el('title', {}, g).textContent = `${tc(ev.def.title)} — ${tc(loc.name)}`;
     const pick = () => this.onSelect(ev.id);
     g.addEventListener('click', pick);

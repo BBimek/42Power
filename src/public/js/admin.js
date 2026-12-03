@@ -82,7 +82,7 @@ function editEvent(action, list, i) {
 const eventTemplate = (at = '09:00') => ({
   id: `event-${Date.now().toString(36)}`, at, location: 'office', type: 'task', topic: 'leadership',
   title: { en: 'New event', cs: 'Nová událost' }, text: { en: 'Describe the situation.', cs: 'Popište situaci.' },
-  expires: 45, duration: 20, needs: { people: 1, skills: { people: 1 } },
+  expires: 45, duration: 20, needs: { people: 1, maxPeople: 2, skills: { people: 1 } },
   decision: { policy: 'feedback', prompt: { en: 'What do you do?', cs: 'Co uděláte?' }, options: [
     { text: { en: 'Right answer', cs: 'Správná odpověď' }, correct: true, feedback: { en: 'Why it is right.', cs: 'Proč je správná.' } },
     { text: { en: 'Wrong answer', cs: 'Špatná odpověď' }, correct: false, feedback: { en: 'Why it is wrong.', cs: 'Proč je špatná.' } },

@@ -11,7 +11,7 @@
     "id": "you", "initials": "YOU", "color": "#78FAAE",
     "name": { "en": "You", "cs": "Vy" },
     "role": { "en": "New team leader", "cs": "Nový vedoucí týmu" },
-    "skills": { "tech": 2, "people": 2, "finance": 2, "safety": 2, "comms": 2 }
+    "skills": { "tech": 1, "people": 1, "finance": 1, "safety": 1, "comms": 1 }
   },
   "members": [
     { "id": "jana", "initials": "JN", "color": "#F6C344", "name": "Jana Nováková",

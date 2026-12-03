@@ -23,6 +23,28 @@ const topics = new Set(Object.keys(pol.topics));
 const TYPES = new Set(['incident', 'meeting', 'task', 'request', 'social', 'desk', 'event']);
 const TIME = /^\d{2}:\d{2}$/;
 
+// Skills do not add up in the game: each needed skill must be covered by one person.
+// Checks that some team of min..max people from the level (leader included when required) can do the job.
+function solvable(lv, ev, min, max) {
+  const staff = [{ ...team.leader, id: 'you' }, ...lv.team.map((id) => team.members.find((m) => m.id === id)).filter(Boolean)];
+  const needs = Object.entries(ev.needs?.skills || {});
+  const pick = (from, k, chosen) => {
+    if (chosen.length === k) {
+      if (ev.leader === 'required' && !chosen.some((s) => s.id === 'you')) return false;
+      return needs.every(([sk, lvl]) => chosen.some((s) => (s.skills[sk] || 0) >= lvl));
+    }
+    return from.some((s, i) => pick(from.slice(i + 1), k, [...chosen, s]));
+  };
+  for (let k = min; k <= Math.min(max, staff.length); k++) if (pick(staff, k, [])) return true;
+  return false;
+}
+
+// Onboarding goal shown on the journey screen.
+if (!(journey.xpGoal > 0)) errors.push('journey.json: "xpGoal" must be a positive number');
+(journey.ranks || []).forEach((r, i) => {
+  if (typeof r.xp !== 'number' || !r.name?.en || !r.name?.cs) errors.push(`journey.json: rank ${i} needs "xp" and a name in en and cs`);
+});
+
 for (const file of journey.levels) {
   const lv = read(file);
   const where = (id) => `${file}${id ? ` [${id}]` : ''}`;
@@ -57,6 +79,10 @@ for (const file of journey.levels) {
     if (ev.leader && !['required', 'preferred'].includes(ev.leader)) errors.push(`${at}: leader must be required or preferred`);
     if (ev.absent && !members.has(ev.absent.staff)) errors.push(`${at}: unknown absent staff "${ev.absent.staff}"`);
     Object.keys(ev.needs?.skills || {}).forEach((s) => skills.has(s) || errors.push(`${at}: unknown skill "${s}"`));
+    const min = ev.needs?.people || 1;
+    const max = ev.needs?.maxPeople ?? min + 1;
+    if (max < min) errors.push(`${at}: maxPeople (${max}) is lower than people (${min})`);
+    if (!solvable(lv, ev, min, max)) errors.push(`${at}: no team of ${min}-${max} people from this level covers the needed skills`);
     if (!ev.title?.en || !ev.title?.cs) errors.push(`${at}: title needs en and cs`);
     if (ev.decision) {
       if (!policies.has(ev.decision.policy)) errors.push(`${at}: unknown policy "${ev.decision.policy}"`);

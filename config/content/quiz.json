@@ -1,6 +1,6 @@
 {
   "note": "Knowledge test. Questions are grouped by study module (modules.json). 'correct' is the index of the right option.",
-  "passPercent": 70,
+  "passPercent": 80,
   "full": { "perModule": 2 },
   "short": { "perModule": 1, "unlock": { "stars": 9, "xp": 2000 } },
   "questions": [

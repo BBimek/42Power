@@ -8,6 +8,10 @@ export const fmtClock = (min) => {
 };
 
 const DECISION_XP = 15;
+// A team on site works while the marker flashes. The player has at least this many
+// game minutes to answer; after that the question counts as missed.
+const MIN_DECISION_TIME = 15;
+const MISSED_DECISION = { xp: -15, trust: -5 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Game {
@@ -53,23 +57,34 @@ export class Game {
     return d < 5 ? 0 : Math.max(3, d / this.walkSpeed);
   }
 
-  // Success chance for a team on an event, 0..1. Skills add up across the team.
+  // How many people an event takes. "people" is the minimum; "maxPeople" defaults to one more.
+  // Sending more than the maximum wastes company resources, so it is not allowed.
+  limits(def) {
+    const min = def.needs?.people || 1;
+    return { min, max: Math.max(min, def.needs?.maxPeople ?? min + 1) };
+  }
+
+  // Skills do not add up: each needed skill must be covered by one person at that level.
+  // Returns one row per needed skill with the best level in the team and who has it.
+  coverage(def, ids) {
+    const team = ids.map((id) => this.member(id)).filter(Boolean);
+    const needs = def.needs?.skills || {};
+    return Object.keys(needs).filter((k) => needs[k] > 0).map((k) => {
+      const best = team.reduce((b, m) => ((m.skills[k] || 0) > (b?.skills[k] || 0) ? m : b), null);
+      const level = best?.skills[k] || 0;
+      return { skill: k, need: needs[k], level, ok: level >= needs[k], by: level ? best.id : null };
+    });
+  }
+
+  skillsMet(def, ids) { return this.coverage(def, ids).every((c) => c.ok); }
+
+  // Success chance for a team on an event, 0..1. Missing skills mean the mission fails.
+  // With the right people the chance is high; tired people and wrong decisions lower it.
   chance(def, ids) {
     const team = ids.map((id) => this.member(id)).filter(Boolean);
-    if (!team.length) return 0;
-    const needs = def.needs?.skills || {};
-    const keys = Object.keys(needs).filter((k) => needs[k] > 0);
-    const fatigue = (m) => (m.energy < 25 ? 0.6 : m.energy < 50 ? 0.85 : 1);
-    let coverage = 1;
-    if (keys.length) {
-      coverage = keys.reduce((acc, k) => {
-        const total = team.reduce((s, m) => s + (m.skills[k] || 0) * fatigue(m), 0);
-        return acc + Math.min(1, total / needs[k]);
-      }, 0) / keys.length;
-    }
-    const peopleNeeded = def.needs?.people || 1;
-    if (team.length < peopleNeeded) coverage *= team.length / peopleNeeded;
-    let c = 0.2 + 0.75 * coverage;
+    if (!team.length || !this.skillsMet(def, ids)) return 0;
+    const fatigue = (m) => (m.energy < 25 ? 0.7 : m.energy < 50 ? 0.88 : 1);
+    let c = 0.85 * Math.min(...team.map(fatigue));
     if (def.leader === 'preferred' && team.some((m) => m.isLeader)) c += 0.08;
     return clamp(c, 0.05, 0.97);
   }
@@ -77,6 +92,9 @@ export class Game {
   canSend(ev, ids) {
     if (ev.status !== 'open') return { ok: false };
     if (!ids.length) return { ok: false, reason: 'pickSomeone' };
+    const { min, max } = this.limits(ev.def);
+    if (ids.length > max) return { ok: false, reason: 'tooMany' };
+    if (ids.length < min) return { ok: false, reason: 'needMore' };
     if (ev.def.leader === 'required' && !ids.includes('you')) return { ok: false, reason: 'needLeader' };
     return { ok: ids.every((id) => this.isAvailable(this.member(id))) };
   }
@@ -92,7 +110,8 @@ export class Game {
       Object.assign(s, { status: 'travel', eventId, from: { x: s.x, y: s.y }, to: loc, departAt: this.clock, arriveAt: this.clock + t });
       arrive = Math.max(arrive, s.arriveAt);
     });
-    Object.assign(ev, { status: 'enroute', team: ids, arriveAt: arrive, baseChance: this.chance(ev.def, ids) });
+    Object.assign(ev, { status: 'enroute', team: ids, arriveAt: arrive, baseChance: this.chance(ev.def, ids),
+      missing: this.coverage(ev.def, ids).filter((c) => !c.ok) });
     this.emit('change', ev);
     return true;
   }
@@ -103,17 +122,29 @@ export class Game {
     const opt = ev?.def.decision?.options[optionIndex];
     if (!opt || ev.status !== 'decision') return null;
     ev.choice = optionIndex;
-    ev.chanceMod = opt.correct ? 0.25 : -0.3;
+    ev.chanceMod = opt.correct ? 0.1 : -0.35;
     if (opt.correct) { this.decisionsRight++; this.stats.xp += DECISION_XP; }
     this.applyEffects(opt.effects);
     const next = this.trigger(opt.next, ev);
     const policy = ev.def.decision.policy;
     const isNew = policy && !this.learned.policies.has(policy);
     if (policy) this.learned.policies.add(policy);
+    // The work started on arrival, so it keeps its original finish time.
     ev.status = 'onsite';
-    ev.finishAt = this.clock + (ev.def.duration || 20);
     this.emit('change', ev);
     return { option: opt, policy, isNew, next };
+  }
+
+  // No answer before the deadline: points are taken, the work counts as a wrong call,
+  // and the team is released so nobody stays stuck on site.
+  missDecision(ev) {
+    ev.chanceMod = -0.35;
+    ev.missedDecision = true;
+    const before = { ...this.stats };
+    this.applyEffects(MISSED_DECISION);
+    this.stats.xp = Math.max(0, this.stats.xp);
+    this.emit('decisionMissed', { ev, xp: this.stats.xp - before.xp, trust: this.stats.trust - before.trust });
+    this.resolve(ev);
   }
 
   // Schedules follow-up events by id. Each one fires once, "delay" game minutes from now.
@@ -149,7 +180,8 @@ export class Game {
 
   resolve(ev) {
     const hasLeader = ev.team.includes('you');
-    const p = clamp(ev.baseChance + (ev.chanceMod || 0), 0.05, 0.98);
+    // Without the needed skills the team cannot do the job, whatever was decided.
+    const p = ev.missing?.length ? 0 : clamp(ev.baseChance + (ev.chanceMod || 0), 0.05, 0.98);
     const ok = Math.random() < p;
     ev.status = ok ? 'done' : 'failed';
     let contact = null;
@@ -164,7 +196,7 @@ export class Game {
       this.stats.xp += Math.round((ev.def.success?.xp || 0) * 0.25);
     }
     this.sendHome(ev.team, ev.def.duration || 20);
-    this.emit('resolve', { ev, ok, contact, chance: p });
+    this.emit('resolve', { ev, ok, contact, chance: p, missing: ev.missing || [] });
     this.trigger(ok ? ev.def.next?.success : ev.def.next?.failure, ev);
   }
 
@@ -210,14 +242,21 @@ export class Game {
         this.trigger(ev.def.next?.failure, ev);
       } else if (ev.status === 'enroute' && this.clock >= ev.arriveAt) {
         if (ev.def.decision) {
+          // Work starts at once while the marker flashes. The player answers by clicking it
+          // before decideBy; otherwise the question is missed and points are taken.
+          const work = ev.def.duration || 20;
           ev.status = 'decision';
-          this.paused = true;
+          ev.arrivedAt = this.clock;
+          ev.finishAt = this.clock + work;
+          ev.decideBy = this.clock + Math.max(work, MIN_DECISION_TIME);
           this.emit('decision', ev);
         } else {
           ev.status = 'onsite';
           ev.finishAt = this.clock + (ev.def.duration || 20);
           this.emit('change', ev);
         }
+      } else if (ev.status === 'decision' && this.clock >= ev.decideBy) {
+        this.missDecision(ev);
       } else if (ev.status === 'onsite' && this.clock >= ev.finishAt) {
         this.resolve(ev);
       }
@@ -231,7 +270,7 @@ export class Game {
     if (this.over) return;
     this.over = true;
     // Anything still open at the end of the shift counts as missed.
-    for (const ev of this.events) if (['open', 'enroute', 'onsite'].includes(ev.status)) { ev.status = 'expired'; this.applyEffects(ev.def.failure); }
+    for (const ev of this.events) if (['open', 'enroute', 'decision', 'onsite'].includes(ev.status)) { ev.status = 'expired'; this.applyEffects(ev.def.failure); }
     const xp = this.stats.xp;
     const stars = this.level.stars.filter((t) => xp >= t).length;
     const bonusDefs = (this.level.followups || []).filter((f) => f.bonus);
