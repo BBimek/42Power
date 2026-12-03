@@ -1,127 +1,153 @@
 {
   "note": "Synthetic people only (cast adapted from Alex's Leader on Duty prototype). Used by 'My people' and the week game.",
   "groups": [
-    { "id": "manager", "title": { "en": "My manager", "cs": "Můj nadřízený" } },
-    { "id": "team", "title": { "en": "My team", "cs": "Můj tým" } },
-    { "id": "contacts", "title": { "en": "Key contacts", "cs": "Klíčové kontakty" } }
+    { "id": "manager", "title": {"en": "My manager", "cs": "Můj nadřízený"} },
+    { "id": "team", "title": {"en": "My team", "cs": "Můj tým"} },
+    { "id": "contacts", "title": {"en": "Key contacts", "cs": "Klíčové kontakty"} }
   ],
   "people": [
     {
       "id": "veronika", "group": "manager", "known": true, "initials": "VŠ", "color": "#78FAAE",
       "name": "Veronika Šimková",
       "role": { "en": "Head of Assembly, your manager", "cs": "Vedoucí montáže, vaše nadřízená" },
-      "where": { "en": "Admin building, 2nd floor", "cs": "Administrativní budova, 2. patro" },
+      "where": { "en": "Building A2, room 2.14", "cs": "Budova A2, místnost 2.14" },
       "helps": { "en": "Priorities, escalations, your goals and development.", "cs": "Priority, eskalace, vaše cíle a rozvoj." },
-      "about": { "en": "Direct and busy. Wants the one-line summary first, details second.", "cs": "Přímá a vytížená. Chce nejdřív shrnutí v jedné větě, pak detaily." },
-      "not_my_area": { "en": "I trust you to find the right person for this.", "cs": "Věřím, že na tohle najdete správného člověka." }
+      "not_my_area": { "en": "I trust you to find the right person for this.", "cs": "Věřím, že na tohle najdete správného člověka." },
+      "ask_about": [ { "en": "Priorities", "cs": "Priority" }, { "en": "Escalations", "cs": "Eskalace" }, { "en": "Your goals and development", "cs": "Vaše cíle a rozvoj" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:30", "to": "16:30" },
+      "phone": "+420 555 010 101", "email": "veronika.simkova@example.com"
     },
     {
       "id": "jana", "group": "team", "known": true, "initials": "JN", "color": "#F6C344",
       "name": "Jana Nováková",
       "role": { "en": "Shift supervisor", "cs": "Mistrová směny" },
-      "where": { "en": "Assembly hall A, station 1–12", "cs": "Montážní hala A, stanice 1–12" },
+      "where": { "en": "Hall A, shift desk at station 1", "cs": "Hala A, stůl mistra u stanice 1" },
       "helps": { "en": "Shift plan, the line, covering for you when you are away.", "cs": "Plán směn, linka, zastoupí vás, když nejste k dispozici." },
-      "about": { "en": "Knows every station on the line. Calm in a crisis.", "cs": "Zná každé pracoviště na lince. V krizi zachová klid." },
-      "not_my_area": { "en": "I run the shift, not this one, sorry.", "cs": "Já řídím směnu, tohle ne, promiňte." }
+      "not_my_area": { "en": "I run the shift, not this one, sorry.", "cs": "Já řídím směnu, tohle ne, promiňte." },
+      "ask_about": [ { "en": "Shift plan", "cs": "Plán směn" }, { "en": "The line today", "cs": "Dnešní stav linky" }, { "en": "Covering for you", "cs": "Zástup za vás" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:00" },
+      "phone": "+420 555 010 102", "email": "jana.novakova@example.com"
     },
     {
       "id": "tomas", "group": "team", "known": true, "initials": "TD", "color": "#5FB3F9",
       "name": "Tomáš Dvořák",
       "role": { "en": "Process engineer", "cs": "Procesní inženýr" },
-      "where": { "en": "Assembly hall A, robot cell", "cs": "Montážní hala A, robotická buňka" },
+      "where": { "en": "Hall A, robot cell office A-07", "cs": "Hala A, kancelář u robotické buňky A-07" },
       "helps": { "en": "Robots, processes, technical improvements.", "cs": "Roboty, procesy, technická zlepšení." },
-      "about": { "en": "Brilliant with robots, less patient with meetings. Looks serious when he concentrates.", "cs": "Skvělý na roboty, méně trpělivý na porady. Když se soustředí, vypadá vážně." },
-      "not_my_area": { "en": "If it has no motor, I can't fix it.", "cs": "Co nemá motor, to neopravím." }
+      "not_my_area": { "en": "If it has no motor, I can't fix it.", "cs": "Co nemá motor, to neopravím." },
+      "ask_about": [ { "en": "Robots", "cs": "Roboty" }, { "en": "Process changes", "cs": "Změny procesu" }, { "en": "Technical improvements", "cs": "Technická zlepšení" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:00", "to": "15:30" },
+      "phone": "+420 555 010 103", "email": "tomas.dvorak@example.com"
     },
     {
       "id": "lucie", "group": "team", "known": true, "initials": "LH", "color": "#F28AB2",
       "name": "Lucie Horáková",
       "role": { "en": "Team coordinator", "cs": "Koordinátorka týmu" },
-      "where": { "en": "Team office next to hall A", "cs": "Týmová kancelář vedle haly A" },
+      "where": { "en": "Hall A, team office A-02", "cs": "Hala A, týmová kancelář A-02" },
       "helps": { "en": "Team meetings, everyday disagreements, who is where.", "cs": "Týmové porady, běžné neshody, kdo je kde." },
-      "about": { "en": "The glue of the team. Knows everyone's birthday.", "cs": "Tmel týmu. Zná narozeniny všech." },
-      "not_my_area": { "en": "I'd love to help, but that's not something I can decide.", "cs": "Ráda bych pomohla, ale tohle rozhodnout nemůžu." }
+      "not_my_area": { "en": "I'd love to help, but that's not something I can decide.", "cs": "Ráda bych pomohla, ale tohle rozhodnout nemůžu." },
+      "ask_about": [ { "en": "Team meetings", "cs": "Týmové porady" }, { "en": "Who is where", "cs": "Kdo je kde" }, { "en": "Everyday disagreements", "cs": "Běžné neshody" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:30" },
+      "phone": "+420 555 010 104", "email": "lucie.horakova@example.com"
     },
     {
       "id": "martin", "group": "team", "known": true, "initials": "MK", "color": "#B48CF2",
       "name": "Martin Král",
       "role": { "en": "Quality specialist", "cs": "Specialista kvality" },
-      "where": { "en": "Quality check, end of line", "cs": "Kontrola kvality, konec linky" },
+      "where": { "en": "Hall A, quality booth at the end of line", "cs": "Hala A, kontrola kvality na konci linky" },
       "helps": { "en": "Defects, measurements, customer complaints.", "cs": "Vady, měření, reklamace zákazníků." },
-      "about": { "en": "Finds the defect nobody else sees. Also finds the typos in your emails.", "cs": "Najde vadu, kterou nikdo nevidí. A taky překlepy ve vašich e-mailech." },
-      "not_my_area": { "en": "I can measure it, but I can't decide it.", "cs": "Změřit to umím, rozhodnout ne." }
+      "not_my_area": { "en": "I can measure it, but I can't decide it.", "cs": "Změřit to umím, rozhodnout ne." },
+      "ask_about": [ { "en": "Defects", "cs": "Vady" }, { "en": "Measurements", "cs": "Měření" }, { "en": "Customer complaints", "cs": "Reklamace zákazníků" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "14:00", "to": "22:00" },
+      "phone": "+420 555 010 105", "email": "martin.kral@example.com"
     },
     {
       "id": "ondrej", "group": "team", "known": true, "initials": "OB", "color": "#7FD4C1",
       "name": "Ondřej Beneš",
       "role": { "en": "Apprentice", "cs": "Učeň" },
-      "where": { "en": "Wherever something new is happening", "cs": "Všude, kde se děje něco nového" },
+      "where": { "en": "Hall A, training station 12", "cs": "Hala A, výuková stanice 12" },
       "helps": { "en": "Fresh eyes and a lot of questions.", "cs": "Čerstvý pohled a spousta otázek." },
-      "about": { "en": "Eager and fast. Asks 'why?' a lot, which is good.", "cs": "Nadšený a rychlý. Často se ptá „proč?“, a to je dobře." },
-      "not_my_area": { "en": "I'm still learning, but I can find out who knows!", "cs": "Ještě se učím, ale zjistím, kdo to ví!" }
+      "not_my_area": { "en": "I'm still learning, but I can find out who knows!", "cs": "Ještě se učím, ale zjistím, kdo to ví!" },
+      "ask_about": [ { "en": "The apprentice's view", "cs": "Pohled učně" }, { "en": "Fresh ideas", "cs": "Nové nápady" } ],
+      "hours": { "days": [1, 2, 3, 4], "from": "06:00", "to": "14:00" },
+      "phone": "+420 555 010 106", "email": "ondrej.benes@example.com", "quiz": false
     },
     {
       "id": "eva", "group": "contacts", "known": false, "initials": "EM", "color": "#FFB38A",
       "name": "Eva Malá",
       "role": { "en": "HR Business Partner", "cs": "HR Business Partner" },
-      "where": { "en": "HR Service Center", "cs": "HR servisní centrum" },
+      "where": { "en": "Building H, HR Service Center, room 1.05", "cs": "Budova H, HR Service Center, místnost 1.05" },
       "helps": { "en": "Vacation, overtime, hiring, appraisals, difficult conversations.", "cs": "Dovolená, přesčasy, nábor, hodnocení, těžké rozhovory." },
-      "about": { "en": "Answers emails at 7:02 sharp. Has a template for everything.", "cs": "Odpovídá na e-maily přesně v 7:02. Na všechno má šablonu." },
-      "not_my_area": { "en": "That's outside HR, but I'm glad you asked.", "cs": "To je mimo HR, ale dobře, že se ptáte." }
+      "not_my_area": { "en": "That's outside HR, but I'm glad you asked.", "cs": "To je mimo HR, ale dobře, že se ptáte." },
+      "ask_about": [ { "en": "Vacation and absence", "cs": "Dovolená a nepřítomnost" }, { "en": "Overtime approval", "cs": "Schválení přesčasů" }, { "en": "Hiring", "cs": "Nábor" }, { "en": "Appraisals", "cs": "Hodnocení" }, { "en": "Difficult conversations", "cs": "Těžké rozhovory" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "08:00", "to": "16:00" },
+      "phone": "+420 555 010 107", "email": "eva.mala@example.com"
     },
     {
       "id": "pavel", "group": "contacts", "known": false, "initials": "PČ", "color": "#C9E265",
       "name": "Pavel Černý",
       "role": { "en": "Leadership mentor", "cs": "Mentor pro vedoucí" },
-      "where": { "en": "Canteen, usually the table by the window", "cs": "Jídelna, obvykle stůl u okna" },
+      "where": { "en": "Building A2, room 3.08", "cs": "Budova A2, místnost 3.08" },
       "helps": { "en": "Your first 90 days, feedback, a safe place for 'silly' questions.", "cs": "Prvních 90 dní, zpětná vazba, bezpečné místo pro „hloupé“ otázky." },
-      "about": { "en": "Always meets in the canteen and always buys the coffee.", "cs": "Schůzky má vždy v jídelně a kávu vždy platí on." },
-      "not_my_area": { "en": "Good question for a specialist. What does your gut say?", "cs": "Dobrá otázka pro specialistu. Co vám říká intuice?" }
+      "not_my_area": { "en": "Good question for a specialist. What does your gut say?", "cs": "Dobrá otázka pro specialistu. Co vám říká intuice?" },
+      "ask_about": [ { "en": "Your first 90 days", "cs": "Vašich prvních 90 dní" }, { "en": "Feedback on your leadership", "cs": "Zpětná vazba k vašemu vedení" }, { "en": "'Silly' questions", "cs": "„Hloupé“ otázky" } ],
+      "hours": { "days": [2, 4], "from": "08:00", "to": "15:00" },
+      "phone": "+420 555 010 108", "email": "pavel.cerny@example.com"
     },
     {
       "id": "radek", "group": "contacts", "known": false, "initials": "RV", "color": "#FFD84D",
       "name": "Radek Veselý",
       "role": { "en": "Safety officer (OHS)", "cs": "Bezpečnostní technik (BOZP)" },
-      "where": { "en": "Training Center", "cs": "Školicí centrum" },
+      "where": { "en": "Training Center, room T-104", "cs": "Školicí středisko, místnost T-104" },
       "helps": { "en": "Injuries, near misses, risk assessments, safety training.", "cs": "Úrazy, skoronehody, hodnocení rizik, školení BOZP." },
-      "about": { "en": "Never seen without his hi-vis vest. Not even at the Christmas party.", "cs": "Bez reflexní vesty ho nikdo neviděl. Ani na vánočním večírku." },
-      "not_my_area": { "en": "Not a safety issue, so not mine. But stay safe!", "cs": "Není to bezpečnost, tak to není moje. Ale buďte opatrní!" }
+      "not_my_area": { "en": "Not a safety issue, so not mine. But stay safe!", "cs": "Není to bezpečnost, tak to není moje. Ale buďte opatrní!" },
+      "ask_about": [ { "en": "Injuries and near misses", "cs": "Úrazy a skoronehody" }, { "en": "Risk assessments", "cs": "Hodnocení rizik" }, { "en": "Safety training", "cs": "Školení BOZP" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:30", "to": "15:00" },
+      "phone": "+420 555 010 109", "email": "radek.vesely@example.com"
     },
     {
       "id": "klara", "group": "contacts", "known": false, "initials": "KP", "color": "#9FD3FF",
       "name": "Klára Pokorná",
       "role": { "en": "IT Business Partner", "cs": "IT Business Partner" },
-      "where": { "en": "IT service desk, admin building", "cs": "IT service desk, administrativní budova" },
+      "where": { "en": "Building A2, IT service desk, ground floor", "cs": "Budova A2, IT service desk, přízemí" },
       "helps": { "en": "Accounts, devices, approved AI tools, phishing reports.", "cs": "Účty, zařízení, schválené AI nástroje, hlášení phishingu." },
-      "about": { "en": "Can spot a phishing email from across the room.", "cs": "Phishingový e-mail pozná přes celou místnost." },
-      "not_my_area": { "en": "Have you tried turning it off and asking someone else?", "cs": "Zkusili jste to vypnout a zeptat se někoho jiného?" }
+      "not_my_area": { "en": "Have you tried turning it off and asking someone else?", "cs": "Zkusili jste to vypnout a zeptat se někoho jiného?" },
+      "ask_about": [ { "en": "Accounts and devices", "cs": "Účty a zařízení" }, { "en": "Approved AI tools", "cs": "Schválené AI nástroje" }, { "en": "Phishing reports", "cs": "Hlášení phishingu" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:00", "to": "18:00" },
+      "phone": "+420 555 010 110", "email": "klara.pokorna@example.com"
     },
     {
       "id": "hana", "group": "contacts", "known": false, "initials": "HM", "color": "#FF9F68",
       "name": "Hana Marková",
       "role": { "en": "Controlling partner", "cs": "Partnerka z controllingu" },
-      "where": { "en": "Admin building, finance floor", "cs": "Administrativní budova, patro financí" },
+      "where": { "en": "Building A2, room 4.11", "cs": "Budova A2, místnost 4.11" },
       "helps": { "en": "Budget, spending limits, cost centre reports.", "cs": "Rozpočet, limity výdajů, reporty nákladového střediska." },
-      "about": { "en": "Turns every problem into a spreadsheet, in a good way.", "cs": "Z každého problému udělá tabulku, v dobrém slova smyslu." },
-      "not_my_area": { "en": "No cost, no Hana. Try someone else.", "cs": "Bez nákladů to není na mě. Zkuste někoho jiného." }
+      "not_my_area": { "en": "No cost, no Hana. Try someone else.", "cs": "Bez nákladů to není na mě. Zkuste někoho jiného." },
+      "ask_about": [ { "en": "Budget", "cs": "Rozpočet" }, { "en": "Spending limits", "cs": "Limity výdajů" }, { "en": "Cost centre reports", "cs": "Reporty nákladových středisek" } ],
+      "hours": { "days": [1, 2, 3, 4], "from": "08:00", "to": "16:30" },
+      "phone": "+420 555 010 111", "email": "hana.markova@example.com"
     },
     {
       "id": "josef", "group": "contacts", "known": false, "initials": "JK", "color": "#D7B8FF",
       "name": "Josef Kučera",
       "role": { "en": "Works council representative", "cs": "Zástupce odborů" },
-      "where": { "en": "Works council office, building C", "cs": "Kancelář odborů, budova C" },
+      "where": { "en": "Building C, works council office C-1.20", "cs": "Budova C, kancelář odborů C-1.20" },
       "helps": { "en": "Shift changes, overtime rules, the collective agreement, employee concerns.", "cs": "Změny směn, pravidla přesčasů, kolektivní smlouva, obavy zaměstnanců." },
-      "about": { "en": "Knows the collective agreement by heart. Ask him which page.", "cs": "Kolektivní smlouvu zná nazpaměť. Zeptejte se ho, na které straně." },
-      "not_my_area": { "en": "That's not in the collective agreement, I checked.", "cs": "To v kolektivní smlouvě není, kontroloval jsem to." }
+      "not_my_area": { "en": "That's not in the collective agreement, I checked.", "cs": "To v kolektivní smlouvě není, kontroloval jsem to." },
+      "ask_about": [ { "en": "Shift changes", "cs": "Změny směn" }, { "en": "The collective agreement", "cs": "Kolektivní smlouva" }, { "en": "Employee concerns", "cs": "Obavy zaměstnanců" } ],
+      "hours": { "days": [1, 2, 3], "from": "06:00", "to": "14:00" },
+      "phone": "+420 555 010 112", "email": "josef.kucera@example.com"
     },
     {
       "id": "filip", "group": "contacts", "known": false, "initials": "FZ", "color": "#8FE3D0",
       "name": "Filip Zeman",
       "role": { "en": "Training coordinator", "cs": "Koordinátor vzdělávání" },
-      "where": { "en": "Training Center", "cs": "Školicí centrum" },
+      "where": { "en": "Training Center, room T-210", "cs": "Školicí středisko, místnost T-210" },
       "helps": { "en": "Courses, apprentices, development plans.", "cs": "Kurzy, učni, rozvojové plány." },
-      "about": { "en": "Has a course for everything, and a waiting list for most of them.", "cs": "Má kurz na všechno a na většinu z nich pořadník." },
-      "not_my_area": { "en": "No course for that yet. I'll write it down!", "cs": "Na to zatím kurz nemáme. Zapíšu si to!" }
+      "not_my_area": { "en": "No course for that yet. I'll write it down!", "cs": "Na to zatím kurz nemáme. Zapíšu si to!" },
+      "ask_about": [ { "en": "Courses", "cs": "Kurzy" }, { "en": "Apprentices", "cs": "Učni" }, { "en": "Development plans", "cs": "Plány rozvoje" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:30", "to": "16:00" },
+      "phone": "+420 555 010 113", "email": "filip.zeman@example.com"
     }
   ]
 }

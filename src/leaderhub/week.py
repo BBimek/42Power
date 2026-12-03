@@ -54,6 +54,10 @@ def validate_content(content: dict[str, Any]) -> list[str]:
     for person in content["people"]:
         if person.get("group") not in groups:
             errors.append(f"person {person.get('id')}: unknown group {person.get('group')}")
+        hours = person.get("hours")
+        if hours is not None and not (isinstance(hours, dict) and hours.get("days") and _is_time(hours.get("from"))
+                                      and _is_time(hours.get("to"))):
+            errors.append(f"person {person.get('id')}: 'hours' needs 'days', 'from' and 'to' (HH:MM)")
         for key in ("role", "helps", "not_my_area"):
             if not isinstance(person.get(key), dict) or not person[key].get("en") or not person[key].get("cs"):
                 errors.append(f"person {person.get('id')}: '{key}' needs 'en' and 'cs'")
@@ -85,6 +89,11 @@ def validate_content(content: dict[str, Any]) -> list[str]:
                 if action.get("followup") and action["followup"] not in ids:
                     errors.append(f"{where}, action {action.get('id')}: unknown follow-up {action['followup']}")
     return errors
+
+
+def _is_time(value: Any) -> bool:
+    text = str(value or "")
+    return len(text) == 5 and text[2] == ":" and text[:2].isdigit() and text[3:].isdigit()         and int(text[:2]) < 24 and int(text[3:]) < 60
 
 
 def people_by_id(content: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -172,7 +181,7 @@ def people_view(content: dict[str, Any], player: dict[str, Any]) -> dict[str, An
     for person in content["people"]:
         state = player["people"].get(person["id"], {})
         people.append({**person_public(person),
-                       **{key: person.get(key) for key in ("where", "helps", "about", "known")},
+                       **{key: person.get(key) for key in ("where", "helps", "known", "hours", "email", "phone", "ask_about", "quiz")},
                        "status": state.get("status", "not_met"), "met_at": state.get("met_at"),
                        "met_via": state.get("met_via"), "facts": [f["text"] for f in state.get("facts", [])],
                        "note": state.get("note", "")})
@@ -197,7 +206,7 @@ def start_run(week: dict[str, Any], now_iso: str, rng: random.Random | None = No
         days.append(ids[:per_day])
     return {"week": week["id"], "started_at": now_iso, "days": days, "day": 0, "slot": 0,
             "trust": START_TRUST, "score": 0, "max": 0, "played": [], "met": [], "facts": 0,
-            "pillars": {}, "finished": False}
+            "pillars": {}, "streak": 0, "best_streak": 0, "finished": False}
 
 
 def current_card_id(run: dict[str, Any]) -> str | None:
@@ -266,6 +275,9 @@ def play_card(content: dict[str, Any], week: dict[str, Any], run: dict[str, Any]
     trust_before = run["trust"]
     run["trust"] = max(0, min(100, run["trust"] + int(action.get("trust", 0))))
     run["score"] += points
+    # A streak counts perfect cards in a row (best action and the right person).
+    run["streak"] = run.get("streak", 0) + 1 if points == MAX_POINTS_PER_CARD else 0
+    run["best_streak"] = max(run.get("best_streak", 0), run["streak"])
     run["max"] += MAX_POINTS_PER_CARD
     run["facts"] += int(fact_learned)
     tally = run["pillars"].setdefault(card.get("pillar") or "company", {"good": 0, "missed": 0})
@@ -299,7 +311,7 @@ def play_card(content: dict[str, Any], week: dict[str, Any], run: dict[str, Any]
         "best_action": None if action.get("score") == 2 else best_action.get("text"),
         "fact_learned": helpers[person_id].get("fact") if fact_learned else None,
         "met": [person_public(people[p]) for p in newly_met],
-        "trust": run["trust"], "trust_change": run["trust"] - trust_before,
+        "trust": run["trust"], "trust_change": run["trust"] - trust_before, "streak": run["streak"],
         "followup_coming": bool(followup), "lesson": card.get("lesson"),
         "sources": card.get("sources", []), "day_ended": day_ended, "finished": run["finished"],
     }
@@ -325,6 +337,8 @@ def recap(content: dict[str, Any], week: dict[str, Any], run: dict[str, Any]) ->
             "trust": run["trust"], "trust_change": run["trust"] - START_TRUST, "pillars": pillars,
             "met": [person_public(people[p]) for p in run["met"] if p in people],
             "facts": run["facts"], "cards": len(run["played"]), "review": review,
+            "best_streak": run.get("best_streak", 0),
+            "perfect": sum(1 for played in run["played"] if played["points"] == MAX_POINTS_PER_CARD),
             "passed": stars >= 1}
 
 
@@ -358,7 +372,8 @@ def week_view(content: dict[str, Any], week: dict[str, Any], player: dict[str, A
         return view
     view["run"] = {"day": min(run["day"], len(run["days"]) - 1), "days_total": len(run["days"]),
                    "slot": run["slot"], "cards_today": len(run["days"][min(run["day"], len(run["days"]) - 1)]),
-                   "trust": run["trust"], "score": run["score"], "max": run["max"], "finished": run["finished"]}
+                   "trust": run["trust"], "score": run["score"], "max": run["max"], "finished": run["finished"],
+                   "streak": run.get("streak", 0), "played": len(run["played"])}
     card_id = current_card_id(run)
     if card_id:
         card = card_by_id(week, card_id)

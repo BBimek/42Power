@@ -341,3 +341,12 @@ kbd { padding: 4px 7px; font-size: 11px; }
   .original-preview-frame { height: 55vh; }
   .page-footer { flex-direction: column; gap: 7px; }
 }
+
+/* The whole card is clickable: the title link stretches over the card. "Open file" stays on top. */
+.document-card { position: relative; cursor: pointer; }
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card-link:focus-visible { outline: none; }
+.document-card:has(.card-link:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+.document-card:hover .card-link { color: var(--teal-dark); }
+.card-actions { position: relative; z-index: 1; }

@@ -94,6 +94,19 @@ class WeekRulesTest(unittest.TestCase):
         self.assertEqual((summary["score"], summary["max"], summary["stars"]), (9, 9, 3))
         self.assertEqual(summary["trust_change"], 2)
         self.assertEqual(summary["review"], [])
+        self.assertEqual((first["streak"], second["streak"], third["streak"]), (1, 2, 3))
+        self.assertEqual((summary["best_streak"], summary["perfect"]), (3, 3))
+
+    def test_a_miss_resets_the_streak(self) -> None:
+        self.assertEqual(self.play(None, "a")["streak"], 1)
+        self.assertEqual(self.play("jana", "a")["streak"], 0)  # good action, wrong person: not perfect
+        self.assertEqual(week.recap(self.content, self.week, self.run)["best_streak"], 1)
+
+    def test_working_hours_are_checked(self) -> None:
+        self.content["people"][0]["hours"] = {"days": [1, 2], "from": "7:3", "to": "15:00"}
+        self.assertTrue(any("hours" in e for e in week.validate_content(self.content)))
+        self.content["people"][0]["hours"] = {"days": [1, 2], "from": "07:30", "to": "15:00"}
+        self.assertEqual(week.validate_content(self.content), [])
 
     def test_bad_choice_brings_a_followup_and_hints(self) -> None:
         outcome = self.play("jana", "b")

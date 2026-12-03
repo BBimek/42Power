@@ -119,6 +119,7 @@
       state.page = 1;
       applyFilters();
       showLoading(false);
+      openLinkedDocument();
     } catch (error) {
       console.error("Could not load Leader Hub data:", error);
       showLoading(false);
@@ -127,6 +128,15 @@
       elements.paginationRow.hidden = true;
       elements.resultDescription.textContent = "The processed index is unavailable.";
     }
+  }
+
+  // library.html?doc=<id> (opened from a card in a new tab) shows that document straight away.
+  function openLinkedDocument() {
+    const id = new URLSearchParams(window.location.search).get("doc");
+    const linked = id && state.documents.find((item) => item.id === id);
+    if (!linked || elements.documentDialog.open) return;
+    window.document.title = `Leader Hub · ${linked.title || "Document"}`;
+    openDetails(linked);
   }
 
   function showLoading(show) {
@@ -271,7 +281,13 @@
     top.append(kind, status);
 
     const source = document.source || {};
-    const title = createElement("h3", "", document.title || source.filename || "Untitled resource");
+    // The whole card is one link (stretched over the card in CSS); it opens the document in a new tab.
+    const title = createElement("h3", "");
+    const link = createElement("a", "card-link", document.title || source.filename || "Untitled resource");
+    link.href = `library.html?doc=${encodeURIComponent(document.id)}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    title.append(link);
     const sourcePath = isUpload(document) ? `Uploaded · ${source.filename}` : (source.relative_path || source.filename || "Source path unavailable");
     const path = createElement("p", "card-path", sourcePath);
     path.title = sourcePath;
@@ -304,10 +320,6 @@
       openFile.rel = "noopener noreferrer";
       actions.append(openFile);
     }
-    const details = createElement("button", "details-button", "Details");
-    details.type = "button";
-    details.addEventListener("click", () => openDetails(document));
-    actions.append(details);
 
     footer.append(actions);
     card.append(top, title, path, summary, categories, footer);
@@ -675,6 +687,11 @@
     elements.previousPage.addEventListener("click", () => { state.page = Math.max(1, state.page - 1); renderDocuments(); });
     elements.nextPage.addEventListener("click", () => { state.page += 1; renderDocuments(); });
     elements.closeDialog.addEventListener("click", () => elements.documentDialog.close());
+    elements.documentDialog.addEventListener("close", () => {
+      if (!new URLSearchParams(window.location.search).has("doc")) return;
+      window.history.replaceState(null, "", window.location.pathname);  // back to the plain library
+      window.document.title = "Leader Hub · Knowledge library";
+    });
     elements.documentDialog.addEventListener("click", (event) => {
       if (event.target === elements.documentDialog) elements.documentDialog.close();
     });

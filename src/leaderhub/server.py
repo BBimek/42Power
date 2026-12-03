@@ -570,7 +570,7 @@ class Handler(BaseHTTPRequestHandler):
                     app.players.save(player)
                     return self.send_json(week.people_view(content, player))
                 if parts == ["weeks"] and method == "GET":
-                    return self.send_json([{"id": w["id"], "title": w.get("title"), "intro": w.get("intro"),
+                    return self.send_json([{"id": w["id"], "title": w.get("title"), "intro": w.get("intro"), "teaser": w.get("teaser"),
                                             **{k: player["weeks"].get(w["id"], {}).get(k) for k in ("best", "plays")}}
                                            for w in content["weeks"].values()])
                 if len(parts) >= 2 and parts[0] == "weeks":

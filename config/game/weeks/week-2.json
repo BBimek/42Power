@@ -1,6 +1,7 @@
 {
   "id": "week-2",
   "title": { "en": "Vacation season", "cs": "Sezóna dovolených" },
+  "teaser": { "en": "Vacation planning, the summer shutdown, a new hire and a conflict in the team.", "cs": "Plánování dovolených, letní celozávodní dovolená, nový kolega a konflikt v týmu." },
   "intro": {
     "en": "A year in one week: vacation planning in January, a new hire in spring, the company-wide holiday in summer. The people you met in your first week will be in your deck. Use them.",
     "cs": "Rok v jednom týdnu: plánování dovolených v lednu, nový kolega na jaře, celozávodní dovolená v létě. Lidé, které jste poznali v prvním týdnu, jsou ve vašem balíčku. Využijte je."
