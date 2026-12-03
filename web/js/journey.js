@@ -4,7 +4,9 @@
   // ------------------------------------------------------------------ UI text
   const UI = {
     en: {
-      loading: "Loading…", assistant: "Assistant", library: "Library", admin: "Admin", logout: "Log out",
+      loading: "Loading…", assistant: "AI assistant", library: "Knowledge library", admin: "Content admin", logout: "Log out",
+      workspace: "Workspace", navJourney: "Learning journey", prototypes: "Prototypes", roleAdmin: "Admin", roleLeader: "Leader",
+      menu: "Menu", welcomeCrumb: "Your profile", missionCrumb: "Mission",
       loginTitle: "Start your leadership journey", loginLead: "Short missions, real actions and a clear path from day one.",
       username: "Username", password: "Password", login: "Log in", loginHint: "Test login: see README.md",
       welcomeTitle: "Let's tailor your journey", experienceQ: "How much leadership experience do you have?",
@@ -48,7 +50,9 @@
       unsaved: "You have unsaved changes.", removeConfirm: "Remove this item?"
     },
     cs: {
-      loading: "Načítám…", assistant: "Asistent", library: "Knihovna", admin: "Správa", logout: "Odhlásit",
+      loading: "Načítám…", assistant: "AI asistent", library: "Knihovna znalostí", admin: "Správa obsahu", logout: "Odhlásit",
+      workspace: "Pracovní prostor", navJourney: "Cesta lídra", prototypes: "Prototypy", roleAdmin: "Správce", roleLeader: "Lídr",
+      menu: "Menu", welcomeCrumb: "Váš profil", missionCrumb: "Mise",
       loginTitle: "Začněte svou cestu lídra", loginLead: "Krátké mise, skutečné kroky a jasná cesta od prvního dne.",
       username: "Uživatelské jméno", password: "Heslo", login: "Přihlásit", loginHint: "Testovací přihlášení: viz README.md",
       welcomeTitle: "Přizpůsobme vaši cestu", experienceQ: "Kolik máte zkušeností s vedením lidí?",
@@ -173,6 +177,7 @@
     document.getElementById("logoutButton").addEventListener("click", async () => {
       await api("POST", "/api/logout").catch(() => null);
       S.session = null;
+      S.shellLang = null;
       location.hash = "#/login";
     });
     window.addEventListener("hashchange", render);
@@ -190,6 +195,12 @@
   }
 
   function renderLoadError(err) {
+    // Keep the app shell (navigation, log out) when the session is known.
+    if (S.session) {
+      document.body.classList.remove("guest");
+      document.getElementById("adminLink").hidden = S.session.role !== "admin";
+      updateShell("journey");
+    }
     show(h("div", { class: "state-panel", role: "alert" },
       h("span", { style: "font-size:40px", "aria-hidden": "true" }, "⚠️"),
       h("strong", null, t("loadError")), h("span", { class: "muted" }, err.message),
@@ -216,10 +227,10 @@
     document.getElementById("langToggle").textContent = S.lang === "en" ? "CS" : "EN";
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
     const { name, arg } = route();
-    const topbar = document.getElementById("topbar");
-    if (!S.session) { topbar.hidden = true; return renderLogin(); }
-    topbar.hidden = false;
+    document.body.classList.toggle("guest", !S.session);
+    if (!S.session) return renderLogin();
     document.getElementById("adminLink").hidden = S.session.role !== "admin";
+    updateShell(name);
     updateHud();
     if (name !== "admin" && S.admin.dirty) { /* keep draft; user can come back */ }
     if (name === "admin" && S.session.role !== "admin") {
@@ -242,6 +253,25 @@
     const view = $view();
     view.replaceChildren(...nodes);
     view.focus({ preventScroll: true });
+  }
+
+  function updateShell(name) {
+    const section = { assistant: "assistant", admin: "admin" }[name] || "journey";
+    document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
+      const active = link.dataset.route === section;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+    });
+    const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb" }[name] || "navJourney";
+    document.getElementById("crumb").textContent = t(crumbKey);
+    document.getElementById("userName").textContent = S.session.user;
+    document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");
+    document.getElementById("userAvatar").textContent = (S.session.user || "?").charAt(0).toUpperCase();
+    document.querySelector("[data-shell-menu]").setAttribute("aria-label", t("menu"));
+    if (S.shellLang !== S.lang) {  // first render after login, or language switch: refresh prototype links
+      S.shellLang = S.lang;
+      document.dispatchEvent(new Event("leaderhub:session"));
+    }
   }
 
   function updateHud() {
@@ -267,19 +297,25 @@
         render();
       } catch (err) { error.textContent = err.message; }
     } },
-      h("div", { class: "hero-badge", "aria-hidden": "true" }, "🧭"),
+      h("div", { class: "login-brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "L"),
+        h("span", { class: "brand-name" }, "leader", h("span", null, "hub"))),
       h("h1", null, t("loginTitle")),
       h("p", { class: "muted" }, t("loginLead")),
       h("div", null, h("label", { class: "field", for: "username" }, t("username")), user,
         h("label", { class: "field", for: "password" }, t("password")), pass),
       error,
-      h("button", { class: "btn", type: "submit" }, t("login")),
+      h("button", { class: "btn btn-block", type: "submit" }, t("login")),
       h("p", { class: "muted" }, t("loginHint")),
-      h("button", { class: "chip-button", type: "button", style: "color:var(--emerald);border-color:var(--line)",
+      h("button", { class: "btn btn-secondary btn-small", type: "button",
         onclick: () => { S.lang = S.lang === "en" ? "cs" : "en"; storageSet("lh-lang", S.lang); render(); } },
       S.lang === "en" ? "Čeština" : "English"),
       h("p", { class: "duck-note" }, "🦆 the rubber duck has approved this message"));
-    show(h("div", { class: "login-wrap" }, form));
+    show(h("div", { class: "login-wrap" },
+      h("section", { class: "login-intro" },
+        h("p", { class: "eyebrow" }, "Leader Hub"),
+        h("p", { class: "login-claim" }, S.lang === "cs" ? "Veďte s jistotou " : "Lead with confidence ",
+          h("span", null, S.lang === "cs" ? "od prvního dne." : "from day one."))),
+      form));
   }
 
   function renderWelcome() {
@@ -352,15 +388,15 @@
 
     const hero = h("section", { class: "journey-hero" },
       h("p", { class: "eyebrow" }, t("yourJourney")),
-      h("h1", null, tx(S.journey.title)),
-      h("p", { style: "margin:0;opacity:.85" }, tx(S.journey.description)),
+      h("h1", null, tx(S.journey.title), h("span", { class: "accent" }, ` · ${tx(rank.title)}`)),
+      h("p", { class: "hero-copy" }, tx(S.journey.description)),
       journeySelect,
-      h("div", { style: "margin-top:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap" },
+      h("div", { class: "rank-row" },
         h("strong", null, `${t("rank")}: ${tx(rank.title)}`),
         h("span", null, rank.next_xp ? `${s.xp} / ${rank.next_xp} XP → ${tx(rank.next_title)}` : t("maxRank"))),
       h("div", { class: "rank-bar", role: "progressbar", "aria-label": t("rank"), "aria-valuenow": String(rankPct), "aria-valuemin": "0", "aria-valuemax": "100" },
         h("span", { style: `width:${rankPct}%` })),
-      h("span", null, `${s.missions_done} / ${s.missions_total} ${t("missionsDone")} · 🔥 ${s.streak} ${t("streakDays")}`));
+      h("span", { class: "hero-meta" }, `${s.missions_done} / ${s.missions_total} ${t("missionsDone")} · 🔥 ${s.streak} ${t("streakDays")}`));
 
     const statusIcon = (status) => ({ completed: "✓", locked: "🔒" }[status]);
     const levels = S.journey.levels.map((level, li) => {
@@ -403,25 +439,23 @@
       next ? h("a", { class: "btn", href: `#/mission/${encodeURIComponent(next.id)}` }, next.steps_done ? t("continue") : t("startMission"), " →")
         : h("a", { class: "btn", href: "#/assistant" }, t("askAssistant")));
 
-    const badgeCard = h("section", { class: "card" }, h("h2", { style: "font-size:1.1rem" }, t("badges")),
-      h("div", { class: "badge-grid" }, (S.journey.badges || []).map((badge) => {
+    const badgeCard = h("section", { class: "card" }, h("h2", { class: "card-title" }, t("badges")),
+      h("div", { class: "award-grid" }, (S.journey.badges || []).map((badge) => {
         const earned = Boolean(s.badges[badge.id]);
-        return h("div", { class: `badge ${earned ? "" : "locked"}`, title: tx(badge.description) },
-          h("div", { class: "badge-icon", "aria-hidden": "true" }, badge.icon || "🏅"),
+        return h("div", { class: `award ${earned ? "" : "locked"}`, title: tx(badge.description) },
+          h("div", { class: "award-icon", "aria-hidden": "true" }, badge.icon || "🏅"),
           h("div", null, tx(badge.title)), h("span", { class: "sr-only" }, earned ? t("completed") : t("locked")));
       })));
 
     const tools = h("section", { class: "card stack" },
-      h("a", { class: "btn btn-dark", href: "#/assistant" }, "🤖 ", t("askAssistant")),
+      h("a", { class: "btn btn-dark btn-block", href: "#/assistant" }, "✦ ", t("askAssistant")),
       h("div", { class: "btn-row" },
         h("a", { class: "btn btn-secondary btn-small", href: "#/welcome" }, t("changeProfile")),
         h("button", { class: "btn btn-danger btn-small", type: "button", onclick: async () => {
           if (!confirm(t("resetConfirm"))) return;
           S.summary = await api("DELETE", `/api/journeys/${encodeURIComponent(S.journeyId)}/progress`);
           render();
-        } }, t("resetProgress")),
-        h("button", { class: "btn btn-secondary btn-small mobile-only", type: "button",
-          onclick: () => document.getElementById("logoutButton").click() }, t("logout"))));
+        } }, t("resetProgress"))));
 
     show(h("div", { class: "grid-2" }, h("div", { class: "map-main" }, hero, nextCard, levels), h("aside", { class: "stack" }, badgeCard, tools)));
   }

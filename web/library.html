@@ -6,27 +6,37 @@
   <meta name="description" content="A searchable knowledge hub for company leadership resources.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2378FAAE%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-family=%27Arial%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%230E3A2F%27%3EL%3C/text%3E%3C/svg%3E">
   <title>Leader Hub · Knowledge library</title>
-  <link rel="stylesheet" href="/web/css/styles.css">
-  <link rel="stylesheet" href="/web/css/brand-system.css">
-  <script src="/web/js/app.js" defer></script>
+  <link rel="stylesheet" href="/web/css/library.css">
+  <link rel="stylesheet" href="/web/css/brand.css">
+  <script src="/web/js/shell.js" defer></script>
+  <script src="/web/js/library.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Main navigation and filters">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation and filters">
       <a class="brand" href="/web/" aria-label="Leader Hub journey">
         <span class="brand-mark">L</span>
         <span class="brand-name">leader<span>hub</span></span>
       </a>
 
-      <div class="sidebar-section">
+      <nav class="sidebar-section" aria-label="Workspace">
         <p class="sidebar-label">WORKSPACE</p>
         <a class="nav-link" href="/web/">
           <span class="nav-icon" aria-hidden="true">◇</span> Learning journey
         </a>
+        <a class="nav-link" href="/web/#/assistant">
+          <span class="nav-icon" aria-hidden="true">✦</span> AI assistant
+        </a>
         <a class="nav-link active" href="/web/library.html">
           <span class="nav-icon" aria-hidden="true">▦</span> Knowledge library
         </a>
-      </div>
+      </nav>
+
+      <div class="sidebar-divider" data-prototypes hidden></div>
+      <nav class="sidebar-section" aria-label="Prototypes" data-prototypes hidden>
+        <p class="sidebar-label">PROTOTYPES</p>
+        <div data-prototype-list></div>
+      </nav>
 
       <div class="sidebar-divider"></div>
 
@@ -79,6 +89,8 @@
 
     <main class="main-content">
       <header class="topbar">
+        <button class="icon-button menu-button" type="button" data-shell-menu aria-controls="sidebar" aria-expanded="false" aria-label="Menu">☰</button>
+        <a class="brand-mark topbar-brand" href="/web/" aria-label="Leader Hub journey">L</a>
         <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>Knowledge library</strong></div>
         <div class="topbar-actions">
           <span class="local-status"><span class="status-dot"></span> Local index</span>
@@ -187,6 +199,8 @@
       </footer>
     </main>
   </div>
+
+  <div class="shell-scrim" data-shell-scrim hidden></div>
 
   <dialog class="detail-dialog" id="documentDialog" aria-labelledby="detailTitle">
     <div class="dialog-header">

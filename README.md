@@ -94,7 +94,12 @@ config/categories.json (topics) ────────────────
                                                            ▼
                          web/ (vanilla JS, no build step)
                          ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
-                         └─ library.html + js/app.js     knowledge library
+                         ├─ library.html + js/library.js knowledge library
+                         ├─ js/shell.js                  shared sidebar, mobile drawer, prototype links
+                         └─ css/brand.css                Škoda design tokens and shared components
+                            css/journey.css, library.css page-specific styles
+
+prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototypes" links in the sidebar
 ```
 
 - The seed journey is in `config/journeys/new-leader.json`. The schema is in `config/journeys/README.md`.

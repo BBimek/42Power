@@ -478,10 +478,11 @@
     elements.documentDialog.addEventListener("click", (event) => {
       if (event.target === elements.documentDialog) elements.documentDialog.close();
     });
+    // On phones the filters live in the navigation drawer (shell.js).
     elements.mobileFilterToggle.addEventListener("click", () => {
-      const panel = document.querySelector(".filters");
-      const expanded = panel.classList.toggle("mobile-open");
-      elements.mobileFilterToggle.setAttribute("aria-expanded", String(expanded));
+      if (window.LeaderHubShell) window.LeaderHubShell.open();
+      const heading = document.getElementById("filters-heading");
+      if (heading) heading.scrollIntoView({ block: "start" });
     });
     document.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {

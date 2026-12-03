@@ -1,3 +1,4 @@
+/* Knowledge library: page base layer. Loaded before brand.css, which themes it. */
 :root {
   color-scheme: light;
   --ink: #172a3a;

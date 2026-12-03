@@ -5,34 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A gamified onboarding journey for new leaders.">
   <meta name="theme-color" content="#0E3A2F">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2378FAAE%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-family=%27Arial%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%230E3A2F%27%3EL%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230E3A2F%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 font-family=%27Arial%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%2378FAAE%27%3EL%3C/text%3E%3C/svg%3E">
   <title>Leader Hub · Your leadership journey</title>
+  <link rel="stylesheet" href="/web/css/brand.css">
   <link rel="stylesheet" href="/web/css/journey.css">
+  <script src="/web/js/shell.js" defer></script>
   <script src="/web/js/journey.js" defer></script>
 </head>
-<body>
-  <header class="topbar" id="topbar" hidden>
-    <a class="brand" href="#/journey" aria-label="Leader Hub home">
-      <span class="brand-mark" aria-hidden="true">L</span>
-      <span class="brand-name">leader<span>hub</span></span>
-    </a>
-    <div class="hud" aria-label="Your progress">
-      <span class="hud-item" id="hudStreak" title="Daily streak"><span aria-hidden="true">🔥</span> <b>0</b></span>
-      <span class="hud-item" id="hudXp" title="Experience points"><span aria-hidden="true">⚡</span> <b>0</b><span class="hud-unit"> XP</span></span>
-      <span class="hud-item hud-badges" id="hudBadges" title="Badges"><span aria-hidden="true">🏅</span> <b>0</b></span>
-    </div>
-    <nav class="top-actions" aria-label="Main">
-      <button class="chip-button" id="langToggle" type="button" aria-label="Switch language">CS</button>
-      <a class="chip-button" href="#/assistant" id="assistantLink"><span aria-hidden="true">💬</span><span class="label" data-i18n="assistant">Assistant</span></a>
-      <a class="chip-button" href="/web/library.html"><span aria-hidden="true">📚</span><span class="label" data-i18n="library">Library</span></a>
-      <a class="chip-button" href="#/admin" id="adminLink" hidden><span aria-hidden="true">🛠️</span><span class="label" data-i18n="admin">Admin</span></a>
-      <button class="chip-button" id="logoutButton" type="button"><span aria-hidden="true">⏻</span><span class="label" data-i18n="logout">Log out</span></button>
-    </nav>
-  </header>
+<body class="journey-page guest">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/journey" aria-label="Leader Hub home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-name">leader<span>hub</span></span>
+      </a>
 
-  <main id="view" class="view" tabindex="-1" aria-live="polite">
-    <div class="state-panel"><div class="spinner" aria-hidden="true"></div><span>Loading…</span></div>
-  </main>
+      <nav class="sidebar-section" aria-label="Workspace">
+        <p class="sidebar-label" data-i18n="workspace">Workspace</p>
+        <a class="nav-link" href="#/journey" data-route="journey"><span class="nav-icon" aria-hidden="true">◇</span><span data-i18n="navJourney">Learning journey</span></a>
+        <a class="nav-link" href="#/assistant" data-route="assistant"><span class="nav-icon" aria-hidden="true">✦</span><span data-i18n="assistant">AI assistant</span></a>
+        <a class="nav-link" href="/web/library.html"><span class="nav-icon" aria-hidden="true">▦</span><span data-i18n="library">Knowledge library</span></a>
+        <a class="nav-link" href="#/admin" data-route="admin" id="adminLink" hidden><span class="nav-icon" aria-hidden="true">⚙</span><span data-i18n="admin">Content admin</span></a>
+      </nav>
+
+      <div class="sidebar-divider" data-prototypes hidden></div>
+      <nav class="sidebar-section" aria-label="Prototypes" data-prototypes hidden>
+        <p class="sidebar-label" data-i18n="prototypes">Prototypes</p>
+        <div data-prototype-list></div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <span class="user-avatar" id="userAvatar" aria-hidden="true">L</span>
+          <div><strong id="userName">—</strong><span id="userRole"></span></div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="secondary-button" id="langToggle" type="button" aria-label="Switch language">CS</button>
+          <button class="secondary-button" id="logoutButton" type="button"><span data-i18n="logout">Log out</span></button>
+        </div>
+        <span class="sidebar-version">LEADER HUB · PROTOTYPE</span>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar" id="topbar">
+        <button class="icon-button menu-button" type="button" data-shell-menu aria-controls="sidebar" aria-expanded="false" aria-label="Menu">☰</button>
+        <a class="brand-mark topbar-brand" href="#/journey" aria-label="Leader Hub home">L</a>
+        <div class="breadcrumb"><span data-i18n="workspace">Workspace</span><span class="breadcrumb-separator" aria-hidden="true">/</span><strong id="crumb">Learning journey</strong></div>
+        <div class="hud" aria-label="Your progress">
+          <span class="hud-item" id="hudStreak" title="Daily streak"><span aria-hidden="true">🔥</span> <b>0</b><span class="sr-only"> day streak</span></span>
+          <span class="hud-item" id="hudXp" title="Experience points"><span aria-hidden="true">⚡</span> <b>0</b><span class="hud-unit"> XP</span></span>
+          <span class="hud-item hud-badges" id="hudBadges" title="Badges"><span aria-hidden="true">🏅</span> <b>0</b><span class="sr-only"> badges</span></span>
+        </div>
+      </header>
+
+      <main id="view" class="view" tabindex="-1" aria-live="polite">
+        <div class="state-panel"><div class="spinner" aria-hidden="true"></div><span>Loading…</span></div>
+      </main>
+    </div>
+  </div>
+  <div class="shell-scrim" data-shell-scrim hidden></div>
 
   <div id="toast" class="toast" role="status" hidden></div>
   <div id="overlay" class="overlay" hidden></div>

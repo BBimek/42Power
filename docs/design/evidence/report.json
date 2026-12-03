@@ -1,13 +1,16 @@
 {
-  "contract": "../CONTRACT.md (constraints C1-C8, content states table, target viewports 390x844 and 1440x900)",
-  "targetViewports": ["390x844", "1440x900"],
+  "contract": "../CONTRACT.md (constraints C1-C9, content states table, target viewports 390x844 and 1440x900)",
+  "targetViewports": [
+    "390x844",
+    "1440x900"
+  ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Lighthouse 12.2.1 on 2026-12-03, logged in as the demo leader: journey accessibility 100 (mobile and desktop), library 95 (mobile and desktop). Mission states use icon and colour (check, pin, lock). Nav chips are 44px on mobile with visually hidden labels and aria names. Progress bars have aria-labels. The view focus ring was removed only on the main container; buttons and links keep a visible focus style. prefers-reduced-motion disables the pulse and confetti (CSS review)."
+    "evidence": "Lighthouse 12.2.1 on 2026-12-03, logged in as the demo leader: accessibility 100 on the journey and the library, mobile and desktop (the muted text token was darkened to #5A6C64 after the first run flagged 3.98:1 contrast). Mission states use icon and colour (check, pin, lock). The mobile menu button is 44px, sets aria-expanded, moves focus into the drawer and closes on Escape with focus returned (drawer.js check). Progress bars have aria-labels. Buttons and links keep a visible focus style. prefers-reduced-motion disables the pulse and confetti (CSS review)."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "Headless Chrome (puppeteer-core) at 390x844 and 1440x900. documentElement.scrollWidth equals the viewport width on the map, quiz and admin pages at both sizes (overflow.json). Mobile header is one row, under 64px. The Up next card with its Start button is above the fold at 390x844. Long mission titles and answer options wrap."
+    "evidence": "Headless Chrome (puppeteer-core) at 390x844 and 1440x900. documentElement.scrollWidth equals the viewport width on the map, quiz and admin pages at both sizes (overflow.json). The mobile header is one row under 64px with the menu button, brand mark and HUD; the sidebar becomes an off-canvas drawer at 820px and below on both pages. The Up next card with Start is above the fold at 390x844. Long mission titles and answer options wrap."
   },
   "contentStates": {
     "loading": {
@@ -20,7 +23,7 @@
     },
     "error": {
       "status": "pass",
-      "evidence": "/api/journeys was intercepted to return 500. 'The app could not load your journey.' shows with the server message and a 'Try again' button (s-error-*.png). Inline step errors also show; for example the assistant step asks you to ask a question first."
+      "evidence": "/api/journeys was intercepted to return 500. 'The app could not load your journey.' shows with the server message and a 'Try again' button, inside the app shell so navigation and log out stay available (s-error-*.png). Inline step errors also show; for example the assistant step asks you to ask a question first."
     },
     "partial": {
       "status": "pass",
@@ -36,18 +39,100 @@
     }
   },
   "renderedEvidence": [
-    { "viewport": "390x844", "artifact": "03-map-390x844.png", "observation": "Hero with rank bar, Up next card with Start above the fold, L1 milestone sign and the road with the current stop marked 'You are here'. Header in one row." },
-    { "viewport": "1440x900", "artifact": "03-map-1440x900.png", "observation": "Two-column map: route on the left, Up next, badges and tools on the right. Full nav labels in the header." },
-    { "viewport": "390x844", "artifact": "05-quiz-390x844.png", "observation": "Quiz options are full-width tap targets that wrap long answers. Progress 2/3 at the top, XP toast at the bottom." },
-    { "viewport": "1440x900", "artifact": "02-welcome-1440x900.png", "observation": "Profile setup for first-time vs experienced leader, plus topic chips." },
-    { "viewport": "390x844", "artifact": "08-admin-390x844.png", "observation": "Admin form fields fit the width. A sticky Save / Discard bar stays reachable." },
-    { "viewport": "1440x900", "artifact": "08-admin-1440x900.png", "observation": "Admin tree editor and form at desktop width with no overflow." },
-    { "viewport": "390x844", "artifact": "s-loading-390x844.png", "observation": "Loading spinner state." },
-    { "viewport": "390x844", "artifact": "s-error-390x844.png", "observation": "Error state with a Try again button." },
-    { "viewport": "1440x900", "artifact": "s-empty-1440x900.png", "observation": "Empty state with an admin hint; the header stays usable." },
-    { "viewport": "390x844", "artifact": "s-partial-390x844.png", "observation": "Missing source file is marked; the step stays completable." },
-    { "viewport": "390x844", "artifact": "s-permission-390x844.png", "observation": "Admin access required for the leader, with a way back to the map." },
-    { "viewport": "390x844", "artifact": "s-success-390x844.png", "observation": "Mission complete dialog with XP, badge, rating and actions." },
-    { "viewport": "1440x900", "artifact": "s-success-1440x900.png", "observation": "Same success dialog centred on desktop; HUD shows 60 XP and 1 badge." }
+    {
+      "viewport": "1440x900",
+      "artifact": "01-login-1440x900.png",
+      "observation": "Split login: emerald panel with the light-weight claim and an Electric accent, white form card with the uppercase Electric Log in button, test-login hint and the rubber duck line."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "01-login-390x844.png",
+      "observation": "Login stacks on the phone; the form is fully visible and the language switch stays reachable."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "03-map-390x844.png",
+      "observation": "One-row header (menu, brand mark, streak and XP). Emerald hero with rank bar, Up next card with Start above the fold."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "03-map-1440x900.png",
+      "observation": "Shared sidebar (workspace links, prototype links, user card, language and log out). Hero, Up next, L1 sign and the dark road with 'You are here'; badges and tools on the right."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "drawer-journey-390x844.png",
+      "observation": "Menu opens the drawer over a scrim with navigation, the three prototype links, user card and log out."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "drawer-library-390x844.png",
+      "observation": "The library uses the same drawer; its filters live in it and the Filters button opens it."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "09-library-1440x900.png",
+      "observation": "Library keeps its original Škoda look and now shares the sidebar with the journey, including the prototype links."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "09-library-390x844.png",
+      "observation": "Library on the phone with the shared mobile header and no horizontal overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "05-quiz-390x844.png",
+      "observation": "Quiz options are full-width tap targets that wrap long answers. Progress 2/3 at the top."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "05-quiz-1440x900.png",
+      "observation": "Quiz player in a white card inside the shell at desktop width."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "08-admin-390x844.png",
+      "observation": "Admin form fields fit the width with regular-weight input text. A sticky Save / Discard bar stays reachable."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "08-admin-1440x900.png",
+      "observation": "Admin editor in two columns (CS / EN) with no overflow; Content admin is active in the sidebar."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "s-loading-390x844.png",
+      "observation": "Loading spinner state."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "s-error-1440x900.png",
+      "observation": "Error state with a Try again button inside the app shell."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "s-empty-1440x900.png",
+      "observation": "Empty state with an admin hint; the shell stays usable."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "s-partial-390x844.png",
+      "observation": "Missing source file is marked; the step stays completable."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "s-permission-390x844.png",
+      "observation": "Admin access required for the leader, with a way back to the map."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "s-success-390x844.png",
+      "observation": "Mission complete dialog with XP, badge, rating and actions."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "s-success-1440x900.png",
+      "observation": "Same success dialog centred on desktop; the HUD shows the new XP."
+    }
   ]
 }
