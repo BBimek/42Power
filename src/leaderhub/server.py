@@ -567,7 +567,7 @@ class Handler(BaseHTTPRequestHandler):
         content = app.game_content()
         now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
         # "start" has no body
-        needs_body = method == "PUT" or (method == "POST" and parts[-1] in {"play", "people"})
+        needs_body = method == "PUT" or (method == "POST" and parts[-1] in {"play", "people", "answer", "finish"})
         body = self.read_json() if needs_body else {}
         with app._progress_lock:
             player = app.players.get(user)
@@ -575,7 +575,15 @@ class Handler(BaseHTTPRequestHandler):
                 if parts == ["people"] and method == "GET":
                     return self.send_json(week.people_view(content, player))
                 if parts == ["history"] and method == "GET":
-                    return self.send_json(content["history"])
+                    return self.send_json(week.history_view(content, player))
+                if parts == ["history", "answer"] and method == "POST":
+                    result = week.history_answer(content, player, str(body.get("era", "")), body.get("choice"), now_iso)
+                    app.players.save(player)
+                    return self.send_json(result)
+                if parts == ["history", "finish"] and method == "POST":
+                    result = week.history_finish(content, player, body, now_iso)
+                    app.players.save(player)
+                    return self.send_json(result)
                 if parts == ["directory"] and method == "GET":
                     return self.send_json(week.directory_view(content, player))
                 if parts == ["people"] and method == "POST":

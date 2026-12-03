@@ -336,7 +336,10 @@
   VIEWS.play = async () => {
     loading();
     let weeks;
-    try { weeks = await api("GET", "/api/weeks"); } catch (err) { return failed(err); }
+    let drive = null;
+    try {
+      [weeks, drive] = await Promise.all([api("GET", "/api/weeks"), L.driveProgress ? L.driveProgress().catch(() => null) : null]);
+    } catch (err) { return failed(err); }
     const best = speedBest();
     show(h("div", { class: "play-hub" },
       h("header", { class: "people-head" }, h("div", null, h("h1", null, "🎴 ", t("playTitle")), h("p", { class: "muted" }, t("playLead")))),
@@ -352,15 +355,13 @@
           h("span", { class: "hub-body" }, h("strong", null, t("speedTitle")), h("span", { class: "muted" }, t("speedLead"))),
           h("span", { class: "hub-meta" }, best ? h("span", null, `${t("speedBest")}: ${best}`) : h("span", { class: "muted" }, t("notPlayed"))),
           h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))),
-        L.driveBest ? (() => {
-          const drive = L.driveBest();
-          return h("a", { class: "hub-tile hub-drive", href: "#/drive" },
-            h("span", { class: "hub-number", "aria-hidden": "true" }, "🚲"),
-            h("span", { class: "hub-body" }, h("strong", null, t("driveTitle")), h("span", { class: "muted" }, t("driveLead"))),
-            h("span", { class: "hub-meta" }, drive ? stars(drive.stars) : h("span", { class: "muted" }, t("notPlayed")),
-              drive ? h("span", { class: "muted" }, `${t("speedBest")}: ${drive.score}`) : null),
-            h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow")));
-        })() : null)));
+        drive ? h("a", { class: "hub-tile hub-drive", href: "#/drive" },
+          h("span", { class: "hub-number", "aria-hidden": "true" }, "🚲"),
+          h("span", { class: "hub-body" }, h("strong", null, t("driveTitle")), h("span", { class: "muted" }, t("driveLead"))),
+          h("span", { class: "hub-meta" },
+            drive.earned || drive.plays ? h("span", null, `🏅 ${drive.earned}/${drive.total} ${t("milestones")}`) : h("span", { class: "muted" }, t("notPlayed")),
+            drive.best ? h("span", { class: "muted" }, `${t("speedBest")}: ${drive.best.score}`) : null),
+          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null)));
   };
 
   // ------------------------------------------------------------------ Week game

@@ -134,6 +134,76 @@ def validate_history(history: dict[str, Any]) -> list[str]:
     return errors
 
 
+# ---------------------------------------------------------------- "Drive through time" milestones
+
+def history_record(player: dict[str, Any]) -> dict[str, Any]:
+    record = player.setdefault("history", {})
+    record.setdefault("milestones", {})
+    record.setdefault("best", None)
+    record.setdefault("plays", 0)
+    return record
+
+
+def history_progress(content: dict[str, Any], player: dict[str, Any]) -> dict[str, Any]:
+    """Milestones per era: earned (answered right at least once) or only tried."""
+    record = history_record(player)
+    eras = content["history"].get("eras", [])
+    milestones = {e["id"]: record["milestones"][e["id"]] for e in eras if e["id"] in record["milestones"]}
+    return {"milestones": milestones, "earned": sum(1 for m in milestones.values() if m.get("right")),
+            "total": len(eras), "best": record["best"], "plays": record["plays"]}
+
+
+def history_view(content: dict[str, Any], player: dict[str, Any]) -> dict[str, Any]:
+    """The history content without answers, plus the player's progress."""
+    history = content["history"]
+    eras = []
+    for era in history.get("eras", []):
+        question = {k: v for k, v in (era.get("question") or {}).items() if k not in {"correct", "explanation"}}
+        eras.append({**era, "question": question})
+    return {**history, "eras": eras, "progress": history_progress(content, player)}
+
+
+def history_answer(content: dict[str, Any], player: dict[str, Any], era_id: str, choice: Any, now_iso: str) -> dict[str, Any]:
+    era = next((e for e in content["history"].get("eras", []) if e.get("id") == era_id), None)
+    if era is None:
+        raise WeekError(f"Unknown era: {era_id}")
+    question = era["question"]
+    if not isinstance(choice, int) or isinstance(choice, bool) or not 0 <= choice < len(question["options"]):
+        raise WeekError("Choose one of the answers.")
+    right = choice == question["correct"]
+    milestone = history_record(player)["milestones"].setdefault(era_id, {"right": False, "tries": 0, "at": None})
+    milestone["tries"] += 1
+    new_milestone = right and not milestone["right"]
+    if new_milestone:
+        milestone["right"] = True
+        milestone["at"] = now_iso
+    return {"right": right, "correct": question["correct"], "explanation": question.get("explanation"),
+            "new_milestone": new_milestone,
+            "progress": history_progress(content, player)}
+
+
+def history_finish(content: dict[str, Any], player: dict[str, Any], body: dict[str, Any], now_iso: str) -> dict[str, Any]:
+    """Records a finished drive. Only full runs (all eras) count for the best score."""
+    record = history_record(player)
+    total = len(content["history"].get("eras", []))
+
+    def clamp(value: Any, high: float) -> int:
+        try:
+            return int(max(0, min(high, float(value))))
+        except (TypeError, ValueError):
+            return 0
+
+    record["plays"] += 1
+    new_best = False
+    if body.get("full") is True:
+        score = clamp(body.get("score"), total * 120)
+        result = {"score": score, "right": clamp(body.get("right"), total), "time": clamp(body.get("time"), 24 * 3600), "at": now_iso}
+        if record["best"] is None or score > record["best"].get("score", 0):
+            record["best"] = result
+            new_best = True
+    return {"new_best": new_best, "progress": history_progress(content, player)}
+
+
 def _is_time(value: Any) -> bool:
     text = str(value or "")
     return len(text) == 5 and text[2] == ":" and text[:2].isdigit() and text[3:].isdigit()         and int(text[:2]) < 24 and int(text[3:]) < 60

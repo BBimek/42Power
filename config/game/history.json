@@ -4,8 +4,8 @@
     "en": "Drive through time"
   },
   "intro": {
-    "cs": "Projeďte 130 let historie Škody: začnete na kole Slavia a skončíte v elektromobilu. Na konci každé éry odpovězte na otázku – správná odpověď vám dá další vůz.",
-    "en": "Drive through 130 years of Škoda history: start on a Slavia bicycle and finish in an electric car. Answer a question at the end of each era – a right answer gets you the next vehicle."
+    "cs": "Projeďte 130 let historie Škody: začnete na kole Slavia a skončíte v elektromobilu. Události, které minete, se zapíší do vašeho deníku. Každá otázka na konci éry je milník – správná odpověď ho odemkne.",
+    "en": "Drive through 130 years of Škoda history: start on a Slavia bicycle and finish in an electric car. The events you pass go into your logbook. Each question at the end of an era is a milestone – answer it right to earn it."
   },
   "sources": [
     {
@@ -27,6 +27,10 @@
     {
       "label": "Wikipedia (EN): Škoda Auto",
       "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Auto"
+    },
+    {
+      "label": "Wikipedia (EN): Laurin & Klement",
+      "url": "https://en.wikipedia.org/wiki/Laurin_%26_Klement"
     },
     {
       "label": "Wikipedie (CS): Škoda Auto",
@@ -55,22 +59,34 @@
         {
           "year": "1895",
           "text": {
-            "cs": "Mechanik Václav Laurin a knihkupec Václav Klement otevírají v Mladé Boleslavi dílnu na jízdní kola.",
-            "en": "Mechanic Václav Laurin and bookseller Václav Klement open a bicycle workshop in Mladá Boleslav."
+            "cs": "Václav Laurin a Václav Klement otevírají v Mladé Boleslavi dílnu na jízdní kola.",
+            "en": "Václav Laurin and Václav Klement open a bicycle workshop in Mladá Boleslav."
+          },
+          "detail": {
+            "cs": "Laurin byl mechanik, který předtím pracoval ve výrobě kol v Turnově; Klement byl knihkupec. Začínali opravami jízdních kol – tady začala firma, ze které vznikla Škoda Auto.",
+            "en": "Laurin was a mechanic who had worked in bicycle making in Turnov; Klement was a bookseller. They started by repairing bicycles – this is where the company that became Škoda Auto began."
           }
         },
         {
-          "year": "1895",
+          "year": "1896",
           "text": {
-            "cs": "Jejich kola se prodávají pod značkou Slavia.",
-            "en": "Their bicycles are sold under the name Slavia."
+            "cs": "Vlastní kola se začínají prodávat pod značkou Slavia.",
+            "en": "Their own bicycles go on sale under the Slavia name."
+          },
+          "detail": {
+            "cs": "Od oprav přešli k výrobě vlastních kol. Slavia se stala první značkou firmy.",
+            "en": "From repairs they moved to making their own bicycles. Slavia became the first brand name of the business."
           }
         },
         {
           "year": "1898",
           "text": {
-            "cs": "Rostoucí firma se stěhuje do nově postavené továrny.",
+            "cs": "Rostoucí firma se stěhuje do nové továrny.",
             "en": "The growing business moves into a newly built factory."
+          },
+          "detail": {
+            "cs": "Tři roky po začátku v dílně byla poptávka tak velká, že postavili novou továrnu. Na podzim přivezl Klement z Paříže kolo s motorem – zárodek dalšího nápadu.",
+            "en": "Three years after starting in a workshop, demand was big enough for a new factory. That autumn Klement brought a motorised bicycle back from Paris – the seed of the next idea."
           }
         }
       ],
@@ -116,7 +132,7 @@
     },
     {
       "id": "e1899",
-      "years": "1899",
+      "years": "1898–1905",
       "title": {
         "cs": "Na dvou kolech s motorem",
         "en": "On two wheels with an engine"
@@ -133,17 +149,47 @@
       "sky": "sepia",
       "facts": [
         {
-          "year": "1899",
+          "year": "1898",
           "text": {
-            "cs": "Laurin & Klement představují v Praze své první motocykly.",
-            "en": "Laurin & Klement present their first motorcycles in Prague."
+            "cs": "Klement přiváží z Paříže motorové kolo Werner.",
+            "en": "Klement brings a Werner motorised bicycle back from Paris."
+          },
+          "detail": {
+            "cs": "Motor měl nad předním kolem. Laurin & Klement ho vzali jako výchozí bod pro vlastní konstrukci a motor přesunuli do rámu.",
+            "en": "Its engine sat above the front wheel. Laurin & Klement used it as a starting point for their own design and moved the engine into the frame."
           }
         },
         {
           "year": "1899",
           "text": {
-            "cs": "Jako výchozí bod použili existující kolo s motorem a vylepšili ho.",
-            "en": "They used an existing motorised bicycle as a starting point and improved it."
+            "cs": "Ptají se Roberta Bosche na magnetové zapalování – a pak si postaví vlastní.",
+            "en": "They ask Robert Bosch about magneto ignition – then build their own."
+          },
+          "detail": {
+            "cs": "Bosch poslal výkresy a rady, ale své zařízení nezlevnil ani neodlehčil. Tým tedy vyvinul vlastní zapalování na stejném principu.",
+            "en": "Bosch sent drawings and advice but would not make his device cheaper or lighter. So the team developed their own ignition system on the same principle."
+          }
+        },
+        {
+          "year": "1899",
+          "text": {
+            "cs": "V listopadu jsou v Praze představeny první motocykly Slavia.",
+            "en": "The first Slavia motorcycles are shown in Prague in November."
+          },
+          "detail": {
+            "cs": "Motor byl nízko v rámu, lépe chráněný a s nižším těžištěm. Následovaly objednávky z Německa a Británie, včetně 150 motocyklů pro londýnského prodejce.",
+            "en": "The engine sat low in the frame, better protected and with a lower centre of gravity. Orders followed from Germany and Britain, including 150 motorcycles for a London dealer."
+          }
+        },
+        {
+          "year": "1905",
+          "text": {
+            "cs": "Václav Vondřich vyhrává ve Francii neoficiální mistrovství světa motocyklů.",
+            "en": "Václav Vondřich wins an unofficial motorcycle world championship in France."
+          },
+          "detail": {
+            "cs": "Vyhrál Coupe Internationale des Motocyclettes v Dourdanu na dvouválcovém stroji Laurin & Klement. Závody pomáhaly budovat pověst značky.",
+            "en": "He won the Coupe Internationale des Motocyclettes at Dourdan on a twin-cylinder Laurin & Klement. Racing helped build the brand's reputation."
           }
         }
       ],
@@ -189,7 +235,7 @@
     },
     {
       "id": "e1905",
-      "years": "1905",
+      "years": "1905–1914",
       "title": {
         "cs": "První automobil",
         "en": "The first car"
@@ -210,20 +256,46 @@
           "text": {
             "cs": "Představen Voiturette A, první automobil Laurin & Klement.",
             "en": "The Voiturette A, the first Laurin & Klement car, is introduced."
+          },
+          "detail": {
+            "cs": "Dvě sedadla, dvouválcový benzinový motor o výkonu 7 koní a nejvyšší rychlost kolem 40 km/h. Do roku 1907 jich vzniklo nejméně 44.",
+            "en": "Two seats, a two-cylinder petrol engine with 7 hp and a top speed of about 40 km/h. At least 44 were built by 1907."
           }
         },
         {
           "year": "1905",
           "text": {
-            "cs": "L&K se tím stává druhou nejstarší automobilkou v českých zemích, po Tatře.",
-            "en": "This makes L&K the second-oldest car maker in the Czech lands, after Tatra."
+            "cs": "Ve stejném roce končí výroba jízdních kol.",
+            "en": "Bicycle production ends the same year."
+          },
+          "detail": {
+            "cs": "S 320 lidmi a 170 speciálními obráběcími stroji se firma soustředila na motory a auta. Motocykly vyráběla ještě do roku 1910.",
+            "en": "With 320 people and 170 special machine tools, the company now focused on engines and cars. Motorcycles were made until 1910."
           }
         },
         {
-          "year": "1905",
+          "year": "1907",
           "text": {
-            "cs": "První auto bylo úspěšné doma v Rakousku-Uhersku i v zahraničí.",
-            "en": "The first car was a success, at home in Austria-Hungary and abroad."
+            "cs": "Laurin & Klement se stává akciovou společností.",
+            "en": "Laurin & Klement becomes a joint-stock company."
+          },
+          "detail": {
+            "cs": "Tou dobou už vyráběla osobní auta, autobusy, užitková vozidla i závodní vozy.",
+            "en": "By then it made passenger cars, buses, commercial vehicles and racing cars."
+          }
+        },
+        {
+          "year": {
+            "cs": "před 1914",
+            "en": "before 1914"
+          },
+          "text": {
+            "cs": "Laurin & Klement je největší automobilkou Rakouska-Uherska.",
+            "en": "Laurin & Klement is the largest car maker in Austria-Hungary."
+          },
+          "detail": {
+            "cs": "Jeho vozy se vyvážely až do Japonska, na Nový Zéland a do Ruska.",
+            "en": "Its cars were exported as far as Japan, New Zealand and Russia."
           }
         }
       ],
@@ -258,8 +330,8 @@
       },
       "links": [
         {
-          "label": "Wikipedia: Škoda Auto",
-          "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Auto"
+          "label": "Wikipedia: Laurin & Klement",
+          "url": "https://en.wikipedia.org/wiki/Laurin_%26_Klement"
         },
         {
           "label": "Škoda Auto: Milestones",
@@ -269,7 +341,7 @@
     },
     {
       "id": "e1925",
-      "years": "1925–1929",
+      "years": "1924–1929",
       "title": {
         "cs": "Spojení se Škodovými závody",
         "en": "Joining Škoda Works"
@@ -286,10 +358,25 @@
       "sky": "classic",
       "facts": [
         {
+          "year": "1924",
+          "text": {
+            "cs": "Požár poškodí mladoboleslavskou továrnu.",
+            "en": "A fire damages the Mladá Boleslav factory."
+          },
+          "detail": {
+            "cs": "Po první světové válce firma přišla o exportní trhy a čelila konkurenci Pragy a Tatry. Požár ještě zvýšil potřebu silného partnera.",
+            "en": "After the First World War the company had lost export markets and faced competition from Praga and Tatra. The fire made the need for a strong partner urgent."
+          }
+        },
+        {
           "year": "1925",
           "text": {
-            "cs": "Laurin & Klement se spojuje se Škodovými závody, strojírenským a zbrojním podnikem z Plzně.",
-            "en": "Laurin & Klement merges with Škoda Works, a machinery and arms maker from Plzeň."
+            "cs": "Laurin & Klement se spojuje se Škodovými závody z Plzně.",
+            "en": "Laurin & Klement merges with Škoda Works from Plzeň."
+          },
+          "detail": {
+            "cs": "Škodovy závody byly velký strojírenský a zbrojní koncern, který v roce 1859 založil Emil Škoda. Fúze přinesla peníze na modernizaci továrny a přístup k zámořské obchodní síti Škody.",
+            "en": "Škoda Works was a large engineering and arms group founded by Emil Škoda in 1859. The merger brought money to modernise the factory and access to Škoda's overseas sales network."
           }
         },
         {
@@ -297,13 +384,21 @@
           "text": {
             "cs": "Jméno Škoda postupně nahrazuje L&K na vozech.",
             "en": "The Škoda name gradually replaces L&K on the cars."
+          },
+          "detail": {
+            "cs": "Přechod na nové jméno neproběhl ze dne na den, ale postupně.",
+            "en": "The switch to the new name happened step by step, not overnight."
           }
         },
         {
           "year": "1929",
           "text": {
-            "cs": "Mladoboleslavská továrna roste a začíná výroba na montážní lince.",
-            "en": "The Mladá Boleslav factory grows and assembly-line production begins."
+            "cs": "V Mladé Boleslavi začíná výroba na montážní lince.",
+            "en": "Assembly-line production starts in Mladá Boleslav."
+          },
+          "detail": {
+            "cs": "Po fúzi se továrna rozšířila. Auta se začala posouvat po lince, místo aby se každé stavělo na jednom místě.",
+            "en": "After the merger the factory was enlarged. Cars now moved along a line instead of each one being built in one place."
           }
         }
       ],
@@ -342,14 +437,14 @@
           "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Works"
         },
         {
-          "label": "Wikipedia: Škoda Auto",
-          "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Auto"
+          "label": "Wikipedia: Laurin & Klement",
+          "url": "https://en.wikipedia.org/wiki/Laurin_%26_Klement"
         }
       ]
     },
     {
       "id": "e1934",
-      "years": "1934",
+      "years": "1932–1936",
       "title": {
         "cs": "Popular a spol.",
         "en": "Popular and friends"
@@ -366,17 +461,47 @@
       "sky": "classic",
       "facts": [
         {
+          "year": "1932",
+          "text": {
+            "cs": "Škoda zkouší prototyp s motorem vzadu, typ 932.",
+            "en": "Škoda experiments with a rear-engined prototype, the 932."
+          },
+          "detail": {
+            "cs": "Měl vzduchem chlazený plochý čtyřválec. Myšlenka motoru vzadu se vrátila o desítky let později u 1000 MB.",
+            "en": "It had an air-cooled flat-four engine. The rear-engine idea came back decades later in the 1000 MB."
+          }
+        },
+        {
+          "year": "1933",
+          "text": {
+            "cs": "Typ 420 Standard přináší páteřový rám, který navrhl Josef Zubatý.",
+            "en": "The 420 Standard brings a backbone chassis designed by Josef Zubatý."
+          },
+          "detail": {
+            "cs": "Během velké hospodářské krize hledala Škoda lehčí a dostupnější auta. Odpovědí byl páteřový rám s nezávislým zavěšením zadních kol.",
+            "en": "During the Great Depression Škoda looked for lighter, more affordable cars. The answer was a backbone chassis with independent rear suspension."
+          }
+        },
+        {
           "year": "1934",
           "text": {
-            "cs": "Přichází Popular postavený na novém páteřovém rámu.",
-            "en": "The Popular arrives, built on a new backbone chassis."
+            "cs": "Přichází Popular.",
+            "en": "The Popular arrives."
+          },
+          "detail": {
+            "cs": "Trubkový páteřový rám a nezávislé zavěšení všech čtyř kol z něj dělaly na svou dobu moderní vůz.",
+            "en": "A tubular backbone chassis and independent suspension on all four wheels made it a modern car for its time."
           }
         },
         {
           "year": "1934–1936",
           "text": {
-            "cs": "Na stejném rámu stojí i Rapid, Favorit a Superb – jména, která znáte dodnes.",
-            "en": "The same chassis carries the Rapid, Favorit and Superb – names you still hear today."
+            "cs": "Rapid, Favorit a Superb využívají stejný princip páteřového rámu.",
+            "en": "Rapid, Favorit and Superb use the same backbone idea."
+          },
+          "detail": {
+            "cs": "Tato jména se vrátila mnohem později: Favorit v roce 1987, Superb a Rapid v éře Volkswagenu.",
+            "en": "These names came back much later: Favorit in 1987, Superb and Rapid in the Volkswagen era."
           }
         }
       ],
@@ -415,8 +540,8 @@
           "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Popular"
         },
         {
-          "label": "Škoda Auto: Milestones",
-          "url": "https://www.skoda-auto.com/world/milestones"
+          "label": "Wikipedia: Škoda Auto",
+          "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Auto"
         }
       ]
     },
@@ -442,22 +567,34 @@
         {
           "year": "1939",
           "text": {
-            "cs": "Československo je okupováno. Škodovy závody se stávají součástí Reichswerke Hermann Göring a musí sloužit nacistickému válečnému úsilí.",
-            "en": "Czechoslovakia is occupied. Škoda Works become part of the Reichswerke Hermann Göring and must serve the Nazi German war effort."
+            "cs": "Československo je okupováno; Škodovy závody se stávají součástí Reichswerke Hermann Göring.",
+            "en": "Czechoslovakia is occupied; Škoda Works become part of the Reichswerke Hermann Göring."
+          },
+          "detail": {
+            "cs": "Závody musely sloužit nacistickému válečnému úsilí – vyráběly díly pro vojenská vozidla, letadla a zbraně a nábojnice.",
+            "en": "The plants were forced to serve the Nazi German war effort, making parts for military vehicles, aircraft and weapons, and cartridge cases."
           }
         },
         {
-          "year": "1939–1945",
+          "year": "1944",
           "text": {
-            "cs": "Závody vyrábějí díly pro vojenská vozidla, letadla a zbraně; výroba aut téměř ustává.",
-            "en": "The plants make parts for military vehicles, aircraft and weapons; car production almost stops."
+            "cs": "Výroba vozidel klesá ze 7 052 v roce 1939 na 683 – jen 35 z nich osobních aut.",
+            "en": "Vehicle output falls from 7,052 in 1939 to 683 – only 35 of them passenger cars."
+          },
+          "detail": {
+            "cs": "Výroba aut téměř ustala, závody pracovaly pro válku.",
+            "en": "Car making almost stopped while the plants worked for the war."
           }
         },
         {
-          "year": "1940–1945",
+          "year": "1945",
           "text": {
-            "cs": "Britské a americké letectvo opakovaně bombarduje Škodovy závody.",
-            "en": "British and US air forces bomb the Škoda works repeatedly."
+            "cs": "25. dubna nálet téměř zničí zbrojní Škodovy závody.",
+            "en": "On 25 April a massive air raid nearly destroys the Škoda armament works."
+          },
+          "detail": {
+            "cs": "Britské a americké letectvo bombardovalo Škodovy závody opakovaně od roku 1940. Poslední nálet si vyžádal asi 1 000 mrtvých a raněných.",
+            "en": "British and US air forces had bombed the Škoda works repeatedly since 1940. The last raid left about 1,000 people dead or wounded."
           }
         }
       ],
@@ -522,18 +659,23 @@
         {
           "year": "1945",
           "text": {
-            "cs": "Do července 1945 je mladoboleslavská továrna obnovena a začíná výroba prvního poválečného vozu 1101.",
-            "en": "By July 1945 the Mladá Boleslav factory is rebuilt and the first post-war car, the 1101, goes into production."
+            "cs": "Do července je mladoboleslavská továrna obnovena a začíná výroba typu 1101.",
+            "en": "By July the Mladá Boleslav factory is rebuilt and the 1101 goes into production."
+          },
+          "detail": {
+            "cs": "První poválečná Škoda byla v podstatě modernizovaný předválečný Popular – obnova začala tím, co lidé znali.",
+            "en": "The first post-war Škoda was essentially an updated pre-war Popular – rebuilding started from what people knew."
           }
         },
         {
-          "year": {
-            "cs": "po válce",
-            "en": "after the war"
-          },
+          "year": "1948",
           "text": {
-            "cs": "Firma je znárodněna a jmenuje se AZNP – Automobilové závody, národní podnik.",
-            "en": "The company is nationalised and named AZNP – Automobilové závody, národní podnik."
+            "cs": "Škoda se stává součástí komunistického plánovaného hospodářství.",
+            "en": "Škoda becomes part of the communist planned economy."
+          },
+          "detail": {
+            "cs": "Automobilka byla oddělena od Škodových závodů a později nesla jméno AZNP – Automobilové závody, národní podnik. Kontakt s technickým vývojem na Západě se ztížil.",
+            "en": "The car maker was separated from Škoda Works and later known as AZNP – Automobilové závody, národní podnik. Contact with technical development in the West became difficult."
           }
         },
         {
@@ -541,13 +683,21 @@
           "text": {
             "cs": "Škodovky se začínají dovážet do Spojených států.",
             "en": "Škoda cars start being imported to the United States."
+          },
+          "detail": {
+            "cs": "Prodej vyvrcholil v roce 1959, po roce 1960 ale prudce klesl – kvůli atmosféře studené války a slabému servisu.",
+            "en": "Sales peaked in 1959 but fell sharply after 1960 – the Cold War climate and weak after-sales service made it hard."
           }
         },
         {
           "year": "1959",
           "text": {
-            "cs": "Představena Octavia – jméno dostala, protože byla osmým vozem znárodněné firmy.",
-            "en": "The Octavia is introduced – named because it was the eighth car of the nationalised company."
+            "cs": "Představena Octavia.",
+            "en": "The Octavia is introduced."
+          },
+          "detail": {
+            "cs": "Jméno dostala, protože byla osmým vozem znárodněné firmy – latinsky „octavus“ znamená osmý.",
+            "en": "It was named Octavia because it was the eighth car of the nationalised company – octavus is Latin for eighth."
           }
         }
       ],
@@ -593,7 +743,7 @@
     },
     {
       "id": "e1964",
-      "years": "1964",
+      "years": "1964–1980s",
       "title": {
         "cs": "Vyrobeno v Mladé Boleslavi",
         "en": "Made in Mladá Boleslav"
@@ -612,22 +762,48 @@
         {
           "year": "1964",
           "text": {
-            "cs": "V dubnu 1964 je představen 1000 MB jako nástupce Octavie.",
-            "en": "The 1000 MB is introduced in April 1964 as the successor to the Octavia."
+            "cs": "V dubnu je představen 1000 MB jako nástupce Octavie.",
+            "en": "The 1000 MB is introduced in April as the successor to the Octavia."
+          },
+          "detail": {
+            "cs": "Malý rodinný vůz se v Mladé Boleslavi vyráběl až do roku 1969, spolu s verzí 1100 MB.",
+            "en": "The small family car was built in Mladá Boleslav until 1969, alongside the 1100 MB."
           }
         },
         {
           "year": "1964",
           "text": {
-            "cs": "Má motor vzadu a pohání zadní kola.",
-            "en": "It has its engine at the back and drives the rear wheels."
+            "cs": "Motor vzadu, pohon zadních kol.",
+            "en": "Engine at the back, drive to the rear wheels."
+          },
+          "detail": {
+            "cs": "Škodovky s motorem vzadu se vyráběly desítky let: v 70. a 80. letech následovaly 105/120 Estelle a kupé Rapid.",
+            "en": "Rear-engined Škodas stayed in production for decades: the 105/120 Estelle and the Rapid coupé followed in the 1970s and 1980s."
           }
         },
         {
           "year": "1964",
           "text": {
-            "cs": "Písmena MB jsou iniciály Mladé Boleslavi.",
-            "en": "The letters MB are the initials of Mladá Boleslav."
+            "cs": "Písmena MB odkazují na rodné město.",
+            "en": "The letters MB point to the home town."
+          },
+          "detail": {
+            "cs": "Mladá Boleslav – přímo v názvu auta.",
+            "en": "Mladá Boleslav – right in the car's name."
+          }
+        },
+        {
+          "year": {
+            "cs": "70.–80. léta",
+            "en": "1970s–80s"
+          },
+          "text": {
+            "cs": "Škodovky s motorem vzadu vyhrávají svou třídu v RAC Rallye 17 let po sobě.",
+            "en": "Rear-engined Škodas win their class in the RAC Rally for 17 years running."
+          },
+          "detail": {
+            "cs": "S motorem o objemu 1289 cm³ obstály v britských rallye i proti modernějším vozům.",
+            "en": "With a 1289 cc engine they held their own against more modern cars in British rallying."
           }
         }
       ],
@@ -664,12 +840,16 @@
         {
           "label": "Wikipedia: Škoda 1000 MB",
           "url": "https://en.wikipedia.org/wiki/%C5%A0koda_1000_MB"
+        },
+        {
+          "label": "Wikipedia: Škoda Auto",
+          "url": "https://en.wikipedia.org/wiki/%C5%A0koda_Auto"
         }
       ]
     },
     {
       "id": "e1987",
-      "years": "1987–1991",
+      "years": "1987–2000",
       "title": {
         "cs": "Favorit a nový partner",
         "en": "Favorit and a new partner"
@@ -688,22 +868,45 @@
         {
           "year": "1987",
           "text": {
-            "cs": "V červenci 1987 je v Brně představen Favorit, hatchback s pohonem předních kol.",
-            "en": "The Favorit, a front-wheel-drive hatchback, is premiered in July 1987 in Brno."
+            "cs": "V červenci je v Brně představen Favorit, hatchback s pohonem předních kol.",
+            "en": "The Favorit, a front-wheel-drive hatchback, is premiered in Brno in July."
+          },
+          "detail": {
+            "cs": "Vzhled navrhlo italské studio Bertone, inženýři Škody si ponechali vlastní motor 1289 cm³. Dobře se prodával doma i v západní Evropě.",
+            "en": "Its look came from the Italian studio Bertone, while Škoda engineers kept their own 1289 cc engine. It sold well at home and in Western Europe."
           }
         },
         {
           "year": "1990",
           "text": {
-            "cs": "Po sametové revoluci vybírá 9. prosince 1990 vláda Volkswagen jako partnera Škody.",
-            "en": "After the Velvet Revolution, on 9 December 1990 the government chooses Volkswagen as Škoda's partner."
+            "cs": "Po sametové revoluci se hledá partner: vážný zájem projeví osm automobilek.",
+            "en": "After the Velvet Revolution a partner is sought: eight carmakers show serious interest."
+          },
+          "detail": {
+            "cs": "BMW, GM, Renault, Volvo, Volkswagen, Ford, Fiat a Mercedes-Benz. V srpnu 1990 zůstaly ve hře Volkswagen a Renault.",
+            "en": "BMW, GM, Renault, Volvo, Volkswagen, Ford, Fiat and Mercedes-Benz. By August 1990, Volkswagen and Renault were on the shortlist."
           }
         },
         {
-          "year": "1991",
+          "year": "1990",
           "text": {
-            "cs": "Partnerství začíná v roce 1991; v roce 2000 je Škoda plně součástí koncernu Volkswagen.",
-            "en": "The partnership starts in 1991; by 2000 Škoda is fully part of the Volkswagen Group."
+            "cs": "9. prosince vláda vybírá Volkswagen.",
+            "en": "On 9 December the government chooses Volkswagen."
+          },
+          "detail": {
+            "cs": "Volkswagen nabídl zachovat značku Škoda, výrobu Favoritu i vlastní výzkum a vývoj. Volkswagen preferovaly i odbory Škody.",
+            "en": "Volkswagen offered to keep the Škoda brand, Favorit production and its own research and development. The Škoda trade union preferred VW too."
+          }
+        },
+        {
+          "year": "1991–2000",
+          "text": {
+            "cs": "VW získává 30 % v roce 1991, 70 % v roce 1995 a celou Škodu v roce 2000.",
+            "en": "VW takes a 30 % share in 1991, 70 % in 1995 and all of Škoda in 2000."
+          },
+          "detail": {
+            "cs": "Partnerství rostlo postupně. V roce 1991 Škoda vyrobila 172 000 aut, v roce 2000 už 435 000 a 82 % z nich vyvezla.",
+            "en": "The partnership grew step by step. In 1991 Škoda built 172,000 cars; in 2000 it built 435,000 and exported 82 % of them."
           }
         }
       ],
@@ -749,7 +952,7 @@
     },
     {
       "id": "e1996",
-      "years": "1994–1999",
+      "years": "1994–2000",
       "title": {
         "cs": "Octavia se vrací",
         "en": "Octavia is back"
@@ -768,22 +971,45 @@
         {
           "year": "1994",
           "text": {
-            "cs": "Felicia je prvním novým modelem po začátku partnerství s Volkswagenem.",
-            "en": "The Felicia is the first new model after the start of the Volkswagen partnership."
+            "cs": "Přichází Felicia – vylepšený Favorit.",
+            "en": "The Felicia arrives – a better Favorit."
+          },
+          "detail": {
+            "cs": "Vycházela z Favoritu, ale lepší kvalita a výbava z ní v Česku udělaly vůz za rozumnou cenu.",
+            "en": "It was based on the Favorit, but better quality and equipment made it good value for money in the Czech Republic."
           }
         },
         {
           "year": "1996",
           "text": {
-            "cs": "Startuje nová Octavia – první model vyvinutý od začátku v éře Volkswagenu.",
-            "en": "The new Octavia is launched – the first model developed from scratch in the Volkswagen era."
+            "cs": "Startuje nová Octavia na platformě koncernu Volkswagen.",
+            "en": "The new Octavia is launched on a Volkswagen Group floorpan."
+          },
+          "detail": {
+            "cs": "Byla prvním modelem vyvinutým od začátku v éře Volkswagenu. První generace do roku 2010 překonala 1,4 milionu vozů.",
+            "en": "It was the first model developed from scratch in the Volkswagen era. The first generation passed 1.4 million cars by 2010."
           }
         },
         {
           "year": "1999",
           "text": {
-            "cs": "Na konci roku 1999 přichází Fabia; její základ později využívají i VW Polo a SEAT Ibiza.",
-            "en": "The Fabia is launched at the end of 1999; its base is later used for the VW Polo and SEAT Ibiza."
+            "cs": "Na konci roku přichází Fabia.",
+            "en": "The Fabia is launched at the end of the year."
+          },
+          "detail": {
+            "cs": "Její základ později využily i VW Polo a SEAT Ibiza – Škoda už přispívala celému koncernu.",
+            "en": "Its base was later used for the VW Polo and SEAT Ibiza – Škoda now contributed to the whole group."
+          }
+        },
+        {
+          "year": "2000",
+          "text": {
+            "cs": "„It is a Škoda, honest“: britská kampaň čelí staré pověsti.",
+            "en": "“It is a Škoda, honest”: a UK campaign takes on the old image."
+          },
+          "detail": {
+            "cs": "Ironické reklamy otevřeně pracovaly s pověstí Škody z 80. let a pomohly změnit, jak lidé značku vnímají.",
+            "en": "The ironic ads confronted Škoda's 1980s reputation head-on and helped change how people saw the brand."
           }
         }
       ],
@@ -829,7 +1055,7 @@
     },
     {
       "id": "e2020",
-      "years": "2016–2025",
+      "years": "2010–2025",
       "title": {
         "cs": "SUV a elektromobily",
         "en": "SUVs and electric cars"
@@ -846,31 +1072,47 @@
       "sky": "electric",
       "facts": [
         {
+          "year": "2010",
+          "text": {
+            "cs": "Škoda ukazuje elektrický koncept Octavia Green E Line.",
+            "en": "Škoda shows the Octavia Green E Line electric concept."
+          },
+          "detail": {
+            "cs": "Navázala na něj v roce 2012 testovací flotila elektromobilů – roky před prvními sériovými elektrickými Škodami.",
+            "en": "It led to an electric test fleet in 2012 – years before the first series-production electric Škodas."
+          }
+        },
+        {
           "year": "2016",
           "text": {
-            "cs": "Sedmimístný Kodiaq zahajuje éru SUV.",
-            "en": "The seven-seat Kodiaq starts the SUV era."
+            "cs": "Sedmimístný Kodiaq otevírá éru SUV.",
+            "en": "The seven-seat Kodiaq opens the SUV era."
+          },
+          "detail": {
+            "cs": "Představen byl na autosalonu v Paříži v říjnu 2016.",
+            "en": "It was introduced at the Paris Motor Show in October 2016."
           }
         },
         {
           "year": "2020",
           "text": {
-            "cs": "Elektrický Enyaq jde v listopadu 2020 do sériové výroby v Mladé Boleslavi.",
-            "en": "The electric Enyaq goes into series production in Mladá Boleslav in November 2020."
+            "cs": "Elektrický Enyaq jde v listopadu do sériové výroby v Mladé Boleslavi.",
+            "en": "The electric Enyaq goes into series production in Mladá Boleslav in November."
+          },
+          "detail": {
+            "cs": "Vyrábí se v hlavním závodě – tam, kde v roce 1895 vznikla dílna na kola.",
+            "en": "It is built in the main plant – where the bicycle workshop opened in 1895."
           }
         },
         {
           "year": "2025",
           "text": {
-            "cs": "Menší elektrický Elroq se od ledna 2025 vyrábí na stejné lince jako Enyaq.",
-            "en": "The smaller electric Elroq starts production in January 2025 on the same line as the Enyaq."
-          }
-        },
-        {
-          "year": "2025",
-          "text": {
-            "cs": "130 let od chvíle, kdy dva Václavové otevřeli dílnu na kola.",
-            "en": "130 years since two Václavs opened their bicycle workshop."
+            "cs": "Menší elektrický Elroq se začíná vyrábět na stejné lince jako Enyaq.",
+            "en": "The smaller electric Elroq starts production on the same line as the Enyaq."
+          },
+          "detail": {
+            "cs": "Představen v říjnu 2024, ve výrobě od ledna 2025 – a Škoda slaví 130 let.",
+            "en": "Unveiled in October 2024, in production from January 2025 – and Škoda celebrates 130 years."
           }
         }
       ],

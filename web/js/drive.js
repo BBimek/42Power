@@ -1,44 +1,57 @@
 // "Drive through time": a side-scrolling drive through Škoda history with a quiz gate at the end of each era.
-// Content: config/game/history.json (served by GET /api/history). Vehicles are simple shapes drawn here, no brand artwork.
+// Content: config/game/history.json (served without answers by GET /api/history). Each question is a milestone the
+// server saves per user (POST /api/history/answer). Vehicles are simple shapes drawn here, no brand artwork.
 // Uses the small API that journey.js exposes (window.LeaderHub) and the helpers play.js shares (L.fx).
 (() => {
   "use strict";
   const L = window.LeaderHub;
   if (!L) return;
-  const { S, h, t, tx, api, show, VIEWS } = L;
+  const { h, t, tx, api, show, toast, VIEWS } = L;
 
   L.addText({
     en: {
       driveTitle: "Drive through time", driveLead: "130 years of Škoda history on one road: start on a bicycle, answer a question at the end of each era and finish in an electric car.",
-      driveStart: "Start driving", driveRead: "Just read the timeline", driveHowTitle: "How to play",
+      driveStart: "Start driving", driveRead: "Read the logbook", driveHowTitle: "How to play",
       driveHow1: "Hold → (or Gas) to drive and ← (or Brake) to slow down.",
-      driveHow2: "Signs on the road tell the story. Slow down in yellow safety zones: +20 points.",
-      driveHow3: "At the end of each era, answer one question: +100 points and the next vehicle.",
+      driveHow2: "Signs on the road tell the story and go into your logbook. Slow down in yellow safety zones: +20 points.",
+      driveHow3: "At the end of each era a question pops up. Answer it right to earn the era's milestone: +100 points.",
       driveDevice: "Best on a computer with a keyboard. On a phone, use the two pedal buttons.",
       gas: "Gas", brake: "Brake", speed: "Speed", points: "Points", eraLabel: "Era", vehicle: "Vehicle",
       zoneSafe: "Safe driving in the zone +20", zoneFast: "Too fast in a safety zone", limit: "Safety zone",
-      newVehicle: "New vehicle", gateTitle: "Era checkpoint", nextEra: "Next era", seeResults: "See results",
+      newVehicle: "New vehicle", gateTitle: "Milestone question", nextEra: "Next era", seeResults: "See results",
       rightAnswer: "Right! +100", wrongAnswer: "Not quite", forLeaders: "For leaders", readMore: "Read more",
-      onTheRoad: "Seen on the road", driveDone: "You made it to today!", timeline: "Timeline",
-      yourAnswer: "Your answer", answers: "Right answers", sources: "More about Škoda history",
-      driveAgain: "Drive again", time: "Time", canvasLabel: "A road with your vehicle, signs and safety zones.",
-      driveBack: "Back to games", soberNote: "A sober stage: no points race here, just the facts.",
+      logbook: "Logbook", logEmpty: "Drive on: the events you pass are written here.", driveDone: "You made it to today!",
+      driveStopped: "Drive finished", timeline: "Logbook", yourAnswer: "Your answer", answers: "Right answers",
+      sources: "More about Škoda history", driveAgain: "Drive again", time: "Time",
+      canvasLabel: "A road with your vehicle, signs and safety zones.", driveBack: "Back to games",
+      soberNote: "A sober stage: no points race here, just the facts.",
+      milestones: "milestones", milestoneTrack: "Your milestones", milestoneEarned: "Milestone earned",
+      milestoneHad: "Milestone already earned", milestoneMissed: "No milestone this time. You can drive this era again later.",
+      continueFrom: "Continue from", startOver: "Start from 1895", checking: "Checking…",
+      practiceNote: "Only drives from 1895 to today count for your best score.", allEarned: "All milestones earned. Well done!",
+      earnedTip: "Earned", triedTip: "Tried, not earned yet", todoTip: "Not reached yet", milestonesShort: "Milestones",
     },
     cs: {
       driveTitle: "Jízda časem", driveLead: "130 let historie Škody na jedné silnici: začnete na kole, na konci každé éry odpovíte na otázku a dojedete v elektromobilu.",
-      driveStart: "Vyjet", driveRead: "Jen si přečíst časovou osu", driveHowTitle: "Jak hrát",
+      driveStart: "Vyjet", driveRead: "Přečíst deník", driveHowTitle: "Jak hrát",
       driveHow1: "Držte → (nebo Plyn) pro jízdu a ← (nebo Brzda) pro zpomalení.",
-      driveHow2: "Cedule u silnice vyprávějí příběh. Ve žlutých bezpečnostních zónách zpomalte: +20 bodů.",
-      driveHow3: "Na konci každé éry odpovězte na otázku: +100 bodů a další vůz.",
+      driveHow2: "Cedule u silnice vyprávějí příběh a zapisují se do deníku. Ve žlutých bezpečnostních zónách zpomalte: +20 bodů.",
+      driveHow3: "Na konci každé éry vyskočí otázka. Správná odpověď vám dá milník éry: +100 bodů.",
       driveDevice: "Nejlépe na počítači s klávesnicí. Na telefonu použijte dvě tlačítka pedálů.",
       gas: "Plyn", brake: "Brzda", speed: "Rychlost", points: "Body", eraLabel: "Éra", vehicle: "Vůz",
       zoneSafe: "Bezpečná jízda v zóně +20", zoneFast: "Příliš rychle v bezpečnostní zóně", limit: "Bezpečnostní zóna",
-      newVehicle: "Nový vůz", gateTitle: "Kontrola éry", nextEra: "Další éra", seeResults: "Výsledky",
+      newVehicle: "Nový vůz", gateTitle: "Otázka o milník", nextEra: "Další éra", seeResults: "Výsledky",
       rightAnswer: "Správně! +100", wrongAnswer: "Tak docela ne", forLeaders: "Pro lídry", readMore: "Více informací",
-      onTheRoad: "Viděno cestou", driveDone: "Dojeli jste až do současnosti!", timeline: "Časová osa",
-      yourAnswer: "Vaše odpověď", answers: "Správné odpovědi", sources: "Více o historii Škody",
-      driveAgain: "Jet znovu", time: "Čas", canvasLabel: "Silnice s vaším vozem, cedulemi a bezpečnostními zónami.",
-      driveBack: "Zpět ke hrám", soberNote: "Klidná etapa: žádný závod o body, jen fakta.",
+      logbook: "Deník", logEmpty: "Jeďte dál: události, které minete, se zapíší sem.", driveDone: "Dojeli jste až do současnosti!",
+      driveStopped: "Jízda skončila", timeline: "Deník", yourAnswer: "Vaše odpověď", answers: "Správné odpovědi",
+      sources: "Více o historii Škody", driveAgain: "Jet znovu", time: "Čas",
+      canvasLabel: "Silnice s vaším vozem, cedulemi a bezpečnostními zónami.", driveBack: "Zpět ke hrám",
+      soberNote: "Klidná etapa: žádný závod o body, jen fakta.",
+      milestones: "milníků", milestoneTrack: "Vaše milníky", milestoneEarned: "Milník získán",
+      milestoneHad: "Milník už máte", milestoneMissed: "Tentokrát bez milníku. Tuto éru můžete projet znovu později.",
+      continueFrom: "Pokračovat od", startOver: "Začít od roku 1895", checking: "Kontroluji…",
+      practiceNote: "Do rekordu se počítají jen jízdy od roku 1895 do současnosti.", allEarned: "Všechny milníky získány. Výborně!",
+      earnedTip: "Získáno", triedTip: "Zkoušeno, zatím nezískáno", todoTip: "Zatím nedosaženo", milestonesShort: "Milníky",
     },
   });
 
@@ -49,61 +62,94 @@
   const zoneLimitKmh = (e) => Math.round((e.vehicle.top_kmh * ZONE_LIMIT) / 5) * 5;
   const COMBUSTION = new Set(["motorcycle", "veteran", "twenties", "thirties", "fifties", "sixties", "eighties", "nineties"]);
   const SKIES = {
-    sepia: { top: "#e7d3a8", bottom: "#f7eedb", far: "#cbb68b", near: "#b49d70", road: "#a88f62", grass: "#c2ab79", factory: "#9c8459" },
-    classic: { top: "#cfe3ef", bottom: "#f2f7f3", far: "#a6c9ae", near: "#7fae8f", road: "#5b5f5d", grass: "#86b493", factory: "#8a9a92" },
-    war: { top: "#868a88", bottom: "#c4c6c3", far: "#767b78", near: "#626764", road: "#4d504e", grass: "#6e736f", factory: "#5a5e5b" },
-    modern: { top: "#a9d4f5", bottom: "#eef7fb", far: "#8ec7a1", near: "#5ea377", road: "#4a4e4c", grass: "#6fb185", factory: "#9fb1aa" },
-    electric: { top: "#134e3d", bottom: "#b7dcce", far: "#27876f", near: "#006149", road: "#2f3432", grass: "#1f7a5f", factory: "#0e3a2f" },
+    sepia: { top: "#e7d3a8", bottom: "#f7eedb", far: "#cbb68b", near: "#b49d70", road: "#a88f62", grass: "#c2ab79", factory: "#9c8459", tree: "#7d8a4f", cloud: "rgba(255,250,235,0.8)" },
+    classic: { top: "#cfe3ef", bottom: "#f2f7f3", far: "#a6c9ae", near: "#7fae8f", road: "#5b5f5d", grass: "#86b493", factory: "#8a9a92", tree: "#4f8a5f", cloud: "rgba(255,255,255,0.85)" },
+    war: { top: "#868a88", bottom: "#c4c6c3", far: "#767b78", near: "#626764", road: "#4d504e", grass: "#6e736f", factory: "#5a5e5b", tree: "#565b57", cloud: "rgba(90,94,92,0.55)" },
+    modern: { top: "#a9d4f5", bottom: "#eef7fb", far: "#8ec7a1", near: "#5ea377", road: "#4a4e4c", grass: "#6fb185", factory: "#9fb1aa", tree: "#3f8a5a", cloud: "rgba(255,255,255,0.9)" },
+    electric: { top: "#134e3d", bottom: "#b7dcce", far: "#27876f", near: "#006149", road: "#2f3432", grass: "#1f7a5f", factory: "#0e3a2f", tree: "#0e5c45", cloud: "rgba(200,255,228,0.35)" },
   };
 
-  const D = { data: null, phase: "start", era: 0, x: 0, v: 0, gas: false, brake: false, score: 0, answers: [], seen: new Set(),
-    zone: { broken: false, done: false }, time: 0, last: 0, raf: 0, ctx: null, canvas: null, w: 0, h: 0, puffs: [], banner: null, hudAt: 0 };
+  const D = { data: null, progress: null, phase: "start", startEra: 0, era: 0, x: 0, v: 0, gas: false, brake: false, score: 0,
+    answers: [], seen: new Set(), zone: { broken: false, done: false }, time: 0, last: 0, raf: 0, ctx: null, canvas: null,
+    w: 0, h: 0, puffs: [], banner: null, hudAt: 0, dialog: null };
   const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const bestKey = () => `leaderhub.drive.${(S.session && S.session.user) || "guest"}`;
-  const readBest = () => { try { return JSON.parse(window.localStorage.getItem(bestKey())) || null; } catch { return null; } };
   const yearText = (year) => (typeof year === "string" ? year : tx(year));
   const era = () => D.data.eras[D.era];
   const vmax = (e = era()) => 260 + 2.2 * e.vehicle.top_kmh;
   const starsFor = (right, total) => { const share = total ? right / total : 0; return share >= 0.9 ? 3 : share >= 0.7 ? 2 : share >= 0.5 ? 1 : 0; };
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const active = () => location.hash.startsWith("#/drive");
-  L.driveBest = readBest;
+  const milestone = (e) => (D.progress && D.progress.milestones[e.id]) || null;
+  const firstOpenEra = () => D.data.eras.findIndex((e) => !(milestone(e) && milestone(e).right));
 
   async function load() {
-    if (!D.data) D.data = await api("GET", "/api/history");
-    return D.data;
+    const data = await api("GET", "/api/history"); // fresh progress every time the game opens
+    D.data = data;
+    D.progress = data.progress;
+    return data;
   }
+  L.driveProgress = async () => (await load()).progress;
 
   VIEWS.drive = async () => {
     stopLoop();
+    closeDialog();
     if (!D.data) show(h("div", { class: "state-panel" }, h("div", { class: "spinner", "aria-hidden": "true" })));
     try { await load(); } catch (err) { return show(h("div", { class: "state-panel", role: "alert" }, h("strong", null, err.message))); }
     renderStart();
   };
 
+  // ------------------------------------------------------------------ milestones
+  function milestoneTrack(current = -1) {
+    const eras = D.data.eras;
+    return h("ol", { class: "ms-track", "aria-label": t("milestoneTrack") }, eras.map((e, i) => {
+      const m = milestone(e);
+      const state = m && m.right ? "earned" : m ? "tried" : "todo";
+      const tip = { earned: t("earnedTip"), tried: t("triedTip"), todo: t("todoTip") }[state];
+      return h("li", { class: `ms ${state} ${i === current ? "current" : ""}`, title: `${e.years} · ${tx(e.title)}: ${tip}` },
+        h("span", { class: "ms-dot", "aria-hidden": "true" }, state === "earned" ? "✓" : state === "tried" ? "✗" : String(i + 1)),
+        h("span", { class: "ms-year" }, e.years.split(/[–-]/)[0]),
+        h("span", { class: "sr-only" }, `${tx(e.title)}: ${tip}`));
+    }));
+  }
+
+  function milestoneSummary() {
+    const p = D.progress;
+    return h("p", { class: "ms-count" }, h("strong", null, `🏅 ${p.earned}/${p.total}`), " ", t("milestones"));
+  }
+
   // ------------------------------------------------------------------ start screen
   function renderStart() {
     D.phase = "start";
-    const best = readBest();
-    const bikes = D.data.eras.map((e) => h("span", { class: "drive-chip" }, e.years));
+    const p = D.progress;
+    const open = firstOpenEra();
+    const resume = p.earned > 0 && open > 0;
+    const best = p.best;
     show(h("div", { class: "week-page" }, h("section", { class: "card drive-start" },
       h("p", { class: "eyebrow" }, "🚲 → 🚗 → ⚡ ", t("driveTitle")),
       h("h1", null, tx(D.data.title)),
       h("p", { class: "lead" }, tx(D.data.intro)),
-      h("div", { class: "drive-chips", "aria-hidden": "true" }, bikes),
+      h("div", { class: "ms-box" },
+        h("div", { class: "ms-head" }, h("h2", { class: "card-title" }, t("milestoneTrack")), milestoneSummary()),
+        milestoneTrack(),
+        open < 0 ? h("p", { class: "muted small-print" }, "🏆 ", t("allEarned")) : null),
       h("h2", { class: "card-title" }, t("driveHowTitle")),
       h("ul", { class: "drive-how" }, h("li", null, t("driveHow1")), h("li", null, t("driveHow2")), h("li", null, t("driveHow3"))),
       h("p", { class: "muted small-print" }, "💻 ", t("driveDevice")),
-      best ? h("p", null, `${t("speedBest")}: `, h("strong", null, `${best.score}`), " · ", "★".repeat(best.stars), "☆".repeat(3 - best.stars)) : null,
+      best ? h("p", null, `${t("speedBest")}: `, h("strong", null, `${best.score}`), " · ", L.fx ? L.fx.stars(starsFor(best.right, p.total)) : null) : null,
       h("div", { class: "btn-row" },
-        h("button", { class: "btn", type: "button", onclick: startRun }, "▶ ", t("driveStart")),
+        resume
+          ? h("button", { class: "btn", type: "button", onclick: () => startRun(open) }, "▶ ", `${t("continueFrom")} ${D.data.eras[open].years.split(/[–-]/)[0]}`)
+          : h("button", { class: "btn", type: "button", onclick: () => startRun(0) }, "▶ ", t("driveStart")),
+        resume ? h("button", { class: "btn btn-secondary", type: "button", onclick: () => startRun(0) }, "↺ ", t("startOver")) : null,
         h("button", { class: "btn btn-secondary", type: "button", onclick: () => renderTimeline(false) }, "📜 ", t("driveRead")),
-        h("a", { class: "btn btn-secondary", href: "#/play" }, t("driveBack"))))));
+        h("a", { class: "btn btn-secondary", href: "#/play" }, t("driveBack"))),
+      resume ? h("p", { class: "muted small-print" }, t("practiceNote")) : null)));
+    window.scrollTo(0, 0);
   }
 
   // ------------------------------------------------------------------ the drive
-  function startRun() {
-    Object.assign(D, { era: 0, x: 0, v: 0, gas: false, brake: false, score: 0, answers: [], seen: new Set(), time: 0, puffs: [], banner: null });
+  function startRun(from = 0) {
+    Object.assign(D, { startEra: from, era: from, x: 0, v: 0, gas: false, brake: false, score: 0, answers: [], seen: new Set(), time: 0, puffs: [], banner: null });
     D.zone = { broken: false, done: false };
     renderDrive();
   }
@@ -122,27 +168,43 @@
       h("div", { class: "drive-stats" },
         h("span", null, h("small", null, t("vehicle")), h("b", null, tx(e.vehicle.name))),
         h("span", null, h("small", null, t("speed")), h("b", { id: "driveSpeed" }, "0 km/h")),
-        h("span", null, h("small", null, t("points")), h("b", { id: "driveScore" }, String(D.score)))));
+        h("span", null, h("small", null, t("points")), h("b", { id: "driveScore" }, String(D.score))),
+        h("span", null, h("small", null, t("milestonesShort")), h("b", { id: "driveMilestones" }, `🏅 ${D.progress.earned}/${D.progress.total}`))));
     const progress = h("div", { class: "drive-progress", "aria-hidden": "true" }, h("span", { id: "driveProgress" }));
-    const log = h("ol", { class: "drive-log", id: "driveLog", "aria-live": "polite" },
-      e.facts.filter((_, i) => D.seen.has(`${e.id}:${i}`)).map(factItem).reverse());
     show(h("div", { class: `drive-page ${e.sober ? "sober" : ""}` },
-      h("div", { class: "drive-top" }, h("a", { href: "#/play", class: "link-btn" }, "← ", t("driveBack")), progress),
+      h("div", { class: "drive-top" }, h("button", { type: "button", class: "link-btn", onclick: () => { stopLoop(); renderStart(); } }, "← ", t("driveTitle")), progress),
       hud,
-      h("div", { class: "drive-stage" }, canvas, h("div", { class: "drive-caption", id: "driveCaption", "aria-hidden": "true" }),
+      h("div", { class: "drive-stage" }, canvas,
+        h("div", { class: "drive-titlecard", "aria-hidden": "true" }, h("small", null, e.years), h("strong", null, tx(e.title)), h("span", null, `${e.sober ? "🕯" : "✨"} ${tx(e.vehicle.name)}`)),
+        h("div", { class: "drive-caption", id: "driveCaption", "aria-hidden": "true" }),
         h("div", { class: "drive-banner", id: "driveBanner", role: "status" })),
       h("div", { class: "drive-panel", id: "drivePanel" },
         h("div", { class: "pedals" }, pedal("brake", t("brake"), "◀"), pedal("gas", t("gas"), "▶")),
         e.sober ? h("p", { class: "muted small-print" }, "🕯 ", t("soberNote")) : h("p", { class: "muted small-print drive-hint" }, t("driveHow2"))),
-      h("section", { class: "drive-facts" }, h("h2", { class: "card-title" }, "📜 ", t("onTheRoad")), log)));
+      h("section", { class: "card drive-facts" }, h("h2", { class: "card-title" }, "📜 ", t("logbook")), runLog())));
     window.scrollTo(0, 0);
     setupCanvas(canvas);
     if (D.banner) showBanner(D.banner);
     startLoop();
   }
 
-  function factItem(fact) {
-    return h("li", null, h("span", { class: "fact-year" }, yearText(fact.year)), h("span", null, tx(fact.text)));
+  // The logbook of this drive: newest first, grouped by era.
+  function runLog() {
+    const items = [];
+    for (let i = D.era; i >= D.startEra; i -= 1) {
+      const e = D.data.eras[i];
+      const seen = e.facts.map((fact, j) => [fact, j]).filter(([, j]) => D.seen.has(`${e.id}:${j}`)).reverse();
+      if (!seen.length) continue;
+      items.push(h("li", { class: "log-era" }, `${e.years} · ${tx(e.title)}`));
+      seen.forEach(([fact]) => items.push(logItem(fact)));
+    }
+    return h("ol", { class: "drive-log", id: "driveLog", "aria-live": "polite" },
+      items.length ? items : h("li", { class: "log-empty muted" }, t("logEmpty")));
+  }
+
+  function logItem(fact) {
+    return h("li", { class: "log-entry" }, h("span", { class: "fact-year" }, yearText(fact.year)),
+      h("div", { class: "log-text" }, h("strong", null, tx(fact.text)), fact.detail ? h("p", null, tx(fact.detail)) : null));
   }
 
   function setupCanvas(canvas) {
@@ -167,10 +229,10 @@
   function startLoop() {
     stopLoop();
     D.last = performance.now();
-    const tick = (now) => {
+    const tick = (time) => {
       if (!active() || !D.canvas || !D.canvas.isConnected || D.phase !== "drive") { D.raf = 0; return; }
-      const dt = Math.min(0.05, (now - D.last) / 1000);
-      D.last = now;
+      const dt = Math.min(0.05, (time - D.last) / 1000);
+      D.last = time;
       step(dt);
       draw();
       D.raf = requestAnimationFrame(tick);
@@ -178,6 +240,7 @@
     D.raf = requestAnimationFrame(tick);
   }
   function stopLoop() { if (D.raf) cancelAnimationFrame(D.raf); D.raf = 0; }
+  const now = () => performance.now();
 
   function step(dt) {
     const e = era();
@@ -188,15 +251,18 @@
     D.x += D.v * dt;
     D.time += dt;
 
-    // Signs: each fact is read out once as you pass it.
+    // Signs: each event goes into the logbook as you pass it; the headline shows over the road.
     e.facts.forEach((fact, i) => {
       const key = `${e.id}:${i}`;
       if (!D.seen.has(key) && D.x >= factPos(e, i)) {
         D.seen.add(key);
         const log = document.getElementById("driveLog");
-        if (log) log.prepend(factItem(fact));
-        const caption = document.getElementById("driveCaption"); // the latest fact, readable while driving
-        if (caption) { caption.replaceChildren(factItem(fact).firstChild, h("span", null, tx(fact.text))); caption.classList.add("show"); }
+        if (log) log.replaceWith(runLog());
+        const caption = document.getElementById("driveCaption");
+        if (caption) {
+          caption.replaceChildren(h("span", { class: "fact-year" }, yearText(fact.year)), h("span", null, tx(fact.text)));
+          caption.classList.add("show");
+        }
       }
     });
 
@@ -223,9 +289,8 @@
     D.puffs = D.puffs.filter((p) => p.life > 0);
 
     if (now() - D.hudAt > 100) updateHud(top, e);
-    if (D.x >= ERA_LENGTH) { D.x = ERA_LENGTH; D.v = 0; D.gas = D.brake = false; openGate(); }
+    if (D.x >= ERA_LENGTH) { D.x = ERA_LENGTH; D.v = 0; D.gas = D.brake = false; updateHud(top, e); openGate(); }
   }
-  const now = () => performance.now();
 
   function updateHud(top, e) {
     D.hudAt = now();
@@ -253,46 +318,86 @@
 
   const factPos = (e, i) => ((i + 1) / (e.facts.length + 1)) * ERA_LENGTH * 0.94;
 
-  // ------------------------------------------------------------------ gate: one question per era
+  // ------------------------------------------------------------------ gate: one milestone question per era, in a popup
+  function closeDialog() {
+    if (D.dialog) { const dialog = D.dialog; D.dialog = null; if (dialog.open) dialog.close(); dialog.remove(); }
+    document.querySelector(".drive-page")?.classList.remove("gate-open");
+  }
+
   function openGate() {
     D.phase = "gate";
     draw();
+    closeDialog();
     const e = era();
-    const panel = document.getElementById("drivePanel");
-    if (!panel) return;
     const q = e.question;
-    panel.replaceChildren(h("div", { class: "gate-card" },
-      h("p", { class: "eyebrow" }, "🚧 ", t("gateTitle"), " · ", e.years),
-      h("h2", null, tx(q.text)),
-      h("div", { class: "options" }, q.options.map((option, i) => h("button", { class: "option", type: "button", onclick: () => answerGate(i) }, tx(option))))));
-    panel.querySelector(".option").focus({ preventScroll: true });
-    panel.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+    document.querySelector(".drive-page")?.classList.add("gate-open"); // hides the logbook behind the popup
+    const card = h("div", { class: "gate-card" },
+      h("p", { class: "eyebrow" }, "🏁 ", t("gateTitle"), " · ", `${D.era + 1}/${D.data.eras.length}`, " · ", e.years),
+      h("h2", { id: "gateQuestion" }, tx(q.text)),
+      h("div", { class: "options" }, q.options.map((option, i) => h("button", { class: "option", type: "button", onclick: () => answerGate(i) }, tx(option)))));
+    const dialog = h("dialog", { class: "gate-dialog", "aria-labelledby": "gateQuestion" }, card);
+    dialog.addEventListener("cancel", (event) => { // Escape: not before answering; afterwards it means "next"
+      event.preventDefault();
+      if (D.phase === "answer") goOn();
+    });
+    D.dialog = dialog;
+    document.body.append(dialog);
+    dialog.showModal();
+    card.querySelector(".option").focus();
   }
 
-  function answerGate(choice) {
+  async function answerGate(choice) {
+    if (D.phase !== "gate" || !D.dialog) return;
     const e = era();
     const q = e.question;
-    const right = choice === q.correct;
+    const card = D.dialog.querySelector(".gate-card");
+    D.phase = "checking";
+    card.querySelectorAll(".option").forEach((b) => { b.disabled = true; });
+    card.setAttribute("aria-busy", "true");
+    let result;
+    try {
+      result = await api("POST", "/api/history/answer", { era: e.id, choice });
+    } catch (err) {
+      D.phase = "gate";
+      card.removeAttribute("aria-busy");
+      card.querySelectorAll(".option").forEach((b) => { b.disabled = false; });
+      if (toast) toast(err.message);
+      return;
+    }
+    if (!D.dialog) return; // the player left the page meanwhile
+    D.progress = result.progress;
+    const right = result.right;
     if (right) D.score += 100;
     D.answers[D.era] = { choice, right };
     D.phase = "answer";
     const last = D.era + 1 >= D.data.eras.length;
-    const panel = document.getElementById("drivePanel");
-    const card = h("div", { class: `gate-card answered ${right ? "good" : "bad"}` },
-      h("p", { class: "eyebrow" }, "🚧 ", t("gateTitle"), " · ", e.years),
-      h("h2", null, tx(q.text)),
+    const m = result.new_milestone
+      ? h("p", { class: "gate-milestone earned" }, "🏅 ", h("strong", null, t("milestoneEarned")), ` · ${D.progress.earned}/${D.progress.total}`)
+      : right ? h("p", { class: "gate-milestone" }, "🏅 ", t("milestoneHad"), ` · ${D.progress.earned}/${D.progress.total}`)
+        : h("p", { class: "gate-milestone missed" }, t("milestoneMissed"));
+    const answered = h("div", { class: `gate-card answered ${right ? "good" : "bad"}` },
+      h("p", { class: "eyebrow" }, "🏁 ", t("gateTitle"), " · ", `${D.era + 1}/${D.data.eras.length}`, " · ", e.years),
+      h("h2", { id: "gateQuestion" }, tx(q.text)),
       h("div", { class: "options" }, q.options.map((option, i) => h("button", {
-        class: `option ${i === q.correct ? "correct" : i === choice ? "wrong" : ""}`, type: "button", disabled: true }, tx(option)))),
+        class: `option ${i === result.correct ? "correct" : i === choice ? "wrong" : ""}`, type: "button", disabled: true }, tx(option)))),
       h("p", { class: "gate-verdict", role: "status" }, right ? `✅ ${t("rightAnswer")}` : `💡 ${t("wrongAnswer")}`),
-      h("p", null, tx(q.explanation)),
+      m,
+      result.explanation ? h("p", null, tx(result.explanation)) : null,
       h("div", { class: "lesson" }, h("strong", null, "🧭 ", t("forLeaders"), ": "), tx(e.lesson)),
       linkList(e.links),
-      h("div", { class: "btn-row" }, h("button", { class: "btn", type: "button", onclick: last ? finish : nextEra },
-        last ? t("seeResults") : `${t("nextEra")} →`)));
-    panel.replaceChildren(card);
+      h("div", { class: "btn-row" }, h("button", { class: "btn", type: "button", onclick: goOn }, last ? t("seeResults") : `${t("nextEra")} →`)));
+    card.replaceWith(answered);
+    const hud = document.getElementById("driveMilestones");
+    if (hud) hud.textContent = `🏅 ${D.progress.earned}/${D.progress.total}`;
     updateHud(vmax(e), e);
-    card.querySelector(".btn").focus({ preventScroll: true });
-    if (right && !e.sober && !reduced() && L.fx) L.fx.confetti(card);
+    answered.querySelector(".btn").focus();
+    if (right && !e.sober && !reduced() && L.fx) L.fx.confetti(answered);
+  }
+
+  function goOn() {
+    if (D.phase !== "answer") return;
+    closeDialog();
+    if (D.era + 1 >= D.data.eras.length) finish(); else nextEra();
   }
 
   function linkList(links) {
@@ -309,45 +414,56 @@
     renderDrive();
   }
 
-  // ------------------------------------------------------------------ results and timeline
-  function finish() {
+  // ------------------------------------------------------------------ results and logbook
+  async function finish() {
     stopLoop();
-    const right = D.answers.filter((a) => a && a.right).length;
-    const total = D.data.eras.length;
-    const stars = starsFor(right, total);
-    const best = readBest();
-    const isBest = !best || D.score > best.score;
-    if (isBest) { try { window.localStorage.setItem(bestKey(), JSON.stringify({ score: D.score, stars })); } catch { /* storage blocked */ } }
-    renderTimeline(true, { right, total, stars, isBest });
+    const played = D.answers.filter(Boolean);
+    const right = played.filter((a) => a.right).length;
+    const full = D.startEra === 0 && played.length === D.data.eras.length;
+    let isBest = false;
+    try {
+      const result = await api("POST", "/api/history/finish", { score: D.score, right, time: Math.round(D.time), full });
+      D.progress = result.progress;
+      isBest = result.new_best;
+    } catch (err) { if (toast) toast(err.message); }
+    renderTimeline(true, { right, total: played.length, stars: starsFor(right, played.length), isBest, full });
   }
 
   function renderTimeline(played, result) {
     D.phase = "end";
+    closeDialog();
     const head = played
       ? h("section", { class: "card speed-card recap passed" },
         h("p", { class: "eyebrow" }, "🏁 ", t("driveTitle")),
-        h("h1", null, t("driveDone")),
+        h("h1", null, result.full ? t("driveDone") : t("driveStopped")),
         h("p", { class: "recap-stars", "aria-label": `${result.stars}/3` }, "★".repeat(result.stars), h("span", { class: "star-off" }, "☆".repeat(3 - result.stars))),
         h("div", { class: "splash-stats" },
           h("div", null, h("strong", null, String(D.score)), h("span", null, result.isBest ? `🏆 ${t("newBest")}` : t("points"))),
           h("div", null, h("strong", null, `${result.right}/${result.total}`), h("span", null, t("answers"))),
+          h("div", null, h("strong", null, `${D.progress.earned}/${D.progress.total}`), h("span", null, `🏅 ${t("milestonesShort")}`)),
           h("div", null, h("strong", null, fmtTime(D.time)), h("span", null, t("time")))),
+        milestoneTrack(),
+        result.full ? null : h("p", { class: "muted small-print" }, t("practiceNote")),
         h("div", { class: "btn-row" },
-          h("button", { class: "btn", type: "button", onclick: startRun }, "↺ ", t("driveAgain")),
+          h("button", { class: "btn", type: "button", onclick: () => renderStart() }, "↺ ", t("driveAgain")),
           h("a", { class: "btn btn-secondary", href: "#/play" }, t("driveBack"))))
       : h("section", { class: "card drive-start" },
         h("p", { class: "eyebrow" }, "📜 ", t("timeline")),
         h("h1", null, tx(D.data.title)),
-        h("div", { class: "btn-row" }, h("button", { class: "btn", type: "button", onclick: startRun }, "▶ ", t("driveStart")),
+        h("div", { class: "ms-box" }, h("div", { class: "ms-head" }, h("h2", { class: "card-title" }, t("milestoneTrack")), milestoneSummary()), milestoneTrack()),
+        h("div", { class: "btn-row" }, h("button", { class: "btn", type: "button", onclick: () => renderStart() }, "▶ ", t("driveStart")),
           h("a", { class: "btn btn-secondary", href: "#/play" }, t("driveBack"))));
     const eras = D.data.eras.map((e, i) => {
+      const m = milestone(e);
       const answer = played ? D.answers[i] : null;
       return h("li", { class: `timeline-era ${e.sober ? "sober" : ""}` },
         h("div", { class: "timeline-years" }, e.years),
         h("div", { class: "timeline-body" },
           h("h3", null, tx(e.title), " ", h("span", { class: "muted" }, `· ${tx(e.vehicle.name)}`),
-            answer ? h("span", { class: `status-chip ${answer.right ? "status-met" : "status-not_met"}` }, answer.right ? "✓" : "✗") : null),
-          h("ul", { class: "timeline-facts" }, e.facts.map((fact) => h("li", null, h("strong", null, yearText(fact.year)), " – ", tx(fact.text)))),
+            m && m.right ? h("span", { class: "status-chip status-met" }, "🏅 ", t("earnedTip")) : null,
+            answer && !answer.right ? h("span", { class: "status-chip status-not_met" }, "✗") : null),
+          h("ol", { class: "timeline-facts" }, e.facts.map((fact) => h("li", null,
+            h("strong", null, yearText(fact.year), " – ", tx(fact.text)), fact.detail ? h("p", null, tx(fact.detail)) : null))),
           h("p", { class: "lesson" }, h("strong", null, "🧭 ", t("forLeaders"), ": "), tx(e.lesson)),
           linkList(e.links)));
     });
@@ -371,6 +487,7 @@
   window.addEventListener("keydown", (event) => onKey(event, true));
   window.addEventListener("keyup", (event) => onKey(event, false));
   window.addEventListener("blur", () => { D.gas = D.brake = false; });
+  window.addEventListener("hashchange", () => { if (!active()) { closeDialog(); stopLoop(); } });
   document.addEventListener("visibilitychange", () => { D.gas = D.brake = false; D.last = performance.now(); });
 
   // ------------------------------------------------------------------ drawing
@@ -382,9 +499,10 @@
     const W = D.w;
     const H = D.h;
     const ground = H - 58;
-    const carX = W * 0.28;
-    const cam = D.x - carX;
     const still = reduced();
+    const speedShare = D.v / vmax(e);
+    const carX = W * 0.26 + (still ? 0 : speedShare * W * 0.06); // leans forward a little at speed
+    const cam = D.x - carX;
 
     const sky = ctx.createLinearGradient(0, 0, 0, ground);
     sky.addColorStop(0, pal.top);
@@ -393,15 +511,19 @@
     ctx.fillRect(0, 0, W, H);
     if (e.sky === "electric") { ctx.fillStyle = "rgba(120,250,174,0.9)"; ctx.beginPath(); ctx.arc(W * 0.82, 52, 18, 0, Math.PI * 2); ctx.fill(); }
     else if (e.sky !== "war") { ctx.fillStyle = "rgba(255,244,200,0.9)"; ctx.beginPath(); ctx.arc(W * 0.82, 50, 20, 0, Math.PI * 2); ctx.fill(); }
+    clouds(ctx, W, still ? 0 : cam * 0.06 + D.time * 6, pal.cloud);
 
     hills(ctx, W, ground, still ? 0 : cam * 0.15, pal.far, 46, 0.006);
     factories(ctx, W, ground, still ? 0 : cam * 0.4, pal.factory, e);
     hills(ctx, W, ground, still ? 0 : cam * 0.3, pal.near, 26, 0.011);
+    roadside(ctx, W, ground, cam * 0.85, pal, e);
 
     ctx.fillStyle = pal.grass;
     ctx.fillRect(0, ground, W, H - ground);
     ctx.fillStyle = pal.road;
     ctx.fillRect(0, ground + 8, W, 34);
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; // kerb
+    ctx.fillRect(0, ground + 6, W, 2);
     // safety zone
     const z0 = ZONE[0] * ERA_LENGTH - cam;
     const z1 = ZONE[1] * ERA_LENGTH - cam;
@@ -415,14 +537,14 @@
     const dash = 60;
     for (let x = -((cam % dash) + dash) % dash; x < W; x += dash) ctx.fillRect(x, ground + 24, 28, 3);
 
-    // fact signs
+    // event signs
     e.facts.forEach((fact, i) => {
       const sx = factPos(e, i) - cam;
       if (sx > -90 && sx < W + 90) sign(ctx, sx, ground, yearText(fact.year), D.seen.has(`${e.id}:${i}`));
     });
-    // the gate at the end of the era
+    // the milestone gate at the end of the era
     const gx = ERA_LENGTH - cam + 40;
-    if (gx < W + 80) gate(ctx, gx, ground, H);
+    if (gx < W + 80) gate(ctx, gx, ground, milestone(e));
 
     // puffs
     D.puffs.forEach((p) => {
@@ -430,8 +552,56 @@
       ctx.beginPath(); ctx.arc(p.x - cam, ground + 14 + p.y, 6 + (1 - p.life) * 8, 0, Math.PI * 2); ctx.fill();
     });
 
+    // speed streaks
+    if (!still && speedShare > 0.55) {
+      ctx.strokeStyle = `rgba(255,255,255,${(speedShare - 0.55) * 0.9})`;
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 5; k += 1) {
+        const y = ground - 70 + k * 17;
+        const x = ((k * 173 - D.x * 1.3) % W + W) % W;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40 * speedShare, y); ctx.stroke();
+      }
+    }
+
     const scale = W < 600 ? 0.8 : 1;
-    vehicle(ctx, e.vehicle, carX, ground + 26, D.x / 14, scale);
+    const bob = still || D.v < 1 ? 0 : Math.sin(D.x / 22) * (e.vehicle.kind === "veteran" || e.vehicle.kind === "bicycle" ? 1.6 : 0.9);
+    vehicle(ctx, e.vehicle, carX, ground + 26 + bob, D.x / 14, scale);
+  }
+
+  function clouds(ctx, W, offset, color) {
+    ctx.fillStyle = color;
+    const gap = 330;
+    for (let k = Math.floor(offset / gap) - 1; k * gap - offset < W + gap; k += 1) {
+      const x = k * gap - offset;
+      const y = 34 + ((k * 37) % 4 + 4) % 4 * 12;
+      const s = 0.8 + (((k * 53) % 5 + 5) % 5) * 0.12;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 34 * s, 11 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 20 * s, y - 7 * s, 22 * s, 11 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x - 18 * s, y - 4 * s, 18 * s, 9 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Trees by the road in the early eras, street lamps later, charging posts in the electric era.
+  function roadside(ctx, W, ground, offset, pal, e) {
+    const gap = 210;
+    for (let k = Math.floor(offset / gap) - 1; k * gap - offset < W + gap; k += 1) {
+      const x = k * gap - offset + (((k * 71) % 60 + 60) % 60);
+      if (e.sky === "electric" && k % 3 === 0) {
+        ctx.fillStyle = "#e9f5ef"; roundRect(ctx, x - 7, ground - 34, 14, 34, 3); ctx.fill();
+        ctx.fillStyle = "#78faae"; ctx.fillRect(x - 4, ground - 28, 8, 4);
+      } else if ((e.sky === "modern" || e.sky === "electric") && k % 2 === 0) {
+        ctx.fillStyle = "#3d4442"; ctx.fillRect(x - 2, ground - 70, 4, 70); ctx.fillRect(x - 2, ground - 70, 18, 3);
+        ctx.fillStyle = e.sky === "electric" ? "#78faae" : "#fff3b0"; ctx.fillRect(x + 10, ground - 68, 8, 3);
+      } else {
+        const r = 14 + (((k * 29) % 8) + 8) % 8;
+        ctx.fillStyle = "#5b4a32"; ctx.fillRect(x - 2, ground - 22, 4, 22);
+        ctx.fillStyle = pal.tree;
+        ctx.beginPath(); ctx.arc(x, ground - 22 - r * 0.7, r, 0, Math.PI * 2); ctx.fill();
+        if (e.sky !== "war") { ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.arc(x - r * 0.3, ground - 26 - r, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
+      }
+    }
   }
 
   function hills(ctx, W, ground, offset, color, amp, freq) {
@@ -491,7 +661,8 @@
     ctx.fillText(String(limit), x, ground - 55);
   }
 
-  function gate(ctx, x, ground) {
+  // The checkpoint arch with a milestone flag: gold once the milestone is earned.
+  function gate(ctx, x, ground, m) {
     ctx.fillStyle = "#0e3a2f";
     ctx.fillRect(x - 60, ground - 84, 8, 92);
     ctx.fillRect(x + 52, ground - 84, 8, 92);
@@ -501,7 +672,11 @@
     ctx.fillStyle = "#0e3a2f";
     ctx.font = "800 15px 'Segoe UI', Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("? ? ?", x, ground - 90);
+    ctx.fillText(m && m.right ? "✓" : "? ? ?", x, ground - 90);
+    ctx.fillRect(x + 54, ground - 140, 3, 38); // flag pole
+    ctx.fillStyle = m && m.right ? "#e0b100" : "#ffffff";
+    ctx.beginPath(); ctx.moveTo(x + 57, ground - 140); ctx.lineTo(x + 82, ground - 132); ctx.lineTo(x + 57, ground - 124); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#0e3a2f"; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
   function roundRect(ctx, x, y, w, hgt, r) {
@@ -544,6 +719,8 @@
     ctx.save();
     ctx.translate(cx, base);
     ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(0,0,0,0.18)"; // shadow
+    ctx.beginPath(); ctx.ellipse(0, 1, 62, 5, 0, 0, Math.PI * 2); ctx.fill();
     const c = v.color;
     if (v.kind === "bicycle") {
       ctx.strokeStyle = c; ctx.lineWidth = 3;
@@ -587,11 +764,12 @@
       ctx.moveTo(3, a[1] - 3); ctx.lineTo(3, c2[1] + 5); ctx.lineTo(c2[0] - 2, c2[1] + 5); ctx.lineTo(d[0] - 7, d[1] - 3); ctx.closePath(); ctx.fill();
       ctx.fillStyle = c;
       roundRect(ctx, s.body[0], s.body[1], s.body[2], s.body[3], s.round); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(s.body[0] + 6, s.body[1] + 3, s.body[2] - 12, 2); // shine
       ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(s.body[0] + 4, s.body[1] + s.body[3] - 6, s.body[2] - 8, 3);
       ctx.fillStyle = v.kind === "ev" ? "#78faae" : "#fff3b0";                 // headlight or light strip
       if (v.kind === "ev") ctx.fillRect(s.body[0] + s.body[2] - 16, s.body[1] + 4, 14, 3);
       else { ctx.beginPath(); ctx.arc(s.body[0] + s.body[2] - 5, s.body[1] + 8, 4, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = "#c0392b"; ctx.fillRect(s.body[0], s.body[1] + 5, 4, 6);  // tail light
+      ctx.fillStyle = D.brake ? "#ff4d3d" : "#c0392b"; ctx.fillRect(s.body[0], s.body[1] + 5, D.brake ? 5 : 4, 6);  // tail light, brighter when braking
       wheel(ctx, -s.wx, -s.r, s.r, angle, s.spokes); wheel(ctx, s.wx, -s.r, s.r, angle, s.spokes);
     }
     ctx.restore();

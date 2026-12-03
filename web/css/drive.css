@@ -55,9 +55,15 @@
 .drive-links a, .drive-sources a { color: var(--palette-castleton); font-weight: 600; }
 
 .drive-facts .card-title { margin-bottom: 0.5rem; font-size: var(--text-lg); }
-.drive-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
-.drive-log li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border); }
-.drive-log li:first-child { border-color: var(--palette-viridian); animation: fact-in 0.35s ease; }
+.drive-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.drive-log .log-era { margin-top: 0.4rem; font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-secondary); }
+.drive-log .log-era:first-child { margin-top: 0; }
+.log-entry { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.6rem 0.8rem; border-radius: var(--radius-md); background: var(--color-surface-soft); border-left: 4px solid var(--palette-viridian); }
+.log-era + .log-entry { animation: fact-in 0.35s ease; }
+.log-text { display: grid; gap: 0.2rem; min-width: 0; }
+.log-text strong { color: var(--brand-night); line-height: 1.35; }
+.log-text p { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-secondary); }
+.log-empty { padding: 0.4rem 0; }
 .fact-year { flex: none; min-width: 4.5rem; font-weight: 800; color: var(--brand-emerald); font-variant-numeric: tabular-nums; }
 .drive-page.sober .drive-stage { filter: saturate(0.6); }
 @keyframes fact-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
@@ -68,11 +74,59 @@
 .timeline-years { font-weight: 800; color: var(--brand-emerald); font-variant-numeric: tabular-nums; }
 .timeline-body { display: grid; gap: 0.4rem; min-width: 0; }
 .timeline-body h3 { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: var(--text-lg); }
-.timeline-facts { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.2rem; }
+.timeline-facts { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
+.timeline-facts p { margin: 0.15rem 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-secondary); }
 .timeline-body .lesson { margin: 0; }
 .timeline-era.sober .timeline-years { color: var(--color-text-secondary); }
 
+/* Milestone question popup */
+.gate-dialog { width: min(640px, calc(100vw - 1.5rem)); max-height: min(90vh, 900px); padding: 0; overscroll-behavior: contain; }
+.gate-dialog .gate-card { border: 0; border-top: 6px solid var(--brand-emerald); border-radius: 0; padding: var(--space-5, 1.5rem); }
+.gate-dialog .gate-card.good { border-top-color: var(--color-success); }
+.gate-dialog .gate-card.bad { border-top-color: var(--color-warning); }
+.gate-dialog[open] { animation: gate-in 0.25s ease; }
+.gate-dialog .btn-row { position: sticky; bottom: 0; padding-top: var(--space-2); background: var(--color-surface); }
+.gate-milestone { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); background: var(--color-surface-soft); font-weight: 600; }
+.gate-milestone.earned { background: #fff4cc; color: #6b4e00; }
+.gate-milestone.missed { color: var(--color-text-secondary); font-weight: 500; }
+.gate-card[aria-busy="true"] .options { opacity: 0.6; }
+.drive-page.gate-open .drive-facts { visibility: hidden; }
+@keyframes gate-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Era title card over the road */
+.drive-titlecard { position: absolute; top: 50%; left: 50%; display: grid; gap: 0.1rem; justify-items: center; padding: 0.7rem 1.4rem; border-radius: var(--radius-lg);
+  background: rgba(11, 34, 28, 0.82); color: #fff; text-align: center; pointer-events: none; opacity: 0; transform: translate(-50%, -50%);
+  animation: titlecard 2.8s ease forwards; max-width: calc(100% - 2rem); }
+.drive-titlecard small { color: var(--brand-electric); font-weight: 800; letter-spacing: 0.05em; }
+.drive-titlecard strong { font-size: var(--text-xl); line-height: 1.2; }
+.drive-titlecard span { font-size: var(--text-sm); opacity: 0.85; }
+@keyframes titlecard { 0% { opacity: 0; transform: translate(-50%, -40%); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -55%); } }
+
+/* Milestone track */
+.ms-box { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface-soft); }
+.ms-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.ms-head .card-title { margin: 0; }
+.ms-count { margin: 0; color: var(--color-text-secondary); }
+.ms-count strong { color: var(--brand-night); font-size: var(--text-lg); }
+.ms-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr)); gap: 0.25rem; position: relative; }
+.ms { display: grid; justify-items: center; gap: 0.2rem; position: relative; }
+.ms::before { content: ""; position: absolute; top: 1rem; left: -50%; width: 100%; height: 3px; background: var(--color-border); z-index: 0; }
+.ms:first-child::before { display: none; }
+.ms.earned::before { background: var(--palette-viridian); }
+.ms-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: var(--text-xs); font-weight: 800;
+  background: var(--color-surface); border: 2px solid var(--color-border-strong); color: var(--color-text-secondary); }
+.ms.earned .ms-dot { background: var(--brand-emerald); border-color: var(--brand-emerald); color: var(--brand-electric); }
+.ms.tried .ms-dot { border-color: var(--color-warning); color: var(--color-warning); }
+.ms.current .ms-dot { box-shadow: 0 0 0 3px var(--brand-electric); }
+.ms-year { font-size: 0.7rem; font-weight: 700; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.drive-end .ms-track { margin-top: var(--space-2); }
+
 @media (max-width: 600px) {
+  .gate-dialog .gate-card { padding: var(--space-4); }
+  .gate-dialog .gate-card h2 { font-size: var(--text-lg); }
+  .drive-titlecard strong { font-size: var(--text-lg); }
+  .ms-track { grid-template-columns: repeat(6, 1fr); row-gap: 0.6rem; }
+  .ms::before { display: none; }
   .drive-canvas { height: 230px; }
   .drive-caption { font-size: var(--text-xs); top: 0.5rem; left: 0.5rem; max-width: calc(100% - 1rem); }
   .drive-stats span { min-width: 0; flex: 1; }
@@ -80,7 +134,8 @@
   .pedal { min-height: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .drive-banner, .drive-caption, .drive-log li:first-child { transition: none; animation: none; }
+  .drive-banner, .drive-caption, .log-era + .log-entry, .gate-dialog[open] { transition: none; animation: none; }
+  .drive-titlecard { display: none; }
 }
 .drive-stats span.zone { border-color: #d4a300; background: #fff7d6; }
 .drive-stats span.over { border-color: var(--color-danger); background: var(--color-danger-bg); }

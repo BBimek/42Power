@@ -306,6 +306,36 @@ class WeekApiTest(unittest.TestCase):
         self.assertGreaterEqual(len(history["eras"]), 5)
         self.assertEqual(history["eras"][0]["vehicle"]["kind"], "bicycle")
         self.assertEqual(self.call(urllib.request.build_opener(), "GET", "/api/history")[0], 401)
+        first = history["eras"][0]
+        self.assertNotIn("correct", first["question"])
+        self.assertNotIn("explanation", first["question"])
+        self.assertTrue(all(f.get("detail") for f in first["facts"]))
+        self.assertEqual(history["progress"]["earned"], 0)
+
+    def test_history_milestones(self) -> None:
+        leader = self.login()
+        history = self.call(leader, "GET", "/api/history")[1]
+        era = history["eras"][0]["id"]
+        correct = json.loads((ROOT / "config" / "game" / "history.json").read_text(encoding="utf-8"))["eras"][0]["question"]["correct"]
+        wrong = (correct + 1) % len(history["eras"][0]["question"]["options"])
+        status, result = self.call(leader, "POST", "/api/history/answer", {"era": era, "choice": wrong})
+        self.assertEqual(status, 200)
+        self.assertFalse(result["right"])
+        self.assertEqual(result["correct"], correct)
+        self.assertEqual(result["progress"]["earned"], 0)
+        status, result = self.call(leader, "POST", "/api/history/answer", {"era": era, "choice": correct})
+        self.assertTrue(result["right"] and result["new_milestone"])
+        self.assertEqual(result["progress"]["milestones"][era]["tries"], 2)
+        self.assertFalse(self.call(leader, "POST", "/api/history/answer", {"era": era, "choice": correct})[1]["new_milestone"])
+        self.assertEqual(self.call(leader, "POST", "/api/history/answer", {"era": "nope", "choice": 0})[0], 422)
+        self.assertEqual(self.call(leader, "POST", "/api/history/answer", {"era": era, "choice": 99})[0], 422)
+        # Only full runs count, and the score is clamped.
+        self.assertFalse(self.call(leader, "POST", "/api/history/finish", {"score": 50, "full": False})[1]["new_best"])
+        status, result = self.call(leader, "POST", "/api/history/finish", {"score": 10 ** 9, "right": 3, "time": 200, "full": True})
+        self.assertTrue(result["new_best"])
+        self.assertEqual(result["progress"]["best"]["score"], len(history["eras"]) * 120)
+        self.assertEqual(result["progress"]["plays"], 2)
+        self.assertEqual(self.call(leader, "GET", "/api/history")[1]["progress"]["earned"], 1)
 
     def test_contacts_api(self) -> None:
         leader = self.login()
