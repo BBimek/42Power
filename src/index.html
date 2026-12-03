@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarAutomotive — Manager Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+
+    <!-- 1. Start: language + name -->
+    <section id="screen-start" class="screen">
+        <p class="brand">CarAutomotive a. s.</p>
+        <h1 data-i18n="startTitle"></h1>
+        <p class="muted" data-i18n="startIntro"></p>
+
+        <div class="field">
+            <span class="label" data-i18n="chooseLang"></span>
+            <div class="lang-switch">
+                <button type="button" class="lang-btn" data-lang="en">English</button>
+                <button type="button" class="lang-btn" data-lang="cs">Čeština</button>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="player-name" class="label" data-i18n="enterName"></label>
+            <input type="text" id="player-name" maxlength="30" autocomplete="off">
+            <p id="name-error" class="error hidden" data-i18n="nameError"></p>
+        </div>
+
+        <div class="box">
+            <h2 data-i18n="rulesTitle"></h2>
+            <ul id="rules-list"></ul>
+        </div>
+
+        <button id="btn-start" class="btn primary" data-i18n="startButton"></button>
+    </section>
+
+    <!-- 2. Mission -->
+    <section id="screen-game" class="screen hidden">
+        <header class="topbar">
+            <div>
+                <p class="brand" id="mission-label"></p>
+                <strong id="player-label"></strong>
+            </div>
+            <div class="stats">
+                <div><span data-i18n="statTime"></span><strong id="stat-time"></strong></div>
+                <div><span data-i18n="statDeadline"></span><strong id="stat-deadline"></strong></div>
+                <div><span data-i18n="statLeft"></span><strong id="stat-left"></strong></div>
+                <div><span data-i18n="statRep"></span><strong id="stat-rep"></strong></div>
+            </div>
+        </header>
+
+        <div id="timer" class="timer">
+            <div class="timer-row">
+                <span data-i18n="timeToDecide"></span>
+                <strong><span id="timer-count"></span> s</strong>
+            </div>
+            <div class="timer-track"><div id="timer-bar"></div></div>
+        </div>
+
+        <h1 id="mission-title"></h1>
+        <p id="mission-intro" class="muted"></p>
+        <div id="mission-body"></div>
+
+        <div class="side">
+            <div class="box log">
+                <h2 data-i18n="logTitle"></h2>
+                <ul id="log-list"></ul>
+            </div>
+            <div class="box">
+                <h2><span data-i18n="contactsTitle"></span> (<span id="contacts-count">0</span>)</h2>
+                <ul id="contacts-list" class="contacts"></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Mission result / final evaluation -->
+    <section id="screen-result" class="screen hidden">
+        <p class="brand" id="result-eyebrow"></p>
+        <h1 id="result-title"></h1>
+        <p id="result-message"></p>
+        <dl id="result-details" class="details"></dl>
+        <div class="box">
+            <h2 id="result-list-title"></h2>
+            <ul id="result-list"></ul>
+        </div>
+        <button id="btn-next" class="btn primary"></button>
+        <button id="btn-restart" class="btn" data-i18n="restart"></button>
+    </section>
+
+</main>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
