@@ -2,6 +2,7 @@
 import { t, tc, esc, toggleLang, setLang, getLang } from './i18n.js';
 import { loadContent, login, currentSession, logout, loadProgress, saveLevelResult, saveTestResult, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
+import { openModal, closeModal } from './ui-common.js';
 import { TestSession, openModule, shortTestStatus, testLength, bestTest, practisedModules, levelsForModule, modulePolicies } from './study.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -56,18 +57,82 @@ function renderJourney() {
 
   const tips = t('duckTips');
   $('#duck-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
+  // Badges and progress tiles are buttons: a badge explains how to earn it, a tile jumps to its place.
+  const badge = (id, earned, label) => `<button type="button" class="badge ${earned ? '' : 'off'}" data-badge="${id}"
+    title="${esc(t('badgeHint'))}" aria-label="${esc(label)}: ${esc(t(earned ? 'badgeEarnedState' : 'badgeLockedState'))}">${label}</button>`;
   $('#badge-list').innerHTML = content.levels.filter((l) => l.badge).map((l) =>
-    `<span class="badge ${progress.badges.includes(l.badge.id) ? '' : 'off'}">${l.badge.icon} ${esc(tc(l.badge.name))}</span>`).join('')
-    + `<span class="badge ${progress.certified ? '' : 'off'}">🎓 ${t('certifiedBadge')}</span>`
-    + `<span class="badge ${totalXp(progress) >= xpGoal() ? '' : 'off'}">🏁 ${t('onboardedBadge')}</span>`;
+    badge(l.badge.id, progress.badges.includes(l.badge.id), `${l.badge.icon} ${esc(tc(l.badge.name))}`)).join('')
+    + badge('certified', isCertified(progress), `🎓 ${t('certifiedBadge')}`)
+    + badge('onboarded', totalXp(progress) >= xpGoal(), `🏁 ${t('onboardedBadge')}`);
   $('#progress-mini').innerHTML = `
-    <div><b>${totalXp(progress)}</b>XP</div>
-    <div><b>${totalStars(progress)}/${content.levels.length * 3}</b>★</div>
-    <div><b>${progress.contacts.length}/${content.contacts.contacts.length}</b>${t('contacts')}</div>
-    <div><b>${progress.policies.length}/${content.policies.policies.length}</b>${t('handbook')}</div>`;
+    <button type="button" data-tile="xp"><b>${totalXp(progress)}</b>XP</button>
+    <button type="button" data-tile="stars"><b>${totalStars(progress)}/${content.levels.length * 3}</b>★</button>
+    <button type="button" data-tile="contacts"><b>${progress.contacts.length}/${content.contacts.contacts.length}</b>${t('contacts')}</button>
+    <button type="button" data-tile="handbook"><b>${progress.policies.length}/${content.policies.policies.length}</b>${t('handbook')}</button>`;
+  document.querySelectorAll('[data-badge]').forEach((b) => { b.onclick = () => openBadge(b.dataset.badge); });
+  document.querySelectorAll('[data-tile]').forEach((b) => { b.onclick = () => openTile(b.dataset.tile); });
+}
+
+// Scrolls to a part of the journey screen and flashes it so the eye finds it.
+function focusOn(sel) {
+  const n = $(sel);
+  n.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash');
+}
+
+function openTile(kind) {
+  if (kind === 'xp') focusOn('#xp-goal');
+  else if (kind === 'stars') focusOn('#level-path');
+  else { libraryKind = kind; show('library'); }
+}
+
+// Badge details: what it is, how to earn it and a shortcut to do it.
+function openBadge(id) {
+  const progress = loadProgress(session.user);
+  const index = content.levels.findIndex((l) => l.badge?.id === id);
+  let icon, name, earned, how, extra = '', action = '';
+  if (index >= 0) {
+    const lv = content.levels[index];
+    const rec = progress.levels[lv.id];
+    const open = isUnlocked(progress, content.levels, index);
+    ({ icon } = lv.badge); name = tc(lv.badge.name);
+    earned = progress.badges.includes(id);
+    how = t('badgeHowLevel', { n: index + 1, title: tc(lv.title) });
+    extra = `<p class="small">${t('bestResult')}: <span class="stars">${[0, 1, 2].map((s) => `<span class="${s < (rec?.stars || 0) ? '' : 'off'}">★</span>`).join('')}</span>
+      ${rec ? ` · ${rec.xp} XP` : ''}</p>${open ? '' : `<p class="muted small">🔒 ${t('levelLockedHint')}</p>`}`;
+    if (open) action = `<button class="btn primary" data-act="play">${rec ? t('replay') : t('play')} · ${index + 1}</button>`;
+  } else if (id === 'certified') {
+    icon = '🎓'; name = t('certifiedBadge'); earned = isCertified(progress);
+    how = t('badgeHowCert', { pass: passMark() });
+    const best = bestTest(progress);
+    extra = `<p class="small">${best ? `${t('bestResult')}: <b>${best.percent}%</b>` : t('notTaken')}</p>`;
+    action = `<button class="btn primary" data-act="test">${t('takeTest')}</button>`;
+  } else {
+    icon = '🏁'; name = t('onboardedBadge'); earned = totalXp(progress) >= xpGoal();
+    how = t('badgeHowOnboarded', { goal: xpGoal() });
+    extra = `<p class="small">${t('yourProgress')}: <b>${totalXp(progress)} / ${xpGoal()} XP</b></p>`;
+    action = `<button class="btn primary" data-act="xp">${t('showProgress')}</button>`;
+  }
+  openModal(`<div class="badge-detail ${earned ? 'earned' : ''}">
+      <div class="badge-big" aria-hidden="true">${icon}</div>
+      <span class="tag">${earned ? '✅ ' + t('badgeEarnedState') : '🔒 ' + t('badgeLockedState')}</span>
+      <h2>${esc(name)}</h2><p>${esc(how)}</p>${extra}</div>
+    <div class="modal-actions"><button class="btn ghost" data-act="close">${t('close')}</button>${action}</div>`, (card) => {
+    card.querySelectorAll('[data-act]').forEach((b) => {
+      b.onclick = () => {
+        closeModal();
+        if (b.dataset.act === 'play') startLevel(index);
+        if (b.dataset.act === 'test') startTest('full');
+        if (b.dataset.act === 'xp') focusOn('#xp-goal');
+      };
+    });
+  });
 }
 
 const xpGoal = () => content.journey.xpGoal || 2400;
+const passMark = () => content.quiz.passPercent;
+// Certification follows the current pass mark, so raising it also applies to older attempts.
+const isCertified = (p) => p.tests.some((r) => r.percent >= passMark());
 
 // Onboarding goal: collect a set amount of XP instead of sitting through a long presentation.
 // The bar animates from the XP the player saw last time, so progress after a level is visible.
@@ -111,8 +176,8 @@ function renderTestCard(progress) {
   $('#test-card').innerHTML = `
     <h3>🎓 ${t('testTitle')}</h3>
     <p class="small">${t('testDesc', { pass: content.quiz.passPercent })}</p>
-    <p class="small">${best ? `${t('bestResult')}: <b>${best.percent}%</b> ${best.passed ? '✅' : ''}` : `<span class="muted">${t('notTaken')}</span>`}
-      ${progress.certified ? ` · <b class="ok">${t('certifiedBadge')}</b>` : ''}</p>
+    <p class="small">${best ? `${t('bestResult')}: <b>${best.percent}%</b> ${best.percent >= passMark() ? '✅' : ''}` : `<span class="muted">${t('notTaken')}</span>`}
+      ${isCertified(progress) ? ` · <b class="ok">${t('certifiedBadge')}</b>` : ''}</p>
     <div class="test-buttons">
       <button class="btn ${short.open ? '' : 'primary'}" data-test="full">${t('testFull')} · ${fullN} ${t('questions')}</button>
       ${short.open

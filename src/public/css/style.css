@@ -307,3 +307,16 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .xp-goal.complete { border-color: #f6c344; }
 .xp-goal.complete .xp-fill { background: linear-gradient(90deg, #f6c344, #ffe7a3); }
 @media (max-width: 760px) { .xp-ranks li:not(.current):not(:last-child) span.rank-name { display: none; } }
+
+/* Clickable badges and progress tiles on the journey screen */
+button.badge { font: inherit; font-size: .9rem; color: var(--text); border: 1px solid transparent; cursor: pointer; }
+button.badge:hover, .stats-mini button:hover { border-color: var(--electric); filter: none; opacity: 1; }
+.stats-mini button { font: inherit; color: var(--text); background: #0a2c23; border: 1px solid transparent; border-radius: 8px;
+  padding: .6rem; text-align: center; cursor: pointer; }
+.stats-mini button b { display: block; font-size: 1.4rem; color: var(--electric); }
+.badge-detail { text-align: center; }
+.badge-big { font-size: 3.4rem; line-height: 1; margin-bottom: .5rem; filter: grayscale(1); opacity: .55; }
+.badge-detail.earned .badge-big { filter: none; opacity: 1; }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 #78faaeaa; } 100% { box-shadow: 0 0 0 14px #78faae00; } }
+.attention-box .due { color: #ffd23f; white-space: nowrap; }

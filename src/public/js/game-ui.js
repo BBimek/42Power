@@ -34,9 +34,14 @@ export class LevelSession {
     g.on('expire', (ev) => { toast(`⌛ ${t('expired')}: ${tc(ev.def.title)}`, 'bad'); this.renderFeed(); this.renderDetail(); });
     // No pop-up on arrival: the marker flashes yellow and waits until the player opens it.
     g.on('decision', (ev) => {
-      toast(`⚠️ ${t('attention')}: ${tc(ev.def.title)}. ${t('attentionHint')}`, 'warn');
+      toast(`⚠️ ${t('attention')}: ${tc(ev.def.title)}. ${t('attentionHint')} ${t('decisionDue', { min: Math.ceil(ev.decideBy - this.game.clock) })}`, 'warn');
       this.renderFeed(); this.renderAttention();
       if (this.selected === ev.id) this.renderDetail();
+    });
+    g.on('decisionMissed', ({ ev, xp, trust }) => {
+      const loss = [xp && `${xp} XP`, trust && `${Math.round(trust)} ${t('trust')}`].filter(Boolean).join(', ');
+      toast(`⌛ ${t('decisionMissed')}: ${tc(ev.def.title)}. ${t('decisionMissedNote', { loss })}`, 'bad');
+      this.renderStats();
     });
     g.on('resolve', ({ ev, ok, contact, missing }) => this.onResolve(ev, ok, contact, missing));
     g.on('followup', ({ def, cause }) => {
@@ -185,6 +190,7 @@ export class LevelSession {
     document.querySelectorAll('[data-time]').forEach((n) => {
       const ev = g.event(n.dataset.time);
       if (ev.status === 'open') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.deadline - g.clock))} ${t('min')}`;
+      else if (ev.status === 'decision') n.textContent = `⏳ ${Math.max(0, Math.ceil(ev.decideBy - g.clock))} ${t('min')} ${t('decideIn')}`;
       else if (ev.status === 'enroute') n.textContent = `🚶 ${Math.max(0, Math.ceil(ev.arriveAt - g.clock))} ${t('min')}`;
       else if (ev.status === 'onsite') n.textContent = `🛠 ${Math.max(0, Math.ceil(ev.finishAt - g.clock))} ${t('min')}`;
       else n.textContent = fmtClock(ev.spawnAt);
@@ -235,7 +241,7 @@ export class LevelSession {
       body = `<p><b>${this.statusLabel(ev)}</b></p><div style="display:flex;gap:.3rem">${team}</div>`;
       if (ev.missing?.length && !FINAL.includes(ev.status)) body += `<p class="small warn-text">⚠️ ${t('sentMissing')} (${esc(this.skillList(ev.missing))})</p>`;
       if (ev.status === 'decision') {
-        body += `<div class="attention-box"><p class="small">⚠️ ${t('teamWaiting')}</p>
+        body += `<div class="attention-box"><p class="small">⚠️ ${t('teamWaiting')} <b class="due" data-time="${ev.id}"></b></p>
           <button class="btn primary" id="decide-btn">${t('decision')}</button></div>`;
       }
     }
@@ -254,6 +260,7 @@ export class LevelSession {
     const decide = $('#decide-btn');
     if (decide) decide.onclick = () => this.showDecision(ev);
     this.renderChance();
+    this.renderFeedTimes();
   }
 
   // Refresh only what changes over time, so checkboxes keep focus.
@@ -350,7 +357,7 @@ export class LevelSession {
       const c = this.content.contacts.contacts.find((x) => x.id === contact.id);
       if (c) toast(contact.met ? `🤝 ${t('contactMet')}: ${c.name} — ${tc(c.role)}` : `ℹ️ ${t('contactMissed', { name: c.name })}`, contact.met ? '' : 'bad');
     }
-    this.renderFeed(); this.renderDetail(); this.renderStats(); this.renderStaff();
+    this.renderFeed(); this.renderDetail(); this.renderStats(); this.renderStaff(); this.renderAttention();
   }
 
   showBriefing() {

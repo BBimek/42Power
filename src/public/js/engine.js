@@ -8,6 +8,10 @@ export const fmtClock = (min) => {
 };
 
 const DECISION_XP = 15;
+// A team on site works while the marker flashes. The player has at least this many
+// game minutes to answer; after that the question counts as missed.
+const MIN_DECISION_TIME = 15;
+const MISSED_DECISION = { xp: -15, trust: -5 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Game {
@@ -125,10 +129,22 @@ export class Game {
     const policy = ev.def.decision.policy;
     const isNew = policy && !this.learned.policies.has(policy);
     if (policy) this.learned.policies.add(policy);
+    // The work started on arrival, so it keeps its original finish time.
     ev.status = 'onsite';
-    ev.finishAt = this.clock + (ev.def.duration || 20);
     this.emit('change', ev);
     return { option: opt, policy, isNew, next };
+  }
+
+  // No answer before the deadline: points are taken, the work counts as a wrong call,
+  // and the team is released so nobody stays stuck on site.
+  missDecision(ev) {
+    ev.chanceMod = -0.35;
+    ev.missedDecision = true;
+    const before = { ...this.stats };
+    this.applyEffects(MISSED_DECISION);
+    this.stats.xp = Math.max(0, this.stats.xp);
+    this.emit('decisionMissed', { ev, xp: this.stats.xp - before.xp, trust: this.stats.trust - before.trust });
+    this.resolve(ev);
   }
 
   // Schedules follow-up events by id. Each one fires once, "delay" game minutes from now.
@@ -226,16 +242,21 @@ export class Game {
         this.trigger(ev.def.next?.failure, ev);
       } else if (ev.status === 'enroute' && this.clock >= ev.arriveAt) {
         if (ev.def.decision) {
-          // The team waits on site until the player opens the flashing marker and decides.
-          // The clock keeps running, so the team stays busy until then.
+          // Work starts at once while the marker flashes. The player answers by clicking it
+          // before decideBy; otherwise the question is missed and points are taken.
+          const work = ev.def.duration || 20;
           ev.status = 'decision';
-          ev.waitingSince = this.clock;
+          ev.arrivedAt = this.clock;
+          ev.finishAt = this.clock + work;
+          ev.decideBy = this.clock + Math.max(work, MIN_DECISION_TIME);
           this.emit('decision', ev);
         } else {
           ev.status = 'onsite';
           ev.finishAt = this.clock + (ev.def.duration || 20);
           this.emit('change', ev);
         }
+      } else if (ev.status === 'decision' && this.clock >= ev.decideBy) {
+        this.missDecision(ev);
       } else if (ev.status === 'onsite' && this.clock >= ev.finishAt) {
         this.resolve(ev);
       }

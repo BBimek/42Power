@@ -87,7 +87,8 @@ export class PlantMap {
       let frac = 0;
       if (ev.status === 'open') frac = Math.max(0, (ev.deadline - game.clock) / (ev.deadline - ev.spawnAt));
       else if (ev.status === 'onsite') frac = Math.max(0, 1 - (ev.finishAt - game.clock) / (ev.def.duration || 20));
-      else if (ev.status === 'enroute' || ev.status === 'decision') frac = 1;
+      else if (ev.status === 'decision') frac = Math.max(0, (ev.decideBy - game.clock) / (ev.decideBy - ev.arrivedAt)); // time left to answer
+      else if (ev.status === 'enroute') frac = 1;
       m.ring.setAttribute('stroke-dashoffset', String(m.len * (1 - frac)));
     }
     for (const [id, m] of this.markers) if (!live.has(id)) { m.g.remove(); this.markers.delete(id); }

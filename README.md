@@ -13,6 +13,7 @@ You learn by playing:
 - **Delegation** — some events need you (⭐), most can be delegated. You cannot be everywhere.
 - **The right people** — every team member has skills (0–5). Skills do not add up: a task that needs 🔧5 needs one person with 🔧5. Without the right people the task fails. You are a generalist (1 in every skill), so specialists matter.
 - **No wasted people** — each task takes a range of people (for example 👥 1–2). You cannot send more than the maximum.
+- **Clickable progress** — click a badge to see how to earn it (with a shortcut to the level or the test); click an XP, ★, Who's who or Handbook tile to jump there.
 - **Onboarding goal** — instead of a long presentation, the journey screen shows an XP bar. Collect the goal (2 400 XP by default) across the levels to finish onboarding and earn the 🏁 Onboarded badge.
 - **Limited resources** — time, staff energy, team trust, reputation and budget.
 - **Progress** — XP, 3 stars per level, badges, and the next level unlocks after you earn a star.
@@ -68,13 +69,13 @@ Or `npm start`. Then open the URL below.
 1. Pick a level on the journey path and read the briefing.
 2. Click a marker on the map (or an item in the live feed).
 3. Tick the team members to send. The checklist shows the people limit and, for every needed skill, who in your pick covers it. Missing skills mean the mission will fail. ⭐ means you must go yourself.
-4. When the team arrives and a decision is needed, the marker flashes yellow with a "!" and the HUD shows "waiting for your call". The clock keeps running and the team waits on site. Click the marker (or the feed item or the HUD button) to open the question. The answer changes the result and unlocks a handbook rule. A decision still open at the end of the shift counts as missed.
+4. When the team arrives and a decision is needed, the marker flashes yellow with a "!" and the HUD shows "waiting for your call". The team starts working at once and the clock keeps running. You have the task's duration (at least 15 game minutes) to answer; the ring on the marker and the feed show the time left. Click the marker (or the feed item or the HUD button) to open the question; the game pauses while it is open. The answer changes the result and unlocks a handbook rule. If you miss the deadline you lose 15 XP and 5 trust, the result counts as a wrong call, and the team is released.
 5. Finish missions before the timer ring runs out. Keyboard: `Space` pause, `1` `2` `3` speed.
 6. Look for 🎁 bonus activities (opened by good decisions) and ↪ follow-ups (consequences of bad ones). The shift report shows how many bonuses you found.
 
 ### Knowledge test
 
-- Open it from the 🎓 card on the journey screen. Pass mark: 70 % (`passPercent` in `quiz.json`).
+- Open it from the 🎓 card on the journey screen. Pass mark: 80 % (`passPercent` in `quiz.json`).
 - **Full test**: 2 random questions from each of the 10 study modules (20 questions).
 - **Short test**: unlocks at 9 ★ or 2000 XP in total. Modules you practised in the levels get 1 question, the others 2.
 - After the test you see the score by topic and your mistakes with explanations. If you fail, each weak topic offers its study notes and the levels that practise it, and those levels unlock. Passing earns the 🎓 Certified leader badge.
