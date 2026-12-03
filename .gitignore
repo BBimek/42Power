@@ -203,6 +203,8 @@ venv.bak/
 !/data/raw/.gitkeep
 /data/processed/*
 !/data/processed/.gitkeep
+/data/uploads/*
+!/data/uploads/.gitkeep
 
 # Local app state (user progress, admin edits). Generated at runtime.
 /data/state/

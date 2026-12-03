@@ -27,7 +27,8 @@
       "statTopics", "statAttention", "lastUpdated", "paginationRow", "paginationInfo",
       "previousPage", "nextPage", "refreshButton", "retryLoadButton", "clearFilters",
       "emptyClearButton", "mobileFilterToggle", "filters-heading", "documentDialog",
-      "detailTitle", "detailKicker", "detailBody", "closeDialog"
+      "detailTitle", "detailKicker", "detailBody", "closeDialog",
+      "openUpload", "uploadDialog", "closeUpload", "uploadInput", "uploadTopic", "uploadList", "dropZone", "uploadFormats"
     ].forEach((id) => { elements[id] = byId(id); });
   }
 
@@ -185,7 +186,7 @@
       const searchable = [
         document.title,
         document.summary,
-        document.content,
+        document.text || document.content,
         document.source && document.source.filename,
         document.source && document.source.relative_path,
         document.file_format,
@@ -204,7 +205,9 @@
   function sortDocuments(documents) {
     const mode = elements.sortFilter.value;
     const sorted = [...documents];
-    if (mode === "format") {
+    if (mode === "uploads") {
+      sorted.sort((a, b) => Number(isUpload(b)) - Number(isUpload(a)) || String(a.title).localeCompare(String(b.title)));
+    } else if (mode === "format") {
       sorted.sort((a, b) => String(a.file_format).localeCompare(String(b.file_format)) || String(a.title).localeCompare(String(b.title)));
     } else if (mode === "review") {
       const rank = { needs_attention: 0, needs_review: 1, processed: 2 };
@@ -246,6 +249,14 @@
     return ({ processed: "Ready", needs_review: "Needs review", needs_attention: "Needs attention" })[status] || humanise(status || "Unknown status");
   }
 
+  function isUpload(document) {
+    return Boolean(document.source && document.source.origin === "upload");
+  }
+
+  function readableText(document) {
+    return String(document.text || document.content || "").trim();
+  }
+
   function shortFormat(format) {
     return String(format || "FILE").toUpperCase().replace("DOCX", "WORD").replace("PPTX", "SLIDES").replace("XLSX", "EXCEL");
   }
@@ -261,13 +272,14 @@
 
     const source = document.source || {};
     const title = createElement("h3", "", document.title || source.filename || "Untitled resource");
-    const sourcePath = source.relative_path || source.filename || "Source path unavailable";
+    const sourcePath = isUpload(document) ? `Uploaded · ${source.filename}` : (source.relative_path || source.filename || "Source path unavailable");
     const path = createElement("p", "card-path", sourcePath);
     path.title = sourcePath;
+    if (isUpload(document)) card.classList.add("document-card-upload");
 
     // A resource is listed even when text extraction or transcription failed.
-    const fallback = document.content
-      ? String(document.content).trim().slice(0, 190)
+    const fallback = readableText(document)
+      ? readableText(document).slice(0, 190)
       : "Original file available. Text preview has not been generated for this resource.";
     const summary = createElement("p", "card-summary", document.summary || fallback);
 
@@ -402,9 +414,12 @@
       addDetailSection(elements.detailBody, "Original file", createOriginalPreview(document, rawUrl));
     }
 
-    if (document.content && String(document.content).trim()) {
-      const content = createElement("pre", "content-preview", document.content);
-      addDetailSection(elements.detailBody, "Extracted text", content);
+    if (readableText(document)) {
+      const content = createElement("div", "content-preview content-readable");
+      readableText(document).split(/\n{2,}/).forEach((paragraph) => {
+        content.append(createElement("p", paragraph.startsWith("- ") ? "content-bullet" : "", paragraph.replace(/^- /, "")));
+      });
+      addDetailSection(elements.detailBody, "Text", content);
     } else {
       const extractionNote = createElement("div", "preview-unavailable",
         "Text extraction or transcription is not available for this file. This does not affect access to the original resource.");
@@ -420,7 +435,7 @@
       addDetailSection(elements.detailBody, "Review notes", warnings);
     }
 
-    const sourceInfo = `${source.relative_path || source.filename || "Unknown path"}\n${formatBytes(source.size_bytes)}${source.sha256 ? ` · SHA-256 ${source.sha256.slice(0, 12)}…` : ""}`;
+    const sourceInfo = `${isUpload(document) ? `Uploaded file (data/uploads/${source.filename})` : (source.relative_path || source.filename || "Unknown path")}\n${formatBytes(source.size_bytes)}${source.sha256 ? ` · SHA-256 ${source.sha256.slice(0, 12)}…` : ""}`;
     addDetailSection(elements.detailBody, "File information", sourceInfo);
 
     const actions = createElement("div", "detail-actions");
@@ -431,12 +446,12 @@
       link.rel = "noopener noreferrer";
       actions.append(link);
     }
-    if (document.content && String(document.content).trim()) {
-      const copyButton = createElement("button", "secondary-button", "Copy extracted text");
+    if (readableText(document)) {
+      const copyButton = createElement("button", "secondary-button", "Copy text");
       copyButton.type = "button";
       copyButton.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(document.content);
+          await navigator.clipboard.writeText(readableText(document));
           copyButton.textContent = "Copied";
         } catch (error) {
           console.error("Clipboard access failed:", error);
@@ -445,10 +460,195 @@
       });
       actions.append(copyButton);
     }
+    if (isUpload(document)) {
+      const remove = createElement("button", "secondary-button danger-button", "Delete upload");
+      remove.type = "button";
+      remove.addEventListener("click", () => deleteUpload(document, remove));
+      actions.append(remove);
+    }
     if (actions.childElementCount) elements.detailBody.append(actions);
 
     if (typeof elements.documentDialog.showModal === "function") elements.documentDialog.showModal();
     else elements.documentDialog.setAttribute("open", "");
+  }
+
+  // ------------------------------------------------------------------ uploads
+  const upload = { topics: [], extensions: [], maxBytes: 50 * 1024 * 1024, rows: new Map(), polling: null };
+
+  async function prepareUpload() {
+    try {
+      const [topics, info] = await Promise.all([
+        fetch("/api/categories", { credentials: "same-origin" }).then((r) => r.json()),
+        fetch("/api/library/uploads", { credentials: "same-origin" }).then((r) => r.json())
+      ]);
+      upload.topics = Array.isArray(topics) ? topics : [];
+      upload.extensions = info.extensions || [];
+      upload.maxBytes = info.max_bytes || upload.maxBytes;
+      elements.uploadInput.accept = upload.extensions.join(",");
+      const keep = elements.uploadTopic.value;
+      elements.uploadTopic.replaceChildren(new Option("Detect automatically from the content", ""));
+      upload.topics.forEach((topic) => elements.uploadTopic.append(new Option(topic.name.en, topic.id)));
+      elements.uploadTopic.value = keep;
+      (info.jobs || []).forEach((job) => showJob(job));
+      if ((info.jobs || []).some((job) => ["queued", "processing"].includes(job.status))) startPolling();
+    } catch (error) {
+      console.error("Upload setup failed:", error);
+    }
+  }
+
+  function topicName(id) {
+    const topic = upload.topics.find((item) => item.id === id);
+    return topic ? topic.name.en : getCategoryLabel(id);
+  }
+
+  function uploadRow(key, fileName, size) {
+    if (upload.rows.has(key)) return upload.rows.get(key);
+    const item = createElement("li", "upload-item");
+    const name = createElement("strong", "upload-name", fileName);
+    const meta = createElement("span", "upload-meta", size ? formatBytes(size) : "");
+    const status = createElement("span", "status-pill upload-status", "");
+    const bar = createElement("span", "upload-bar");
+    const fill = createElement("span", "upload-bar-fill");
+    bar.append(fill);
+    const detail = createElement("span", "upload-detail", "");
+    item.append(name, status, meta, bar, detail);
+    elements.uploadList.prepend(item);
+    const row = { item, status, meta, fill, detail, bar };
+    upload.rows.set(key, row);
+    return row;
+  }
+
+  function setRow(row, state, label, detail, progress) {
+    row.status.className = `status-pill upload-status upload-${state}`;
+    row.status.textContent = label;
+    row.detail.textContent = detail || "";
+    row.bar.hidden = progress === null;
+    if (progress !== null) row.fill.style.width = `${Math.round(progress * 100)}%`;
+  }
+
+  function showJob(job) {
+    const row = uploadRow(job.id, job.file_name);
+    if (job.status === "queued" || job.status === "processing") {
+      setRow(row, "busy", "Indexing", "Reading the text and choosing topics…", 1);
+      row.bar.classList.add("upload-bar-indeterminate");
+    } else if (job.status === "done") {
+      row.bar.classList.remove("upload-bar-indeterminate");
+      const topics = (job.categories || []).map(topicName).join(" · ") || "No topic detected – choose one in the next upload";
+      const how = { manual: "chosen by you", claude: "detected by AI", content_keyword_rules_v2: "detected from the content" }[job.classification_method] || "";
+      setRow(row, "done", "Ready", `${topics}${how ? ` (${how})` : ""}`, null);
+    } else {
+      row.bar.classList.remove("upload-bar-indeterminate");
+      setRow(row, "failed", job.status === "needs_attention" ? "No text" : "Failed", job.error || "The file could not be indexed.", null);
+    }
+  }
+
+  function sendFile(file, topic, row) {
+    return new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      const query = new URLSearchParams({ name: file.name });
+      if (topic) query.set("topic", topic);
+      request.open("POST", `/api/library/uploads?${query}`);
+      request.setRequestHeader("Content-Type", "application/octet-stream");
+      request.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable) setRow(row, "busy", "Uploading", "", event.loaded / event.total);
+      });
+      request.addEventListener("load", () => {
+        let body = null;
+        try { body = JSON.parse(request.responseText); } catch { /* empty */ }
+        if (request.status >= 200 && request.status < 300) resolve(body);
+        else reject(new Error((body && body.error) || `Upload failed (HTTP ${request.status}).`));
+      });
+      request.addEventListener("error", () => reject(new Error("Network error during upload.")));
+      request.send(file);
+    });
+  }
+
+  async function uploadFiles(files) {
+    const topic = elements.uploadTopic.value;
+    for (const file of files) {
+      const key = `local-${file.name}-${file.size}-${Date.now()}`;
+      const row = uploadRow(key, file.name, file.size);
+      const extension = `.${file.name.split(".").pop().toLowerCase()}`;
+      if (upload.extensions.length && !upload.extensions.includes(extension)) {
+        setRow(row, "failed", "Not supported", `Use one of: ${upload.extensions.join(" ")}`, null);
+        continue;
+      }
+      if (file.size > upload.maxBytes) {
+        setRow(row, "failed", "Too large", `The limit is ${formatBytes(upload.maxBytes)}.`, null);
+        continue;
+      }
+      try {
+        setRow(row, "busy", "Uploading", "", 0);
+        const job = await sendFile(file, topic, row);
+        upload.rows.delete(key);
+        upload.rows.set(job.id, row);
+        showJob(job);
+        startPolling();
+      } catch (error) {
+        setRow(row, "failed", "Failed", error.message, null);
+      }
+    }
+  }
+
+  function startPolling() {
+    if (upload.polling) return;
+    upload.polling = setInterval(async () => {
+      try {
+        const info = await fetch("/api/library/uploads", { credentials: "same-origin" }).then((r) => r.json());
+        const jobs = info.jobs || [];
+        jobs.forEach((job) => { if (upload.rows.has(job.id)) showJob(job); });
+        if (!info.busy && !jobs.some((job) => ["queued", "processing"].includes(job.status))) {
+          clearInterval(upload.polling);
+          upload.polling = null;
+          loadData();  // show the new documents in the grid
+        }
+      } catch (error) {
+        console.error("Upload status failed:", error);
+      }
+    }, 1500);
+  }
+
+  async function deleteUpload(document, button) {
+    if (!window.confirm(`Delete “${document.title}” from the library? The uploaded file is removed from data/uploads.`)) return;
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/library/uploads/${encodeURIComponent(document.id)}`, { method: "DELETE", credentials: "same-origin" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "Delete failed.");
+      button.textContent = "Deleted – updating the index…";
+      startPolling();
+      setTimeout(() => elements.documentDialog.close(), 900);
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = error.message;
+    }
+  }
+
+  function openUploadDialog() {
+    prepareUpload();
+    if (typeof elements.uploadDialog.showModal === "function") elements.uploadDialog.showModal();
+    else elements.uploadDialog.setAttribute("open", "");
+  }
+
+  function bindUpload() {
+    elements.openUpload.addEventListener("click", openUploadDialog);
+    elements.closeUpload.addEventListener("click", () => elements.uploadDialog.close());
+    elements.uploadDialog.addEventListener("click", (event) => {
+      if (event.target === elements.uploadDialog) elements.uploadDialog.close();
+    });
+    elements.uploadInput.addEventListener("change", () => {
+      uploadFiles([...elements.uploadInput.files]);
+      elements.uploadInput.value = "";
+    });
+    ["dragenter", "dragover"].forEach((type) => elements.dropZone.addEventListener(type, (event) => {
+      event.preventDefault();
+      elements.dropZone.classList.add("drop-zone-active");
+    }));
+    ["dragleave", "drop"].forEach((type) => elements.dropZone.addEventListener(type, () => elements.dropZone.classList.remove("drop-zone-active")));
+    elements.dropZone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      uploadFiles([...event.dataTransfer.files]);
+    });
   }
 
   function clearFilters() {
@@ -495,6 +695,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     cacheElements();
     bindEvents();
+    bindUpload();
     loadData();
   });
 })();

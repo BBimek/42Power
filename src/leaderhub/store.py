@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from .game import new_progress, normalise, validate_journey
+from .paths import UPLOAD_PREFIX, textclean
+from .rag import ChunkIndex
 
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
@@ -163,11 +165,13 @@ class DocumentIndex:
     PUBLIC_FIELDS = ("id", "title", "file_format", "file_type", "language", "languages",
                      "categories", "segments", "summary", "tags", "processing_status")
 
-    def __init__(self, processed_dir: Path, raw_dir: Path) -> None:
+    def __init__(self, processed_dir: Path, raw_dir: Path, uploads_dir: Path | None = None) -> None:
         self.path = processed_dir / "documents.json"
         self.raw_dir = raw_dir.resolve()
+        self.uploads_dir = uploads_dir.resolve() if uploads_dir else None
         self._mtime = -1.0
         self._docs: list[dict[str, Any]] = []
+        self._chunks: ChunkIndex | None = None
         self._lock = threading.Lock()
 
     def _load(self) -> list[dict[str, Any]]:
@@ -177,8 +181,16 @@ class DocumentIndex:
             return []
         with self._lock:
             if mtime != self._mtime:
-                payload = json.loads(self.path.read_text(encoding="utf-8"))
-                self._docs = payload.get("documents", []) if isinstance(payload, dict) else payload
+                try:
+                    payload = json.loads(self.path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):  # being replaced by the pipeline right now
+                    return self._docs
+                docs = payload.get("documents", []) if isinstance(payload, dict) else payload
+                for doc in docs:  # indexes built before the text field existed
+                    if "text" not in doc:
+                        doc["text"] = textclean.clean_text(str(doc.get("content") or ""))
+                self._docs = docs
+                self._chunks = None
                 self._mtime = mtime
             return self._docs
 
@@ -189,9 +201,19 @@ class DocumentIndex:
     def available(self) -> bool:
         return bool(self._load())
 
+    def chunk_index(self) -> ChunkIndex:
+        """The retrieval index for the assistant, rebuilt after the documents change."""
+        docs = self._load()
+        with self._lock:
+            if self._chunks is None:
+                self._chunks = ChunkIndex(docs)
+            return self._chunks
+
     def public(self, doc: dict[str, Any]) -> dict[str, Any]:
         data = {k: doc.get(k) for k in self.PUBLIC_FIELDS}
-        data["file_name"] = (doc.get("source") or {}).get("relative_path")
+        source = doc.get("source") or {}
+        data["file_name"] = source.get("relative_path")
+        data["uploaded"] = source.get("origin") == "upload"
         data["media_url"] = f"/media/{doc['id']}"
         return data
 
@@ -204,12 +226,17 @@ class DocumentIndex:
                      if normalise((d.get("source") or {}).get("relative_path", "")) == target), None)
 
     def raw_path(self, doc: dict[str, Any]) -> Path | None:
-        """Resolve a document's raw file, refusing anything outside data/raw."""
-        relative = (doc.get("source") or {}).get("relative_path")
+        """Resolve a document's source file, refusing anything outside data/raw or data/uploads."""
+        relative = str((doc.get("source") or {}).get("relative_path") or "")
         if not relative:
             return None
-        candidate = (self.raw_dir / relative).resolve()
-        if self.raw_dir not in candidate.parents or not candidate.is_file():
+        base = self.raw_dir
+        if relative.startswith(UPLOAD_PREFIX):
+            if not self.uploads_dir:
+                return None
+            base, relative = self.uploads_dir, relative[len(UPLOAD_PREFIX):]
+        candidate = (base / relative).resolve()
+        if base not in candidate.parents or not candidate.is_file():
             return None
         return candidate
 

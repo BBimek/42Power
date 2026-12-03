@@ -16,9 +16,10 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from . import assistant, game, prototypes
+from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, ProgressStore, safe_id
 
@@ -59,14 +60,17 @@ class App:
         self.settings = settings
         self.journeys = JourneyStore(settings.journeys_dir, settings.state_dir / "journeys")
         self.progress = ProgressStore(settings.state_dir / "progress")
-        self.documents = DocumentIndex(settings.processed_dir, settings.raw_dir)
+        self.documents = DocumentIndex(settings.processed_dir, settings.raw_dir, settings.uploads_dir)
         self.sessions: dict[str, dict[str, Any]] = {}
         self._session_lock = threading.Lock()
         self._progress_lock = threading.Lock()
         self._assistant_calls: dict[str, float] = {}
-        categories_path = settings.root / "config" / "categories.json"
+        categories_path = settings.categories_path
         self.categories = json.loads(categories_path.read_text(encoding="utf-8")).get("categories", []) \
             if categories_path.is_file() else []
+        classifier = (lambda text, cats: assistant.classify_topics(settings, text, cats)) \
+            if settings.llm_enabled else None
+        self.uploads = UploadManager(settings, lambda: self.categories, classifier)
 
     # ---------------------------------------------------------------- auth
     def users(self) -> dict[str, tuple[str, str]]:
@@ -223,6 +227,17 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict):
             raise ApiError(HTTPStatus.BAD_REQUEST, "Expected a JSON object.")
         return payload
+
+    def read_upload(self) -> bytes:
+        """Read a raw file body (Content-Type: application/octet-stream)."""
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/octet-stream":
+            raise ApiError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Send the file as application/octet-stream.")
+        length = self.content_length()
+        if length > MAX_UPLOAD_BYTES:
+            self.close_connection = True
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "The file is larger than 50 MB.")
+        self._body_consumed = True
+        return self.rfile.read(length)
 
     def token(self) -> str | None:
         cookie = SimpleCookie(self.headers.get("Cookie", ""))
@@ -415,14 +430,16 @@ class Handler(BaseHTTPRequestHandler):
             if not app.assistant_allowed(user):
                 raise ApiError(HTTPStatus.TOO_MANY_REQUESTS, "Please wait a moment before asking again.")
             try:
-                return self.send_json(assistant.answer(app.settings, app.documents,
-                                                       body.get("question", ""), body.get("language", "en")))
+                return self.send_json(assistant.answer(app.settings, app.documents, body.get("question", ""),
+                                                       body.get("language", "en"), body.get("history")))
             except ValueError as error:
                 raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
         if parts == ["prototypes"] and method == "GET":
             return self.send_json(prototypes.list_prototypes(app.settings.prototypes_dir))
         if parts == ["documents"] and method == "GET":
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
+        if parts[:2] == ["library", "uploads"]:
+            return self.route_uploads(method, parts[2:], session)
 
         if len(parts) >= 2 and parts[0] == "journeys":
             journey_id = parts[1]
@@ -483,6 +500,38 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_admin(method, parts[1:])
 
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown API endpoint.")
+
+    def route_uploads(self, method: str, rest: list[str], session: dict[str, Any]) -> None:
+        """Upload files to the library, follow their indexing and delete your own uploads."""
+        app = self.app
+        admin = session["role"] == "admin"
+        if not rest and method == "GET":
+            return self.send_json({"jobs": app.uploads.list_jobs(session["user"], admin), "busy": app.uploads.busy,
+                                   "max_bytes": MAX_UPLOAD_BYTES, "extensions": sorted(SUPPORTED_EXTENSIONS)})
+        if not rest and method == "POST":
+            query = parse_qs(urlsplit(self.path).query)
+            name = (query.get("name") or [""])[0]
+            topic = (query.get("topic") or [""])[0] or None
+            data = self.read_upload()
+            try:
+                job = app.uploads.save(session["user"], name, data, topic)
+            except UploadError as error:
+                raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+            return self.send_json(job, HTTPStatus.ACCEPTED)
+        if len(rest) == 1 and method == "DELETE":
+            doc = app.documents.by_id(rest[0])
+            source = (doc or {}).get("source") or {}
+            if not doc or source.get("origin") != "upload":
+                raise ApiError(HTTPStatus.NOT_FOUND, "Only uploaded files can be deleted here.")
+            file_name = str(source.get("relative_path", ""))[len("@uploads/"):]
+            if not admin and app.uploads.owner(file_name) != session["user"]:
+                raise ApiError(HTTPStatus.FORBIDDEN, "You can delete only your own uploads.")
+            try:
+                app.uploads.delete(file_name)
+            except UploadError as error:
+                raise ApiError(HTTPStatus.NOT_FOUND, str(error)) from None
+            return self.send_json({"ok": True})
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown upload endpoint.")
 
     def route_admin(self, method: str, parts: list[str]) -> None:
         app = self.app

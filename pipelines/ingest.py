@@ -25,9 +25,18 @@ from collections import Counter
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+try:  # works both as `python -m pipelines.ingest` and when imported by the web server
+    from pipelines.textclean import clean_text as clean_readable_text, clean_title, make_summary as make_clean_summary
+except ImportError:  # pragma: no cover - run from inside pipelines/
+    from textclean import clean_text as clean_readable_text, clean_title, make_summary as make_clean_summary  # type: ignore
 
 LOGGER = logging.getLogger("leader_hub.ingest")
+# Files uploaded in the library live in data/uploads and get this prefix in relative paths.
+UPLOAD_PREFIX = "@uploads/"
+# Optional callback that picks topic ids for text the keyword rules could not classify.
+Classifier = Callable[[str, list[dict[str, Any]]], list[str]]
 PIPELINE_VERSION = "2.1.0"
 
 TEXT_EXTENSIONS = {".txt", ".md", ".json", ".csv", ".html", ".htm", ".srt", ".vtt"}
@@ -671,6 +680,66 @@ def build_document_record(
     }
 
 
+def finalise_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Add the clean reading text, a readable title and a summary built from that text.
+
+    Derived from ``content`` only, so it is applied to cached records on every run
+    without re-reading source files.
+    """
+    record = dict(record)
+    content = str(record.get("content") or "")
+    text = clean_readable_text(content, transcript=True if record.get("file_type") in {"AUDIO", "VIDEO"} else None)
+    source = record.get("source") or {}
+    stem = Path(str(source.get("filename") or record.get("title") or "")).stem
+    stem = re.sub(r"\s*\(\d+\)$", "", stem)  # "file (3)" download copies
+    record["text"] = text
+    record["title"] = clean_title(stem, text)
+    record["summary"] = make_clean_summary(text) if text else ""
+    return record
+
+
+def apply_manual_categories(
+    record: dict[str, Any], category_ids: list[str], segments: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Use topics chosen by a person (for example on upload) instead of the keyword rules."""
+    record = dict(record)
+    record.update({
+        "categories": category_ids,
+        "primary_category": category_ids[0] if category_ids else None,
+        "segments": assign_segments(category_ids, segments),
+        "classification_method": "manual",
+        "classification_confidence": "high",
+        "review_required": False,
+        "processing_status": "processed" if record.get("content") else "needs_attention",
+    })
+    record["tags"] = build_tags(
+        list(record.get("languages", [])), str(record.get("file_format", "UNKNOWN")),
+        str(record.get("file_type", "OTHER")), record["segments"], category_ids, record.get("matched_keywords", {}),
+    )
+    return record
+
+
+def apply_classifier(
+    record: dict[str, Any], classifier: Classifier | None,
+    categories: list[dict[str, Any]], segments: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Ask the optional classifier (Claude) when the keyword rules were unsure."""
+    if not classifier or not record.get("review_required") or not record.get("content"):
+        return record
+    known = {category["id"] for category in categories}
+    try:
+        chosen = [c for c in classifier(str(record.get("text") or record["content"]), categories) if c in known][:3]
+    except Exception as exc:  # the keyword result stays when the classifier is unavailable
+        LOGGER.warning("Topic classifier failed for %s: %s", record.get("title"), exc)
+        return record
+    if not chosen:
+        return record
+    record = apply_manual_categories(record, chosen, segments)
+    record["classification_method"] = "claude"
+    record["classification_confidence"] = "medium"
+    return record
+
+
 def write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as file_handle:
@@ -828,6 +897,9 @@ def run_pipeline(
     *,
     force: bool = False,
     retry_failed: bool = False,
+    uploads_dir: Path | None = None,
+    manual_categories: dict[str, list[str]] | None = None,
+    classifier: Classifier | None = None,
 ) -> dict[str, Any]:
     """Incrementally index new/changed files and reuse unchanged document records.
 
@@ -848,11 +920,25 @@ def run_pipeline(
     if output_dir == raw_dir or raw_dir in output_dir.parents or output_dir in raw_dir.parents:
         raise ValueError("The processed output directory must not be inside data/raw.")
 
-    all_files = sorted(path for path in raw_dir.rglob("*") if path.is_file() and path.name != ".gitkeep")
-    supported_files = [path for path in all_files if path.suffix.lower() in SUPPORTED_EXTENSIONS]
+    manual_categories = manual_categories or {}
+    # (file, root folder, relative path in the index). Uploads get the UPLOAD_PREFIX.
+    sources: list[tuple[Path, Path, str]] = [
+        (path, raw_dir, safe_relative_path(path, raw_dir))
+        for path in sorted(raw_dir.rglob("*")) if path.is_file() and path.name != ".gitkeep"
+    ]
+    if uploads_dir is not None and uploads_dir.is_dir():
+        uploads_dir = uploads_dir.resolve()
+        sources += [
+            (path, uploads_dir, UPLOAD_PREFIX + safe_relative_path(path, uploads_dir))
+            for path in sorted(uploads_dir.rglob("*"))
+            if path.is_file() and not path.name.startswith(".")
+        ]
+    all_files = [path for path, _, _ in sources]
+    supported = [(path, root, rel) for path, root, rel in sources if path.suffix.lower() in SUPPORTED_EXTENSIONS]
+    supported_files = [path for path, _, _ in supported]
     skipped_files = [
-        {"file": safe_relative_path(path, raw_dir), "reason": f"Unsupported extension: {path.suffix or '(none)'}"}
-        for path in all_files if path.suffix.lower() not in SUPPORTED_EXTENSIONS
+        {"file": rel, "reason": f"Unsupported extension: {path.suffix or '(none)'}"}
+        for path, _, rel in sources if path.suffix.lower() not in SUPPORTED_EXTENSIONS
     ]
     LOGGER.info("Found %d files; %d supported formats.", len(all_files), len(supported_files))
 
@@ -883,8 +969,7 @@ def run_pipeline(
     retried_count = 0
     reclassified_count = 0
 
-    for path in supported_files:
-        relative_path = safe_relative_path(path, raw_dir)
+    for path, source_root, relative_path in supported:
         current_hash = sha256_file(path)
         previous = previous_by_path.get(relative_path)
         previous_source = previous.get("source", {}) if previous else {}
@@ -920,7 +1005,11 @@ def run_pipeline(
                 changed_count += 1
                 reason = "forced/version refresh"
             LOGGER.info("Processing %s file: %s", reason, relative_path)
-            document = build_document_record(path, raw_dir, categories, segments, current_hash)
+            document = build_document_record(path, source_root, categories, segments, current_hash)
+            if relative_path.startswith(UPLOAD_PREFIX):
+                document["source"]["relative_path"] = relative_path
+                document["source"]["origin"] = "upload"
+            document = apply_classifier(finalise_record(document), classifier, categories, segments)
         else:
             document = previous
             unchanged_count += 1
@@ -930,10 +1019,13 @@ def run_pipeline(
                 LOGGER.info("Reclassified cached content (taxonomy changed): %s", relative_path)
             else:
                 LOGGER.debug("Skipping unchanged file: %s", relative_path)
+        document = finalise_record(document)
+        if relative_path in manual_categories:
+            document = apply_manual_categories(document, manual_categories[relative_path], segments)
         documents.append(document)
 
     documents.sort(key=lambda document: (str(document.get("title", "")).casefold(), str(document.get("id", ""))))
-    current_paths = {safe_relative_path(path, raw_dir) for path in supported_files}
+    current_paths = {rel for _, _, rel in supported}
     removed_paths = sorted(set(previous_by_path) - current_paths)
 
     build_dir = output_dir.with_name(output_dir.name + ".building")
@@ -997,6 +1089,7 @@ def run_pipeline(
         "pipeline_version": PIPELINE_VERSION,
         "generated_at": generated_at,
         "raw_directory": "data/raw",
+        "uploads_directory": "data/uploads",
         "taxonomy_sha256": current_taxonomy_hash,
         "documents_total": len(documents),
         "documents_processed": counts.get("processed", 0),
@@ -1023,6 +1116,8 @@ def run_pipeline(
             "Use --force to re-extract every supported file or --retry-failed to retry previous extraction failures/attention items.",
             "A taxonomy change reclassifies cached extracted text without re-reading the source files.",
             "Raw source files were read but not modified.",
+            "Files uploaded in the library are read from data/uploads (paths start with @uploads/).",
+            "The text field is a cleaned reading version of content (no page markers, slide numbers or timestamps).",
             "Topic assignment uses configurable content keyword rules; it is not semantic AI classification.",
             "Language detection uses langdetect when installed and a conservative fallback otherwise.",
             "Audio/video transcription requires faster-whisper; MP4/video audio extraction also requires FFmpeg.",
@@ -1039,10 +1134,27 @@ def run_pipeline(
     return manifest
 
 
+def load_manual_categories(uploads_dir: Path | None) -> dict[str, list[str]]:
+    """Topics chosen on upload, saved by the web app in data/uploads/.topics.json."""
+    if uploads_dir is None:
+        return {}
+    try:
+        payload = json.loads((uploads_dir / ".topics.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    return {
+        UPLOAD_PREFIX + str(name): [str(c) for c in ids if isinstance(c, str)]
+        for name, ids in payload.items() if isinstance(ids, list) and ids
+    }
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     project_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Extract, tag and index local company onboarding files.")
     parser.add_argument("--raw", type=Path, default=project_root / "data" / "raw", help="Source folder (default: data/raw)")
+    parser.add_argument("--uploads", type=Path, default=project_root / "data" / "uploads", help="Files uploaded in the library (default: data/uploads)")
     parser.add_argument("--output", type=Path, default=project_root / "data" / "processed", help="Generated output folder (default: data/processed)")
     parser.add_argument("--categories", type=Path, default=project_root / "config" / "categories.json", help="Topic category definitions")
     parser.add_argument("--segments", type=Path, default=project_root / "config" / "segments.json", help="Top-level segment definitions")
@@ -1060,6 +1172,8 @@ def main(argv: list[str] | None = None) -> int:
             args.raw, args.output, args.categories, args.segments,
             force=args.force,
             retry_failed=args.retry_failed,
+            uploads_dir=args.uploads,
+            manual_categories=load_manual_categories(args.uploads),
         )
     except Exception as exc:
         LOGGER.error("Pipeline failed: %s", exc)

@@ -7,7 +7,7 @@
   --route-line: rgba(255, 255, 255, 0.85);
   --state-done: var(--palette-castleton);
   --state-locked: #e7ece9;
-  --state-locked-ink: #5d6f67;
+  --state-locked-ink: #4f6158;
 }
 
 /* ---------- shell: signed out ---------- */
@@ -234,7 +234,46 @@ textarea.input { min-height: 110px; resize: vertical; }
 .bubble.bot { align-self: flex-start; background: var(--color-surface); border: 1px solid var(--color-border); border-bottom-left-radius: var(--radius-xs); }
 .bubble.me a { color: var(--brand-electric); }
 .chat-form { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
-.chat-form .input { flex: 1; }
+.chat-form .input { flex: 1; min-width: 0; }
+.chat-form .btn:disabled { opacity: 0.55; cursor: wait; }
+
+/* Assistant answers: paragraphs, lists, citation chips and a numbered source list */
+.assistant-page { max-width: 820px; margin: 0 auto; }
+.assistant-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.assistant-top a { white-space: nowrap; }
+.assistant-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin: 0; font-size: var(--text-sm); }
+.bubble.bot { white-space: normal; max-width: 100%; width: 100%; padding: 1rem 1.15rem; }
+.bubble-wait { display: inline-flex; align-items: center; gap: 0.5rem; width: auto; color: var(--color-text-muted); }
+.typing { display: inline-flex; gap: 3px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--palette-castleton); animation: typing 1s infinite ease-in-out; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.answer { line-height: 1.6; }
+.answer p { margin: 0 0 0.6rem; }
+.answer ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.answer li { margin: 0.25rem 0; }
+.answer li::marker { color: var(--palette-castleton); }
+.answer strong { font-weight: 700; color: var(--color-text); }
+.cite {
+  display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; margin: 0 0.1rem;
+  border-radius: var(--radius-pill); background: var(--palette-honeydew); color: var(--palette-castleton);
+  font-size: 0.72rem; font-weight: 700; line-height: 1; text-decoration: none; vertical-align: 0.1em;
+}
+.cite:hover, .cite:focus-visible { background: var(--brand-electric); color: var(--brand-emerald); }
+.answer-sources { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--color-border); }
+.answer-sources-label { margin: 0 0 0.5rem; font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+.answer-sources ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.answer-sources li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.65rem; padding: 0.6rem 0.7rem; border-radius: var(--radius-md); background: var(--color-surface-soft); }
+.answer-sources li.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--brand-electric); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.source-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-sm); background: var(--brand-emerald); color: var(--brand-electric); font-size: 0.78rem; font-weight: 700; }
+.source-body { display: grid; gap: 0.15rem; min-width: 0; }
+.source-title { font-weight: 600; color: var(--color-text); overflow-wrap: anywhere; }
+.source-meta { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.source-excerpt { margin: 0.2rem 0 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.answer-mode { margin: 0.75rem 0 0; font-size: var(--text-xs); color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .typing i, .answer-sources li.flash { animation: none; } }
 .suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 
 /* ---------- celebration ---------- */

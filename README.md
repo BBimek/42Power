@@ -15,10 +15,11 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 - **Gamified journey:** 5 levels, 18 missions, XP, ranks, badges, daily streak, celebrations. The next level unlocks when the required missions are done.
 - **Personalisation:** first-time vs experienced leader (some missions are only for one group) and up to 3 priority topics, which are marked "For you".
 - **Mixed content:** videos and audio from `data/raw/` play inside missions; slides, PDFs and documents open from mission steps.
-- **AI assistant:** answers questions from the processed materials and links its sources. With `LLM_API_KEY` it uses Claude; without a key it gives search-based answers.
+- **AI assistant (RAG):** splits all materials into chunks, finds the best ones with hybrid search (BM25 word stems + character n-grams, Czech and English) and answers with numbered citations [1] that link to the sources. It keeps the conversation history. With `LLM_API_KEY` Claude writes search queries and a short written answer from the retrieved chunks only; without a key it answers with the best matching sentences.
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
 - **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
-- **Knowledge library:** browse and filter all processed materials (`/web/library.html`).
+- **Knowledge library:** browse and filter all processed materials (`/web/library.html`). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
+- **Uploads:** logged-in users can upload their own files ("Upload files" in the library, max 50 MB). They are saved to `data/uploads/`, indexed by the same pipeline and sorted into topics: the topic chosen on upload, else the keyword rules, else Claude when `LLM_API_KEY` is set. Owners and admins can delete uploads.
 
 ## Prerequisites
 
@@ -47,7 +48,7 @@ Use synthetic or mock data only. Keep secrets in `.env`, never in Git.
 make ingest
 ```
 
-Reads every file in `data/raw/` (documents, slides, PDFs, images with OCR, audio and video with speech-to-text),
+Reads every file in `data/raw/` and `data/uploads/` (documents, slides, PDFs, images with OCR, audio and video with speech-to-text),
 detects language and topics, and writes the index to `data/processed/` (`documents.json`, `filters.json`, `manifest.json`).
 Unchanged files are reused, so later runs are fast. Do not edit generated data by hand. Details: `docs/ingestion.md`.
 
@@ -77,12 +78,13 @@ Progress and admin edits are stored in `data/state/` (ignored by Git). Delete th
 make test
 ```
 
-Runs the ingestion tests and the journey tests (game rules, storage, API security, media streaming, assistant).
+Runs the ingestion tests, the journey tests (game rules, storage, API security, media streaming) and the library tests (text cleaning, retrieval, assistant, uploads API).
 
 ## Architecture
 
 ```text
-data/raw/ ──make ingest──► data/processed/documents.json ──┐
+data/raw/ + data/uploads/ ──make ingest (pipelines/ingest.py, textclean.py)──┐
+                         ──► data/processed/documents.json ─┐
 config/journeys/*.json (seed journey) ─────────────────────┤
 config/categories.json (topics) ───────────────────────────┤
                                                            ▼
@@ -90,7 +92,10 @@ config/categories.json (topics) ────────────────
                          ├─ server.py     JSON API, login, static files, media streaming
                          ├─ game.py       XP, unlocking, badges, streaks, validation
                          ├─ store.py      journeys, progress (data/state/), document index
-                         └─ assistant.py  search + optional Claude answers
+                         ├─ rag.py        chunking + hybrid retrieval (BM25 + n-grams, RRF)
+                         ├─ assistant.py  RAG answers with citations, optional Claude
+                         ├─ uploads.py    library uploads, background indexing
+                         └─ paths.py      imports the pipeline for the server
                                                            ▼
                          web/ (vanilla JS, no build step)
                          ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
@@ -106,6 +111,7 @@ prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototyp
 - Admin edits are saved to `data/state/journeys/<id>.json` and override the seed. "Reset to seed" removes the override.
 - The server only serves `web/`, the three processed JSON files and media files that are listed in the index.
 - On `127.0.0.1` the server only accepts `localhost`/`127.0.0.1` Host headers. To listen on another address (for example to show the app on a phone), create `.env` with your own passwords first; the server refuses to start with the `.env.example` passwords.
+- Library API: `GET /api/library/uploads` (jobs and status), `POST /api/library/uploads?name=<file>&topic=<id>` (body: the file as `application/octet-stream`), `DELETE /api/library/uploads/<doc_id>`. `documents.json` records have a `text` field with the cleaned full text.
 - Quiz answers are not sent to leaders; the server returns the feedback after each answer. The assistant accepts one question every 2 seconds per user.
 - Work plan and demo script: `docs/PLAN.md`. Design contract and rendered evidence: `docs/design/`.
 
@@ -125,9 +131,10 @@ To remove a prototype, delete its folder; see [prototypes/README.md](prototypes/
 
 - Users and sessions are a simple prototype: two accounts from `.env`, sessions in memory (a restart logs everyone out).
 - Progress is stored in JSON files, which is fine for a demo but not for many concurrent users.
-- Topic tagging is keyword-based; some documents need manual review.
+- Topic tagging is keyword-based (plus Claude for uploads when a key is set); some documents need manual review.
+- Uploaded audio and video need FFmpeg and Whisper on the server, like `make ingest`.
 - Video text that is only shown on screen (not spoken) is not indexed.
-- The assistant without `LLM_API_KEY` returns search snippets, not written answers.
+- The assistant without `LLM_API_KEY` returns the best matching sentences, not written answers. The Claude path is covered by mocked tests only.
 
 ## Working with Git
 

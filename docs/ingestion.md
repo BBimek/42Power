@@ -6,13 +6,15 @@ It is designed for the Leader Hub prototype: documents are classified by **what 
 
 ## What the pipeline does
 
-1. Recursively scans `data/raw/` (subfolders are supported).
+1. Recursively scans `data/raw/` (subfolders are supported) and the library uploads in `data/uploads/` (paths start with `@uploads/`).
 2. Detects the file format and extracts its readable content.
 3. Detects the language (`EN`, `CS`, `MIXED`, `OTHER` or `UNKNOWN`).
 4. Matches the extracted content against configurable topic keywords. The filename is **not** used to decide the document's topic.
 5. Assigns one or more detailed categories and one or more broad segments.
 6. Creates a consistent set of tags that can be used by the website.
-7. Regenerates JSON indexes and filter options in `data/processed/`.
+7. Cleans the text for reading and search (`pipelines/textclean.py`: removes timestamps, slide and page markers, OCR bullets, repeated lines) and adds `text`, a clean `title` and a `summary` to every record.
+8. For uploads, a topic chosen on upload (`data/uploads/.topics.json`) wins; when the keyword rules are unsure and `LLM_API_KEY` is set, Claude picks the topics.
+9. Regenerates JSON indexes and filter options in `data/processed/`.
 
 The raw files are only read. They are never renamed, moved or changed.
 

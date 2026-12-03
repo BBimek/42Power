@@ -48,6 +48,19 @@ class Settings:
         return self.root / "data" / "raw"
 
     @property
+    def uploads_dir(self) -> Path:
+        """Files uploaded in the library. Indexed by the same pipeline as data/raw."""
+        return self.root / "data" / "uploads"
+
+    @property
+    def categories_path(self) -> Path:
+        return self.root / "config" / "categories.json"
+
+    @property
+    def segments_path(self) -> Path:
+        return self.root / "config" / "segments.json"
+
+    @property
     def journeys_dir(self) -> Path:
         return self.root / "config" / "journeys"
 

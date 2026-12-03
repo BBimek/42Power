@@ -82,9 +82,9 @@ ingest-setup: ingest-check
 	@echo "Leader Hub ingestion setup complete."
 
 ingest: ingest-setup
-	@mkdir -p data/raw data/processed
-	@if ! find data/raw -type f ! -name '.gitkeep' -print -quit | grep -q .; then \
-		echo "ERROR: data/raw is empty. Add the source files before running ingestion." >&2; exit 1; \
+	@mkdir -p data/raw data/processed data/uploads
+	@if ! find data/raw data/uploads -type f ! -name '.gitkeep' ! -name '.topics.json' -print -quit | grep -q .; then \
+		echo "ERROR: data/raw and data/uploads are empty. Add source files before running ingestion." >&2; exit 1; \
 	fi
 	@"$(INGESTION_PYTHON)" -m pipelines.ingest $(INGESTION_ARGS)
 

@@ -28,9 +28,11 @@
       levelUnlocked: "New level unlocked", rateMission: "How useful was this mission?", commentPlaceholder: "Optional comment",
       sendRating: "Send and continue", skip: "Skip", backToMap: "Back to the map", alreadyDone: "Completed",
       askAssistant: "Ask the assistant", assistantTitle: "Leadership assistant",
-      assistantLead: "Ask anything about the onboarding materials. Answers link to their sources.",
+      assistantLead: "Ask anything about the onboarding materials and your uploaded files. Every answer cites its sources.",
       ask: "Ask", questionPlaceholder: "e.g. How do I plan a team workshop?", sources: "Sources",
-      modeAi: "AI answer based on the materials", modeSearch: "Search answer (set LLM_API_KEY for AI answers)",
+      modeAi: "Written by AI from the library", modeSearch: "Search answer from the library – set LLM_API_KEY for written answers",
+      searching: "Searching the library…", newChat: "New conversation", openSource: "Open source", uploadedFile: "uploaded",
+      uploadFiles: "Upload files to the library",
       openFile: "Open", notePlaceholder: "Optional note: what happened?", answerPlaceholder: "Your answer",
       typeArticle: "Article", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Learning module", typeQuiz: "Quiz",
       typeScenario: "Scenario", typeReflect: "Reflect", typeReal_life: "Real-life action", typeDiscovery: "Discovery",
@@ -74,9 +76,11 @@
       levelUnlocked: "Odemčena nová úroveň", rateMission: "Jak užitečná pro vás mise byla?", commentPlaceholder: "Komentář (nepovinné)",
       sendRating: "Odeslat a pokračovat", skip: "Přeskočit", backToMap: "Zpět na mapu", alreadyDone: "Splněno",
       askAssistant: "Zeptat se asistenta", assistantTitle: "Asistent pro lídry",
-      assistantLead: "Ptejte se na cokoli z onboardingových materiálů. Odpovědi odkazují na zdroje.",
+      assistantLead: "Ptejte se na cokoli z onboardingových materiálů i nahraných souborů. Každá odpověď uvádí zdroje.",
       ask: "Zeptat se", questionPlaceholder: "např. Jak naplánovat týmový workshop?", sources: "Zdroje",
-      modeAi: "AI odpověď z materiálů", modeSearch: "Odpověď z vyhledávání (pro AI nastavte LLM_API_KEY)",
+      modeAi: "Napsala AI z knihovny", modeSearch: "Odpověď z vyhledávání v knihovně – pro psané odpovědi nastavte LLM_API_KEY",
+      searching: "Hledám v knihovně…", newChat: "Nová konverzace", openSource: "Otevřít zdroj", uploadedFile: "nahráno",
+      uploadFiles: "Nahrát soubory do knihovny",
       openFile: "Otevřít", notePlaceholder: "Poznámka (nepovinné): jak to proběhlo?", answerPlaceholder: "Vaše odpověď",
       typeArticle: "Článek", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Výukový modul", typeQuiz: "Kvíz",
       typeScenario: "Situace", typeReflect: "Reflexe", typeReal_life: "Akce v praxi", typeDiscovery: "Pátrání",
@@ -419,7 +423,7 @@
             h("button", { class: "node", type: "button", "aria-label": `${tx(mission.title)} – ${stateLabel}`, disabled: ms.status === "locked",
               onclick: () => { location.hash = `#/mission/${encodeURIComponent(mission.id)}`; } },
               h("span", { "aria-hidden": "true" }, statusIcon(ms.status) || typeIcon)),
-            h("a", { class: "stop-card", href: ms.status === "locked" ? null : `#/mission/${encodeURIComponent(mission.id)}`, tabindex: "-1", "aria-hidden": "true" },
+            h(ms.status === "locked" ? "div" : "a", { class: "stop-card", href: ms.status === "locked" ? null : `#/mission/${encodeURIComponent(mission.id)}`, tabindex: "-1", "aria-hidden": "true" },
               isCurrent ? h("span", { class: "here" }, "📍 ", t("youAreHere")) : null,
               h("strong", null, tx(mission.title)),
               h("span", { class: "meta" }, `${ms.steps_done}/${ms.steps_total} ${t("steps")} · ${mission.estimated_minutes || 5} ${t("minutes")}`),
@@ -699,27 +703,93 @@
   }
 
   // ------------------------------------------------------------------ assistant
+  // Answers use a small, safe subset of Markdown: paragraphs, "- " lists, **bold** and [n] citations.
+  function inlineText(text, citeTarget) {
+    return text.split(/(\*\*[^*]+\*\*|\[\d+\])/).filter(Boolean).map((part) => {
+      if (part.startsWith("**") && part.endsWith("**")) return h("strong", null, part.slice(2, -2));
+      const cite = part.match(/^\[(\d+)\]$/);
+      if (cite) return citeTarget(Number(cite[1]));
+      return part;
+    });
+  }
+
+  function richAnswer(text, citeTarget) {
+    const root = h("div", { class: "answer" });
+    let list = null;
+    for (const raw of String(text).split("\n")) {
+      const line = raw.trim();
+      if (!line) { list = null; continue; }
+      if (line.startsWith("- ")) {
+        if (!list) { list = h("ul"); root.append(list); }
+        list.append(h("li", null, inlineText(line.slice(2), citeTarget)));
+      } else {
+        list = null;
+        root.append(h("p", null, inlineText(line, citeTarget)));
+      }
+    }
+    return root;
+  }
+
+  let answerCounter = 0;
+  function renderReply(reply) {
+    const id = `a${++answerCounter}`;
+    const known = new Set((reply.citations || []).map((c) => c.n));
+    const citeTarget = (n) => known.has(n)
+      ? h("a", { class: "cite", href: `#${id}-src-${n}`, "aria-label": `${t("sources")} ${n}`, onclick: (event) => {
+          event.preventDefault();
+          const target = document.getElementById(`${id}-src-${n}`);
+          if (!target) return;
+          target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash");
+        } }, String(n))
+      : null;
+    const sources = (reply.citations || []).length ? h("div", { class: "answer-sources" },
+      h("p", { class: "answer-sources-label" }, t("sources")),
+      h("ol", null, reply.citations.map((c) => h("li", { id: `${id}-src-${c.n}` },
+        h("span", { class: "source-n", "aria-hidden": "true" }, String(c.n)),
+        h("div", { class: "source-body" },
+          h("a", { class: "source-title", href: c.media_url, target: "_blank", rel: "noopener", title: t("openSource") }, c.title, " ↗"),
+          h("span", { class: "source-meta" }, [c.file_format, c.language, c.uploaded ? t("uploadedFile") : null].filter(Boolean).join(" · ")),
+          c.excerpt ? h("p", { class: "source-excerpt" }, `“${c.excerpt}”`) : null))))) : null;
+    return h("div", null,
+      richAnswer(reply.answer, citeTarget),
+      sources,
+      h("p", { class: `answer-mode answer-mode-${reply.mode}` }, reply.mode === "ai" ? "✦ " : "⌕ ", reply.mode === "ai" ? t("modeAi") : t("modeSearch")));
+  }
+
   function miniChat(suggested, onAnswered) {
+    const history = [];
     const log = h("div", { class: "chat", "aria-live": "polite" });
-    const input = h("input", { class: "input", placeholder: t("questionPlaceholder"), "aria-label": t("questionPlaceholder") });
+    const input = h("input", { class: "input", placeholder: t("questionPlaceholder"), "aria-label": t("questionPlaceholder"), maxlength: "500" });
+    const button = h("button", { class: "btn", type: "submit" }, t("ask"));
     if (suggested) input.value = suggested;
     const ask = async (question) => {
-      if (!question.trim()) return;
+      question = question.trim();
+      if (!question || button.disabled) return;
       log.append(h("div", { class: "bubble me" }, question));
-      const waiting = h("div", { class: "bubble bot" }, "…");
+      const waiting = h("div", { class: "bubble bot bubble-wait", role: "status" }, h("span", { class: "typing", "aria-hidden": "true" }, h("i"), h("i"), h("i")), " ", t("searching"));
       log.append(waiting);
+      button.disabled = true;
       try {
-        const reply = await api("POST", "/api/assistant", { question, language: S.lang });
-        waiting.replaceChildren(reply.answer,
-          reply.sources.length ? h("div", { style: "margin-top:8px" }, h("strong", null, t("sources") + ": "),
-            reply.sources.map((s) => h("a", { href: s.media_url, target: "_blank", rel: "noopener", style: "margin-right:8px" }, s.title))) : null,
-          h("div", { class: "muted", style: "font-size:.8rem;margin-top:6px" }, reply.mode === "ai" ? t("modeAi") : t("modeSearch")));
+        const reply = await api("POST", "/api/assistant", { question, language: S.lang, history: history.slice(-8) });
+        waiting.classList.remove("bubble-wait");
+        waiting.removeAttribute("role");
+        waiting.replaceChildren(renderReply(reply));
+        history.push({ role: "user", text: question }, { role: "assistant", text: reply.answer });
         onAnswered && onAnswered(true);
-      } catch (err) { waiting.textContent = err.message; }
+      } catch (err) {
+        waiting.classList.remove("bubble-wait");
+        waiting.textContent = err.message;
+      } finally {
+        button.disabled = false;
+      }
     };
     const form = h("form", { class: "chat-form", onsubmit: (event) => { event.preventDefault(); ask(input.value); input.value = ""; } },
-      input, h("button", { class: "btn", type: "submit" }, t("ask")));
-    return h("div", null, log, form);
+      input, button);
+    const reset = () => { history.length = 0; log.replaceChildren(); input.focus(); };
+    const node = h("div", { class: "chat-wrap" }, log, form);
+    node.resetChat = reset;
+    return node;
   }
 
   function renderAssistant() {
@@ -727,11 +797,16 @@
     for (const level of S.journey.levels) for (const m of level.missions || []) for (const st of m.steps || []) if (st.type === "assistant" && st.prompt) suggestions.push(tx(st.prompt));
     const chat = miniChat("", null);
     const input = chat.querySelector("input");
-    show(h("section", { class: "card stack", style: "max-width:760px;margin:0 auto" },
-      h("a", { href: "#/journey" }, "← ", t("backToMap")),
-      h("h1", null, "🤖 ", t("assistantTitle")),
-      h("p", { class: "muted" }, t("assistantLead"),
-        " ", S.session.assistant_mode === "ai" ? t("modeAi") : t("modeSearch")),
+    show(h("section", { class: "card stack assistant-page" },
+      h("div", { class: "assistant-top" },
+        h("a", { href: "#/journey" }, "← ", t("backToMap")),
+        h("button", { class: "btn btn-secondary btn-small", type: "button", onclick: () => chat.resetChat() }, t("newChat"))),
+      h("h1", null, t("assistantTitle")),
+      h("p", { class: "muted" }, t("assistantLead")),
+      h("p", { class: "assistant-meta" },
+        h("span", { class: `answer-mode answer-mode-${S.session.assistant_mode}` }, S.session.assistant_mode === "ai" ? "✦ " : "⌕ ",
+          S.session.assistant_mode === "ai" ? t("modeAi") : t("modeSearch")),
+        h("a", { href: "/web/library.html" }, t("uploadFiles"), " →")),
       h("div", { class: "suggestions" }, suggestions.slice(0, 4).map((q) => h("button", { class: "topic-chip", type: "button",
         onclick: () => { input.value = q; input.form.requestSubmit(); } }, q))),
       chat));

@@ -1845,3 +1845,71 @@ dialog::backdrop,
   .menu-button { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; }
   .topbar-brand { display: inline-grid; width: 36px; height: 36px; flex: none; text-decoration: none; }
 }
+
+/* ==========================================================================
+   17. Library uploads and readable text
+   ========================================================================== */
+.library-heading-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.sort-control span { white-space: nowrap; }
+.upload-open { white-space: nowrap; }
+.danger-button { color: var(--color-danger); border-color: var(--color-danger); }
+.danger-button:hover { background: var(--color-danger-bg); }
+.document-card-upload { border-color: var(--color-border-strong); }
+
+.upload-dialog { width: min(640px, calc(100vw - 2rem)); }
+.upload-body { display: grid; gap: 0.6rem; }
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.75rem 1rem;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+  text-align: center;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.drop-zone:hover, .drop-zone:focus-within, .drop-zone-active { border-color: var(--palette-castleton); background: var(--color-surface-tint); }
+.drop-zone strong { color: var(--color-text); font-weight: 600; }
+.drop-zone-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: var(--brand-emerald); color: var(--brand-electric); font-size: 1.3rem;
+}
+.drop-zone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop-zone:focus-within { outline: 3px solid var(--brand-electric); outline-offset: 2px; }
+.upload-note { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.upload-list { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.upload-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.upload-name { overflow-wrap: anywhere; font-weight: 600; }
+.upload-meta, .upload-detail { grid-column: 1 / -1; color: var(--color-text-muted); font-size: var(--text-sm); }
+.upload-meta:empty, .upload-detail:empty { display: none; }
+.upload-status.upload-busy { background: var(--color-info-bg); color: var(--color-info); }
+.upload-status.upload-done { background: var(--color-success-bg); color: var(--color-success); }
+.upload-status.upload-failed { background: var(--color-danger-bg); color: var(--color-danger); }
+.upload-bar { grid-column: 1 / -1; height: 6px; border-radius: var(--radius-pill); background: var(--color-surface-soft); overflow: hidden; }
+.upload-bar-fill { display: block; height: 100%; width: 0; background: var(--palette-castleton); transition: width 150ms ease; }
+.upload-bar-indeterminate .upload-bar-fill { width: 35% !important; animation: upload-slide 1.2s ease-in-out infinite; }
+@keyframes upload-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .upload-bar-indeterminate .upload-bar-fill { animation: none; width: 100% !important; } }
+
+.content-readable { white-space: normal; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.6; }
+.content-readable p { margin: 0 0 0.7rem; }
+.content-readable p:last-child { margin-bottom: 0; }
+.content-readable .content-bullet { padding-left: 1rem; position: relative; }
+.content-readable .content-bullet::before { content: "–"; position: absolute; left: 0; color: var(--palette-castleton); }
+
+@media (max-width: 820px) {
+  .library-heading-actions { width: 100%; }
+  .library-heading-actions .sort-control { flex: 1; }
+  .upload-open { flex: 1; justify-content: center; }
+}
