@@ -754,7 +754,9 @@
       if (docId) { state.linkedId = docId; if (state.loaded) openLinkedDocument(); }
       return;
     }
-    L.show(L.libraryTabs("browse"), document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true));
+    const page = document.getElementById("libraryTemplate").content.firstElementChild.cloneNode(true);
+    page.querySelector(".page-intro").after(L.libraryTabs("browse")); // below the banner, where people look
+    L.show(page);
     cacheElements();
     bindEvents();
     bindUpload();
