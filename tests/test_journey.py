@@ -318,6 +318,10 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status, 206)
         self.assertEqual(body, bytes(range(10, 20)))
         self.assertEqual(headers["Content-Range"], "bytes 10-19/1024")
+        self.assertTrue(headers["Content-Disposition"].startswith("inline; filename="))  # shown in the browser
+        status, _, headers = self.call(opener, "GET", "/media/doc_0123456789abcdef?download=1")
+        self.assertEqual(status, 200)
+        self.assertTrue(headers["Content-Disposition"].startswith("attachment; filename="))
 
     def test_answers_are_hidden_from_leaders(self) -> None:
         leader = self.login()
@@ -346,7 +350,7 @@ class ApiTest(unittest.TestCase):
         opener = self.login()
         status, _, headers = self.call(opener, "GET", "/media/doc_fedcba9876543210")
         self.assertEqual(status, 200)
-        self.assertEqual(headers["Content-Disposition"], "attachment")
+        self.assertTrue(headers["Content-Disposition"].startswith("attachment;"))
         self.assertEqual(headers["Content-Security-Policy"], "sandbox")
 
     def test_prototypes_are_listed_and_sandboxed(self) -> None:

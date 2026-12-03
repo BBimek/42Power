@@ -13,7 +13,7 @@
       metCount: "met", search: "Search people, rooms or topics", statusNot_met: "Not met yet", statusMet: "Met", statusOne_to_one: "Had a 1:1",
       askAbout: "Ask about", room: "Room", call: "Call", email: "Email", atWork: "At work", until: "until", offNow: "Not at work", back: "back",
       today: "today", hoursNote: "Presence is based on working hours.",
-      yourNote: "Your notes", notePh: "e.g. Prefers Teams for urgent things. Wants to grow into quality.", saveNote: "Save and close",
+      yourNote: "Your notes", notePh: "e.g. Prefers Teams for urgent things. Wants to grow into quality.", saveNote: "Save",
       noteSaved: "Note saved.", markStatus: "Status", noMatch: "Nobody matches your search.", playToMeet: "Play the week game",
       metYou: "Marked by you", compass: "Company compass",
       playTitle: "Week game", playLead: "Live through real weeks as a new team leader. Pick who you involve and what you do: good calls build team trust, bad ones come back to bite you.",
@@ -36,6 +36,10 @@
       perfectCards: "Perfect cards", metThisWeek: "People you met", review: "Worth a second look", backToMission: "Back to the mission",
       toMap: "Back to the map", toGames: "All games", stepDone: "Step completed", followupTag: "It's back", inbox: "Inbox",
       weekdays: "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday", loadingWeek: "Shuffling the cards…", bonusRound: "Bonus: speed round",
+      addPeople: "Add people", searchCompany: "Search the company: name, team, topic", directoryLead: "People from across the company. Add the ones you work with.",
+      add: "Add", added: "Added", contactAdded: "added to My people", removeContact: "Remove from My people", contactRemoved: "Contact removed.",
+      edit: "Edit", done: "Done", editTopics: "Edit topics", addTopic: "Add topic", removeTopic: "Remove topic", resetTopics: "Reset to default topics",
+      topicPh: "e.g. Night shifts", noTopics: "No topics yet.", addNote: "Add a note", editNote: "Edit note", cancel: "Cancel", close: "Close",
       newBest: "New best!", speedWrong: "Not this time. The right person:", speedFinish: "See the result", metWeek: "Met in week"
     },
     cs: {
@@ -43,7 +47,7 @@
       metCount: "poznáno", search: "Hledat lidi, místnosti nebo témata", statusNot_met: "Zatím nepoznáno", statusMet: "Poznáno", statusOne_to_one: "Proběhlo 1:1",
       askAbout: "Obraťte se kvůli", room: "Místnost", call: "Volat", email: "E-mail", atWork: "V práci", until: "do", offNow: "Mimo práci", back: "zpět",
       today: "dnes", hoursNote: "Přítomnost vychází z pracovní doby.",
-      yourNote: "Vaše poznámky", notePh: "např. Na urgentní věci preferuje Teams. Chce se rozvíjet v kvalitě.", saveNote: "Uložit a zavřít",
+      yourNote: "Vaše poznámky", notePh: "např. Na urgentní věci preferuje Teams. Chce se rozvíjet v kvalitě.", saveNote: "Uložit",
       noteSaved: "Poznámka uložena.", markStatus: "Stav", noMatch: "Hledání neodpovídá nikdo.", playToMeet: "Zahrát hru týdne",
       metYou: "Označeno vámi", compass: "Firemní kompas",
       playTitle: "Hra týdne", playLead: "Prožijte skutečné týdny nového vedoucího týmu. Vyberte, koho zapojíte a co uděláte: dobrá rozhodnutí budují důvěru týmu, špatná se vám vrátí.",
@@ -66,6 +70,10 @@
       perfectCards: "Perfektní karty", metThisWeek: "Koho jste poznali", review: "Stojí za druhý pohled", backToMission: "Zpět na misi",
       toMap: "Zpět na mapu", toGames: "Všechny hry", stepDone: "Krok splněn", followupTag: "Je to zpět", inbox: "Schránka",
       weekdays: "Pondělí,Úterý,Středa,Čtvrtek,Pátek,Sobota,Neděle", loadingWeek: "Míchám karty…", bonusRound: "Bonus: rychlé kolo",
+      addPeople: "Přidat lidi", searchCompany: "Hledat ve firmě: jméno, tým, téma", directoryLead: "Lidé z celé firmy. Přidejte si ty, se kterými pracujete.",
+      add: "Přidat", added: "Přidáno", contactAdded: "přidáno do Mých lidí", removeContact: "Odebrat z Mých lidí", contactRemoved: "Kontakt odebrán.",
+      edit: "Upravit", done: "Hotovo", editTopics: "Upravit témata", addTopic: "Přidat téma", removeTopic: "Odebrat téma", resetTopics: "Obnovit výchozí témata",
+      topicPh: "např. Noční směny", noTopics: "Zatím žádná témata.", addNote: "Přidat poznámku", editNote: "Upravit poznámku", cancel: "Zrušit", close: "Zavřít",
       newBest: "Nový rekord!", speedWrong: "Tentokrát ne. Správně je:", speedFinish: "Zobrazit výsledek", metWeek: "Poznáno v týdnu"
     }
   });
@@ -136,7 +144,10 @@
   }
 
   // ------------------------------------------------------------------ My people
-  const P = { data: null, query: "", open: new Set() };
+  const P = { data: null, query: "", editNote: new Set(), editTopics: new Set() };
+
+  // The topics a person is asked about: your own list if you changed it, else the default one.
+  const topicsOf = (p) => (Array.isArray(p.topics) ? p.topics : (p.ask_about || []).map(tx));
 
   async function loadPeople() {
     P.data = await api("GET", "/api/people");
@@ -149,6 +160,19 @@
     renderPeople();
   };
 
+  // Re-render without losing the scroll position; optionally put focus back on an element by id.
+  function rerender(focusId) {
+    const y = window.scrollY;
+    renderPeople();
+    window.scrollTo(0, y);
+    if (focusId) { const el = document.getElementById(focusId); if (el) el.focus({ preventScroll: true }); }
+  }
+
+  async function savePerson(person, changes, focusId) {
+    P.data = await api("PUT", `/api/people/${encodeURIComponent(person.id)}`, changes);
+    rerender(focusId);
+  }
+
   function renderPeople() {
     const data = P.data;
     const met = data.people.filter((p) => p.status !== "not_met").length;
@@ -158,7 +182,7 @@
 
     function renderList() {
       const q = P.query.trim().toLowerCase();
-      const matches = (p) => !q || [p.name, tx(p.role), tx(p.helps), tx(p.where), (p.ask_about || []).map(tx).join(" "), p.note]
+      const matches = (p) => !q || [p.name, tx(p.role), tx(p.helps), tx(p.where), tx(p.department), topicsOf(p).join(" "), p.note]
         .join(" ").toLowerCase().includes(q);
       const sections = data.groups.map((group) => {
         const people = data.people.filter((p) => p.group === group.id && matches(p));
@@ -176,59 +200,134 @@
         h("div", { class: "people-count", "aria-label": `${met} / ${data.people.length} ${t("metCount")}` },
           h("strong", null, String(met)), h("span", null, ` / ${data.people.length} ${t("metCount")}`))),
       h("div", { class: "people-tools" }, searchInput,
-        h("a", { class: "btn btn-small", href: "#/play" }, "🎴 ", t("playToMeet")),
+        h("button", { class: "btn btn-small", type: "button", onclick: openDirectory }, "＋ ", t("addPeople")),
+        h("a", { class: "btn btn-secondary btn-small", href: "#/play" }, "🎴 ", t("playToMeet")),
         h("a", { class: "btn btn-secondary btn-small", href: "#/speed" }, "⚡ ", t("speedTitle"))),
       list,
       h("p", { class: "muted small-print" }, t("hoursNote"))));
     renderList();
   }
 
+  // Topics: chips you can remove, a field to add one, and "reset" back to the default list.
+  function topicBlock(person) {
+    const topics = topicsOf(person);
+    const editing = P.editTopics.has(person.id);
+    const base = `topics-${person.id}`;
+    const save = (list, focusId) => savePerson(person, { topics: list }, focusId).catch((err) => toast(err.message));
+    const head = h("div", { class: "ask-head" }, h("span", { class: "field-label" }, t("askAbout")),
+      h("button", { class: "link-btn", type: "button", id: `${base}-toggle`, "aria-expanded": String(editing),
+        "aria-label": `${editing ? t("done") : t("editTopics")}: ${person.name}`,
+        onclick: () => { if (editing) P.editTopics.delete(person.id); else P.editTopics.add(person.id); rerender(editing ? `${base}-toggle` : `${base}-input`); } },
+        editing ? t("done") : `✎ ${t("edit")}`));
+    if (!editing) {
+      return h("div", { class: "ask-about" }, head,
+        topics.length ? h("div", { class: "topic-chips" }, topics.map((topic) => h("span", { class: "topic-chip" }, topic)))
+          : h("p", { class: "muted small-print" }, t("noTopics")));
+    }
+    const input = h("input", { class: "input input-small", id: `${base}-input`, maxlength: "60", placeholder: t("topicPh"),
+      "aria-label": `${t("addTopic")}: ${person.name}` });
+    const add = () => { const value = input.value.trim(); if (value) save([...topics, value], `${base}-input`); };
+    input.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); add(); } });
+    return h("div", { class: "ask-about editing" }, head,
+      h("div", { class: "topic-chips" }, topics.map((topic, i) => h("span", { class: "topic-chip" }, topic,
+        h("button", { class: "chip-x", type: "button", "aria-label": `${t("removeTopic")}: ${topic}`,
+          onclick: () => save(topics.filter((_, j) => j !== i), `${base}-input`) }, "×")))),
+      h("div", { class: "topic-add" }, input, h("button", { class: "btn btn-small btn-secondary", type: "button", onclick: add }, "＋ ", t("addTopic"))),
+      Array.isArray(person.topics) && (person.ask_about || []).length
+        ? h("button", { class: "link-btn", type: "button", onclick: () => save(null, `${base}-toggle`) }, "↺ ", t("resetTopics")) : null);
+  }
+
+  // The note is always visible; "Edit" turns it into a text field in place.
+  function noteBlock(person) {
+    const base = `note-${person.id}`;
+    const editing = P.editNote.has(person.id);
+    const status = h("span", { class: "muted", role: "status" });
+    if (!editing) {
+      const open = () => { P.editNote.add(person.id); rerender(`${base}-text`); };
+      return h("div", { class: "note-block" },
+        person.note
+          ? h("div", { class: "note-view" }, h("p", null, person.note),
+            h("button", { class: "link-btn", type: "button", id: `${base}-edit`, "aria-label": `${t("editNote")}: ${person.name}`, onclick: open }, `✎ ${t("edit")}`))
+          : h("button", { class: "note-empty", type: "button", id: `${base}-edit`, "aria-label": `${t("addNote")}: ${person.name}`, onclick: open }, "✎ ", t("addNote")));
+    }
+    const text = h("textarea", { class: "input", id: `${base}-text`, placeholder: t("notePh"), "aria-label": `${t("yourNote")}: ${person.name}`, maxlength: "2000" });
+    text.value = person.note || "";
+    const select = h("select", { class: "input", "aria-label": `${t("markStatus")}: ${person.name}`,
+      onchange: (event) => savePerson(person, { status: event.target.value }, `${base}-text`).catch((err) => { status.textContent = err.message; }) },
+      ["not_met", "met", "one_to_one"].map((s) => h("option", { value: s, selected: s === person.status }, t("status" + s[0].toUpperCase() + s.slice(1)))));
+    const close = () => { P.editNote.delete(person.id); };
+    return h("div", { class: "note-block editing" },
+      h("span", { class: "field-label" }, t("yourNote")), text,
+      h("div", { class: "btn-row" },
+        h("button", { class: "btn btn-small", type: "button", "aria-label": `${t("saveNote")}: ${person.name}`, onclick: async () => {
+          try { close(); await savePerson(person, { note: text.value }, `${base}-edit`); toast(t("noteSaved")); } catch (err) { P.editNote.add(person.id); status.textContent = err.message; }
+        } }, t("saveNote")),
+        h("button", { class: "btn btn-small btn-secondary", type: "button", onclick: () => { close(); rerender(`${base}-edit`); } }, t("cancel")),
+        h("label", { class: "status-select" }, h("span", { class: "sr-only" }, t("markStatus")), select)),
+      person.added ? h("button", { class: "link-btn danger", type: "button", onclick: () => removeContact(person) }, "✕ ", t("removeContact")) : null,
+      status);
+  }
+
+  async function removeContact(person) {
+    if (!window.confirm(`${t("removeContact")}: ${person.name}?`)) return;
+    try {
+      P.data = await api("DELETE", `/api/people/${encodeURIComponent(person.id)}`);
+      P.editNote.delete(person.id);
+      rerender();
+      toast(t("contactRemoved"));
+    } catch (err) { toast(err.message); }
+  }
+
   function personCard(person) {
     const isMet = person.status !== "not_met";
     const here = presence(person);
     const status = h("span", { class: `status-chip status-${person.status}` }, t("status" + person.status[0].toUpperCase() + person.status.slice(1)));
-    const note = h("textarea", { class: "input", placeholder: t("notePh"), "aria-label": `${t("yourNote")}: ${person.name}`, maxlength: "2000" });
-    note.value = person.note || "";
-    const saved = h("span", { class: "muted", role: "status" });
-    const select = h("select", { class: "input", "aria-label": `${t("markStatus")}: ${person.name}`, onchange: (event) => save({ status: event.target.value }, true) },
-      ["not_met", "met", "one_to_one"].map((s) => h("option", { value: s, selected: s === person.status }, t("status" + s[0].toUpperCase() + s.slice(1)))));
-
-    async function save(changes, keepOpen) {
-      try {
-        P.data = await api("PUT", `/api/people/${encodeURIComponent(person.id)}`, changes);
-        if ("note" in changes) toast(t("noteSaved"));
-        if (keepOpen) P.open.add(person.id); else P.open.delete(person.id);  // saving a note closes it
-        const y = window.scrollY;
-        renderPeople();
-        window.scrollTo(0, y);
-      } catch (err) { saved.textContent = err.message; }
-    }
-
-    const metLine = isMet && person.met_via ? h("p", { class: "muted small-print" }, person.met_via === "you" ? t("metYou") : `${t("metWeek")} ${person.met_via.replace("week-", "")}`) : null;
-    const details = h("details", { class: "person-details", open: P.open.has(person.id),
-      ontoggle: (event) => { if (event.target.open) P.open.add(person.id); else P.open.delete(person.id); } },
-      h("summary", null, "✎ ", t("yourNote"), person.note ? h("span", { class: "note-dot", "aria-label": "1" }) : null),
-      h("div", { class: "stack" },
-        note,
-        h("div", { class: "btn-row" },
-          h("button", { class: "btn btn-small", type: "button", "aria-label": `${t("saveNote")}: ${person.name}`, onclick: () => save({ note: note.value }, false) }, t("saveNote")),
-          h("label", { class: "status-select" }, h("span", { class: "sr-only" }, t("markStatus")), select)),
-        metLine, saved));
-
-    const topics = (person.ask_about && person.ask_about.length ? person.ask_about.map(tx) : [tx(person.helps)]);
     return h("article", { class: `person-card ${isMet ? "met" : "not-met"}` },
       h("div", { class: "person-top" }, avatar(person, "avatar-lg", here),
-        h("div", { class: "person-id" }, h("h3", null, person.name), h("p", { class: "muted" }, tx(person.role))), status),
+        h("div", { class: "person-id" }, h("h3", null, person.name), h("p", { class: "muted" }, tx(person.role),
+          person.department ? ` · ${tx(person.department)}` : "")), status),
       here ? h("p", { class: `presence ${here.in ? "in" : "out"}` }, h("span", { class: "presence-dot", "aria-hidden": "true" }), here.text) : null,
       h("p", { class: "person-room" }, h("span", { "aria-hidden": "true" }, "📍 "), h("span", { class: "sr-only" }, `${t("room")}: `), tx(person.where)),
-      h("div", { class: "ask-about" }, h("span", { class: "field-label" }, t("askAbout")),
-        h("div", { class: "topic-chips" }, topics.map((topic) => h("span", { class: "topic-chip" }, topic)))),
+      topicBlock(person),
       h("div", { class: "contact-row" },
         person.phone ? h("a", { class: "contact-btn", href: `tel:${person.phone.replace(/\s+/g, "")}`, "aria-label": `${t("call")} ${person.name}: ${person.phone}` },
           h("span", { "aria-hidden": "true" }, "📞"), h("span", null, person.phone)) : null,
         person.email ? h("a", { class: "contact-btn", href: `mailto:${person.email}`, "aria-label": `${t("email")} ${person.name}: ${person.email}` },
           h("span", { "aria-hidden": "true" }, "✉"), h("span", null, person.email)) : null),
-      details);
+      noteBlock(person));
+  }
+
+  // "Add people": search the company directory and add someone to your contacts.
+  async function openDirectory() {
+    let entries;
+    try { entries = await api("GET", "/api/directory"); } catch (err) { return toast(err.message); }
+    const list = h("ul", { class: "directory-list" });
+    const search = h("input", { class: "input", type: "search", placeholder: t("searchCompany"), "aria-label": t("searchCompany") });
+    const dialog = h("dialog", { class: "directory-dialog", "aria-labelledby": "directoryTitle" },
+      h("div", { class: "directory-head" }, h("h2", { id: "directoryTitle" }, t("addPeople")),
+        h("button", { class: "link-btn", type: "button", "aria-label": t("close"), onclick: () => dialog.close() }, "✕")),
+      h("p", { class: "muted" }, t("directoryLead")), search, list);
+    const draw = () => {
+      const q = search.value.trim().toLowerCase();
+      const rows = entries.filter((e) => !q || [e.name, tx(e.role), tx(e.department), tx(e.where), (e.ask_about || []).map(tx).join(" ")].join(" ").toLowerCase().includes(q));
+      list.replaceChildren(...(rows.length ? rows.map((e) => h("li", { class: "directory-row" }, avatar(e),
+        h("div", { class: "grow" }, h("strong", null, e.name), h("span", { class: "muted" }, `${tx(e.role)} · ${tx(e.department)}`),
+          h("span", { class: "muted small-print" }, "📍 ", tx(e.where))),
+        e.added ? h("span", { class: "status-chip status-met" }, "✓ ", t("added"))
+          : h("button", { class: "btn btn-small", type: "button", "aria-label": `${t("add")}: ${e.name}`, onclick: async () => {
+            try {
+              P.data = await api("POST", "/api/people", { id: e.id });
+              e.added = true; draw(); rerender(); toast(`${e.name}: ${t("contactAdded")}`);
+            } catch (err) { toast(err.message); }
+          } }, "＋ ", t("add")))) : [h("li", { class: "muted" }, t("noMatch"))]));
+    };
+    search.addEventListener("input", draw);
+    dialog.addEventListener("close", () => dialog.remove());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    document.body.append(dialog);
+    draw();
+    dialog.showModal();
+    search.focus();
   }
 
   // ------------------------------------------------------------------ Game hub
@@ -486,11 +585,11 @@
   function saveBest(score) { try { if (score > speedBest()) { window.localStorage.setItem(bestKey(), String(score)); return true; } } catch { /* storage blocked */ } return false; }
 
   function buildQuestions(people) {
-    const known = people.filter((p) => p.quiz !== false && (p.ask_about || []).length);
+    const known = people.filter((p) => p.quiz !== false && topicsOf(p).length);
     const pool = known.filter((p) => p.known || p.status !== "not_met");
     const players = pool.length >= 4 ? pool : known;
     return shuffle(players).slice(0, QUESTIONS).map((person) => {
-      const topic = shuffle(person.ask_about)[0];
+      const topic = shuffle(topicsOf(person))[0];
       const others = shuffle(players.filter((p) => p.id !== person.id)).slice(0, 2);
       return { topic, answer: person, options: shuffle([person, ...others]) };
     });
@@ -551,7 +650,7 @@
     const card = h("section", { class: "card speed-card" },
       h("div", { class: "speed-top" }, h("span", { class: "eyebrow" }, `⚡ ${SR.i + 1}/${SR.qs.length}`), h("span", { class: "score-pill" }, `⭐ ${SR.score}`)),
       h("div", { class: "speed-timer", role: "timer", "aria-label": `${Math.ceil(SR.left)} s` }, h("span", { style: `width:${(SR.left / SECONDS) * 100}%` })),
-      h("h1", { class: "speed-q" }, t("speedQ"), " ", h("span", { class: "speed-topic" }, `“${tx(q.topic)}”`), "?"),
+      h("h1", { class: "speed-q" }, t("speedQ"), " ", h("span", { class: "speed-topic" }, `“${q.topic}”`), "?"),
       h("div", { class: "speed-options" }, q.options.map((p) => {
         const state = !done ? "" : p.id === q.answer.id ? "right" : p.id === SR.answer ? "wrong" : "dim";
         return h("button", { class: `speed-option ${state}`, type: "button", disabled: done, onclick: () => answer(p) },
@@ -560,7 +659,7 @@
       done ? h("div", { class: `speed-feedback ${right ? "good" : "bad"}`, role: "status" },
         h("strong", null, right ? `✓ +${10 + Math.round(SR.left)}` : SR.answer === null ? `⏱ ${t("timeUp")}` : `✗ ${t("speedWrong")}`),
         h("span", null, " ", q.answer.name, " · 📍 ", tx(q.answer.where)),
-        h("div", { class: "topic-chips" }, (q.answer.ask_about || []).map((topic) => h("span", { class: "topic-chip" }, tx(topic))))) : null,
+        h("div", { class: "topic-chips" }, topicsOf(q.answer).map((topic) => h("span", { class: "topic-chip" }, topic)))) : null,
       done ? h("div", { class: "play-bar" }, h("button", { class: "btn", type: "button", onclick: () => {
         SR.i += 1;
         if (SR.i >= SR.qs.length) renderSpeedEnd(); else nextQuestion();

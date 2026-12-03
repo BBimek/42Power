@@ -350,3 +350,5 @@ kbd { padding: 4px 7px; font-size: 11px; }
 .document-card:has(.card-link:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
 .document-card:hover .card-link { color: var(--teal-dark); }
 .card-actions { position: relative; z-index: 1; }
+.detail-link-main { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+.detail-link-main:hover { background: var(--teal); color: #fff; }

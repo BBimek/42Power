@@ -1,0 +1,165 @@
+{
+  "note": "Synthetic company directory. People you can add to My people. Not part of the week game.",
+  "people": [
+    {
+      "id": "d-logistics", "initials": "PS", "color": "#9FD3F5",
+      "name": "Petra Svobodová",
+      "role": { "en": "Logistics coordinator", "cs": "Koordinátorka logistiky" },
+      "department": { "en": "Logistics", "cs": "Logistika" },
+      "where": { "en": "Building L, room L-1.10", "cs": "Budova L, místnost L-1.10" },
+      "ask_about": [ { "en": "Material supply", "cs": "Zásobování materiálem" }, { "en": "Missing parts", "cs": "Chybějící díly" }, { "en": "Forklift schedule", "cs": "Rozpis vozíků" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:30" },
+      "phone": "+420 555 020 101", "email": "petra.svobodova@example.com"
+    },
+    {
+      "id": "d-maintenance", "initials": "LP", "color": "#F7B267",
+      "name": "Lukáš Procházka",
+      "role": { "en": "Maintenance planner", "cs": "Plánovač údržby" },
+      "department": { "en": "Maintenance", "cs": "Údržba" },
+      "where": { "en": "Hall A, maintenance office A-15", "cs": "Hala A, kancelář údržby A-15" },
+      "ask_about": [ { "en": "Breakdowns", "cs": "Poruchy" }, { "en": "Planned maintenance", "cs": "Plánovaná údržba" }, { "en": "Spare parts", "cs": "Náhradní díly" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:30" },
+      "phone": "+420 555 020 102", "email": "lukas.prochazka@example.com"
+    },
+    {
+      "id": "d-paint", "initials": "ZK", "color": "#F49AC2",
+      "name": "Zuzana Krejčí",
+      "role": { "en": "Team leader, paint shop", "cs": "Vedoucí týmu, lakovna" },
+      "department": { "en": "Paint shop", "cs": "Lakovna" },
+      "where": { "en": "Hall P, office P-03", "cs": "Hala P, kancelář P-03" },
+      "ask_about": [ { "en": "Paint defects", "cs": "Vady laku" }, { "en": "Handovers between halls", "cs": "Předávky mezi halami" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:00" },
+      "phone": "+420 555 020 103", "email": "zuzana.krejci@example.com"
+    },
+    {
+      "id": "d-purchasing", "initials": "MK", "color": "#B8E0D2",
+      "name": "Michal Kolář",
+      "role": { "en": "Purchasing specialist", "cs": "Specialista nákupu" },
+      "department": { "en": "Purchasing", "cs": "Nákup" },
+      "where": { "en": "Building A2, room 4.02", "cs": "Budova A2, místnost 4.02" },
+      "ask_about": [ { "en": "Orders", "cs": "Objednávky" }, { "en": "Suppliers", "cs": "Dodavatelé" }, { "en": "Tools and equipment", "cs": "Nářadí a vybavení" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "08:00", "to": "16:30" },
+      "phone": "+420 555 020 104", "email": "michal.kolar@example.com"
+    },
+    {
+      "id": "d-facility", "initials": "JN", "color": "#D6CDEA",
+      "name": "Jiří Navrátil",
+      "role": { "en": "Facility manager", "cs": "Facility manažer" },
+      "department": { "en": "Facility", "cs": "Správa budov" },
+      "where": { "en": "Building F, room F-0.12", "cs": "Budova F, místnost F-0.12" },
+      "ask_about": [ { "en": "Rooms and keys", "cs": "Místnosti a klíče" }, { "en": "Heating and lights", "cs": "Topení a osvětlení" }, { "en": "Parking", "cs": "Parkování" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:00", "to": "15:30" },
+      "phone": "+420 555 020 105", "email": "jiri.navratil@example.com"
+    },
+    {
+      "id": "d-doctor", "initials": "AH", "color": "#FFD6A5",
+      "name": "Alena Holubová",
+      "role": { "en": "Company doctor", "cs": "Závodní lékařka" },
+      "department": { "en": "Medical centre", "cs": "Zdravotní středisko" },
+      "where": { "en": "Building M, medical centre", "cs": "Budova M, zdravotní středisko" },
+      "ask_about": [ { "en": "Medical checks", "cs": "Lékařské prohlídky" }, { "en": "Return to work", "cs": "Návrat do práce" }, { "en": "First aid", "cs": "První pomoc" } ],
+      "hours": { "days": [1, 2, 3, 4], "from": "07:00", "to": "13:00" },
+      "phone": "+420 555 020 106", "email": "alena.holubova@example.com"
+    },
+    {
+      "id": "d-comms", "initials": "TF", "color": "#C3B1E1",
+      "name": "Tereza Fialová",
+      "role": { "en": "Internal communications", "cs": "Interní komunikace" },
+      "department": { "en": "Communications", "cs": "Komunikace" },
+      "where": { "en": "Building A2, room 1.20", "cs": "Budova A2, místnost 1.20" },
+      "ask_about": [ { "en": "Team news", "cs": "Novinky týmu" }, { "en": "Events", "cs": "Akce" }, { "en": "Intranet posts", "cs": "Příspěvky na intranet" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "08:30", "to": "17:00" },
+      "phone": "+420 555 020 107", "email": "tereza.fialova@example.com"
+    },
+    {
+      "id": "d-payroll", "initials": "RD", "color": "#A0E7E5",
+      "name": "Roman Dušek",
+      "role": { "en": "Payroll specialist", "cs": "Mzdový účetní" },
+      "department": { "en": "HR", "cs": "HR" },
+      "where": { "en": "Building H, HR Service Center, room 1.12", "cs": "Budova H, HR Service Center, místnost 1.12" },
+      "ask_about": [ { "en": "Payslips", "cs": "Výplatní pásky" }, { "en": "Bonuses", "cs": "Prémie" }, { "en": "Shift allowances", "cs": "Příplatky za směny" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:30", "to": "15:30" },
+      "phone": "+420 555 020 108", "email": "roman.dusek@example.com"
+    },
+    {
+      "id": "d-it-support", "initials": "AR", "color": "#B4F8C8",
+      "name": "Adam Růžička",
+      "role": { "en": "IT support technician", "cs": "Technik IT podpory" },
+      "department": { "en": "IT", "cs": "IT" },
+      "where": { "en": "Building A2, IT service desk, ground floor", "cs": "Budova A2, IT service desk, přízemí" },
+      "ask_about": [ { "en": "Laptop problems", "cs": "Problémy s notebookem" }, { "en": "Printers", "cs": "Tiskárny" }, { "en": "Access cards", "cs": "Přístupové karty" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "18:00" },
+      "phone": "+420 555 020 109", "email": "adam.ruzicka@example.com"
+    },
+    {
+      "id": "d-lean", "initials": "KŠ", "color": "#FBE7C6",
+      "name": "Kateřina Šťastná",
+      "role": { "en": "Lean coach", "cs": "Lean kouč" },
+      "department": { "en": "Production system", "cs": "Výrobní systém" },
+      "where": { "en": "Training Center, room T-118", "cs": "Školicí středisko, místnost T-118" },
+      "ask_about": [ { "en": "Improvement ideas", "cs": "Zlepšovací návrhy" }, { "en": "5S", "cs": "5S" }, { "en": "Problem solving", "cs": "Řešení problémů" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:00", "to": "15:30" },
+      "phone": "+420 555 020 110", "email": "katerina.stastna@example.com"
+    },
+    {
+      "id": "d-environment", "initials": "IV", "color": "#C1E1C1",
+      "name": "Ivana Vlčková",
+      "role": { "en": "Environmental specialist", "cs": "Specialistka životního prostředí" },
+      "department": { "en": "Environment", "cs": "Životní prostředí" },
+      "where": { "en": "Building E, room E-2.04", "cs": "Budova E, místnost E-2.04" },
+      "ask_about": [ { "en": "Waste sorting", "cs": "Třídění odpadu" }, { "en": "Chemicals", "cs": "Chemikálie" }, { "en": "Energy saving", "cs": "Úspora energie" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "07:30", "to": "16:00" },
+      "phone": "+420 555 020 111", "email": "ivana.vlckova@example.com"
+    },
+    {
+      "id": "d-security", "initials": "MH", "color": "#E2E2E2",
+      "name": "Milan Horák",
+      "role": { "en": "Plant security", "cs": "Ostraha závodu" },
+      "department": { "en": "Security", "cs": "Ostraha" },
+      "where": { "en": "Gate 1, security office", "cs": "Brána 1, kancelář ostrahy" },
+      "ask_about": [ { "en": "Visitors", "cs": "Návštěvy" }, { "en": "Lost and found", "cs": "Ztráty a nálezy" }, { "en": "Access at night", "cs": "Přístup v noci" } ],
+      "hours": { "days": [1, 2, 3, 4, 5, 6, 7], "from": "00:00", "to": "23:59" },
+      "phone": "+420 555 020 112", "email": "milan.horak@example.com"
+    },
+    {
+      "id": "d-ergonomics", "initials": "BK", "color": "#FFC8DD",
+      "name": "Barbora Kadlecová",
+      "role": { "en": "Ergonomics specialist", "cs": "Specialistka ergonomie" },
+      "department": { "en": "Health and safety", "cs": "BOZP" },
+      "where": { "en": "Training Center, room T-120", "cs": "Školicí středisko, místnost T-120" },
+      "ask_about": [ { "en": "Workstation setup", "cs": "Nastavení pracoviště" }, { "en": "Lifting", "cs": "Zvedání břemen" }, { "en": "Back pain prevention", "cs": "Prevence bolesti zad" } ],
+      "hours": { "days": [1, 3, 5], "from": "07:00", "to": "15:00" },
+      "phone": "+420 555 020 113", "email": "barbora.kadlecova@example.com"
+    },
+    {
+      "id": "d-hall-b", "initials": "VP", "color": "#BDE0FE",
+      "name": "Vojtěch Pospíšil",
+      "role": { "en": "Team leader, Hall B (your peer)", "cs": "Vedoucí týmu, hala B (váš kolega)" },
+      "department": { "en": "Assembly", "cs": "Montáž" },
+      "where": { "en": "Hall B, office B-01", "cs": "Hala B, kancelář B-01" },
+      "ask_about": [ { "en": "Lending people between halls", "cs": "Půjčování lidí mezi halami" }, { "en": "Good practice from Hall B", "cs": "Dobrá praxe z haly B" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:30" },
+      "phone": "+420 555 020 114", "email": "vojtech.pospisil@example.com"
+    },
+    {
+      "id": "d-trainer", "initials": "SB", "color": "#FDFFB6",
+      "name": "Simona Bartošová",
+      "role": { "en": "Production trainer", "cs": "Výrobní trenérka" },
+      "department": { "en": "Training", "cs": "Vzdělávání" },
+      "where": { "en": "Training Center, room T-112", "cs": "Školicí středisko, místnost T-112" },
+      "ask_about": [ { "en": "Training new operators", "cs": "Zaškolení nových operátorů" }, { "en": "Skill matrix", "cs": "Matice dovedností" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "14:00" },
+      "phone": "+420 555 020 115", "email": "simona.bartosova@example.com"
+    },
+    {
+      "id": "d-canteen", "initials": "EN", "color": "#FFADAD",
+      "name": "Eliška Novotná",
+      "role": { "en": "Canteen manager", "cs": "Vedoucí jídelny" },
+      "department": { "en": "Canteen", "cs": "Jídelna" },
+      "where": { "en": "Building K, canteen", "cs": "Budova K, jídelna" },
+      "ask_about": [ { "en": "Team lunches", "cs": "Týmové obědy" }, { "en": "Special diets", "cs": "Speciální diety" }, { "en": "Catering for events", "cs": "Catering na akce" } ],
+      "hours": { "days": [1, 2, 3, 4, 5], "from": "06:00", "to": "15:00" },
+      "phone": "+420 555 020 116", "email": "eliska.novotna@example.com"
+    }
+  ]
+}

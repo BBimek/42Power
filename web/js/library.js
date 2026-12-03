@@ -281,12 +281,16 @@
     top.append(kind, status);
 
     const source = document.source || {};
-    // The whole card is one link (stretched over the card in CSS); it opens the document in a new tab.
+    // The whole card is one link (stretched over the card in CSS). A click opens the details here;
+    // the href still works for "open in new tab" and for sharing.
     const title = createElement("h3", "");
     const link = createElement("a", "card-link", document.title || source.filename || "Untitled resource");
     link.href = `library.html?doc=${encodeURIComponent(document.id)}`;
-    link.target = "_blank";
-    link.rel = "noopener";
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      openDetails(document);
+    });
     title.append(link);
     const sourcePath = isUpload(document) ? `Uploaded · ${source.filename}` : (source.relative_path || source.filename || "Source path unavailable");
     const path = createElement("p", "card-path", sourcePath);
@@ -313,13 +317,7 @@
 
     const actions = createElement("div", "card-actions");
     const rawUrl = makeRawFileUrl(document);
-    if (rawUrl) {
-      const openFile = createElement("a", "card-open-button", "Open file ↗");
-      openFile.href = rawUrl;
-      openFile.target = "_blank";
-      openFile.rel = "noopener noreferrer";
-      actions.append(openFile);
-    }
+    if (rawUrl) actions.append(fileLink(document, rawUrl, "card-open-button", canShowInBrowser(document)));
 
     footer.append(actions);
     card.append(top, title, path, summary, categories, footer);
@@ -402,6 +400,28 @@
     return preview;
   }
 
+  // Formats the browser can show in a tab; everything else (Word, PowerPoint, Excel...) is downloaded.
+  const BROWSER_FORMATS = new Set(["pdf", "mp4", "webm", "m4v", "wav", "mp3", "m4a", "ogg", "aac", "flac",
+    "png", "jpg", "jpeg", "gif", "webp", "txt", "md", "csv", "json"]);
+
+  function canShowInBrowser(document) {
+    return BROWSER_FORMATS.has(getFileExtension(document));
+  }
+
+  function fileLink(document, rawUrl, className, open) {
+    const link = createElement("a", className, open ? "Open in new tab ↗" : "Download ⬇");
+    if (open) {
+      link.href = rawUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.href = `${rawUrl}?download=1`;
+      link.setAttribute("download", (document.source && document.source.filename) || "");
+    }
+    link.setAttribute("aria-label", `${open ? "Open in new tab" : "Download"}: ${document.title || "file"}`);
+    return link;
+  }
+
   function openDetails(document) {
     const source = document.source || {};
     elements.detailTitle.textContent = document.title || source.filename || "Untitled resource";
@@ -452,11 +472,8 @@
 
     const actions = createElement("div", "detail-actions");
     if (rawUrl) {
-      const link = createElement("a", "detail-link", "Open original file ↗");
-      link.href = rawUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      actions.append(link);
+      if (canShowInBrowser(document)) actions.append(fileLink(document, rawUrl, "detail-link detail-link-main", true));
+      actions.append(fileLink(document, rawUrl, "detail-link", false));
     }
     if (readableText(document)) {
       const copyButton = createElement("button", "secondary-button", "Copy text");

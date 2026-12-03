@@ -3,6 +3,7 @@
 Synthetic content for My people and the week card game. All names are invented.
 
 - `people.json`: `groups` and `people`. A person has `id`, `group`, `known` (in your deck from day one), `initials`, `color`, `name`, and bilingual `role`, `where` (their room), `helps`, `not_my_area` (what they say when you ask them about the wrong thing) and `ask_about` (short topics, also used by the speed round). `hours` (`{"days": [1-7], "from": "HH:MM", "to": "HH:MM"}`, Prague time) shows whether they are at work. `phone` and `email` are dummy values. `"quiz": false` leaves a person out of the speed round.
+- `directory.json`: other people in the company that users can add to My people ("Add people"). Same fields as a person plus `department`; ids start with `d-`. They are not part of the week game.
 - `company.json`: the mission, values and the four compass `pillars` used on cards, plus the source documents.
 - `weeks/<id>.json`: one week. Fields: `id`, `title`, `teaser` (one line for the game list), `intro`, `cards_per_day`, `cards`.
 

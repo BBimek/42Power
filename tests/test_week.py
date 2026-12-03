@@ -147,6 +147,36 @@ class WeekRulesTest(unittest.TestCase):
         with self.assertRaises(week.WeekError):
             week.update_person(self.content, self.player, "nobody", {"note": "x"}, NOW)
 
+    def test_topics_can_be_changed_and_reset(self) -> None:
+        week.update_person(self.content, self.player, "jana", {"topics": [" Shift  plan ", "shift plan", "", "Night shifts"]}, NOW)
+        jana = next(p for p in week.people_view(self.content, self.player)["people"] if p["id"] == "jana")
+        self.assertEqual(jana["topics"], ["Shift plan", "Night shifts"])  # trimmed, no duplicates, no blanks
+        with self.assertRaises(week.WeekError):
+            week.update_person(self.content, self.player, "jana", {"topics": "Shift plan"}, NOW)
+        week.update_person(self.content, self.player, "jana", {"topics": None}, NOW)
+        jana = next(p for p in week.people_view(self.content, self.player)["people"] if p["id"] == "jana")
+        self.assertIsNone(jana["topics"])
+
+    def test_contacts_from_the_directory(self) -> None:
+        self.content["directory"] = [{"id": "d-it", "name": "Ada", "initials": "AD", "role": T("IT"), "where": T("Desk")}]
+        self.assertEqual(week.validate_content(self.content), [])
+        self.assertFalse(week.directory_view(self.content, self.player)[0]["added"])
+        week.add_contact(self.content, self.player, "d-it", NOW)
+        view = week.people_view(self.content, self.player)
+        ada = next(p for p in view["people"] if p["id"] == "d-it")
+        self.assertEqual((ada["group"], ada["status"], ada["added"]), ("added", "met", True))
+        self.assertIn("added", [g["id"] for g in view["groups"]])
+        self.assertNotIn("d-it", week.deck_ids(self.content, self.player))  # not part of the week game
+        week.update_person(self.content, self.player, "d-it", {"note": "Fixes laptops"}, NOW)
+        with self.assertRaises(week.WeekError):
+            week.add_contact(self.content, self.player, "d-it", NOW)  # already added
+        with self.assertRaises(week.WeekError):
+            week.add_contact(self.content, self.player, "d-unknown", NOW)
+        with self.assertRaises(week.WeekError):
+            week.remove_contact(self.player, "jana")  # only added contacts can be removed
+        week.remove_contact(self.player, "d-it")
+        self.assertNotIn("d-it", [p["id"] for p in week.people_view(self.content, self.player)["people"]])
+
     def test_week_step_in_journey(self) -> None:
         journey = {"id": "j", "title": T("J"), "levels": [{"id": "l1", "title": T("L"), "missions": [
             {"id": "m", "title": T("M"), "steps": [{"id": "play", "type": "week", "week": "w", "xp": 60, "title": T("Play")}]}]}]}
@@ -258,6 +288,20 @@ class WeekApiTest(unittest.TestCase):
         admin = self.login("admin", "admin-pass")
         _, people = self.call(admin, "GET", "/api/people")
         self.assertEqual(next(p for p in people["people"] if p["id"] == "jana")["note"], "")
+
+    def test_contacts_api(self) -> None:
+        leader = self.login()
+        status, directory = self.call(leader, "GET", "/api/directory")
+        self.assertEqual(status, 200)
+        first = directory[0]["id"]
+        status, people = self.call(leader, "POST", "/api/people", {"id": first})
+        self.assertEqual(status, 200)
+        self.assertIn(first, [p["id"] for p in people["people"]])
+        self.assertEqual(self.call(leader, "POST", "/api/people", {"id": first})[0], 422)
+        status, people = self.call(leader, "DELETE", f"/api/people/{first}")
+        self.assertEqual(status, 200)
+        self.assertNotIn(first, [p["id"] for p in people["people"]])
+        self.assertEqual(self.call(urllib.request.build_opener(), "GET", "/api/directory")[0], 401)
 
 
 if __name__ == "__main__":

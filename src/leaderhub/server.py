@@ -10,13 +10,14 @@ import re
 import secrets
 import threading
 import time
+import unicodedata
 from datetime import date, datetime, timezone
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from . import assistant, game, prototypes, week
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
@@ -392,7 +393,8 @@ class Handler(BaseHTTPRequestHandler):
             raw = self.app.documents.raw_path(doc) if doc else None
             if not raw:
                 raise ApiError(HTTPStatus.NOT_FOUND, "File not found.")
-            return self.send_media(raw)
+            download = parse_qs(urlsplit(self.path).query).get("download") == ["1"]
+            return self.send_media(raw, download=download)
         raise ApiError(HTTPStatus.NOT_FOUND, "Not found.")
 
     def send_file(self, base: Path, relative: str, cache: str, extra: dict[str, str] | None = None) -> None:
@@ -410,8 +412,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
-    def send_media(self, path: Path) -> None:
-        """Stream a raw file with HTTP Range support so video seeking works."""
+    def send_media(self, path: Path, download: bool = False) -> None:
+        """Stream a raw file with HTTP Range support so video seeking works.
+
+        Files open in the browser when it can show them (PDF, video, audio, images, text).
+        ?download=1 asks for a download. Both keep the original file name.
+        """
         size = path.stat().st_size
         content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         start, end, status = 0, size - 1, HTTPStatus.OK
@@ -428,10 +434,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             status = HTTPStatus.PARTIAL_CONTENT
         length = end - start + 1 if size else 0
+        name = quote(path.name, safe="")
+        ascii_name = unicodedata.normalize("NFKD", path.name).encode("ascii", "ignore").decode().replace('"', "'")
+        disposition = "attachment" if download or content_type in UNSAFE_MEDIA_TYPES else "inline"
         extra = {"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600",
-                 "Content-Disposition": "inline"}
+                 "Content-Disposition": f"{disposition}; filename=\"{ascii_name}\"; filename*=UTF-8''{name}"}
         if content_type in UNSAFE_MEDIA_TYPES:
-            extra["Content-Disposition"] = "attachment"
             extra["Content-Security-Policy"] = "sandbox"
         if status == HTTPStatus.PARTIAL_CONTENT:
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
@@ -490,7 +498,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json([app.documents.public(d) for d in app.documents.all()])
         if parts[:2] == ["library", "uploads"]:
             return self.route_uploads(method, parts[2:], session)
-        if parts and parts[0] in {"people", "weeks"}:
+        if parts and parts[0] in {"people", "weeks", "directory"}:
             return self.route_game(method, parts, user)
 
         if len(parts) >= 2 and parts[0] == "journeys":
@@ -558,12 +566,23 @@ class Handler(BaseHTTPRequestHandler):
         app = self.app
         content = app.game_content()
         now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        needs_body = method == "PUT" or (method == "POST" and parts[-1] == "play")  # "start" has no body
+        # "start" has no body
+        needs_body = method == "PUT" or (method == "POST" and parts[-1] in {"play", "people"})
         body = self.read_json() if needs_body else {}
         with app._progress_lock:
             player = app.players.get(user)
             try:
                 if parts == ["people"] and method == "GET":
+                    return self.send_json(week.people_view(content, player))
+                if parts == ["directory"] and method == "GET":
+                    return self.send_json(week.directory_view(content, player))
+                if parts == ["people"] and method == "POST":
+                    week.add_contact(content, player, str(body.get("id", "")), now_iso)
+                    app.players.save(player)
+                    return self.send_json(week.people_view(content, player))
+                if len(parts) == 2 and parts[0] == "people" and method == "DELETE":
+                    week.remove_contact(player, parts[1])
+                    app.players.save(player)
                     return self.send_json(week.people_view(content, player))
                 if len(parts) == 2 and parts[0] == "people" and method == "PUT":
                     week.update_person(content, player, parts[1], body, now_iso)

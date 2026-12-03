@@ -19,6 +19,9 @@ START_TRUST = 50
 STAR_THRESHOLDS = (0.5, 0.7, 0.9)
 FOLLOWUP_DELAY_DAYS = 2
 MAX_NOTE = 2000
+MAX_TOPICS = 12
+MAX_TOPIC = 60
+ADDED_GROUP = "added"
 STATUSES = ("not_met", "met", "one_to_one")
 
 
@@ -35,6 +38,7 @@ def load_content(game_dir: Path) -> dict[str, Any]:
 
     people = read(game_dir / "people.json") if (game_dir / "people.json").is_file() else {"groups": [], "people": []}
     company = read(game_dir / "company.json") if (game_dir / "company.json").is_file() else {"pillars": []}
+    directory = read(game_dir / "directory.json") if (game_dir / "directory.json").is_file() else {"people": []}
     weeks = {}
     weeks_dir = game_dir / "weeks"
     if weeks_dir.is_dir():
@@ -42,7 +46,7 @@ def load_content(game_dir: Path) -> dict[str, Any]:
             week = read(path)
             weeks[week["id"]] = week
     return {"groups": people.get("groups", []), "people": people.get("people", []),
-            "company": company, "weeks": weeks}
+            "company": company, "weeks": weeks, "directory": directory.get("people", [])}
 
 
 def validate_content(content: dict[str, Any]) -> list[str]:
@@ -61,6 +65,11 @@ def validate_content(content: dict[str, Any]) -> list[str]:
         for key in ("role", "helps", "not_my_area"):
             if not isinstance(person.get(key), dict) or not person[key].get("en") or not person[key].get("cs"):
                 errors.append(f"person {person.get('id')}: '{key}' needs 'en' and 'cs'")
+    for entry in content.get("directory", []):
+        if entry.get("id") in people or not str(entry.get("id", "")).startswith("d-"):
+            errors.append(f"directory {entry.get('id')}: ids start with 'd-' and differ from the game cast")
+        if not entry.get("name") or not isinstance(entry.get("role"), dict):
+            errors.append(f"directory {entry.get('id')}: needs 'name' and 'role'")
     for week_id, week in content["weeks"].items():
         ids = {c.get("id") for c in week.get("cards", [])}
         days = {c.get("day") for c in week.get("cards", []) if not c.get("followup_only")}
@@ -114,7 +123,40 @@ def pillar(content: dict[str, Any], pillar_id: str | None) -> dict[str, Any] | N
 # ---------------------------------------------------------------- player (people + weeks)
 
 def new_player(user: str) -> dict[str, Any]:
-    return {"user": user, "people": {}, "weeks": {}}
+    return {"user": user, "people": {}, "weeks": {}, "contacts": []}
+
+
+def directory_by_id(content: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {p["id"]: p for p in content.get("directory", [])}
+
+
+def contact_ids(player: dict[str, Any]) -> list[str]:
+    """Directory people the player added to My people, in the order they were added."""
+    return player.setdefault("contacts", [])
+
+
+def add_contact(content: dict[str, Any], player: dict[str, Any], directory_id: str, now_iso: str) -> None:
+    if directory_id not in directory_by_id(content):
+        raise WeekError("Unknown person in the company directory.")
+    if directory_id in contact_ids(player):
+        raise WeekError("This person is already in your contacts.")
+    contact_ids(player).append(directory_id)
+    state = person_state(player, directory_id)
+    if state["status"] == "not_met":
+        state.update(status="met", met_at=now_iso, met_via="you")
+
+
+def remove_contact(player: dict[str, Any], directory_id: str) -> None:
+    if directory_id not in contact_ids(player):
+        raise WeekError("Only people you added can be removed.")
+    contact_ids(player).remove(directory_id)
+    player["people"].pop(directory_id, None)
+
+
+def directory_view(content: dict[str, Any], player: dict[str, Any]) -> list[dict[str, Any]]:
+    added = set(contact_ids(player))
+    return [{key: entry.get(key) for key in ("id", "name", "initials", "color", "role", "department", "where", "ask_about")}
+            | {"added": entry["id"] in added} for entry in content.get("directory", [])]
 
 
 def person_state(player: dict[str, Any], person_id: str) -> dict[str, Any]:
@@ -150,7 +192,7 @@ def learn_fact(player: dict[str, Any], person_id: str, card_id: str, fact: dict[
 def update_person(content: dict[str, Any], player: dict[str, Any], person_id: str,
                   changes: dict[str, Any], now_iso: str) -> dict[str, Any]:
     """Apply a note or status change from 'My people'."""
-    if person_id not in people_by_id(content):
+    if person_id not in people_by_id(content) and person_id not in contact_ids(player):
         raise WeekError("Unknown person.")
     state = person_state(player, person_id)
     if "note" in changes:
@@ -158,6 +200,19 @@ def update_person(content: dict[str, Any], player: dict[str, Any], person_id: st
             raise WeekError("The note must be text.")
         state["note"] = changes["note"].strip()[:MAX_NOTE]
         state["note_at"] = now_iso
+    if "topics" in changes:
+        topics = changes["topics"]
+        if topics is None:
+            state.pop("topics", None)  # back to the default topics
+        else:
+            if not isinstance(topics, list) or not all(isinstance(item, str) for item in topics):
+                raise WeekError("Topics must be a list of text.")
+            cleaned = []
+            for item in topics:
+                item = " ".join(item.split())[:MAX_TOPIC]
+                if item and item.lower() not in {c.lower() for c in cleaned}:
+                    cleaned.append(item)
+            state["topics"] = cleaned[:MAX_TOPICS]
     if "status" in changes:
         status = changes["status"]
         if status not in STATUSES:
@@ -177,15 +232,21 @@ def person_public(person: dict[str, Any]) -> dict[str, Any]:
 
 
 def people_view(content: dict[str, Any], player: dict[str, Any]) -> dict[str, Any]:
+    directory = directory_by_id(content)
+    entries = [(person, False) for person in content["people"]]
+    entries += [({**directory[pid], "group": ADDED_GROUP, "known": True}, True) for pid in contact_ids(player) if pid in directory]
     people = []
-    for person in content["people"]:
+    for person, added in entries:
         state = player["people"].get(person["id"], {})
         people.append({**person_public(person),
-                       **{key: person.get(key) for key in ("where", "helps", "known", "hours", "email", "phone", "ask_about", "quiz")},
+                       **{key: person.get(key) for key in ("where", "helps", "known", "hours", "email", "phone", "ask_about", "quiz",
+                                                           "department")},
+                       "added": added, "topics": state.get("topics"),
                        "status": state.get("status", "not_met"), "met_at": state.get("met_at"),
                        "met_via": state.get("met_via"), "facts": [f["text"] for f in state.get("facts", [])],
                        "note": state.get("note", "")})
-    return {"groups": content["groups"], "people": people,
+    groups = content["groups"] + [{"id": ADDED_GROUP, "title": {"en": "Added by you", "cs": "Přidané vámi"}}]
+    return {"groups": groups, "people": people,
             "company": {key: content["company"].get(key) for key in ("mission", "values", "pillars")}}
 
 
