@@ -1,0 +1,371 @@
+"""The week game and 'My people': content loading, game rules and the people you meet.
+
+A week is a deck of situation cards, a few per day. For each card the player picks who to
+involve (from the people they know) and what to do. Good choices earn points, team trust,
+new contacts and facts about people. Bad choices can come back later as follow-up cards.
+
+Everything here is pure (no file access except load_content) so it is easy to test.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+MAX_POINTS_PER_CARD = 3          # 2 for the best action + 1 for involving the right person
+START_TRUST = 50
+STAR_THRESHOLDS = (0.5, 0.7, 0.9)
+FOLLOWUP_DELAY_DAYS = 2
+MAX_NOTE = 2000
+STATUSES = ("not_met", "met", "one_to_one")
+
+
+class WeekError(ValueError):
+    """The move is not allowed (unknown card, person or action, finished run...)."""
+
+
+# ---------------------------------------------------------------- content
+
+def load_content(game_dir: Path) -> dict[str, Any]:
+    """Read config/game: people.json, company.json and weeks/*.json."""
+    def read(path: Path) -> Any:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    people = read(game_dir / "people.json") if (game_dir / "people.json").is_file() else {"groups": [], "people": []}
+    company = read(game_dir / "company.json") if (game_dir / "company.json").is_file() else {"pillars": []}
+    weeks = {}
+    weeks_dir = game_dir / "weeks"
+    if weeks_dir.is_dir():
+        for path in sorted(weeks_dir.glob("*.json")):
+            week = read(path)
+            weeks[week["id"]] = week
+    return {"groups": people.get("groups", []), "people": people.get("people", []),
+            "company": company, "weeks": weeks}
+
+
+def validate_content(content: dict[str, Any]) -> list[str]:
+    """Return a list of problems. An empty list means the content is valid."""
+    errors: list[str] = []
+    people = {p.get("id"): p for p in content["people"]}
+    groups = {g.get("id") for g in content["groups"]}
+    pillars = {p.get("id") for p in content["company"].get("pillars", [])}
+    for person in content["people"]:
+        if person.get("group") not in groups:
+            errors.append(f"person {person.get('id')}: unknown group {person.get('group')}")
+        for key in ("role", "helps", "not_my_area"):
+            if not isinstance(person.get(key), dict) or not person[key].get("en") or not person[key].get("cs"):
+                errors.append(f"person {person.get('id')}: '{key}' needs 'en' and 'cs'")
+    for week_id, week in content["weeks"].items():
+        ids = {c.get("id") for c in week.get("cards", [])}
+        days = {c.get("day") for c in week.get("cards", []) if not c.get("followup_only")}
+        if not days:
+            errors.append(f"week {week_id}: needs cards")
+        for card in week.get("cards", []):
+            where = f"week {week_id}, card {card.get('id')}"
+            if card.get("from") is not None and card["from"] not in people:
+                errors.append(f"{where}: unknown 'from' person {card['from']}")
+            if card.get("pillar") not in pillars:
+                errors.append(f"{where}: unknown pillar {card.get('pillar')}")
+            for helper in card.get("helpers", {}):
+                if helper not in people:
+                    errors.append(f"{where}: unknown helper {helper}")
+            actions = card.get("actions", [])
+            if len(actions) < 2:
+                errors.append(f"{where}: needs at least two actions")
+            if not any(a.get("score") == 2 for a in actions):
+                errors.append(f"{where}: needs one action with score 2")
+            for action in actions:
+                if action.get("score") not in (0, 1, 2):
+                    errors.append(f"{where}, action {action.get('id')}: score must be 0, 1 or 2")
+                for met in action.get("meet", []):
+                    if met not in people:
+                        errors.append(f"{where}, action {action.get('id')}: unknown person to meet {met}")
+                if action.get("followup") and action["followup"] not in ids:
+                    errors.append(f"{where}, action {action.get('id')}: unknown follow-up {action['followup']}")
+    return errors
+
+
+def people_by_id(content: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {p["id"]: p for p in content["people"]}
+
+
+def card_by_id(week: dict[str, Any], card_id: str) -> dict[str, Any]:
+    for card in week.get("cards", []):
+        if card.get("id") == card_id:
+            return card
+    raise WeekError(f"Unknown card: {card_id}")
+
+
+def pillar(content: dict[str, Any], pillar_id: str | None) -> dict[str, Any] | None:
+    return next((p for p in content["company"].get("pillars", []) if p.get("id") == pillar_id), None)
+
+
+# ---------------------------------------------------------------- player (people + weeks)
+
+def new_player(user: str) -> dict[str, Any]:
+    return {"user": user, "people": {}, "weeks": {}}
+
+
+def person_state(player: dict[str, Any], person_id: str) -> dict[str, Any]:
+    return player["people"].setdefault(person_id, {"status": "not_met", "facts": [], "note": ""})
+
+
+def is_met(player: dict[str, Any], person_id: str) -> bool:
+    return player["people"].get(person_id, {}).get("status", "not_met") != "not_met"
+
+
+def deck_ids(content: dict[str, Any], player: dict[str, Any]) -> list[str]:
+    """People the player can involve: everyone known from the start plus everyone they have met."""
+    return [p["id"] for p in content["people"] if p.get("known") or is_met(player, p["id"])]
+
+
+def meet(player: dict[str, Any], person_id: str, now_iso: str, via: str) -> bool:
+    """Mark a person as met. Returns True when this is a new contact."""
+    state = person_state(player, person_id)
+    if state["status"] != "not_met":
+        return False
+    state.update(status="met", met_at=now_iso, met_via=via)
+    return True
+
+
+def learn_fact(player: dict[str, Any], person_id: str, card_id: str, fact: dict[str, str]) -> bool:
+    state = person_state(player, person_id)
+    if any(f.get("card") == card_id for f in state["facts"]):
+        return False
+    state["facts"].append({"card": card_id, "text": fact})
+    return True
+
+
+def update_person(content: dict[str, Any], player: dict[str, Any], person_id: str,
+                  changes: dict[str, Any], now_iso: str) -> dict[str, Any]:
+    """Apply a note or status change from 'My people'."""
+    if person_id not in people_by_id(content):
+        raise WeekError("Unknown person.")
+    state = person_state(player, person_id)
+    if "note" in changes:
+        if not isinstance(changes["note"], str):
+            raise WeekError("The note must be text.")
+        state["note"] = changes["note"].strip()[:MAX_NOTE]
+        state["note_at"] = now_iso
+    if "status" in changes:
+        status = changes["status"]
+        if status not in STATUSES:
+            raise WeekError(f"Status must be one of {', '.join(STATUSES)}.")
+        if status != "not_met" and state["status"] == "not_met":
+            state["met_at"] = now_iso
+            state["met_via"] = "you"
+        if status == "one_to_one":
+            state["one_to_one_at"] = now_iso
+        state["status"] = status
+    return state
+
+
+def person_public(person: dict[str, Any]) -> dict[str, Any]:
+    """What the game shows about a person on a card or in the deck."""
+    return {key: person.get(key) for key in ("id", "name", "initials", "color", "role", "group")}
+
+
+def people_view(content: dict[str, Any], player: dict[str, Any]) -> dict[str, Any]:
+    people = []
+    for person in content["people"]:
+        state = player["people"].get(person["id"], {})
+        people.append({**person_public(person),
+                       **{key: person.get(key) for key in ("where", "helps", "about", "known")},
+                       "status": state.get("status", "not_met"), "met_at": state.get("met_at"),
+                       "met_via": state.get("met_via"), "facts": [f["text"] for f in state.get("facts", [])],
+                       "note": state.get("note", "")})
+    return {"groups": content["groups"], "people": people,
+            "company": {key: content["company"].get(key) for key in ("mission", "values", "pillars")}}
+
+
+# ---------------------------------------------------------------- runs
+
+def start_run(week: dict[str, Any], now_iso: str, rng: random.Random | None = None) -> dict[str, Any]:
+    """Pick the cards for each day (shuffled within the day)."""
+    rng = rng or random.Random()
+    per_day = int(week.get("cards_per_day", 3))
+    by_day: dict[int, list[str]] = {}
+    for card in week.get("cards", []):
+        if not card.get("followup_only"):
+            by_day.setdefault(int(card.get("day", 1)), []).append(card["id"])
+    days = []
+    for day in sorted(by_day):
+        ids = by_day[day][:]
+        rng.shuffle(ids)
+        days.append(ids[:per_day])
+    return {"week": week["id"], "started_at": now_iso, "days": days, "day": 0, "slot": 0,
+            "trust": START_TRUST, "score": 0, "max": 0, "played": [], "met": [], "facts": 0,
+            "pillars": {}, "finished": False}
+
+
+def current_card_id(run: dict[str, Any]) -> str | None:
+    if run["finished"] or run["day"] >= len(run["days"]):
+        return None
+    return run["days"][run["day"]][run["slot"]]
+
+
+def stars_for(score: int, maximum: int) -> int:
+    share = score / maximum if maximum else 0
+    return sum(1 for threshold in STAR_THRESHOLDS if share >= threshold - 1e-9)
+
+
+def _hint(content: dict[str, Any], player: dict[str, Any], card: dict[str, Any], exclude: str | None) -> dict[str, Any] | None:
+    """The person who could have helped. Prefer someone the player already knows."""
+    people = people_by_id(content)
+    deck = set(deck_ids(content, player))
+    helpers = [h for h in card.get("helpers", {}) if h != exclude and h in people]
+    if not helpers:
+        return None
+    helpers.sort(key=lambda h: h not in deck)
+    best = helpers[0]
+    return {"person": person_public(people[best]), "in_deck": best in deck}
+
+
+def play_card(content: dict[str, Any], week: dict[str, Any], run: dict[str, Any], player: dict[str, Any],
+              person_id: str | None, action_id: str, now_iso: str) -> dict[str, Any]:
+    """Resolve the current card. Changes ``run`` and ``player`` and returns what happened."""
+    card_id = current_card_id(run)
+    if card_id is None:
+        raise WeekError("This week is already finished.")
+    card = card_by_id(week, card_id)
+    people = people_by_id(content)
+    if person_id is not None and person_id not in deck_ids(content, player):
+        raise WeekError("You can only involve people you know.")
+    action = next((a for a in card.get("actions", []) if a.get("id") == action_id), None)
+    if action is None:
+        raise WeekError("Pick one of the actions.")
+
+    helpers = card.get("helpers", {})
+    right_person = (person_id in helpers) if helpers else (person_id is None)
+    points = int(action.get("score", 0)) + (1 if right_person else 0)
+
+    reply = None
+    fact_learned = False
+    if person_id is not None:
+        person = people[person_id]
+        if person_id in helpers:
+            reply = helpers[person_id].get("reply")
+            if helpers[person_id].get("fact"):
+                fact_learned = learn_fact(player, person_id, card_id, helpers[person_id]["fact"])
+            if meet(player, person_id, now_iso, week["id"]):
+                run["met"].append(person_id)
+        else:
+            reply = person.get("not_my_area")
+    hint = None if right_person else _hint(content, player, card, person_id)
+
+    newly_met = []
+    if card.get("from") in people and meet(player, card["from"], now_iso, week["id"]):
+        run["met"].append(card["from"])  # whoever brings the card has talked to you
+    for other in action.get("meet", []):
+        if meet(player, other, now_iso, week["id"]):
+            newly_met.append(other)
+            run["met"].append(other)
+
+    trust_before = run["trust"]
+    run["trust"] = max(0, min(100, run["trust"] + int(action.get("trust", 0))))
+    run["score"] += points
+    run["max"] += MAX_POINTS_PER_CARD
+    run["facts"] += int(fact_learned)
+    tally = run["pillars"].setdefault(card.get("pillar") or "company", {"good": 0, "missed": 0})
+    if action.get("score") == 2:
+        tally["good"] += 1
+    elif action.get("score") == 0:
+        tally["missed"] += 1
+
+    followup = action.get("followup")
+    if followup and all(followup not in day for day in run["days"]):
+        target = min(run["day"] + FOLLOWUP_DELAY_DAYS, len(run["days"]) - 1)
+        run["days"][target].append(followup)
+
+    run["played"].append({"card": card_id, "person": person_id, "action": action_id, "points": points,
+                          "best": action.get("score") == 2, "right_person": right_person})
+    run["slot"] += 1
+    if run["slot"] >= len(run["days"][run["day"]]):
+        run["day"] += 1
+        run["slot"] = 0
+    day_ended = run["slot"] == 0
+    if run["day"] >= len(run["days"]):
+        run["finished"] = True
+        run["finished_at"] = now_iso
+
+    best_action = next(a for a in card["actions"] if a.get("score") == 2)
+    return {
+        "card": card_id, "points": points, "max_points": MAX_POINTS_PER_CARD,
+        "best": action.get("score") == 2, "right_person": right_person,
+        "result": action.get("result"), "reply": reply, "hint": hint,
+        "self_was_right": not helpers,
+        "best_action": None if action.get("score") == 2 else best_action.get("text"),
+        "fact_learned": helpers[person_id].get("fact") if fact_learned else None,
+        "met": [person_public(people[p]) for p in newly_met],
+        "trust": run["trust"], "trust_change": run["trust"] - trust_before,
+        "followup_coming": bool(followup), "lesson": card.get("lesson"),
+        "sources": card.get("sources", []), "day_ended": day_ended, "finished": run["finished"],
+    }
+
+
+def recap(content: dict[str, Any], week: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
+    people = people_by_id(content)
+    stars = stars_for(run["score"], run["max"])
+    pillars = []
+    for item in content["company"].get("pillars", []):
+        tally = run["pillars"].get(item["id"])
+        if tally:
+            pillars.append({**item, **tally})
+    review = []
+    for played in run["played"]:
+        if played["best"]:
+            continue
+        card = card_by_id(week, played["card"])
+        review.append({"card": card["id"], "text": card.get("text"), "lesson": card.get("lesson"),
+                       "sources": card.get("sources", [])})
+    return {"score": run["score"], "max": run["max"], "stars": stars,
+            "percent": round(100 * run["score"] / run["max"]) if run["max"] else 0,
+            "trust": run["trust"], "trust_change": run["trust"] - START_TRUST, "pillars": pillars,
+            "met": [person_public(people[p]) for p in run["met"] if p in people],
+            "facts": run["facts"], "cards": len(run["played"]), "review": review,
+            "passed": stars >= 1}
+
+
+def finish(player: dict[str, Any], week_id: str, summary: dict[str, Any], now_iso: str) -> bool:
+    """Store the best result. Returns True when this run is a new best."""
+    record = player["weeks"].setdefault(week_id, {"plays": 0, "best": None})
+    record["plays"] += 1
+    best = record.get("best")
+    if best is None or summary["score"] / max(summary["max"], 1) > best["score"] / max(best["max"], 1):
+        record["best"] = {"score": summary["score"], "max": summary["max"], "stars": summary["stars"],
+                          "percent": summary["percent"], "at": now_iso}
+        return True
+    return False
+
+
+def week_view(content: dict[str, Any], week: dict[str, Any], player: dict[str, Any]) -> dict[str, Any]:
+    """Everything the game screen needs. Scores of actions are never sent."""
+    people = people_by_id(content)
+    record = player["weeks"].get(week["id"], {})
+    run = record.get("run")
+    view: dict[str, Any] = {
+        "week": {"id": week["id"], "title": week.get("title"), "intro": week.get("intro"),
+                 "days": len({c.get("day") for c in week.get("cards", []) if not c.get("followup_only")}),
+                 "cards_per_day": week.get("cards_per_day", 3)},
+        "best": record.get("best"), "plays": record.get("plays", 0),
+        "company": {key: content["company"].get(key) for key in ("mission", "pillars")},
+        "deck": [person_public(people[p]) for p in deck_ids(content, player)],
+        "run": None, "card": None, "recap": None,
+    }
+    if not run:
+        return view
+    view["run"] = {"day": min(run["day"], len(run["days"]) - 1), "days_total": len(run["days"]),
+                   "slot": run["slot"], "cards_today": len(run["days"][min(run["day"], len(run["days"]) - 1)]),
+                   "trust": run["trust"], "score": run["score"], "max": run["max"], "finished": run["finished"]}
+    card_id = current_card_id(run)
+    if card_id:
+        card = card_by_id(week, card_id)
+        view["card"] = {"id": card["id"], "text": card.get("text"),
+                        "from": person_public(people[card["from"]]) if card.get("from") in people else None,
+                        "pillar": pillar(content, card.get("pillar")), "followup": bool(card.get("followup_only")),
+                        "actions": [{"id": a["id"], "text": a.get("text")} for a in card.get("actions", [])]}
+    else:
+        view["recap"] = recap(content, week, run)
+    return view

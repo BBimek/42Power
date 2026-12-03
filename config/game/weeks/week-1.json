@@ -1,0 +1,422 @@
+{
+  "id": "week-1",
+  "title": { "en": "Your first week", "cs": "Váš první týden" },
+  "intro": {
+    "en": "Monday, 6:00. Your first week as a team leader starts now. Each day brings a few situations. Choose who you involve and what you do. Meet the right people early: later in the week you will need them.",
+    "cs": "Pondělí, 6:00. Právě začíná váš první týden ve roli vedoucího týmu. Každý den přinese několik situací. Vyberte, koho zapojíte a co uděláte. Seznamte se se správnými lidmi brzy: později v týdnu je budete potřebovat."
+  },
+  "cards_per_day": 3,
+  "cards": [
+    {
+      "id": "w1-hello", "day": 1, "from": "veronika", "pillar": "colleagues", "topic": "leadership_team",
+      "text": { "en": "\"Welcome aboard! Your team is waiting at the 6:15 morning meeting. How do you start?\"", "cs": "„Vítejte na palubě! Tým na vás čeká na ranní poradě v 6:15. Jak začnete?“" },
+      "helpers": {
+        "lucie": { "reply": { "en": "I'll book the room and bring coffee. And here's everyone's shift list.", "cs": "Zamluvím místnost a přinesu kávu. A tady je rozpis směn všech." },
+                   "fact": { "en": "Organises team meetings and knows everyone's shifts.", "cs": "Organizuje týmové porady a zná směny všech." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Short introductions at the meeting, then 10 minutes with each person this week", "cs": "Krátké představení na poradě a během týdne 10 minut s každým" },
+          "score": 2, "trust": 3, "meet": ["jana", "tomas", "lucie", "martin", "ondrej"],
+          "result": { "en": "Everyone gets a face and a name. Jana tells you which station is the trickiest.", "cs": "Každý má tvář a jméno. Jana vám řekne, která stanice je nejzrádnější." } },
+        { "id": "b", "text": { "en": "Send a long email with your goals and rules", "cs": "Poslat dlouhý e-mail se svými cíli a pravidly" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Few read it. Tomáš replies \"ok\".", "cs": "Přečte ho málokdo. Tomáš odpoví „ok“." } },
+        { "id": "c", "text": { "en": "Start with the production numbers, people can wait", "cs": "Začít čísly z výroby, lidé počkají" },
+          "score": 1, "trust": 0,
+          "result": { "en": "The numbers help, but the team still wonders who you are.", "cs": "Čísla pomohou, ale tým pořád neví, kdo jste." } }
+      ],
+      "lesson": { "en": "Get to know your people first: short one-to-ones in week one build trust faster than any email.", "cs": "Nejdřív poznejte své lidi: krátké rozhovory v prvním týdnu budují důvěru rychleji než jakýkoli e-mail." },
+      "sources": ["Onboarding - WS team manual.pptx"]
+    },
+    {
+      "id": "w1-phish", "day": 1, "from": null, "pillar": "company", "topic": "digital_tools_ai",
+      "text": { "en": "📩 A Teams message from an unknown sender: \"URGENT: confirm your new password here or your account will be closed.\"", "cs": "📩 Zpráva v Teams od neznámého odesílatele: „NALÉHAVÉ: potvrďte zde nové heslo, jinak bude váš účet zrušen.“" },
+      "helpers": {
+        "tomas": { "reply": { "en": "Classic. Don't click. IT has a button for reporting these.", "cs": "Klasika. Neklikat. IT má na hlášení takových zpráv tlačítko." },
+                   "fact": { "en": "Spots fake messages fast; knows the IT reporting button.", "cs": "Rychle pozná falešné zprávy; zná tlačítko pro hlášení IT." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Don't click. Report it to IT", "cs": "Neklikat. Nahlásit to IT" },
+          "score": 2, "trust": 0, "meet": ["klara"],
+          "result": { "en": "Klára from IT thanks you: three other people got the same message. She blocks it for everyone.", "cs": "Klára z IT děkuje: stejnou zprávu dostali další tři lidé. Zablokuje ji pro všechny." } },
+        { "id": "b", "text": { "en": "It says urgent. Click and confirm", "cs": "Píše se tam naléhavé. Kliknout a potvrdit" },
+          "score": 0, "trust": 0, "followup": "w1-phish-follow",
+          "result": { "en": "The page looks a bit odd. Never mind, done.", "cs": "Stránka vypadá trochu divně. Nevadí, hotovo." } },
+        { "id": "c", "text": { "en": "Forward it to the team as a warning", "cs": "Přeposlat to týmu jako varování" },
+          "score": 1, "trust": 1,
+          "result": { "en": "Kind, but now the link is in five more inboxes. IT could have blocked it for everyone.", "cs": "Hezky myšleno, ale odkaz je teď v pěti dalších schránkách. IT by ho zablokovalo všem." } }
+      ],
+      "lesson": { "en": "Report suspicious messages to IT and never enter your password from a link. Your IT partner also tells you which AI tools are approved.", "cs": "Podezřelé zprávy hlaste IT a nikdy nezadávejte heslo z odkazu. IT partner vám také řekne, které AI nástroje jsou schválené." },
+      "sources": []
+    },
+    {
+      "id": "w1-safety-walk", "day": 1, "from": null, "pillar": "colleagues", "topic": "legal_safety",
+      "text": { "en": "The safety officer offers a 30-minute safety walk on your line today. Your calendar is already full.", "cs": "Bezpečnostní technik vám nabízí dnes 30minutovou bezpečnostní obchůzku vaší linky. Kalendář už máte plný." },
+      "helpers": {
+        "jana": { "reply": { "en": "I'll come along. I know where the forklifts cut corners.", "cs": "Půjdu s vámi. Vím, kde vozíky zkracují zatáčky." },
+                  "fact": { "en": "Knows the risky spots on the line.", "cs": "Zná riziková místa na lince." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Move a meeting and do the walk today", "cs": "Přesunout poradu a obchůzku udělat dnes" },
+          "score": 2, "trust": 2, "meet": ["radek"],
+          "result": { "en": "Radek shows you two spots where forklifts and people cross. You note them down.", "cs": "Radek vám ukáže dvě místa, kde se kříží vozíky a lidé. Zapíšete si je." } },
+        { "id": "b", "text": { "en": "Postpone it to next month", "cs": "Odložit to na příští měsíc" },
+          "score": 0, "trust": -1, "followup": "w1-nearmiss",
+          "result": { "en": "Next month it is. The calendar wins today.", "cs": "Tak příští měsíc. Dnes vyhrál kalendář." } },
+        { "id": "c", "text": { "en": "Send the apprentice instead", "cs": "Poslat místo sebe učně" },
+          "score": 1, "trust": 0, "meet": ["radek"],
+          "result": { "en": "Ondřej learns a lot. But you are responsible for safety in your area, and you still don't know its risks.", "cs": "Ondřej se hodně naučí. Za bezpečnost ve svém úseku ale odpovídáte vy a jeho rizika pořád neznáte." } }
+      ],
+      "lesson": { "en": "Safety comes first. Know the risks of your area in week one: heavy machines, chemicals and moving lines do not wait for your calendar.", "cs": "Bezpečnost je na prvním místě. Rizika svého úseku poznejte hned první týden: těžké stroje, chemikálie a pohyblivé linky na váš kalendář nečekají." },
+      "sources": ["32_ON_1_059_en.wav"]
+    },
+    {
+      "id": "w1-mentor", "day": 2, "from": null, "pillar": "colleagues", "topic": "transition_leadership",
+      "text": { "en": "A message from Pavel, the leadership mentor: \"Lunch on Thursday? First 90 days are easier with someone to ask.\"", "cs": "Zpráva od Pavla, mentora pro vedoucí: „Oběd ve čtvrtek? Prvních 90 dní je snazších, když se máte koho zeptat.“" },
+      "helpers": {},
+      "actions": [
+        { "id": "a", "text": { "en": "Yes, and bring three honest questions", "cs": "Ano, a vzít si tři upřímné otázky" },
+          "score": 2, "trust": 0, "meet": ["pavel"],
+          "result": { "en": "Pavel buys the coffee. Your 'silly' questions turn out to be the questions everyone has.", "cs": "Pavel platí kávu. Vaše „hloupé“ otázky jsou otázky, které má každý." } },
+        { "id": "b", "text": { "en": "Too busy now, maybe next quarter", "cs": "Teď nestíhám, možná příští čtvrtletí" },
+          "score": 0, "trust": 0,
+          "result": { "en": "Pavel says the door stays open. You eat lunch at your desk.", "cs": "Pavel říká, že dveře zůstávají otevřené. Obědváte u stolu." } },
+        { "id": "c", "text": { "en": "Yes, but only 10 minutes", "cs": "Ano, ale jen na 10 minut" },
+          "score": 1, "trust": 0, "meet": ["pavel"],
+          "result": { "en": "Ten minutes is a start. Pavel suggests a longer one next week.", "cs": "Deset minut je začátek. Pavel navrhne příště delší schůzku." } }
+      ],
+      "lesson": { "en": "A mentor is a safe place for questions you would not ask your manager. Use it early.", "cs": "Mentor je bezpečné místo pro otázky, které byste nepoložili nadřízenému. Využijte ho brzy." },
+      "sources": []
+    },
+    {
+      "id": "w1-hr-intro", "day": 2, "from": null, "pillar": "company", "topic": "hr_processes",
+      "text": { "en": "HR invites new leaders to a 20-minute session: vacation, overtime, hiring, and who to call when.", "cs": "HR zve nové vedoucí na 20minutové setkání: dovolená, přesčasy, nábor a komu kdy volat." },
+      "helpers": {
+        "lucie": { "reply": { "en": "Go! Last year's leader never did, and we had a vacation mess in August.", "cs": "Jděte! Minulý vedoucí nešel a v srpnu jsme měli s dovolenými zmatek." },
+                   "fact": { "en": "Remembers what went wrong last year.", "cs": "Pamatuje si, co se loni pokazilo." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Go, and ask who your HR Business Partner is", "cs": "Jít a zeptat se, kdo je váš HR Business Partner" },
+          "score": 2, "trust": 0, "meet": ["eva"],
+          "result": { "en": "Your HR Business Partner is Eva Malá. She sends you her templates at 7:02 the next morning.", "cs": "Vaše HR Business Partnerka je Eva Malá. Své šablony vám pošle druhý den v 7:02." } },
+        { "id": "b", "text": { "en": "Skip it, you can search the rules online", "cs": "Vynechat to, pravidla se dají najít online" },
+          "score": 0, "trust": 0,
+          "result": { "en": "You find three versions of the overtime rules. Which one is current?", "cs": "Najdete tři verze pravidel přesčasů. Která je platná?" } },
+        { "id": "c", "text": { "en": "Send Lucie to take notes for you", "cs": "Poslat Lucii, ať vám udělá poznámky" },
+          "score": 1, "trust": -1,
+          "result": { "en": "Lucie's notes are great. But Eva still doesn't know who you are.", "cs": "Luciiny poznámky jsou skvělé. Eva ale pořád neví, kdo jste." } }
+      ],
+      "lesson": { "en": "Your HR Business Partner is your first call for vacation, overtime, hiring and difficult conversations.", "cs": "Vaše HR Business Partnerka je první kontakt pro dovolenou, přesčasy, nábor a těžké rozhovory." },
+      "sources": ["Onboarding - vacation.pptx"]
+    },
+    {
+      "id": "w1-mission", "day": 2, "from": "veronika", "pillar": "company", "topic": "culture_values",
+      "text": { "en": "In the corridor: \"Quick one. In one sentence, what is our company's mission?\"", "cs": "Na chodbě: „Rychlá otázka. Jak zní jednou větou poslání naší firmy?“" },
+      "helpers": {},
+      "actions": [
+        { "id": "a", "text": { "en": "\"We will help the world live smarter.\"", "cs": "„Pomůžeme světu žít chytřeji.“" },
+          "score": 2, "trust": 0,
+          "result": { "en": "Veronika smiles. \"And our values: thoughtful and caring, smart and pragmatic, open and courageous.\"", "cs": "Veronika se usměje. „A naše hodnoty: ohleduplně a lidsky, chytře a prakticky, otevřeně a odvážně.“" } },
+        { "id": "b", "text": { "en": "\"Build as many cars as possible.\"", "cs": "„Vyrobit co nejvíc aut.“" },
+          "score": 0, "trust": 0,
+          "result": { "en": "\"That's a target, not a mission. Look at the culture page in the library.\"", "cs": "„To je cíl, ne poslání. Podívejte se do knihovny na stránku o kultuře.“" } },
+        { "id": "c", "text": { "en": "\"The lowest price on the market.\"", "cs": "„Nejnižší cena na trhu.“" },
+          "score": 0, "trust": 0,
+          "result": { "en": "\"Not quite. Our brand is about accessible modern mobility, with surprises people love.\"", "cs": "„Ne tak docela. Naše značka je o dostupné moderní mobilitě s překvapeními, která lidé milují.“" } }
+      ],
+      "lesson": { "en": "Mission: \"We will help the world live smarter.\" Culture values: Thoughtful & Caring, Smart & Pragmatic, Open & Courageous.", "cs": "Poslání: „Pomůžeme světu žít chytřeji.“ Kulturní hodnoty: Ohleduplně a lidsky, Chytře a prakticky, Otevřeně a odvážně." },
+      "sources": ["Company_Culture_EN_new.pdf"]
+    },
+    {
+      "id": "w1-robot", "day": 3, "from": "tomas", "pillar": "customer", "topic": "strategy_goals",
+      "text": { "en": "\"Robot 12 keeps stopping. I want to change its program tonight. No need to tell anyone, right?\"", "cs": "„Robot 12 se pořád zastavuje. Dnes v noci mu chci změnit program. Nikomu to říkat nemusíme, ne?“" },
+      "helpers": {
+        "martin": { "reply": { "en": "Let me measure the first 20 parts after the change. Then we know.", "cs": "Změřím prvních 20 kusů po změně. Pak to budeme vědět." },
+                    "fact": { "en": "Checks quality after every process change.", "cs": "Po každé změně procesu kontroluje kvalitu." } },
+        "jana": { "reply": { "en": "Tell me the time and I'll keep the night shift informed.", "cs": "Řekněte mi čas a já dám vědět noční směně." },
+                  "fact": { "en": "Keeps the shifts informed about changes.", "cs": "Informuje směny o změnách." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Yes, with a test plan, a quality check and the shift informed", "cs": "Ano, s plánem testu, kontrolou kvality a informovanou směnou" },
+          "score": 2, "trust": 2,
+          "result": { "en": "The change works. Stops drop by half and nobody is surprised.", "cs": "Změna funguje. Zastávek je o polovinu méně a nikdo není překvapený." } },
+        { "id": "b", "text": { "en": "Sure, go ahead", "cs": "Jasně, do toho" },
+          "score": 0, "trust": 1, "followup": "w1-quality-alarm",
+          "result": { "en": "Tomáš is happy. The night shift finds out at 2 a.m.", "cs": "Tomáš má radost. Noční směna se to dozví ve 2 ráno." } },
+        { "id": "c", "text": { "en": "No changes in my first month", "cs": "Žádné změny během mého prvního měsíce" },
+          "score": 1, "trust": -2,
+          "result": { "en": "Safe, but the robot keeps stopping and Tomáš stops suggesting things.", "cs": "Bezpečné, ale robot se dál zastavuje a Tomáš přestane cokoli navrhovat." } }
+      ],
+      "lesson": { "en": "Improve with facts and the right people involved. Quality checks protect the customer.", "cs": "Zlepšujte na základě faktů a se správnými lidmi. Kontrola kvality chrání zákazníka." },
+      "sources": []
+    },
+    {
+      "id": "w1-gauge", "day": 3, "from": "martin", "pillar": "company", "topic": "finance_budget",
+      "text": { "en": "\"Our measuring gauge is worn out. A new one costs 900 EUR. Can I just order it?\"", "cs": "„Naše měrka je opotřebovaná. Nová stojí 900 EUR. Můžu ji prostě objednat?“" },
+      "helpers": {
+        "veronika": { "reply": { "en": "Good question. Ask Hana in Controlling about your approval limit.", "cs": "Dobrá otázka. Zeptejte se Hany z controllingu na svůj limit schvalování." },
+                      "fact": { "en": "Knows who decides on spending.", "cs": "Ví, kdo rozhoduje o výdajích." } },
+        "hana": { "reply": { "en": "Your cost centre has room for it, and 900 EUR is within your limit. Use the standard order.", "cs": "Vaše nákladové středisko na to má a 900 EUR je ve vašem limitu. Použijte standardní objednávku." },
+                  "fact": { "en": "Knows your cost centre budget and approval limits.", "cs": "Zná rozpočet vašeho nákladového střediska a limity schvalování." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Check the budget and your approval limit first", "cs": "Nejdřív ověřit rozpočet a svůj limit schvalování" },
+          "score": 2, "trust": 1, "meet": ["hana"],
+          "result": { "en": "Hana from Controlling shows you your cost centre report. The gauge is ordered the right way.", "cs": "Hana z controllingu vám ukáže report nákladového střediska. Měrka je objednaná správně." } },
+        { "id": "b", "text": { "en": "Quality matters. Order it now", "cs": "Kvalita je důležitá. Hned objednat" },
+          "score": 0, "trust": 1, "followup": "w1-invoice",
+          "result": { "en": "Martin orders it. Fast, but nobody checked the budget.", "cs": "Martin objedná. Rychle, ale rozpočet nikdo neověřil." } },
+        { "id": "c", "text": { "en": "Say there is no budget, without checking", "cs": "Říct, že na to nejsou peníze, a neověřit to" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Martin keeps measuring with the worn gauge. He is not impressed.", "cs": "Martin dál měří opotřebovanou měrkou. Nadšený není." } }
+      ],
+      "lesson": { "en": "Act as an owner: know your cost centre and approval limits before you spend.", "cs": "Jednejte jako vlastník: znejte své nákladové středisko a limity schvalování dřív, než utratíte." },
+      "sources": []
+    },
+    {
+      "id": "w1-team-manual", "day": 3, "from": "lucie", "pillar": "colleagues", "topic": "communication",
+      "text": { "en": "\"People keep misreading each other. Tomáš looks angry in meetings, but he says he's just concentrating.\"", "cs": "„Lidé se pořád špatně chápou. Tomáš vypadá na poradách naštvaně, ale tvrdí, že se jen soustředí.“" },
+      "helpers": {
+        "lucie": { "reply": { "en": "I can moderate a 'speed dating' round. People love it more than they admit.", "cs": "Můžu vést kolo „speed datingu“. Lidi to baví víc, než přiznají." },
+                   "fact": { "en": "Good at moderating team workshops.", "cs": "Umí moderovat týmové workshopy." } },
+        "pavel": { "reply": { "en": "Fill in your own manual first and share it. That makes it safe for others.", "cs": "Vyplňte svůj manuál jako první a sdílejte ho. Pro ostatní to pak bude bezpečné." },
+                   "fact": { "en": "Gives practical advice on leading by example.", "cs": "Radí prakticky, jak jít příkladem." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Run a 'team manual' workshop: everyone writes how they like to work", "cs": "Uspořádat workshop „týmový manuál“: každý napíše, jak rád pracuje" },
+          "score": 2, "trust": 3,
+          "result": { "en": "Tomáš writes: \"Serious face = thinking, not angry.\" The whole team laughs. Messages get kinder.", "cs": "Tomáš napíše: „Vážný obličej = přemýšlím, ne zlobím se.“ Celý tým se směje. Zprávy jsou vlídnější." } },
+        { "id": "b", "text": { "en": "Tell everyone to be more professional", "cs": "Říct všem, ať jsou profesionálnější" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Everyone nods. Nothing changes.", "cs": "Všichni přikývnou. Nic se nezmění." } },
+        { "id": "c", "text": { "en": "Ask Tomáš to smile more", "cs": "Požádat Tomáše, ať se víc usmívá" },
+          "score": 0, "trust": -1,
+          "result": { "en": "Tomáš now smiles at the robot. It is unsettling.", "cs": "Tomáš se teď usmívá na robota. Je to znepokojivé." } }
+      ],
+      "lesson": { "en": "A team manual helps people understand each other's work styles. The leader fills in theirs first.", "cs": "Týmový manuál pomáhá lidem pochopit pracovní styly ostatních. Vedoucí vyplňuje svůj jako první." },
+      "sources": ["Onboarding - WS team manual.pptx"]
+    },
+    {
+      "id": "w1-overtime", "day": 4, "from": "jana", "pillar": "colleagues", "topic": "hr_processes",
+      "text": { "en": "\"Two operators want to swap Saturday overtime for a Friday shift. Can I just say yes?\"", "cs": "„Dva operátoři chtějí vyměnit sobotní přesčas za páteční směnu. Můžu prostě říct ano?“" },
+      "helpers": {
+        "eva": { "reply": { "en": "Possible, but the shift change must follow the overtime rules. I'll send you the checklist.", "cs": "Jde to, ale změna směny musí dodržet pravidla přesčasů. Pošlu vám kontrolní seznam." },
+                 "fact": { "en": "Has a checklist for shift swaps and overtime.", "cs": "Má kontrolní seznam pro výměny směn a přesčasy." } },
+        "josef": { "reply": { "en": "Page 14 of the collective agreement. Let's look at it together.", "cs": "Strana 14 kolektivní smlouvy. Podíváme se na to spolu." },
+                   "fact": { "en": "Knows the shift and overtime rules in the collective agreement.", "cs": "Zná pravidla směn a přesčasů v kolektivní smlouvě." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Check the rules with HR and the works council first", "cs": "Nejdřív ověřit pravidla s HR a odbory" },
+          "score": 2, "trust": 1, "meet": ["josef"],
+          "result": { "en": "Josef from the works council confirms the swap works this time. The operators get a clear answer by noon.", "cs": "Josef z odborů potvrdí, že tentokrát výměna projde. Operátoři mají jasnou odpověď do poledne." } },
+        { "id": "b", "text": { "en": "Say yes, everyone's happy", "cs": "Říct ano, všichni budou spokojení" },
+          "score": 0, "trust": 1,
+          "result": { "en": "Happy until payroll flags a rest-time problem.", "cs": "Spokojení, dokud mzdová účtárna nenahlásí problém s dobou odpočinku." } },
+        { "id": "c", "text": { "en": "Say no, the plan is fixed", "cs": "Říct ne, plán je pevný" },
+          "score": 1, "trust": -2,
+          "result": { "en": "No risk, but two disappointed operators.", "cs": "Žádné riziko, ale dva zklamaní operátoři." } }
+      ],
+      "lesson": { "en": "Shift changes and overtime follow the collective agreement. HR and the works council help you get it right.", "cs": "Změny směn a přesčasy se řídí kolektivní smlouvou. HR a odbory vám pomohou to udělat správně." },
+      "sources": []
+    },
+    {
+      "id": "w1-training", "day": 4, "from": "ondrej", "pillar": "colleagues", "topic": "team_development",
+      "text": { "en": "\"I'd love to learn robot programming. Is there a course for that?\"", "cs": "„Rád bych se naučil programovat roboty. Existuje na to kurz?“" },
+      "helpers": {
+        "tomas": { "reply": { "en": "I'll show him the basics on Fridays, if he brings the coffee.", "cs": "Ukážu mu základy v pátek, když přinese kávu." },
+                   "fact": { "en": "Happy to teach the apprentice on the job.", "cs": "Rád učí učně přímo v práci." } },
+        "filip": { "reply": { "en": "There's a beginner course in March. Add it to his development plan.", "cs": "V březnu je kurz pro začátečníky. Přidejte ho do jeho rozvojového plánu." },
+                   "fact": { "en": "Knows the courses and development plans.", "cs": "Zná kurzy a rozvojové plány." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Write a development plan together and ask the training team about courses", "cs": "Sepsat spolu rozvojový plán a zeptat se školicího týmu na kurzy" },
+          "score": 2, "trust": 2, "meet": ["filip"],
+          "result": { "en": "Filip from Training finds a course in March. Ondřej has a plan and a goal.", "cs": "Filip ze školení najde kurz v březnu. Ondřej má plán a cíl." } },
+        { "id": "b", "text": { "en": "\"Maybe later, focus on your job first.\"", "cs": "„Možná později, nejdřív se soustřeď na práci.“" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Ondřej asks 'why?' less often after that.", "cs": "Ondřej se potom ptá „proč?“ méně často." } },
+        { "id": "c", "text": { "en": "Send him a link to some videos", "cs": "Poslat mu odkaz na nějaká videa" },
+          "score": 1, "trust": 0,
+          "result": { "en": "A start, but without a plan it fades by next month.", "cs": "Začátek, ale bez plánu to do příštího měsíce vyšumí." } }
+      ],
+      "lesson": { "en": "Development is planned: agree goals in a development plan and combine courses with learning on the job.", "cs": "Rozvoj se plánuje: domluvte cíle v rozvojovém plánu a kombinujte kurzy s učením v práci." },
+      "sources": ["Rozvojový plán Škoda Academy CZ.mp4"]
+    },
+    {
+      "id": "w1-scratches", "day": 4, "from": "martin", "pillar": "customer", "topic": "leadership_team",
+      "text": { "en": "\"Customer complaint: scratches on the tailgate. The shift wants to quietly polish them out.\"", "cs": "„Reklamace od zákazníka: škrábance na víku kufru. Směna je chce potichu vyleštit.“" },
+      "helpers": {
+        "martin": { "reply": { "en": "They all start at station 9. I can show you.", "cs": "Všechny začínají na stanici 9. Ukážu vám to." },
+                    "fact": { "en": "Traces defects back to where they start.", "cs": "Dohledá vadu až k místu, kde vzniká." } },
+        "jana": { "reply": { "en": "Station 9 got a new fixture last week. Let's check it.", "cs": "Stanice 9 dostala minulý týden nový přípravek. Zkontrolujme ho." },
+                  "fact": { "en": "Knows what changed on which station.", "cs": "Ví, co se na které stanici změnilo." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Find the cause with facts, fix it, and agree who checks it by when", "cs": "Najít příčinu podle faktů, opravit ji a domluvit, kdo a kdy to zkontroluje" },
+          "score": 2, "trust": 2,
+          "result": { "en": "A worn fixture at station 9. Fixed by Thursday, checked on Friday. No new scratches.", "cs": "Opotřebovaný přípravek na stanici 9. Opraveno ve čtvrtek, zkontrolováno v pátek. Žádné nové škrábance." } },
+        { "id": "b", "text": { "en": "Polish them out and move on", "cs": "Vyleštit a jet dál" },
+          "score": 0, "trust": 0, "followup": "w1-escalation",
+          "result": { "en": "These ones are gone. The cause is still there.", "cs": "Tyhle zmizely. Příčina tam pořád je." } },
+        { "id": "c", "text": { "en": "Find out who did it", "cs": "Zjistit, kdo to udělal" },
+          "score": 0, "trust": -3,
+          "result": { "en": "People get defensive. Nobody mentions the new fixture.", "cs": "Lidé se brání. Nový přípravek nikdo nezmíní." } }
+      ],
+      "lesson": { "en": "Separate facts from assumptions, look for the cause, not someone to blame, and end with a clear action plan.", "cs": "Oddělte fakta od domněnek, hledejte příčinu, ne viníka, a skončete jasným akčním plánem." },
+      "sources": ["Commentary - problem and conflict resolution in the team.docx"]
+    },
+    {
+      "id": "w1-weekly", "day": 5, "from": "veronika", "pillar": "company", "topic": "strategy_goals",
+      "text": { "en": "Friday 1:1 with your manager: \"So, how was your first week?\"", "cs": "Páteční schůzka s nadřízenou: „Tak jaký byl váš první týden?“" },
+      "helpers": {},
+      "actions": [
+        { "id": "a", "text": { "en": "What went well, one problem with its cause, and what you need from her", "cs": "Co se povedlo, jeden problém s příčinou a co od ní potřebujete" },
+          "score": 2, "trust": 0,
+          "result": { "en": "\"Clear and useful. Let's keep this format every Friday.\"", "cs": "„Jasné a užitečné. Tenhle formát si nechme každý pátek.“" } },
+        { "id": "b", "text": { "en": "\"Everything is perfect!\"", "cs": "„Všechno je perfektní!“" },
+          "score": 0, "trust": 0,
+          "result": { "en": "Veronika raises an eyebrow. She heard about the robot.", "cs": "Veronika zvedne obočí. O robotovi už slyšela." } },
+        { "id": "c", "text": { "en": "Go through every problem in detail for an hour", "cs": "Hodinu probírat detailně každý problém" },
+          "score": 1, "trust": 0,
+          "result": { "en": "Honest, but she has another meeting in 20 minutes.", "cs": "Upřímné, ale za 20 minut má další schůzku." } }
+      ],
+      "lesson": { "en": "Use 1:1s with your manager: facts, causes and what you need. Short summary first.", "cs": "Využívejte schůzky s nadřízeným: fakta, příčiny a co potřebujete. Nejdřív krátké shrnutí." },
+      "sources": []
+    },
+    {
+      "id": "w1-kindergarten", "day": 5, "from": null, "pillar": "colleagues", "topic": "transition_leadership",
+      "text": { "en": "📱 The 3:45 meeting is running long. The kindergarten closes at 4:30.", "cs": "📱 Porada od 15:45 se protahuje. Školka zavírá v 16:30." },
+      "helpers": {
+        "jana": { "reply": { "en": "Go. I'll stay and send you the decisions in two lines.", "cs": "Jděte. Zůstanu a pošlu vám rozhodnutí ve dvou řádcích." },
+                  "fact": { "en": "Your deputy when you need to leave.", "cs": "Vaše zástupkyně, když musíte odejít." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Tell the room you leave at 4:00 and name a deputy", "cs": "Oznámit, že v 16:00 odcházíte, a určit zástupce" },
+          "score": 2, "trust": 2,
+          "result": { "en": "Nobody minds. You make it with five minutes to spare.", "cs": "Nikomu to nevadí. Stihnete to s pětiminutovou rezervou." } },
+        { "id": "b", "text": { "en": "Stay. Leaders don't leave early", "cs": "Zůstat. Vedoucí neodchází dřív" },
+          "score": 0, "trust": 0,
+          "result": { "en": "The teacher waits with your child. Your team learns that nobody may leave early.", "cs": "Paní učitelka čeká s vaším dítětem. Tým se naučí, že nikdo nesmí odejít dřív." } },
+        { "id": "c", "text": { "en": "Slip out without a word", "cs": "Vytratit se bez jediného slova" },
+          "score": 0, "trust": -1,
+          "result": { "en": "The meeting decides something for your team without you.", "cs": "Porada rozhodne o vašem týmu bez vás." } }
+      ],
+      "lesson": { "en": "Looking after your own capacity is part of responsible leadership. Set boundaries and appoint a deputy.", "cs": "Péče o vlastní kapacitu je součástí odpovědného vedení. Nastavte si hranice a určete zástupce." },
+      "sources": ["Commentary - manager's summer restart.docx"]
+    },
+    {
+      "id": "w1-thanks", "day": 5, "from": "lucie", "pillar": "colleagues", "topic": "leadership_team",
+      "text": { "en": "\"It's Friday, 1:45. The team survived your first week. Anything to say before they go home?\"", "cs": "„Je pátek, 13:45. Tým přežil váš první týden. Chcete něco říct, než půjdou domů?“" },
+      "helpers": {},
+      "actions": [
+        { "id": "a", "text": { "en": "Thank them for specific things you saw this week", "cs": "Poděkovat za konkrétní věci, které jste tento týden viděli" },
+          "score": 2, "trust": 3,
+          "result": { "en": "\"You noticed that?\" Jana grins. Ondřej takes a photo of the whiteboard.", "cs": "„Vy jste si toho všiml?“ Jana se usměje. Ondřej si vyfotí tabuli." } },
+        { "id": "b", "text": { "en": "Nothing, it's their job", "cs": "Nic, je to jejich práce" },
+          "score": 0, "trust": -2,
+          "result": { "en": "They go home. So do you.", "cs": "Jdou domů. Vy taky." } },
+        { "id": "c", "text": { "en": "Order pizza, no speech", "cs": "Objednat pizzu, bez proslovu" },
+          "score": 1, "trust": 1,
+          "result": { "en": "The pizza is gone in four minutes. Nice, but nobody knows what you valued.", "cs": "Pizza zmizí za čtyři minuty. Hezké, ale nikdo neví, čeho si ceníte." } }
+      ],
+      "lesson": { "en": "Specific, genuine recognition matters more than a big or expensive gesture.", "cs": "Konkrétní a upřímné ocenění znamená víc než velké nebo drahé gesto." },
+      "sources": ["Onboarding - pre-christmas team meeting.pptx"]
+    },
+    {
+      "id": "w1-phish-follow", "followup_only": true, "day": 3, "from": null, "pillar": "company", "topic": "digital_tools_ai",
+      "text": { "en": "🔒 Your account is locked. Someone sent a fake invoice to your team from your address.", "cs": "🔒 Váš účet je zablokovaný. Někdo z vaší adresy poslal týmu falešnou fakturu." },
+      "helpers": {
+        "klara": { "reply": { "en": "I'll reset your account and block the sender. Next time, just press 'Report'.", "cs": "Obnovím váš účet a zablokuji odesílatele. Příště stačí kliknout na „Nahlásit“." },
+                   "fact": { "en": "Resets accounts and blocks phishing.", "cs": "Obnovuje účty a blokuje phishing." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Call the IT service desk now and warn the team", "cs": "Hned volat IT service desk a varovat tým" },
+          "score": 2, "trust": 1, "meet": ["klara"],
+          "result": { "en": "Klára from IT fixes it within an hour. Nobody paid the invoice.", "cs": "Klára z IT to do hodiny vyřeší. Fakturu nikdo nezaplatil." } },
+        { "id": "b", "text": { "en": "Hope nobody noticed", "cs": "Doufat, že si toho nikdo nevšiml" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Petra in Accounting noticed.", "cs": "Petra z účtárny si toho všimla." } }
+      ],
+      "lesson": { "en": "Report incidents to IT at once. Speed limits the damage.", "cs": "Incidenty hlaste IT okamžitě. Rychlost omezuje škody." },
+      "sources": []
+    },
+    {
+      "id": "w1-nearmiss", "followup_only": true, "day": 3, "from": "jana", "pillar": "colleagues", "topic": "legal_safety",
+      "text": { "en": "\"Near miss at station 7: a forklift almost hit Ondřej.\"", "cs": "„Skoronehoda na stanici 7: vozík málem srazil Ondřeje.“" },
+      "helpers": {
+        "radek": { "reply": { "en": "I'll come now. We'll mark a walkway and report it as a near miss.", "cs": "Přijdu hned. Vyznačíme chodník a nahlásíme to jako skoronehodu." },
+                   "fact": { "en": "Handles near misses and risk assessments.", "cs": "Řeší skoronehody a hodnocení rizik." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Make it safe, report the near miss, walk the spot with Safety", "cs": "Zajistit bezpečí, nahlásit skoronehodu, projít místo s bezpečnostním technikem" },
+          "score": 2, "trust": 2, "meet": ["radek"],
+          "result": { "en": "A marked walkway by Friday. Ondřej is fine, and now so is station 7.", "cs": "Do pátku je vyznačený chodník. Ondřej je v pořádku a stanice 7 teď taky." } },
+        { "id": "b", "text": { "en": "Nobody got hurt. Carry on", "cs": "Nikdo se nezranil. Pokračovat" },
+          "score": 0, "trust": -3,
+          "result": { "en": "The forklift takes the same shortcut tomorrow.", "cs": "Vozík zítra pojede stejnou zkratkou." } },
+        { "id": "c", "text": { "en": "Tell Ondřej to be more careful", "cs": "Říct Ondřejovi, ať je opatrnější" },
+          "score": 0, "trust": -2,
+          "result": { "en": "The risk was the route, not Ondřej.", "cs": "Riziko byla trasa, ne Ondřej." } }
+      ],
+      "lesson": { "en": "Report near misses: they are free lessons before an accident.", "cs": "Skoronehody hlaste: jsou to lekce zdarma ještě před úrazem." },
+      "sources": ["32_ON_1_059_en.wav"]
+    },
+    {
+      "id": "w1-quality-alarm", "followup_only": true, "day": 5, "from": "martin", "pillar": "customer", "topic": "strategy_goals",
+      "text": { "en": "\"The robot program change caused 40 bad welds overnight.\"", "cs": "„Změna programu robota způsobila přes noc 40 vadných svarů.“" },
+      "helpers": {
+        "tomas": { "reply": { "en": "My mistake. I'll revert it and we test properly this time.", "cs": "Moje chyba. Vrátím to zpět a tentokrát to pořádně otestujeme." },
+                   "fact": { "en": "Owns his mistakes once the facts are clear.", "cs": "Když jsou fakta jasná, přizná chybu." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Contain the parts, find the cause, inform your manager", "cs": "Zadržet díly, najít příčinu, informovat nadřízenou" },
+          "score": 2, "trust": 1,
+          "result": { "en": "No bad car leaves the plant. Veronika hears it from you first.", "cs": "Žádné vadné auto neopustí závod. Veronika se to dozví nejdřív od vás." } },
+        { "id": "b", "text": { "en": "Quietly revert it", "cs": "Potichu to vrátit zpět" },
+          "score": 1, "trust": 0,
+          "result": { "en": "Fixed, but 40 parts are still somewhere on the line.", "cs": "Opraveno, ale 40 dílů je pořád někde na lince." } },
+        { "id": "c", "text": { "en": "Blame Tomáš in front of the team", "cs": "Před týmem obvinit Tomáše" },
+          "score": 0, "trust": -3,
+          "result": { "en": "Tomáš will not suggest anything for a while.", "cs": "Tomáš teď dlouho nic nenavrhne." } }
+      ],
+      "lesson": { "en": "Safety, quality and team operations come first. Escalate with facts, not blame.", "cs": "Bezpečnost, kvalita a fungování týmu jsou na prvním místě. Eskalujte s fakty, ne s obviňováním." },
+      "sources": ["Commentary - problem and conflict resolution in the team.docx"]
+    },
+    {
+      "id": "w1-invoice", "followup_only": true, "day": 5, "from": null, "pillar": "company", "topic": "finance_budget",
+      "text": { "en": "📞 Controlling calls: \"An order from your team went past the approval process. Can we talk?\"", "cs": "📞 Volá controlling: „Objednávka z vašeho týmu obešla schvalování. Můžeme si promluvit?“" },
+      "helpers": {
+        "hana": { "reply": { "en": "Happens to every new leader once. Here's how approvals work.", "cs": "Stane se to každému novému vedoucímu jednou. Takhle funguje schvalování." },
+                  "fact": { "en": "Explains the approval process patiently.", "cs": "Trpělivě vysvětlí proces schvalování." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Own it and ask how approvals work", "cs": "Vzít to na sebe a zeptat se, jak funguje schvalování" },
+          "score": 2, "trust": 1, "meet": ["hana"],
+          "result": { "en": "Hana walks you through your cost centre. Next order goes the right way.", "cs": "Hana vás provede vaším nákladovým střediskem. Další objednávka půjde správně." } },
+        { "id": "b", "text": { "en": "\"Martin ordered it, not me.\"", "cs": "„Objednal to Martin, ne já.“" },
+          "score": 0, "trust": -3,
+          "result": { "en": "Martin hears about it by lunch.", "cs": "Martin se to dozví do oběda." } }
+      ],
+      "lesson": { "en": "You own your team's spending. Learn the approval process early.", "cs": "Za výdaje týmu odpovídáte vy. Proces schvalování se naučte brzy." },
+      "sources": []
+    },
+    {
+      "id": "w1-escalation", "followup_only": true, "day": 5, "from": "veronika", "pillar": "customer", "topic": "leadership_team",
+      "text": { "en": "\"The customer found more scratches. Why am I hearing this from Quality and not from you?\"", "cs": "„Zákazník našel další škrábance. Proč se to dozvídám od kvality, a ne od vás?“" },
+      "helpers": {
+        "martin": { "reply": { "en": "Here's the data: they all start at station 9.", "cs": "Tady jsou data: všechny začínají na stanici 9." },
+                    "fact": { "en": "Brings data to every escalation.", "cs": "Ke každé eskalaci přinese data." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Facts, cause, action plan with dates", "cs": "Fakta, příčina, akční plán s termíny" },
+          "score": 2, "trust": 0,
+          "result": { "en": "\"Good. Next time, tell me first.\"", "cs": "„Dobře. Příště mi to řekněte jako první.“" } },
+        { "id": "b", "text": { "en": "\"It was the night shift.\"", "cs": "„To byla noční směna.“" },
+          "score": 0, "trust": -2,
+          "result": { "en": "\"I didn't ask who. I asked why.\"", "cs": "„Neptala jsem se kdo. Ptala jsem se proč.“" } }
+      ],
+      "lesson": { "en": "Escalate early with facts. Your manager should never hear bad news from someone else first.", "cs": "Eskalujte včas a s fakty. Nadřízený by se špatné zprávy neměl dozvídat jako první od někoho jiného." },
+      "sources": ["Commentary - problem and conflict resolution in the team.docx"]
+    }
+  ]
+}

@@ -66,3 +66,4 @@ The app finds the matching record in `data/processed/documents.json` and can ope
 | `real_life` | `body`, `checklist`: `[bilingual]` | The user confirms the action is done |
 | `discovery` | `body`, `answer_hint`, optional `accepted_answers` (list of strings) | The user finds the item in the library or enters an accepted answer |
 | `assistant` | `prompt` (suggested question) | The user asks the AI assistant a question |
+| `week` | `week` (id of a file in `config/game/weeks/`) | The server finishes a week run with at least one star; XP scales with the score |

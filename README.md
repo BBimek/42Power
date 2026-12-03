@@ -19,6 +19,8 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 - **Admin view:** edit, add, move, remove and replace levels, missions and steps; create a new journey; see progress and mission ratings.
 - **Measurable:** completion, timestamps, XP and 1–5 star feedback per mission are shown in the admin view.
 - **Knowledge library:** browse and filter all processed materials (`/web/library.html`). Every file gets a clean title, a summary and readable text (no timestamps, slide numbers or OCR noise).
+- **Week card game:** two missions ("Your first week", "Vacation season") are played as a week of situation cards. For each card you choose who to involve and what to do. You score points for good actions and for asking the right person, team trust goes up or down, and some choices come back later in the week. Every card is tied to a company-compass pillar (Me & Customer, Colleagues, Company, Environment) and links to its source documents. One star completes the mission step.
+- **My people:** your manager, your team and key contacts (`#/people`). You meet people by playing the week; what they tell you is added to their notes. You can write your own private notes and mark a 1:1 as done. The cast is synthetic and adapted from Alex's Leader on Duty prototype.
 - **Uploads:** logged-in users can upload their own files ("Upload files" in the library, max 50 MB). They are saved to `data/uploads/`, indexed by the same pipeline and sorted into topics: the topic chosen on upload, else the keyword rules, else Claude when `LLM_API_KEY` is set. Owners and admins can delete uploads.
 
 ## Prerequisites
@@ -78,7 +80,7 @@ Progress and admin edits are stored in `data/state/` (ignored by Git). Delete th
 make test
 ```
 
-Runs the ingestion tests, the journey tests (game rules, storage, API security, media streaming) and the library tests (text cleaning, retrieval, assistant, uploads API).
+Runs the ingestion tests, the journey tests (game rules, storage, API security, media streaming) and the library tests (text cleaning, retrieval, assistant, uploads API) and the week game tests (`tests/test_week.py`: card rules, stars, notes, journey step, people API).
 
 ## Architecture
 
@@ -87,11 +89,13 @@ data/raw/ + data/uploads/ ──make ingest (pipelines/ingest.py, textclean.py)�
                          ──► data/processed/documents.json ─┐
 config/journeys/*.json (seed journey) ─────────────────────┤
 config/categories.json (topics) ───────────────────────────┤
+config/game/ (people, company compass, weeks/*.json) ──────┤
                                                            ▼
                          src/leaderhub (Python standard library server)
                          ├─ server.py     JSON API, login, static files, media streaming
                          ├─ game.py       XP, unlocking, badges, streaks, validation
-                         ├─ store.py      journeys, progress (data/state/), document index
+                         ├─ store.py      journeys, progress and players (data/state/), document index
+                         ├─ week.py       week card game rules, people notes
                          ├─ rag.py        chunking + hybrid retrieval (BM25 + n-grams, RRF)
                          ├─ assistant.py  RAG answers with citations, optional Claude
                          ├─ uploads.py    library uploads, background indexing
@@ -100,6 +104,7 @@ config/categories.json (topics) ────────────────
                          web/ (vanilla JS, no build step)
                          ├─ index.html + js/journey.js   journey map, mission player, admin, assistant
                          ├─ library.html + js/library.js knowledge library
+                         ├─ js/play.js + css/play.css     My people and the week card game
                          ├─ js/shell.js                  shared sidebar, mobile drawer, prototype links
                          └─ css/brand.css                Škoda design tokens and shared components
                             css/journey.css, library.css page-specific styles
@@ -112,6 +117,8 @@ prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototyp
 - The server only serves `web/`, the three processed JSON files and media files that are listed in the index.
 - On `127.0.0.1` the server only accepts `localhost`/`127.0.0.1` Host headers. To listen on another address (for example to show the app on a phone), create `.env` with your own passwords first; the server refuses to start with the `.env.example` passwords.
 - Library API: `GET /api/library/uploads` (jobs and status), `POST /api/library/uploads?name=<file>&topic=<id>` (body: the file as `application/octet-stream`), `DELETE /api/library/uploads/<doc_id>`. `documents.json` records have a `text` field with the cleaned full text.
+- Game API: `GET /api/people`, `PUT /api/people/<id>` (`{note, status}`), `GET /api/weeks`, `GET /api/weeks/<id>`, `POST /api/weeks/<id>/start`, `POST /api/weeks/<id>/play` (`{person, action}`). Action scores are not sent to the browser; a week step is completed only by the server when a run ends with at least one star.
+- People are stored as JSON. The cast (names, roles, what they help with) is in `config/game/people.json`. What each user has learned (met status, facts, private notes, week results) is in `data/state/players/<user>.json`, which is not committed. Weeks are in `config/game/weeks/*.json`; the schema is in `config/game/README.md`.
 - Quiz answers are not sent to leaders; the server returns the feedback after each answer. The assistant accepts one question every 2 seconds per user.
 - Work plan and demo script: `docs/PLAN.md`. Design contract and rendered evidence: `docs/design/`.
 

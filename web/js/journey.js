@@ -36,7 +36,9 @@
       openFile: "Open", notePlaceholder: "Optional note: what happened?", answerPlaceholder: "Your answer",
       typeArticle: "Article", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Learning module", typeQuiz: "Quiz",
       typeScenario: "Scenario", typeReflect: "Reflect", typeReal_life: "Real-life action", typeDiscovery: "Discovery",
-      typeAssistant: "AI assistant", missingFile: "This file is not in data/raw yet. Run the ingest pipeline.",
+      typeAssistant: "AI assistant", typeWeek: "Card game", navPeople: "My people", weekCrumb: "Week game",
+      playWeek: "Play the week", playAgain: "Play again", weekBest: "Your best", weekNotPlayed: "Not played yet",
+      weekNeedStar: "Earn at least one star in the week to complete this step.", missingFile: "This file is not in data/raw yet. Run the ingest pipeline.",
       networkError: "Something went wrong. Please try again.",
       adminTitle: "Content admin", adminLead: "Add, edit, move or replace levels, missions and steps. Changes are saved to data/state and override the seed file.",
       save: "Save changes", saved: "Saved.", discard: "Discard changes", resetSeed: "Reset to seed",
@@ -84,7 +86,9 @@
       openFile: "Otevřít", notePlaceholder: "Poznámka (nepovinné): jak to proběhlo?", answerPlaceholder: "Vaše odpověď",
       typeArticle: "Článek", typeVideo: "Video", typeAudio: "Podcast", typeModule: "Výukový modul", typeQuiz: "Kvíz",
       typeScenario: "Situace", typeReflect: "Reflexe", typeReal_life: "Akce v praxi", typeDiscovery: "Pátrání",
-      typeAssistant: "AI asistent", missingFile: "Soubor zatím není v data/raw. Spusťte ingest pipeline.",
+      typeAssistant: "AI asistent", typeWeek: "Karetní hra", navPeople: "Moji lidé", weekCrumb: "Hra týdne",
+      playWeek: "Hrát týden", playAgain: "Hrát znovu", weekBest: "Váš nejlepší výsledek", weekNotPlayed: "Zatím nehráno",
+      weekNeedStar: "K dokončení tohoto kroku získejte v týdnu aspoň jednu hvězdu.", missingFile: "Soubor zatím není v data/raw. Spusťte ingest pipeline.",
       networkError: "Něco se pokazilo. Zkuste to prosím znovu.",
       adminTitle: "Správa obsahu", adminLead: "Přidávejte, upravujte, přesouvejte a nahrazujte úrovně, mise a kroky. Změny se ukládají do data/state a mají přednost před výchozím souborem.",
       save: "Uložit změny", saved: "Uloženo.", discard: "Zahodit změny", resetSeed: "Obnovit výchozí obsah",
@@ -102,7 +106,7 @@
   };
 
   const STEP_ICONS = { article: "📄", video: "🎬", audio: "🎧", module: "📚", quiz: "❓", scenario: "🎭",
-    reflect: "✍️", real_life: "🤝", discovery: "🔎", assistant: "🤖" };
+    reflect: "✍️", real_life: "🤝", discovery: "🔎", assistant: "🤖", week: "🎴" };
   const MAIN_STEP_FIELDS = ["id", "type", "title", "xp", "body", "sources"];
   const BODY_TYPES = new Set(["article", "video", "audio", "module", "real_life", "discovery"]);
 
@@ -118,6 +122,8 @@
   function storageSet(key, value) { try { localStorage.setItem(key, value); } catch { /* ignore */ } }
   const t = (key) => (UI[S.lang] && UI[S.lang][key]) || UI.en[key] || key;
   const tx = (value) => (value && typeof value === "object") ? (value[S.lang] || value.en || value.cs || "") : (value || "");
+  // Extra screens registered by other scripts (web/js/play.js): route name -> render(arg).
+  const VIEWS = {};
 
   function h(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -249,6 +255,7 @@
     if (name === "admin") return renderAdmin();
     if (!S.summary.profile || !S.summary.profile.experience || name === "welcome") return renderWelcome();
     if (name === "mission" && arg) return renderMission(arg);
+    if (VIEWS[name]) return VIEWS[name](arg);
     if (name === "assistant") return renderAssistant();
     return renderMap();
   }
@@ -260,13 +267,14 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "assistant", admin: "admin" }[name] || "journey";
+    const section = { assistant: "assistant", admin: "admin", people: "people" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
-    const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb" }[name] || "navJourney";
+    const crumbKey = { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
+      people: "navPeople", week: "weekCrumb" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
     document.getElementById("userRole").textContent = t(S.session.role === "admin" ? "roleAdmin" : "roleLeader");
@@ -599,6 +607,16 @@
     if (step.type === "assistant") {
       parts.push(miniChat(tx(step.prompt), (answered) => { p.input.asked = answered; }));
     }
+
+    if (step.type === "week") {
+      const best = prior && prior.data ? prior.data.stars : null;
+      parts.push(h("div", { class: "week-launch" },
+        h("div", { class: "week-launch-cards", "aria-hidden": "true" }, h("span", null, "🎴"), h("span", null, "🤝"), h("span", null, "🏭")),
+        h("div", null,
+          h("p", { class: "muted" }, best ? `${t("weekBest")}: ${"★".repeat(best)}${"☆".repeat(3 - best)}` : t("weekNotPlayed")),
+          h("a", { class: "btn", href: `#/week/${encodeURIComponent(step.week)}?m=${encodeURIComponent(p.missionId)}` },
+            "▶ ", prior ? t("playAgain") : t("playWeek")))));
+    }
     return h("div", null, parts);
   }
 
@@ -637,6 +655,11 @@
         h("button", { class: "btn", type: "button", onclick: goNext }, t("continue")));
     }
     const prior = S.summary.completed_steps[`${p.missionId}/${step.id}`];
+    if (step.type === "week") {
+      return h("div", { class: "btn-row" }, prior
+        ? h("button", { class: "btn btn-secondary", type: "button", onclick: goNext }, t("next"))
+        : h("p", { class: "muted" }, t("weekNeedStar")));
+    }
     const submit = h("button", { class: "btn", type: "button", onclick: async () => {
       error.textContent = "";
       if (step.type === "assistant" && !p.input.asked && !prior) { error.textContent = t("askAssistant") + " ↑"; return; }
@@ -997,6 +1020,17 @@
           } catch (err) { createStatus.textContent = err.message; }
         } }, t("create")))));
   }
+
+  // Small API for other scripts (web/js/play.js adds "My people" and the week game).
+  window.LeaderHub = {
+    S, h, t, tx, api, toast, show, render, updateHud, richText, VIEWS,
+    addText(dict) { for (const [lang, values] of Object.entries(dict)) Object.assign(UI[lang], values); },
+    async refreshSummary() {
+      if (!S.journeyId) return;
+      S.summary = await api("GET", `/api/journeys/${encodeURIComponent(S.journeyId)}/progress`);
+      updateHud();
+    }
+  };
 
   document.addEventListener("DOMContentLoaded", boot);
 })();

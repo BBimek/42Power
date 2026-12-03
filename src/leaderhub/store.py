@@ -159,6 +159,27 @@ class ProgressStore:
         return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))]
 
 
+class PlayerStore:
+    """Per-user state of the week game and 'My people' (met people, facts, notes, week results)."""
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+        self._lock = threading.Lock()
+
+    def _path(self, user: str) -> Path:
+        return self.directory / f"{safe_id(user)}.json"
+
+    def get(self, user: str) -> dict[str, Any]:
+        path = self._path(user)
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+        return {"user": user, "people": {}, "weeks": {}}
+
+    def save(self, player: dict[str, Any]) -> None:
+        with self._lock:
+            write_json_atomic(self._path(player["user"]), player)
+
+
 class DocumentIndex:
     """Read-only view of data/processed/documents.json, reloaded when the file changes."""
 

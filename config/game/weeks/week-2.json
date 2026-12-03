@@ -1,0 +1,291 @@
+{
+  "id": "week-2",
+  "title": { "en": "Vacation season", "cs": "Sezóna dovolených" },
+  "intro": {
+    "en": "A year in one week: vacation planning in January, a new hire in spring, the company-wide holiday in summer. The people you met in your first week will be in your deck. Use them.",
+    "cs": "Rok v jednom týdnu: plánování dovolených v lednu, nový kolega na jaře, celozávodní dovolená v létě. Lidé, které jste poznali v prvním týdnu, jsou ve vašem balíčku. Využijte je."
+  },
+  "cards_per_day": 2,
+  "cards": [
+    {
+      "id": "w2-plan", "day": 1, "from": null, "pillar": "colleagues", "topic": "hr_processes",
+      "text": { "en": "📅 January. The vacation plan for the whole year is due. How do you run it?", "cs": "📅 Leden. Je potřeba plán dovolených na celý rok. Jak to uděláte?" },
+      "helpers": {
+        "eva": { "reply": { "en": "Plans go into eAbsence in January. You approve by the end of the month, then the unions approve.", "cs": "Plány se zadávají v lednu do eAbsence. Schválíte je do konce měsíce, pak je schvalují odbory." },
+                 "fact": { "en": "Knows the vacation deadlines and eAbsence.", "cs": "Zná termíny dovolených a eAbsence." } },
+        "lucie": { "reply": { "en": "I'll collect everyone's wishes so you see the clashes early.", "cs": "Posbírám přání všech, ať vidíte kolize včas." },
+                   "fact": { "en": "Collects the team's vacation wishes.", "cs": "Sbírá přání týmu ohledně dovolených." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Explain the rules, collect wishes in eAbsence, approve by the end of January", "cs": "Vysvětlit pravidla, posbírat přání v eAbsence, schválit do konce ledna" },
+          "score": 2, "trust": 2,
+          "result": { "en": "Two clashes found in January instead of in July. Easy to solve now.", "cs": "Dvě kolize odhalené v lednu místo v červenci. Teď se snadno vyřeší." } },
+        { "id": "b", "text": { "en": "Let everyone book whatever they want in summer", "cs": "Ať si každý v létě naplánuje, co chce" },
+          "score": 0, "trust": 1, "followup": "w2-august",
+          "result": { "en": "Everyone is happy. For now.", "cs": "Všichni jsou spokojení. Zatím." } },
+        { "id": "c", "text": { "en": "Plan everyone's vacation yourself", "cs": "Naplánovat dovolenou všem sám" },
+          "score": 1, "trust": -2,
+          "result": { "en": "Efficient. Nobody asked for your efficiency.", "cs": "Efektivní. O vaši efektivitu ale nikdo nežádal." } }
+      ],
+      "lesson": { "en": "Vacation is planned in January in eAbsence. The leader collects wishes, balances them with operations, approves by the end of January and sends the plan for union approval.", "cs": "Dovolená se plánuje v lednu v eAbsence. Vedoucí posbírá přání, sladí je s provozem, schválí do konce ledna a pošle plán ke schválení odborům." },
+      "sources": ["Onboarding - vacation.pptx"]
+    },
+    {
+      "id": "w2-14days", "day": 1, "from": "ondrej", "pillar": "colleagues", "topic": "hr_processes",
+      "text": { "en": "\"Do I have to take two weeks in a row? I'd rather have lots of long weekends.\"", "cs": "„Musím si vzít dva týdny v kuse? Radši bych měl hodně prodloužených víkendů.“" },
+      "helpers": {
+        "eva": { "reply": { "en": "Once a year, at least 14 consecutive days, unless agreed otherwise in writing. The summer shutdown usually covers it.", "cs": "Jednou ročně aspoň 14 po sobě jdoucích dní, pokud se písemně nedohodnete jinak. Obvykle to pokryje letní celozávodní dovolená." },
+                 "fact": { "en": "Explains vacation entitlement rules.", "cs": "Vysvětlí pravidla nároku na dovolenou." } },
+        "josef": { "reply": { "en": "And the collective agreement gives five weeks, not four. Tell him that too.", "cs": "A kolektivní smlouva dává pět týdnů, ne čtyři. To mu řekněte taky." },
+                   "fact": { "en": "Knows the extra vacation week from the collective agreement.", "cs": "Ví o týdnu dovolené navíc z kolektivní smlouvy." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Explain the 14-day rule, the summer shutdown and his individual days", "cs": "Vysvětlit pravidlo 14 dní, letní celozávodní dovolenou a jeho individuální dny" },
+          "score": 2, "trust": 2,
+          "result": { "en": "Ondřej plans two weeks in summer and uses his individual days for long weekends.", "cs": "Ondřej si naplánuje dva týdny v létě a individuální dny využije na prodloužené víkendy." } },
+        { "id": "b", "text": { "en": "\"Sure, do what you like.\"", "cs": "„Jasně, jak chceš.“" },
+          "score": 0, "trust": 1,
+          "result": { "en": "HR sends you both a polite email in March.", "cs": "HR vám oběma v březnu pošle zdvořilý e-mail." } },
+        { "id": "c", "text": { "en": "\"It's the law. No exceptions, ever.\"", "cs": "„Je to zákon. Žádné výjimky.“" },
+          "score": 1, "trust": -1,
+          "result": { "en": "Mostly right, but there is an exception: a written agreement.", "cs": "Většinou pravda, ale výjimka existuje: písemná dohoda." } }
+      ],
+      "lesson": { "en": "Employees get 5 weeks under the collective agreement. Once a year at least 14 consecutive days, usually the company-wide holiday, unless agreed otherwise in writing.", "cs": "Podle kolektivní smlouvy mají zaměstnanci 5 týdnů. Jednou ročně aspoň 14 po sobě jdoucích dní, obvykle celozávodní dovolená, pokud se písemně nedohodnou jinak." },
+      "sources": ["Onboarding - vacation.pptx", "Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-shutdown-date", "day": 2, "from": "tomas", "pillar": "company", "topic": "hr_processes",
+      "text": { "en": "\"Can our team move the company-wide holiday by one week? My trip is booked for August.\"", "cs": "„Může si náš tým posunout celozávodní dovolenou o týden? Mám na srpen zaplacený zájezd.“" },
+      "helpers": {
+        "josef": { "reply": { "en": "The date is agreed with the KOVO union in advance. One team can't move it.", "cs": "Termín se předem dohaduje s odbory KOVO. Jeden tým ho posunout nemůže." },
+                   "fact": { "en": "Knows how the shutdown date is agreed.", "cs": "Ví, jak se dohaduje termín celozávodní dovolené." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Explain the date is fixed with the union and help him use individual days", "cs": "Vysvětlit, že termín je pevně dohodnutý s odbory, a pomoct mu s individuálními dny" },
+          "score": 2, "trust": 1,
+          "result": { "en": "Tomáš adds three individual days to the shutdown. Trip saved.", "cs": "Tomáš si k celozávodní dovolené přidá tři individuální dny. Zájezd je zachráněný." } },
+        { "id": "b", "text": { "en": "Ask the union to move it for your team", "cs": "Požádat odbory, ať to vašemu týmu posunou" },
+          "score": 0, "trust": 0,
+          "result": { "en": "Josef laughs kindly. Then says no.", "cs": "Josef se vlídně zasměje. Pak řekne ne." } },
+        { "id": "c", "text": { "en": "\"Your team just works that week.\"", "cs": "„Tvůj tým ten týden prostě bude pracovat.“" },
+          "score": 0, "trust": -2,
+          "result": { "en": "In a closed plant? With whom?", "cs": "V zavřeném závodě? S kým?" } }
+      ],
+      "lesson": { "en": "The company-wide holiday date is agreed with the KOVO union in advance. Managers respect it and reflect it in their plans.", "cs": "Termín celozávodní dovolené se předem dohaduje s odbory KOVO. Vedoucí ho respektují a promítají do plánů." },
+      "sources": ["Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-oncall", "day": 2, "from": "veronika", "pillar": "company", "topic": "hr_processes",
+      "text": { "en": "\"End of Q1. Who from your team is on call during the summer shutdown?\"", "cs": "„Konec prvního čtvrtletí. Kdo z vašeho týmu má pohotovost během letní odstávky?“" },
+      "helpers": {
+        "jana": { "reply": { "en": "I can take the first week. Tomáš knows the robots for the second.", "cs": "Můžu vzít první týden. Na druhý zná roboty Tomáš." },
+                  "fact": { "en": "Plans on-call duty with you.", "cs": "Plánuje s vámi pohotovosti." } },
+        "tomas": { "reply": { "en": "Second week is fine, if my phone works in the mountains.", "cs": "Druhý týden je v pohodě, pokud mi bude na horách fungovat telefon." },
+                   "fact": { "en": "Your technical on-call person.", "cs": "Váš technik na pohotovosti." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Name key people for technical issues, agree it with them, check their leave balance", "cs": "Určit klíčové lidi pro technické problémy, domluvit se s nimi, ověřit jejich zůstatek dovolené" },
+          "score": 2, "trust": 1,
+          "result": { "en": "On-call plan done by April. Nobody is surprised in August.", "cs": "Plán pohotovostí je hotový v dubnu. V srpnu nikdo není překvapený." } },
+        { "id": "b", "text": { "en": "Nobody. It's a shutdown", "cs": "Nikdo. Je to odstávka" },
+          "score": 0, "trust": 0, "followup": "w2-callout",
+          "result": { "en": "Simple. Maybe too simple.", "cs": "Jednoduché. Možná až moc." } },
+        { "id": "c", "text": { "en": "You'll keep your phone on yourself", "cs": "Budete mít zapnutý telefon sám" },
+          "score": 1, "trust": 0,
+          "result": { "en": "Covered, but you don't fix robots, and you also need a rest.", "cs": "Pokryto, ale roboty neopravujete a odpočinek potřebujete i vy." } }
+      ],
+      "lesson": { "en": "By the end of Q1 / start of Q2: plan capacity in the HR system, check leave balances and name on-call people for technical, IT or logistics issues.", "cs": "Do konce 1. / začátku 2. čtvrtletí: naplánujte kapacity v HR systému, ověřte zůstatky dovolené a určete pohotovost pro technické, IT nebo logistické problémy." },
+      "sources": ["Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-hire-need", "day": 3, "from": "jana", "pillar": "company", "topic": "hr_processes",
+      "text": { "en": "\"Martin is moving to another department in May. Let's replace him fast!\"", "cs": "„Martin v květnu přechází do jiného oddělení. Rychle ho nahraďme!“" },
+      "helpers": {
+        "veronika": { "reply": { "en": "Before you post anything: does the team need the same role, or something different?", "cs": "Než cokoli vypíšete: potřebuje tým stejnou roli, nebo něco jiného?" },
+                      "fact": { "en": "Must agree any new position (department headcount).", "cs": "Musí odsouhlasit každou novou pozici (počty v oddělení)." } },
+        "eva": { "reply": { "en": "Define must-haves and nice-to-haves, then we create the requisition in SuccessFactors.", "cs": "Definujte nutné a výhodné požadavky, pak vytvoříme požadavek v SuccessFactors." },
+                 "fact": { "en": "Guides you through the recruitment process.", "cs": "Provede vás procesem náboru." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Define what the team really needs, agree it with your manager and HR, then create the requisition", "cs": "Definovat, co tým opravdu potřebuje, domluvit se s nadřízenou a HR, pak vytvořit požadavek" },
+          "score": 2, "trust": 1,
+          "result": { "en": "You realise the team needs quality plus some data skills. The new ad is much clearer.", "cs": "Zjistíte, že tým potřebuje kvalitu a k tomu práci s daty. Nový inzerát je mnohem jasnější." } },
+        { "id": "b", "text": { "en": "Copy Martin's old job ad and post it today", "cs": "Zkopírovat Martinův starý inzerát a dnes ho vyvěsit" },
+          "score": 0, "trust": 0,
+          "result": { "en": "The ad still asks for a fax machine qualification.", "cs": "Inzerát pořád požaduje znalost faxu." } },
+        { "id": "c", "text": { "en": "Hire a friend's son, he's nice", "cs": "Vzít syna kamaráda, je milý" },
+          "score": 0, "trust": -3,
+          "result": { "en": "Nice is not a must-have. Sympathy is not an assessment criterion.", "cs": "Milý není nutný požadavek. Sympatie nejsou hodnoticí kritérium." } }
+      ],
+      "lesson": { "en": "Think \"Who does the team really need?\", not \"Who can I hire fastest?\". New positions are agreed with your manager and HR, and every hire needs a requisition in SAP SuccessFactors.", "cs": "Myslete na to, „koho tým opravdu potřebuje“, ne „koho najmu nejrychleji“. Nové pozice se domlouvají s nadřízeným a HR a každý nábor potřebuje požadavek v SAP SuccessFactors." },
+      "sources": ["Onboarding - new hire.pptx"]
+    },
+    {
+      "id": "w2-internal", "day": 3, "from": null, "pillar": "colleagues", "topic": "hr_processes",
+      "text": { "en": "The requisition is approved. Where do you look first?", "cs": "Požadavek je schválený. Kde budete hledat nejdřív?" },
+      "helpers": {
+        "eva": { "reply": { "en": "Internal first: job rotation, the trainee program, vocational school graduates.", "cs": "Nejdřív interně: rotace, trainee program, absolventi odborné školy." },
+                 "fact": { "en": "Knows the internal recruitment sources.", "cs": "Zná interní zdroje náboru." } },
+        "filip": { "reply": { "en": "Two apprentices finish their training in June. One of them loves measuring things.", "cs": "V červnu končí dva učni. Jeden z nich miluje měření." },
+                   "fact": { "en": "Knows which apprentices are finishing.", "cs": "Ví, kteří učni končí." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Internal sources first: rotation, trainees, vocational school graduates", "cs": "Nejdřív interní zdroje: rotace, trainee, absolventi odborné školy" },
+          "score": 2, "trust": 2,
+          "result": { "en": "An internal candidate who already knows the plant. Onboarding takes half the time.", "cs": "Interní kandidát, který už závod zná. Zaškolení trvá poloviční dobu." } },
+        { "id": "b", "text": { "en": "An agency, it's fastest", "cs": "Agentura, je to nejrychlejší" },
+          "score": 1, "trust": 0,
+          "result": { "en": "A good option sometimes, but not the first one.", "cs": "Někdy dobrá možnost, ale ne ta první." } },
+        { "id": "c", "text": { "en": "Social media only", "cs": "Jen sociální sítě" },
+          "score": 0, "trust": 0,
+          "result": { "en": "142 applications. None of them read the shift pattern.", "cs": "142 přihlášek. Žádný uchazeč si nepřečetl směnnost." } }
+      ],
+      "lesson": { "en": "Internal recruitment is the priority source: job rotation, trainee program, vocational school graduates. External: agency workers, interns, the job market.", "cs": "Prioritním zdrojem je interní nábor: rotace, trainee program, absolventi odborné školy. Externě: agenturní pracovníci, stážisté, trh práce." },
+      "sources": ["Onboarding - new hire.pptx"]
+    },
+    {
+      "id": "w2-conflict", "day": 4, "from": "lucie", "pillar": "colleagues", "topic": "communication",
+      "text": { "en": "\"Jana and Tomáš are arguing about who covers the Friday shift. It's getting loud.\"", "cs": "„Jana a Tomáš se hádají, kdo vezme páteční směnu. Začíná to být hlasité.“" },
+      "helpers": {
+        "lucie": { "reply": { "en": "I've tried. This one needs you.", "cs": "Zkoušela jsem to. Tohle potřebuje vás." },
+                   "fact": { "en": "Solves everyday disagreements; tells you when it needs you.", "cs": "Řeší běžné neshody; řekne vám, když je potřeba vás." } },
+        "pavel": { "reply": { "en": "Stay impartial. You are not choosing a winner, you are restoring cooperation.", "cs": "Zůstaňte nestranní. Nevybíráte vítěze, obnovujete spolupráci." },
+                   "fact": { "en": "Coaches you on difficult conversations.", "cs": "Kouči vás na těžké rozhovory." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Talk to both: calm, impartial, facts and impact, then agree next steps", "cs": "Mluvit s oběma: klidně, nestranně, fakta a dopad, pak domluvit další kroky" },
+          "score": 2, "trust": 3,
+          "result": { "en": "Turns out both have a family event. They split the shift and agree a rota for the next months.", "cs": "Ukáže se, že oba mají rodinnou akci. Rozdělí si směnu a domluví rozpis na další měsíce." } },
+        { "id": "b", "text": { "en": "Let them sort it out themselves", "cs": "Ať si to vyřeší sami" },
+          "score": 0, "trust": -1, "followup": "w2-conflict-escalate",
+          "result": { "en": "The volume goes down. The tension doesn't.", "cs": "Hlasitost klesne. Napětí ne." } },
+        { "id": "c", "text": { "en": "Decide for Jana, she's more senior", "cs": "Rozhodnout ve prospěch Jany, je služebně starší" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Quick, and Tomáš now thinks seniority beats facts.", "cs": "Rychlé, a Tomáš si teď myslí, že služební věk vítězí nad fakty." } }
+      ],
+      "lesson": { "en": "In a conflict, stay calm and impartial, let each side describe the situation and its impact, keep to facts and agree next steps. Don't wait for it to solve itself.", "cs": "V konfliktu zůstaňte klidní a nestranní, nechte každou stranu popsat situaci a dopad, držte se faktů a domluvte další kroky. Nečekejte, že se to vyřeší samo." },
+      "sources": ["Commentary - problem and conflict resolution in the team.docx"]
+    },
+    {
+      "id": "w2-shutdown-week", "day": 4, "from": "jana", "pillar": "environment", "topic": "legal_safety",
+      "text": { "en": "\"Last week before the shutdown. What's on our list?\"", "cs": "„Poslední týden před odstávkou. Co máme na seznamu?“" },
+      "helpers": {
+        "jana": { "reply": { "en": "I'll do the 5S walk with the shift. You do the handovers.", "cs": "Projdu 5S se směnou. Vy udělejte předávky." },
+                  "fact": { "en": "Leads the 5S walk before a shutdown.", "cs": "Vede obchůzku 5S před odstávkou." } },
+        "radek": { "reply": { "en": "Switch off what doesn't need to run and lock out the machines.", "cs": "Vypněte, co nemusí běžet, a zajistěte stroje." },
+                   "fact": { "en": "Checks the safe shutdown of the workplace.", "cs": "Kontroluje bezpečné odstavení pracoviště." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "5S and clean desk, switch off equipment, hand over open tasks, out-of-office with deputies", "cs": "5S a čistý stůl, vypnout zařízení, předat otevřené úkoly, nepřítomnost se zástupci" },
+          "score": 2, "trust": 1,
+          "result": { "en": "The hall is quiet, tidy and not wasting energy for three weeks.", "cs": "Hala je tichá, uklizená a tři týdny neplýtvá energií." } },
+        { "id": "b", "text": { "en": "Leave a day early, it's quiet anyway", "cs": "Odejít o den dřív, stejně je klid" },
+          "score": 0, "trust": 0,
+          "result": { "en": "The compressors run for three weeks. Nobody knows who has the open order.", "cs": "Kompresory běží tři týdny. Nikdo neví, kdo má otevřenou objednávku." } },
+        { "id": "c", "text": { "en": "Just set your out-of-office", "cs": "Jen nastavit automatickou odpověď" },
+          "score": 1, "trust": 0,
+          "result": { "en": "Your inbox is covered. The workplace isn't.", "cs": "Schránka je ošetřená. Pracoviště ne." } }
+      ],
+      "lesson": { "en": "Before the shutdown: 5S and clean desk, switch off unnecessary equipment, secure documents, hand over tasks and set out-of-office with deputy contacts.", "cs": "Před odstávkou: 5S a čistý stůl, vypnout nepotřebná zařízení, zabezpečit dokumenty, předat úkoly a nastavit nepřítomnost s kontakty na zástupce." },
+      "sources": ["Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-restart", "day": 5, "from": "veronika", "pillar": "company", "topic": "hr_processes",
+      "text": { "en": "\"First day back after the shutdown. What's your plan for this week?\"", "cs": "„První den po odstávce. Jaký máte plán na tento týden?“" },
+      "helpers": {
+        "jana": { "reply": { "en": "Short check-in at 6:15? I'll bring the list of what happened while we were away.", "cs": "Krátké setkání v 6:15? Přinesu seznam, co se stalo, když jsme byli pryč." },
+                  "fact": { "en": "Tracks what happened during the shutdown.", "cs": "Sleduje, co se dělo během odstávky." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Short welcome-back check-in, review incidents, no big strategy meetings for 2–3 days", "cs": "Krátké přivítání, projít incidenty, 2–3 dny žádné velké strategické porady" },
+          "score": 2, "trust": 2,
+          "result": { "en": "Everyone is back safely. The ramp-up is calm.", "cs": "Všichni se vrátili v pořádku. Rozjezd je klidný." } },
+        { "id": "b", "text": { "en": "A big strategy workshop on day one!", "cs": "Velký strategický workshop hned první den!" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Half the team is still mentally on the beach.", "cs": "Polovina týmu je v duchu pořád na pláži." } },
+        { "id": "c", "text": { "en": "Read all 300 emails first", "cs": "Nejdřív přečíst všech 300 e-mailů" },
+          "score": 1, "trust": 0,
+          "result": { "en": "By lunch you know everything except how your team is doing.", "cs": "Do oběda víte všechno kromě toho, jak se má váš tým." } }
+      ],
+      "lesson": { "en": "The first 2–3 days after the shutdown are critical. Start with a welcome-back check-in and review what happened; avoid big strategic meetings.", "cs": "První 2–3 dny po odstávce jsou kritické. Začněte krátkým přivítáním a projděte, co se stalo; vyhněte se velkým strategickým poradám." },
+      "sources": ["Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-yourself", "day": 5, "from": null, "pillar": "colleagues", "topic": "transition_leadership",
+      "text": { "en": "☕ Pavel asks over coffee: \"And you? When do you take a break to restart?\"", "cs": "☕ Pavel se u kávy zeptá: „A vy? Kdy si dáte pauzu na restart?“" },
+      "helpers": {
+        "pavel": { "reply": { "en": "Book it a month ahead and turn off Teams. The team will cope, and grow.", "cs": "Zarezervujte si to měsíc dopředu a vypněte Teams. Tým to zvládne a vyroste." },
+                   "fact": { "en": "Reminds you to look after your own energy.", "cs": "Připomíná vám, abyste dbali na vlastní energii." } },
+        "jana": { "reply": { "en": "I can be your deputy that day.", "cs": "Ten den vás můžu zastoupit." },
+                  "fact": { "en": "Your deputy for a restart day.", "cs": "Vaše zástupkyně pro den restartu." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Book a restart day a month ahead, name a deputy, go offline", "cs": "Zarezervovat den restartu měsíc dopředu, určit zástupce, být offline" },
+          "score": 2, "trust": 1,
+          "result": { "en": "You come back with three concrete changes and more energy. So does your team.", "cs": "Vrátíte se se třemi konkrétními změnami a s více energií. Tým taky." } },
+        { "id": "b", "text": { "en": "\"Leaders don't need breaks.\"", "cs": "„Vedoucí pauzy nepotřebují.“" },
+          "score": 0, "trust": 0,
+          "result": { "en": "Pavel says nothing and pays for your coffee. Twice.", "cs": "Pavel nic neřekne a zaplatí vám kávu. Dvakrát." } },
+        { "id": "c", "text": { "en": "Work from the beach, phone on", "cs": "Pracovat z pláže, telefon zapnutý" },
+          "score": 0, "trust": 0,
+          "result": { "en": "Sand in the laptop, nothing restarted.", "cs": "Písek v notebooku, nic se nerestartovalo." } }
+      ],
+      "lesson": { "en": "A manager's restart: one day or two half-days a month ahead, Out of Office, a deputy, offline. Write three changes and discuss them at your next 1:1.", "cs": "Manažerský restart: jeden den nebo dva půldny naplánované měsíc dopředu, nepřítomnost, zástupce, offline. Sepište tři změny a proberte je na nejbližší schůzce s nadřízeným." },
+      "sources": ["Commentary - manager's summer restart.docx"]
+    },
+    {
+      "id": "w2-august", "followup_only": true, "day": 3, "from": "lucie", "pillar": "colleagues", "topic": "hr_processes",
+      "text": { "en": "\"Problem: four of us booked the same August week. The line can't run with two people.\"", "cs": "„Problém: čtyři z nás si naplánovali stejný srpnový týden. Linka nepojede se dvěma lidmi.“" },
+      "helpers": {
+        "eva": { "reply": { "en": "Vacation must respect operational needs. Talk to them and find a fair split.", "cs": "Dovolená musí respektovat potřeby provozu. Promluvte si s nimi a najděte spravedlivé rozdělení." },
+                 "fact": { "en": "Helps resolve vacation clashes fairly.", "cs": "Pomáhá spravedlivě řešit kolize dovolených." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Talk to all four and agree a fair split, considering who gave way last year", "cs": "Promluvit se všemi čtyřmi a dohodnout spravedlivé rozdělení s ohledem na to, kdo loni ustoupil" },
+          "score": 2, "trust": 1,
+          "result": { "en": "Two move by a week. They get first pick next year.", "cs": "Dva se posunou o týden. Příští rok si vybírají jako první." } },
+        { "id": "b", "text": { "en": "First come, first served", "cs": "Kdo dřív přijde, ten dřív mele" },
+          "score": 0, "trust": -2,
+          "result": { "en": "Fair on paper. Lucie booked at 7:00 on January 1st.", "cs": "Na papíře spravedlivé. Lucie to zadala 1. ledna v 7:00." } }
+      ],
+      "lesson": { "en": "Vacation balances employees' interests and operations. Resolve changes early and fairly.", "cs": "Dovolená vyvažuje zájmy zaměstnanců a provozu. Změny řešte včas a spravedlivě." },
+      "sources": ["Onboarding - vacation.pptx"]
+    },
+    {
+      "id": "w2-callout", "followup_only": true, "day": 4, "from": null, "pillar": "customer", "topic": "hr_processes",
+      "text": { "en": "📞 Shutdown, day 4: a contractor working in your hall reports a robot fault. Nobody answers.", "cs": "📞 Odstávka, den 4: firma, která pracuje ve vaší hale, hlásí poruchu robota. Nikdo to nebere." },
+      "helpers": {
+        "tomas": { "reply": { "en": "I'm 40 minutes away. I'll walk them through it on the phone.", "cs": "Jsem 40 minut daleko. Provedu je tím po telefonu." },
+                   "fact": { "en": "Can be reached in an emergency, if agreed in advance.", "cs": "Je k zastižení v nouzi, pokud se to dohodne předem." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Handle it now and agree an on-call plan for next time", "cs": "Teď to vyřešit a domluvit plán pohotovostí na příště" },
+          "score": 2, "trust": 0,
+          "result": { "en": "Solved by noon. Next year's on-call plan is already in your calendar.", "cs": "Do poledne vyřešeno. Plán pohotovostí na příští rok už máte v kalendáři." } },
+        { "id": "b", "text": { "en": "It can wait three weeks", "cs": "Počká to tři týdny" },
+          "score": 0, "trust": -1,
+          "result": { "en": "The restart is delayed by two days.", "cs": "Rozjezd se zpozdí o dva dny." } }
+      ],
+      "lesson": { "en": "Name on-call people for technical, IT or logistics issues before the shutdown, and arrange contractors' site access in advance.", "cs": "Před odstávkou určete pohotovost pro technické, IT nebo logistické problémy a dodavatelům předem zajistěte vstup na pracoviště." },
+      "sources": ["Onboarding - company-wide holiday.pptx"]
+    },
+    {
+      "id": "w2-conflict-escalate", "followup_only": true, "day": 5, "from": "veronika", "pillar": "colleagues", "topic": "communication",
+      "text": { "en": "\"I hear Jana and Tomáš aren't speaking anymore. What's going on in your team?\"", "cs": "„Slyšela jsem, že spolu Jana a Tomáš přestali mluvit. Co se děje ve vašem týmu?“" },
+      "helpers": {
+        "eva": { "reply": { "en": "I can join the conversation as a neutral person if you want.", "cs": "Jestli chcete, můžu se rozhovoru zúčastnit jako neutrální osoba." },
+                 "fact": { "en": "Can support difficult conversations.", "cs": "Umí podpořit těžké rozhovory." } }
+      },
+      "actions": [
+        { "id": "a", "text": { "en": "Own it, meet both today and agree a plan with dates", "cs": "Vzít to na sebe, dnes se sejít s oběma a domluvit plán s termíny" },
+          "score": 2, "trust": 2,
+          "result": { "en": "Late, but solved. They agree a shift rota and a check-in in two weeks.", "cs": "Pozdě, ale vyřešeno. Dohodnou rozpis směn a kontrolu za dva týdny." } },
+        { "id": "b", "text": { "en": "\"They're adults.\"", "cs": "„Jsou to dospělí lidé.“" },
+          "score": 0, "trust": -2,
+          "result": { "en": "\"So are you. Please lead.\"", "cs": "„Vy taky. Prosím, veďte.“" } }
+      ],
+      "lesson": { "en": "Act early: a timely, fact-based talk keeps a problem from becoming a long-term dispute.", "cs": "Jednejte včas: rozhovor založený na faktech zabrání tomu, aby se z problému stal dlouhodobý spor." },
+      "sources": ["Commentary - problem and conflict resolution in the team.docx"]
+    }
+  ]
+}

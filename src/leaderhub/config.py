@@ -65,6 +65,11 @@ class Settings:
         return self.root / "config" / "journeys"
 
     @property
+    def game_dir(self) -> Path:
+        """People, company compass and week cards for the week game (config/game)."""
+        return self.root / "config" / "game"
+
+    @property
     def prototypes_dir(self) -> Path:
         return self.root / "prototypes"
 

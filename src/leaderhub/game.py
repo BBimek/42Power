@@ -11,7 +11,7 @@ from typing import Any, Iterator
 
 STEP_TYPES = {
     "article", "video", "audio", "module", "quiz", "scenario",
-    "reflect", "real_life", "discovery", "assistant",
+    "reflect", "real_life", "discovery", "assistant", "week",
 }
 AUDIENCES = {"all", "first_time", "experienced"}
 EXPERIENCE_LEVELS = {"first_time", "experienced"}
@@ -142,6 +142,18 @@ def evaluate_step(step: dict[str, Any], submission: dict[str, Any]) -> dict[str,
         result["data"] = {"answer": str(submission.get("answer", ""))[:300]}
         return result
 
+    if step_type == "week":
+        # Sent by the server when a week run ends, never by the client (see complete_step).
+        score, maximum, stars = (submission.get(k) for k in ("score", "max_score", "stars"))
+        if not (is_int(score) and is_int(maximum) and is_int(stars)) or maximum <= 0:
+            raise StepError("Play the week to complete this step.")
+        if stars < 1:
+            raise StepError("Earn at least one star to complete the week.")
+        result.update(score=score, max_score=maximum, perfect=stars >= 3)
+        result["xp"] = max(round(base_xp * score / maximum), 5)
+        result["data"] = {"stars": stars}
+        return result
+
     raise StepError(f"Unsupported step type: {step_type}")
 
 
@@ -238,11 +250,17 @@ def badge_earned(rule: dict[str, Any], journey: dict[str, Any], progress: dict[s
 
 
 def complete_step(journey: dict[str, Any], progress: dict[str, Any], mission_id: str,
-                  step_id: str, submission: dict[str, Any], now_iso: str, today: date) -> dict[str, Any]:
-    """Apply a step submission to progress. Returns the outcome shown to the user."""
+                  step_id: str, submission: dict[str, Any], now_iso: str, today: date,
+                  from_game: bool = False) -> dict[str, Any]:
+    """Apply a step submission to progress. Returns the outcome shown to the user.
+
+    Week steps are completed only by the server when a week run ends (``from_game=True``).
+    """
     if not isinstance(submission, dict):
         raise StepError("Send the answer as a JSON object.")
     mission, step = find_step(journey, mission_id, step_id)
+    if step.get("type") == "week" and not from_game:
+        raise StepError("Play the week to complete this step.")
     levels = level_states(journey, progress)
     status = next((m["status"] for l in levels for m in l["missions"] if m["id"] == mission_id), None)
     if status is None:
@@ -370,6 +388,8 @@ def validate_journey(journey: Any) -> list[str]:
                             continue
                         if not is_int(question.get("correct")) or not 0 <= question["correct"] < len(options):
                             errors.append(f"{swhere}, question {qi + 1}: 'correct' must point to an option")
+                if step.get("type") == "week" and (not isinstance(step.get("week"), str) or not step["week"].strip()):
+                    errors.append(f"{swhere}: week step needs a 'week' id (a file in config/game/weeks)")
                 if step.get("type") == "scenario":
                     choices = step.get("choices")
                     if not isinstance(choices, list) or len(choices) < 2:

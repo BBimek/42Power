@@ -1,0 +1,16 @@
+{
+  "note": "The company compass shown in the week game. Taken from the culture materials in the library (Company_Culture_EN_new.pdf, Company_Culture_EN_CZ.pdf).",
+  "mission": { "en": "We will help the world live smarter.", "cs": "Pomůžeme světu žít chytřeji." },
+  "values": [
+    { "en": "Thoughtful & Caring", "cs": "Ohleduplně a lidsky" },
+    { "en": "Smart & Pragmatic", "cs": "Chytře a prakticky" },
+    { "en": "Open & Courageous", "cs": "Otevřeně a odvážně" }
+  ],
+  "pillars": [
+    { "id": "customer", "icon": "🚗", "title": { "en": "Me & Customer", "cs": "Já a zákazníci" } },
+    { "id": "colleagues", "icon": "🤝", "title": { "en": "Me & Colleagues", "cs": "Já a kolegové" } },
+    { "id": "company", "icon": "🏭", "title": { "en": "Me & Company", "cs": "Já a firma" } },
+    { "id": "environment", "icon": "🌱", "title": { "en": "Me & Environment", "cs": "Já a životní prostředí" } }
+  ],
+  "sources": ["Company_Culture_EN_new.pdf", "Company_Culture_EN_CZ.pdf"]
+}

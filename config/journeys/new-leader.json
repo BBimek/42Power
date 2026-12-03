@@ -471,6 +471,37 @@
               }
             }
           ]
+        },
+        {
+          "id": "m-week-1",
+          "title": {
+            "en": "Play: your first week",
+            "cs": "Hra: váš první týden"
+          },
+          "summary": {
+            "en": "A card game: five days, fifteen situations. Meet your people and learn who helps with what.",
+            "cs": "Karetní hra: pět dní, patnáct situací. Poznejte své lidi a zjistěte, kdo vám s čím pomůže."
+          },
+          "category": "communication",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 6,
+          "steps": [
+            {
+              "id": "play",
+              "type": "week",
+              "week": "week-1",
+              "xp": 60,
+              "title": {
+                "en": "Play: your first week",
+                "cs": "Hra: váš první týden"
+              },
+              "body": {
+                "en": "Each card is a real first-week situation. Pick who you involve and what you do. Earn at least one star to finish the level. Everyone you meet is added to My people.",
+                "cs": "Každá karta je skutečná situace z prvního týdne. Vyberte, koho zapojíte a co uděláte. K dokončení úrovně potřebujete aspoň jednu hvězdu. Každý, koho poznáte, se přidá do Mých lidí."
+              }
+            }
+          ]
         }
       ]
     },
@@ -1570,6 +1601,37 @@
                 "en": "Which risk in your workplace might nobody notice any more because they see it every day? What will you do about it?"
               },
               "min_chars": 80
+            }
+          ]
+        },
+        {
+          "id": "m-week-2",
+          "title": {
+            "en": "Play: vacation season",
+            "cs": "Hra: sezóna dovolených"
+          },
+          "summary": {
+            "en": "A year of HR processes in one week: vacation plan, a new hire, the company-wide holiday.",
+            "cs": "Rok personálních procesů v jednom týdnu: plán dovolených, nový kolega, celozávodní dovolená."
+          },
+          "category": "hr_processes",
+          "audience": "all",
+          "required": true,
+          "estimated_minutes": 5,
+          "steps": [
+            {
+              "id": "play",
+              "type": "week",
+              "week": "week-2",
+              "xp": 60,
+              "title": {
+                "en": "Play: vacation season",
+                "cs": "Hra: sezóna dovolených"
+              },
+              "body": {
+                "en": "Use the rules from this level's missions and the people you met. Earn at least one star to finish.",
+                "cs": "Použijte pravidla z misí této úrovně a lidi, které jste poznali. K dokončení potřebujete aspoň jednu hvězdu."
+              }
             }
           ]
         }
