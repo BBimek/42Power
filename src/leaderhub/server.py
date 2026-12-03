@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import assistant, duty, game, prototypes, week
+from . import academy, assistant, duty, game, prototypes, week
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
 from .store import DocumentIndex, JourneyStore, PlayerStore, ProgressStore, safe_id
@@ -45,8 +45,8 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; media-src 'self'; "
                                 "style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'"),
 }
-# Leader on Duty (web/duty/) is shown in a frame on #/duty, so only Leader Hub itself may frame it.
-DUTY_FRAME_HEADERS = {
+# The games in web/duty/ and web/academy/ are shown in a frame (#/duty, #/academy), so only Leader Hub itself may frame them.
+GAME_FRAME_HEADERS = {
     "X-Frame-Options": "SAMEORIGIN",
     "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
                                 "script-src 'self'; frame-ancestors 'self'"),
@@ -376,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/web/"):
             relative = path[len("/web/"):] or "index.html"
-            extra = DUTY_FRAME_HEADERS if relative.startswith("duty/") else None
+            extra = GAME_FRAME_HEADERS if relative.startswith(("duty/", "academy/")) else None
             return self.send_file(self.app.settings.web_dir, relative, cache="no-cache", extra=extra)
         if path.startswith("/data/processed/"):
             self.require_user()
@@ -507,6 +507,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.route_uploads(method, parts[2:], session)
         if parts and parts[0] == "duty":
             return self.route_duty(method, parts[1:], session)
+        if parts and parts[0] == "academy":
+            return self.route_academy(method, parts[1:], session)
         if parts and parts[0] in {"people", "weeks", "directory", "history"}:
             return self.route_game(method, parts, user)
 
@@ -601,6 +603,37 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(progress)
         except duty.DutyError as error:
             raise ApiError(HTTPStatus.NOT_FOUND, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
+
+    def route_academy(self, method: str, parts: list[str], session: dict[str, Any]) -> None:
+        """Škoda Training Academy: the player's progress and the AI coach (Claude, key kept on the server)."""
+        app = self.app
+        user = session["user"]
+        try:
+            if parts == ["coach"] and method == "POST":
+                body = self.read_json()
+                if not app.settings.llm_enabled:
+                    raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "The AI coach is off: LLM_API_KEY is not set.")
+                if not app.assistant_allowed(user):
+                    raise ApiError(HTTPStatus.TOO_MANY_REQUESTS, "Please wait a moment before asking again.")
+                content = academy.coach(app.settings, body.get("prompt"), body.get("kind", "text"))
+                if content is None:
+                    raise ApiError(HTTPStatus.BAD_GATEWAY, "The AI coach is not available right now.")
+                return self.send_json({"content": content})
+            if parts in (["progress"], ["summary"]) and method in {"GET", "PUT"}:
+                body = self.read_json() if method == "PUT" and parts == ["progress"] else None
+                with app._progress_lock:
+                    player = app.players.get(user)
+                    if body is not None:
+                        player["academy"] = academy.clean_progress(body)
+                        app.players.save(player)
+                    progress = academy.clean_progress(player.get("academy"))
+                if parts == ["summary"] and method == "GET":
+                    return self.send_json(academy.summary(progress))
+                if parts == ["progress"]:
+                    return self.send_json(progress)
+        except academy.AcademyError as error:
+            raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown game endpoint.")
 
     def route_game(self, method: str, parts: list[str], user: str) -> None:

@@ -141,10 +141,11 @@
 .drive-stats span.over { border-color: var(--color-danger); background: var(--color-danger-bg); }
 .drive-stats span.over b { color: var(--color-danger); }
 
-/* Leader on Duty in a frame (web/js/duty-view.js) */
+/* Leader on Duty and Škoda Training Academy in a frame (web/js/duty-view.js, web/js/academy-view.js) */
 .hub-duty .hub-number { background: var(--brand-emerald); color: var(--brand-electric); box-shadow: 4px 4px 0 #f3e4c2; }
 .duty-page { display: grid; gap: var(--space-2); }
 .duty-note { margin: 0; }
-.duty-frame { display: block; width: 100%; height: calc(100dvh - 150px); min-height: 560px; border: 1px solid var(--color-border-strong);
+.hub-academy .hub-number { background: var(--brand-electric); color: var(--brand-emerald); box-shadow: 4px 4px 0 #f3e4c2; }
+.duty-frame, .academy-frame { display: block; width: 100%; height: calc(100dvh - 150px); min-height: 560px; border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg); background: #0E3A2F; }
 @media (min-width: 1100px) { .duty-note { display: none; } }

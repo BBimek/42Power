@@ -338,9 +338,10 @@
     let weeks;
     let drive = null;
     let duty = null;
+    let academy = null;
     try {
-      [weeks, drive, duty] = await Promise.all([api("GET", "/api/weeks"), L.driveProgress ? L.driveProgress().catch(() => null) : null,
-        L.dutySummary ? L.dutySummary().catch(() => null) : null]);
+      [weeks, drive, duty, academy] = await Promise.all([api("GET", "/api/weeks"), L.driveProgress ? L.driveProgress().catch(() => null) : null,
+        L.dutySummary ? L.dutySummary().catch(() => null) : null, L.academySummary ? L.academySummary().catch(() => null) : null]);
     } catch (err) { return failed(err); }
     const best = speedBest();
     show(h("div", { class: "play-hub" },
@@ -370,6 +371,13 @@
           h("span", { class: "hub-meta" },
             duty.played ? h("span", null, `★ ${duty.stars}/${duty.max_stars} ${t("dutyStars")}`) : h("span", { class: "muted" }, t("notPlayed")),
             duty.played ? h("span", { class: "muted" }, `${duty.xp}${duty.xp_goal ? ` / ${duty.xp_goal}` : ""} XP`) : null),
+          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null,
+        academy ? h("a", { class: "hub-tile hub-academy", href: "#/academy" },
+          h("span", { class: "hub-number", "aria-hidden": "true" }, "🚗"),
+          h("span", { class: "hub-body" }, h("strong", null, t("academyTitle")), h("span", { class: "muted" }, t("academyLead"))),
+          h("span", { class: "hub-meta" },
+            academy.tasks ? h("span", null, `🏆 ${academy.chapters}/${academy.chapters_total} ${t("academyChapters")}`) : h("span", { class: "muted" }, t("notPlayed")),
+            academy.tasks ? h("span", { class: "muted" }, `${academy.tasks}/${academy.tasks_total} ${t("academyTasks")}`) : null),
           h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null)));
   };
 

@@ -22,6 +22,7 @@ real-life actions, discovery tasks and an AI assistant. The app is in **Czech an
 - **Drive through time (`#/drive`):** a side-scrolling drive through 130 years of Škoda history, from the Slavia bicycle (1895) to the electric Enyaq and Elroq. Hold → / Gas to drive and ← / Brake to slow down; every event you pass goes into a logbook (a headline plus a few sentences), yellow safety zones reward slowing down, and each of the 11 eras ends with a question in a popup, with an explanation, a takeaway for leaders and links to read more. Each question is a milestone saved on the server for your account; the start screen shows your milestones and lets you continue from the first era you have not earned yet. Only full drives from 1895 count for the best score. The occupation years are a sober stage without a points race. Works with a keyboard or the on-screen pedals on a phone. Content: `config/game/history.json`.
 - **Week game (`#/play`):** two weeks ("Your first week", "Vacation season") played as situation cards that arrive like chat messages. For each card you choose who to involve and what to do. You score points for good actions and for asking the right person, team trust goes up or down, perfect cards in a row build a streak, and some choices come back later in the week. Every card is tied to a company-compass pillar and links to its source documents. The same weeks are missions in the journey; one star completes the step.
 - **Leader on Duty (`#/duty`, by Alex and Denis):** run shifts on a plant map. Send team members with the right skills to incidents, meetings and requests, answer email quests, and make decisions by company rules; good and bad calls come back as bonus activities or follow-ups. Six levels with three stars each, a knowledge test that lets experienced leaders skip levels, a quiz for the third star, Who's who, a handbook and a demo Škoda Shop voucher. It uses the Leader Hub login and language, and progress is saved on the server for your account. Best on a computer. Content: `config/duty/` (check it with `make check`, Node.js 18+); admins can edit it at `/web/duty/admin.html`.
+- **Škoda Training Academy (`#/academy`, by johtadro):** drive a car around a 2D campus to 100 checkpoints in 10 chapters. At each stop you make a leadership decision; wrong spending, low health or low team wellbeing gives a warning and a Crash Exam. The AI coach ("✨ AI coach", exam questions and chapter debriefs) uses Claude through Leader Hub when `LLM_API_KEY` is set, and a built-in rule-based coach otherwise. It uses the Leader Hub login and language (English and Czech), and progress is saved on the server for your account. Best on a computer (W A S D to drive). Game: `web/academy/`.
 - **Speed round "Who do you call?":** 5 quick questions with a 10-second timer: which person helps with a topic. Your best score is kept in the browser.
 - **My people (`#/people`):** your manager, your team and key contacts with their room, topics to ask them about, phone and email links, and whether they are at work now (from their working hours, Prague time). You meet people by playing the week. Your private note shows on the card, you can change the "ask about" topics to your own, mark a 1:1 as done, and add more people from a synthetic company directory ("Add people", `config/game/directory.json`). The cast and contact details are synthetic (`example.com`, `+420 555 …`) and adapted from Alex's Leader on Duty prototype.
 - **Uploads:** logged-in users can upload their own files ("Upload files" in the library, max 50 MB). They are saved to `data/uploads/`, indexed by the same pipeline and sorted into topics: the topic chosen on upload, else the keyword rules, else Claude when `LLM_API_KEY` is set. Owners and admins can delete uploads.
@@ -103,6 +104,7 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                          ├─ store.py      journeys, progress and players (data/state/), document index
                          ├─ week.py       week card game rules, people notes
                          ├─ duty.py       Leader on Duty content files and progress
+                         ├─ academy.py    Training Academy progress and AI coach (Claude)
                          ├─ rag.py        chunking + hybrid retrieval (BM25 + n-grams, RRF)
                          ├─ assistant.py  RAG answers with citations, optional Claude
                          ├─ uploads.py    library uploads, background indexing
@@ -113,7 +115,9 @@ config/duty/ (Leader on Duty levels, team, rules, quiz) ───┤
                          ├─ library.html + js/library.js knowledge library
                          ├─ js/play.js + css/play.css     My people and the week card game
                          ├─ js/drive.js, js/duty-view.js  Drive through time; the frame for Leader on Duty
+                         ├─ js/academy-view.js            the frame for Škoda Training Academy
                          ├─ duty/                         Leader on Duty game (its own HTML, CSS and ES modules)
+                         ├─ academy/                      Škoda Training Academy game (HTML, CSS, one script)
                          ├─ js/shell.js                  shared sidebar, mobile drawer, prototype links
                          └─ css/brand.css                Škoda design tokens and shared components
                             css/journey.css, library.css page-specific styles
@@ -128,19 +132,18 @@ prototypes/<id>/prototype.json ──► GET /api/prototypes ──► "Prototyp
 - Library API: `GET /api/library/uploads` (jobs and status), `POST /api/library/uploads?name=<file>&topic=<id>` (body: the file as `application/octet-stream`), `DELETE /api/library/uploads/<doc_id>`. `documents.json` records have a `text` field with the cleaned full text.
 - Game API: `GET /api/people`, `PUT /api/people/<id>` (`{note, status, topics}`; `topics: null` resets them), `GET /api/directory`, `POST /api/people` (`{id}` from the directory), `DELETE /api/people/<id>` (added people only), `GET /api/weeks`, `GET /api/weeks/<id>`, `POST /api/weeks/<id>/start`, `POST /api/weeks/<id>/play` (`{person, action}`), `GET /api/history` (drive game content without answers, plus your milestones), `POST /api/history/answer` (`{era, choice}`; checked on the server), `POST /api/history/finish` (`{score, right, time, full}`). Action scores are not sent to the browser; a week step is completed only by the server when a run ends with at least one star.
 - Leader on Duty API: `GET /api/duty/content/<file>` (`journey.json`, `levels/<id>.json`, …), `PUT /api/duty/content/<file>` (admins), `GET`/`PUT /api/duty/progress` (the game's progress object; the server keeps known fields only and caps values), `GET /api/duty/summary` (XP, stars and levels played for the Games tile). The game simulation runs in the browser. `/web/duty/` may be framed by Leader Hub itself only.
+- Training Academy API: `GET`/`PUT /api/academy/progress` (the game's saves, `{campus, field}`, max 200 KB), `GET /api/academy/summary` (chapters and tasks done for the Games tile), `POST /api/academy/coach` (`{prompt, kind}` with `kind` `text` or `exam`; returns `{content}`, 503 without `LLM_API_KEY`, one call every 2 seconds per user, shared with the assistant). The system prompt is fixed on the server. `/web/academy/` may be framed by Leader Hub itself only.
 - People are stored as JSON. The cast (names, roles, rooms, working hours, dummy phone and email, topics) is in `config/game/people.json`. What each user has done (met status, private notes, own topics, added contacts, week results) is in `data/state/players/<user>.json`, which is not committed. Weeks are in `config/game/weeks/*.json`; the schema is in `config/game/README.md`.
 - Quiz answers are not sent to leaders; the server returns the feedback after each answer. The assistant accepts one question every 2 seconds per user.
 - Work plan and demo script: `docs/PLAN.md`. Design contract and rendered evidence: `docs/design/`.
 
 ## Other team prototypes
 
-Leader Hub (`make run`) is the main app. Leader on Duty is now part of it (see above). Teammates' other prototypes are kept in `prototypes/`, one folder each, and appear as links under "Prototypes" in the Leader Hub sidebar:
+Leader Hub (`make run`) is the main app. Leader on Duty and Škoda Training Academy are now part of it (see above). Teammates' other prototypes are kept in `prototypes/`, one folder each, and appear as links under "Prototypes" in the Leader Hub sidebar:
 
 | Folder | Author | Run |
 |---|---|---|
 | `prototypes/manager-simulator/` (dialogue game) | Denis | Served by Leader Hub at `/prototypes/manager-simulator/index.html` |
-| `prototypes/routine-budget/` (10-level mock-up) | johtadro | Served by Leader Hub at `/prototypes/routine-budget/index.html` |
-| `prototypes/training-academy/` (2D campus with an AI coach) | johtadro | Served by Leader Hub at `/prototypes/training-academy/index.html`; for the AI coach run `make run-academy` (needs `GROQ_API_KEY` in `.env`) |
 
 To remove a prototype, delete its folder; see [prototypes/README.md](prototypes/README.md).
 

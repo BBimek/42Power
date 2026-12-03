@@ -1,12 +1,10 @@
 # Team prototypes
 
-Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`). They are kept unchanged apart from file paths, and Leader Hub only links to them.
+Earlier prototypes by teammates. Leader on Duty has moved into Leader Hub (`web/duty/`, `config/duty/`, `#/duty`), and so has Škoda Training Academy (`web/academy/`, `#/academy`; its older routine-budget mock-up was removed). They are kept unchanged apart from file paths, and Leader Hub only links to them.
 
 | Folder | Author | How it runs |
 |---|---|---|
 | `manager-simulator/` | Denis | Static page, served by Leader Hub at `/prototypes/manager-simulator/` |
-| `routine-budget/` | johtadro | Static page, served by Leader Hub at `/prototypes/routine-budget/` |
-| `training-academy/` | johtadro | Static page, served by Leader Hub at `/prototypes/training-academy/` (game only). The AI coach needs its own Groq bridge: `make run-academy` with `GROQ_API_KEY` in `.env`. Notes in `README_AR.md` (Arabic). |
 
 ## How the links work
 
@@ -21,4 +19,4 @@ Leader Hub serves static prototype pages in a sandbox (`Content-Security-Policy:
 
 ## Removing a prototype
 
-Delete its folder. The link disappears from Leader Hub automatically. For `training-academy/`, also delete the `run-academy` target and `GROQ_API_KEY` in `.env.example`.
+Delete its folder. The link disappears from Leader Hub automatically.

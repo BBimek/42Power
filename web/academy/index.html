@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Škoda Training Academy — Living 2D Campus</title>
+  <link rel="stylesheet" href="css/academy.css" />
+</head>
+<body data-theme="dark">
+  <div class="app" id="appRoot" dir="ltr">
+    <div class="topbar">
+      <div class="brand-row">
+        <div class="skoda-mark">SKODA</div>
+        <div>
+          <div class="title" id="uiTitle">NEW LEADER ONBOARDING — SPEND, HEALTH & TEAM LIMIT -> WARNING -> CRASH EXAM</div>
+          <div class="sub" id="uiSub">42-Style Warnings (Max 6) • Tailored AI Training & Exam • Light & Dark Mode</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn active" id="btnEn" data-click="setLang('en')">EN</button>
+        <button class="btn" id="btnCz" data-click="setLang('cz')">CZ</button>
+        <button class="btn" id="btnAr" data-click="setLang('ar')">AR</button>
+        <button class="btn" id="btnToggleAr" data-click="toggleArabic()">Hide AR</button>
+        <button class="btn" id="btnTheme" data-click="toggleTheme()">Light Mode</button>
+        <span id="proxyStatus" class="ai-status">AI coach: checking…</span>
+        <button class="btn" id="btnReset" data-click="resetAll()">Reset</button>
+      </div>
+    </div>
+
+    <nav class="modeTabs" aria-label="Game modes">
+      
+      <div class="journeyModeTitle">🚗 ŠKODA TRAINING ACADEMY · 100 MISSIONS · ONE JOURNEY</div>
+    </nav>
+    <section id="academyMode" hidden>
+      <div class="card academyTop">
+        <div><div class="academyKicker">ŠKODA TRAINING ACADEMY · ŠTA</div><h2>Supervisor Journey</h2><p>12 real-world training scenarios · 12 awards · leadership decisions</p></div>
+        <div class="academyStats"><div><strong id="academyDone">0/12</strong><span>MISSIONS</span></div><div><strong id="academyXP">0</strong><span>LEADERSHIP XP</span></div><div><strong id="academyAwards">0</strong><span>AWARDS</span></div></div>
+      </div>
+      <div class="progressRail" aria-label="Mission progress"><div id="academyProgress" style="width:0%"></div></div>
+      <div class="academyLayout">
+        <aside class="card"><div class="academyKicker" style="margin-bottom:10px">YOUR LEARNING ROADMAP</div><div id="academyNav" class="academyNav"></div><p class="noteSmall">Finish a mission to unlock the next. Your progress is saved to your Leader Hub account.</p></aside>
+        <article class="card" id="academyStage" aria-live="polite"></article>
+      </div>
+    </section>
+    <section id="routineMode" hidden>
+      <section id="travelPanel" aria-label="Interactive campus map" class="travelPanel">
+        <div class="journeyHead"><div><span class="journeyEyebrow">ŠTA // LIVING CAMPUS</span><h2 id="journeyTitle">Your first shift begins here</h2><p id="journeySub">Drive from home to your first checkpoint. Park before making a decision.</p></div><div class="journeyPills"><span id="journeyCount">MISSION 01 / 100</span><span id="journeyGear">PARKED</span></div></div>
+        <div class="mapShell"><div class="navCard" id="navCard"><div class="navDirection" id="navDirection">➤</div><div><b id="navNext">NEXT DESTINATION</b><small id="navDistance">GPS waiting</small></div></div><canvas id="campusMap" width="1200" height="690" aria-label="Top-down animated campus map with roads, buildings and moving cars"></canvas><div class="mapCorner"><span class="mapDot"></span><span id="mapPlace">HOME DISTRICT</span></div><div class="mapLegend">🟢 Checkpoint · 🚙 Your car · 🟠 Traffic · <b>V</b> Overview</div></div>
+        <div class="journeyControls">
+         <button type="button" class="btn-primary" id="driveAuto" data-click="autoDrive()">▶ DRIVE TO CHECKPOINT</button>
+         <button type="button" class="btn" id="driveBrake" data-click="brakeCar()">■ BRAKE / STOP</button>
+         <button type="button" class="btn" id="driveZoom" data-click="toggleMapZoom()">▦ OVERVIEW</button>
+         <button type="button" class="btn" id="driveTask" data-click="openTask()" disabled>📋 R · INTERACT</button>
+         <button type="button" class="btn" id="driveHorn" data-click="honk()">📣 H · HORN</button>
+         <button type="button" class="btn" id="driveCoach" data-click="requestCoach()">✨ AI COACH</button>
+         <span class="drivingHelp">W/S accelerate/brake · A/D steer · SPACE handbrake · R interact · H horn · G GPS · V map</span>
+        </div><div id="travelAlert" class="travelAlert" role="status">Your destination is marked on the map.</div><div id="coachPanel" class="coachPanel" hidden aria-live="polite"></div>
+      </section>
+    <div class="hud">
+      <div class="stat"><div class="k" id="lblBudget">Leader Budget</div><div class="v pos" id="hudBudget">€1,200</div></div>
+      <div class="stat"><div class="k" id="lblWrong">Wrong Spend (Max €100)</div><div class="v neg" id="hudWrong">€0 / €100</div></div>
+      <div class="stat"><div class="k" id="lblHealth">Leader Health (Min 60%)</div><div class="v warn" id="hudHealth">80%</div></div>
+      <div class="stat"><div class="k" id="lblTeam">Team Wellbeing (Min 60%)</div><div class="v pos" id="hudTeam">80%</div></div>
+      <div class="stat"><div class="k" id="lblWarnings">Warnings (Max 6)</div><div class="v warn" id="hudWarnings">0 / 6</div></div>
+      <div class="stat"><div class="k" id="lblSaved">Company Saved</div><div class="v pos" id="hudSaved">€0</div></div>
+    </div>
+
+    <div class="level-strip" id="levelStrip"></div>
+
+    <div class="grid" id="journeyTaskGrid">
+      <div class="card" id="stageCard"></div>
+      <div class="card">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;" id="lblLogTitle">Level Path, Warnings & Log</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="lblLogSub">
+          Wrong spend > €100 OR Health/Team < 60% triggers AI training + Crash Exam and adds +1 Warning.
+        </div>
+        <div id="warningHistory"></div>
+        <div id="stepHistory"></div>
+      </div>
+    </div>
+    </section>
+  </div>
+
+  <script src="js/academy.js"></script>
+</body>
+</html>

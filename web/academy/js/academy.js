@@ -1,273 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Škoda Training Academy — Living 2D Campus</title>
-  <style>
-    :root {
-      --bg: #07130f;
-      --surface: #0e211b;
-      --surface-2: #142d25;
-      --border: #214539;
-      --text: #f2f8f5;
-      --muted: #9ab9ad;
-      --warn: #ffb74d;
-      --warn-bg: #2c1e08;
-      --bad: #ff6b6b;
-      --bad-bg: #2b1013;
-      --info: #64b5f6;
-      --pos: #78faae;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    [data-theme="light"] {
-      --bg: #f4f7f5;
-      --surface: #ffffff;
-      --surface-2: #ebf2ee;
-      --border: #cddbd4;
-      --text: #0e3a2f;
-      --muted: #4b695e;
-      --warn: #b26a00;
-      --warn-bg: #fff4e0;
-      --bad: #c62828;
-      --bad-bg: #ffebee;
-      --info: #1565c0;
-      --pos: #0e7a47;
-      --shadow: 0 8px 24px rgba(14, 58, 47, 0.08);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .app { width: 100%; max-width: 1140px; margin: 0 auto; display: grid; gap: 12px; }
-    .topbar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      box-shadow: var(--shadow);
-    }
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .skoda-mark {
-      background: #0e3a2f; color: #78faae; border: 1.5px solid #78faae;
-      font-weight: 900; letter-spacing: 1.5px; padding: 6px 12px; border-radius: 10px; font-size: 13px;
-    }
-    .title { font-size: 15px; font-weight: 800; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
-    }
-    .btn:hover { border-color: #78faae; }
-    .btn.active { background: #78faae; color: #052216; border-color: #78faae; }
-    .btn-primary {
-      background: #78faae; color: #052216; border: 1px solid #78faae;
-      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 13px;
-    }
-    .btn-warn {
-      background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn);
-      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 13px;
-    }
-    .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
-    .stat {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 11px 13px; box-shadow: var(--shadow);
-    }
-    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .stat .v { font-size: 18px; font-weight: 800; margin-top: 3px; }
-    .level-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .lvl-chip {
-      flex: 0 0 auto; background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .lvl-chip.active { background: #0e3a2f; color: #78faae; border-color: #78faae; }
-    .lvl-chip.done { border-color: #78faae; color: var(--text); }
-    .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; box-shadow: var(--shadow); min-width: 0;
-    }
-    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .topic-tag {
-      font-size: 11px; font-weight: 800; color: #78faae; background: #0e3a2f;
-      padding: 4px 10px; border-radius: 999px;
-    }
-    .step-tag { font-size: 12px; font-weight: 800; color: var(--info); }
-    .scene-title { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
-    .scene-story { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
-    .choices { display: grid; gap: 9px; }
-    .choice {
-      text-align: inherit; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 13px; color: var(--text); cursor: pointer; width: 100%;
-    }
-    .choice:hover { border-color: #78faae; }
-    .choice-top { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 13px; }
-    .choice-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .panel-box {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px; display: grid; gap: 8px;
-    }
-    .warning-banner {
-      background: var(--bad-bg); border: 1.5px solid var(--bad); border-radius: 14px;
-      padding: 15px; display: grid; gap: 11px;
-    }
-    .exam-q {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px; display: grid; gap: 6px;
-    }
-    .exam-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
-    .pos { color: var(--pos); font-weight: 800; }
-    .neg { color: var(--bad); font-weight: 800; }
-    .warn { color: var(--warn); font-weight: 800; }
-    .info { color: var(--info); font-weight: 800; }
-    .step-log { border-bottom: 1px solid var(--border); padding: 7px 0; font-size: 12px; }
-    .step-log:last-child { border-bottom: none; }
-    .api-input {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px; width: 165px;
-    }
-    [dir="rtl"] .choice-top { flex-direction: row-reverse; }
-  
-/* ŠTA 2D integrated presentation — no WebGL */
-:root {--accent:#78faae}
-body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),var(--bg)}
-.app{max-width:1260px;gap:15px}.topbar{border-color:rgba(120,250,174,.3)}
-.skoda-mark{font-size:23px;letter-spacing:-1px}
-.modeTabs{display:flex;gap:9px;flex-wrap:wrap;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
-.modeTab{flex:1;min-width:170px;padding:13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-weight:850;cursor:pointer}
-.modeTab.active{color:#052216;background:var(--pos);border-color:var(--pos)}
-#academyMode[hidden],#routineMode[hidden]{display:none!important}
-.academyTop{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.academyKicker{font-size:11px;letter-spacing:.16em;font-weight:900;color:var(--pos)}
-.academyTop h2{margin:5px 0;font-size:clamp(23px,3vw,34px);letter-spacing:-.045em}
-.academyTop p{margin:3px 0;color:var(--muted);font-size:13px}
-.academyStats{display:flex;gap:9px;flex-wrap:wrap}
-.academyStats>div{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:10px 15px;min-width:100px}
-.academyStats strong{display:block;color:var(--pos);font-size:22px}.academyStats span{font-size:10px;color:var(--muted)}
-.academyLayout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
-.academyNav{display:grid;gap:5px;max-height:650px;overflow:auto;padding-right:3px}
-.academyNav button{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;width:100%;border:1px solid transparent;background:transparent;color:var(--text);border-radius:10px;padding:10px;cursor:pointer}
-.academyNav button:hover{background:var(--surface-2)}.academyNav button.active{border-color:var(--pos);background:var(--surface-2)}
-.academyNav button:disabled{opacity:.42;cursor:not-allowed}
-.academyNum{display:grid;place-items:center;min-width:31px;height:31px;background:#1a4938;color:#9ffbca;border-radius:9px;font-weight:900}
-.academyNav .navTitle{flex:1;min-width:0;font-size:12px;font-weight:750}.academyNav small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.sceneHero{background:linear-gradient(115deg,#0d3228,#174d3c);border-radius:15px;min-height:170px;display:grid;grid-template-columns:1fr 160px;gap:12px;align-items:center;padding:24px;border:1px solid #337758;overflow:hidden}
-.sceneHero .eyebrow{font-size:11px;letter-spacing:.15em;font-weight:850;color:#9ffbca}.sceneHero h2{font-size:clamp(26px,3vw,40px);margin:7px 0;letter-spacing:-.05em;line-height:1.04}.sceneHero p{margin:0;color:#d0f0de;font-size:13px}
-.heroArt{width:150px;height:125px;display:grid;place-items:center;position:relative}
-.heroArt:before{content:'';position:absolute;width:110px;height:110px;border:2px solid #92efb557;border-radius:50%;box-shadow:0 0 0 20px #92efb510}
-.heroArt span{font-size:66px;position:relative;filter:drop-shadow(0 10px 8px #0005)}
-.storyBox{font-size:16px;line-height:1.7;padding:18px 2px 6px}
-.academyChoice{display:flex;text-align:left;align-items:flex-start;gap:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);width:100%;padding:14px;border-radius:12px;cursor:pointer;font-size:14px;line-height:1.48;margin:9px 0}
-.academyChoice:hover{border-color:var(--pos)}.academyChoice b{display:grid;place-items:center;min-width:29px;height:29px;border:1px solid #478d65;color:var(--pos);border-radius:8px}
-.academyChoice:disabled{cursor:default;opacity:.8}.academyChoice.best{border-color:#78faae;background:rgba(120,250,174,.13)}.academyChoice.picked{outline:2px solid var(--warn)}
-.feedbackBox{border:1px solid var(--border);border-radius:13px;padding:17px;background:var(--surface-2);margin-top:15px}
-.feedbackBox h3{margin:0 0 9px}.feedbackBox p{line-height:1.65;font-size:13px;margin:6px 0}
-.awardStrip{display:flex;align-items:center;gap:15px;padding:14px;border:1px solid #a68d44;background:linear-gradient(110deg,rgba(218,182,89,.16),rgba(120,250,174,.06));border-radius:12px;margin:13px 0}
-.awardIcon{font-size:34px}.awardStrip strong{display:block}.awardStrip small{color:var(--muted)}
-.academyActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.progressRail{height:8px;border-radius:12px;background:var(--surface-2);overflow:hidden}.progressRail>div{height:100%;background:var(--pos);transition:width .25s}
-.noteSmall{font-size:11px;color:var(--muted);line-height:1.6}
-@media(max-width:800px){.academyLayout{grid-template-columns:1fr}.academyNav{display:flex;overflow-x:auto;max-height:none}.academyNav button{min-width:160px}.sceneHero{grid-template-columns:1fr 85px;padding:15px}.heroArt{width:85px}.heroArt:before{width:75px;height:75px}.heroArt span{font-size:43px}}
-@media(max-width:450px){.sceneHero{grid-template-columns:1fr}.heroArt{display:none}.academyStats>div{min-width:75px;padding:8px 10px}}
-
-
-
-/* Living campus — no external assets, no WebGL */
-.app > *,#routineMode,.travelPanel,.mapShell,#campusMap{min-width:0;max-width:100%}.mapShell{overflow:hidden}
-.travelPanel{border:1px solid #255847;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#102c24,#071a15);box-shadow:0 12px 32px #0005;margin-bottom:12px}
-.journeyHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 13px}.journeyEyebrow{font-size:10px;font-weight:900;letter-spacing:.18em;color:#78faae}.journeyHead h2{font-size:clamp(17px,2.4vw,27px);margin:7px 0 2px}.journeyHead p{color:var(--muted);font-size:12px;margin:0}.journeyPills{display:flex;gap:7px;flex-wrap:wrap}.journeyPills span{padding:8px 11px;background:#1a4939;color:#b9ffe0;border:1px solid #397458;border-radius:9px;font-weight:900;font-size:10px;white-space:nowrap}
-.mapShell{position:relative;background:#b9cbbf;line-height:0;border-top:1px solid #285641;border-bottom:1px solid #285641}.mapShell canvas{width:100%;height:auto;aspect-ratio:1200/690;object-fit:contain;display:block;touch-action:none;cursor:crosshair}.mapCorner{position:absolute;top:10px;left:12px;background:#09291ee8;border:1px solid #69c49299;color:#e5fff2;padding:10px 12px;border-radius:8px;font-size:10px;font-weight:900;line-height:1;letter-spacing:.05em}.mapDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#79faae;margin-right:6px;box-shadow:0 0 12px #79faae}.mapLegend{position:absolute;bottom:10px;right:10px;background:#09291ee8;border-radius:8px;color:#e5fff2;padding:11px 12px;font-size:10px;line-height:1.2}.journeyControls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:12px 16px}.journeyControls button:disabled{opacity:.4;cursor:not-allowed}.drivingHelp{font-size:10px;color:#94bcaa;margin-left:auto}.travelAlert{padding:0 16px 13px;font-size:12px;color:#9ceac4}.travelAlert.good{color:#7bffb5;font-weight:800}#journeyTaskGrid.closed #stageCard{display:none}#journeyTaskGrid.closed{grid-template-columns:1fr}#journeyTaskGrid.closed>div:last-child{display:none}#journeyTaskGrid:not(.closed){scroll-margin-top:12px}
-@media(max-width:650px){.journeyHead{display:block;padding:13px}.journeyPills{margin-top:11px}.mapCorner,.mapLegend{font-size:8px;padding:6px}.journeyControls{padding:10px}.drivingHelp{width:100%;line-height:1.5}.journeyControls button{flex:1 1 43%;padding:10px 8px}#campusMap{min-height:320px;object-fit:cover!important}}
-
-  
-/* Chase-camera HUD / game controls */
-.journeyModeTitle{color:var(--pos);font-size:12px;letter-spacing:.1em;font-weight:900;padding:12px 4px}
-.mapShell{overflow:hidden}.mapShell canvas{background:#a2d4b8}
-.navCard{position:absolute;z-index:4;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#082a22ed;border:1px solid #78faaeaa;box-shadow:0 12px 28px #001a1699;border-radius:16px;padding:10px 20px;min-width:210px;line-height:1.3;pointer-events:none}
-.navDirection{color:#7dffb7;font-size:31px;display:grid;place-items:center;line-height:1;transition:transform .12s}
-.navCard b{font-size:12px;color:#edfff3;display:block;white-space:nowrap}.navCard small{display:block;color:#a6e5ca;font-size:11px}
-.coachPanel{margin:0 16px 14px;padding:15px 18px;border:1px solid #78faae77;background:#0b3025;color:#e8fff1;border-radius:13px;font-size:13px;line-height:1.65}
-.coachPanel p{margin:8px 0}.coachPanel small{color:#a1c9b4}
-#driveHorn{border-color:#e8b4598f}#driveCoach{border-color:#79ffbb88}
-@media(max-width:600px){.mapShell canvas{height:auto;aspect-ratio:1200/690}.navCard{top:8px;min-width:170px;padding:7px 10px}.navCard b{font-size:10px}.navCard small{font-size:10px}.navDirection{font-size:24px}.journeyControls{gap:5px}.journeyControls button{font-size:11px}}
-</style>
-</head>
-<body data-theme="dark">
-  <div class="app" id="appRoot" dir="ltr">
-    <div class="topbar">
-      <div class="brand-row">
-        <div class="skoda-mark">SKODA</div>
-        <div>
-          <div class="title" id="uiTitle">NEW LEADER ONBOARDING — SPEND, HEALTH & TEAM LIMIT -> WARNING -> CRASH EXAM</div>
-          <div class="sub" id="uiSub">42-Style Warnings (Max 6) • Tailored AI Training & Exam • Light & Dark Mode</div>
-        </div>
-      </div>
-      <div class="controls">
-        <button class="btn active" id="btnEn" onclick="setLang('en')">EN</button>
-        <button class="btn" id="btnCz" onclick="setLang('cz')">CZ</button>
-        <button class="btn" id="btnAr" onclick="setLang('ar')">AR</button>
-        <button class="btn" id="btnToggleAr" onclick="toggleArabic()">Hide AR</button>
-        <button class="btn" id="btnTheme" onclick="toggleTheme()">Light Mode</button>
-        <input id="apiKeyInput" class="api-input" type="password" placeholder="Optional Groq API Key — leave empty if set in server" />
-        <select id="groqModelSelect" class="api-input" style="max-width:220px" aria-label="Groq AI model"><option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Playground verified)</option><option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option></select>
-        <button class="btn" type="button" onclick="testGroqKey()">🔌 TEST API</button><span id="proxyStatus" style="font-size:11px;color:var(--muted)">Local AI connection checking…</span>
-        <button class="btn" id="btnReset" onclick="resetAll()">Reset</button>
-      </div>
-    </div>
-
-    <nav class="modeTabs" aria-label="Game modes">
-      
-      <div class="journeyModeTitle">🚗 ŠKODA TRAINING ACADEMY · 100 MISSIONS · ONE JOURNEY</div>
-    </nav>
-    <section id="academyMode" hidden>
-      <div class="card academyTop">
-        <div><div class="academyKicker">ŠKODA TRAINING ACADEMY · ŠTA</div><h2>Supervisor Journey</h2><p>12 real-world training scenarios · 12 awards · leadership decisions</p></div>
-        <div class="academyStats"><div><strong id="academyDone">0/12</strong><span>MISSIONS</span></div><div><strong id="academyXP">0</strong><span>LEADERSHIP XP</span></div><div><strong id="academyAwards">0</strong><span>AWARDS</span></div></div>
-      </div>
-      <div class="progressRail" aria-label="Mission progress"><div id="academyProgress" style="width:0%"></div></div>
-      <div class="academyLayout">
-        <aside class="card"><div class="academyKicker" style="margin-bottom:10px">YOUR LEARNING ROADMAP</div><div id="academyNav" class="academyNav"></div><p class="noteSmall">Finish a mission to unlock the next. Your progress is saved locally.</p></aside>
-        <article class="card" id="academyStage" aria-live="polite"></article>
-      </div>
-    </section>
-    <section id="routineMode" hidden>
-      <section id="travelPanel" aria-label="Interactive campus map" class="travelPanel">
-        <div class="journeyHead"><div><span class="journeyEyebrow">ŠTA // LIVING CAMPUS</span><h2 id="journeyTitle">Your first shift begins here</h2><p id="journeySub">Drive from home to your first checkpoint. Park before making a decision.</p></div><div class="journeyPills"><span id="journeyCount">MISSION 01 / 100</span><span id="journeyGear">PARKED</span></div></div>
-        <div class="mapShell"><div class="navCard" id="navCard"><div class="navDirection" id="navDirection">➤</div><div><b id="navNext">NEXT DESTINATION</b><small id="navDistance">GPS waiting</small></div></div><canvas id="campusMap" width="1200" height="690" aria-label="Top-down animated campus map with roads, buildings and moving cars"></canvas><div class="mapCorner"><span class="mapDot"></span><span id="mapPlace">HOME DISTRICT</span></div><div class="mapLegend">🟢 Checkpoint · 🚙 Your car · 🟠 Traffic · <b>V</b> Overview</div></div>
-        <div class="journeyControls">
-         <button type="button" class="btn-primary" id="driveAuto" onclick="autoDrive()">▶ DRIVE TO CHECKPOINT</button>
-         <button type="button" class="btn" id="driveBrake" onclick="brakeCar()">■ BRAKE / STOP</button>
-         <button type="button" class="btn" id="driveZoom" onclick="toggleMapZoom()">▦ OVERVIEW</button>
-         <button type="button" class="btn" id="driveTask" onclick="openTask()" disabled>📋 R · INTERACT</button>
-         <button type="button" class="btn" id="driveHorn" onclick="honk()">📣 H · HORN</button>
-         <button type="button" class="btn" id="driveCoach" onclick="requestCoach()">✨ AI COACH</button>
-         <span class="drivingHelp">W/S accelerate/brake · A/D steer · SPACE handbrake · R interact · H horn · G GPS · V map</span>
-        </div><div id="travelAlert" class="travelAlert" role="status">Your destination is marked on the map.</div><div id="coachPanel" class="coachPanel" hidden aria-live="polite"></div>
-      </section>
-    <div class="hud">
-      <div class="stat"><div class="k" id="lblBudget">Leader Budget</div><div class="v pos" id="hudBudget">€1,200</div></div>
-      <div class="stat"><div class="k" id="lblWrong">Wrong Spend (Max €100)</div><div class="v neg" id="hudWrong">€0 / €100</div></div>
-      <div class="stat"><div class="k" id="lblHealth">Leader Health (Min 60%)</div><div class="v warn" id="hudHealth">80%</div></div>
-      <div class="stat"><div class="k" id="lblTeam">Team Wellbeing (Min 60%)</div><div class="v pos" id="hudTeam">80%</div></div>
-      <div class="stat"><div class="k" id="lblWarnings">Warnings (Max 6)</div><div class="v warn" id="hudWarnings">0 / 6</div></div>
-      <div class="stat"><div class="k" id="lblSaved">Company Saved</div><div class="v pos" id="hudSaved">€0</div></div>
-    </div>
-
-    <div class="level-strip" id="levelStrip"></div>
-
-    <div class="grid" id="journeyTaskGrid">
-      <div class="card" id="stageCard"></div>
-      <div class="card">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px;" id="lblLogTitle">Level Path, Warnings & Log</div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="lblLogSub">
-          Wrong spend > €100 OR Health/Team < 60% triggers AI training + Crash Exam and adds +1 Warning.
-        </div>
-        <div id="warningHistory"></div>
-        <div id="stepHistory"></div>
-      </div>
-    </div>
-    </section>
-  </div>
-
-  <script>
+// Škoda Training Academy (johtadro) inside Leader Hub. Game code from the original single page;
+// the Leader Hub parts (login, saved progress, AI coach, language) are at the end of this file.
     const WRONG_SPEND_LIMIT = 100;
     const MIN_HEALTH_LIMIT = 60;
     const MIN_TEAM_LIMIT = 60;
@@ -768,60 +500,20 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
       return { skillKey, skillName, trainingHtml: prefix, questions, userAnswers: {}, failedMsg: "" };
     }
 
-    const GROQ_VERIFIED_MODEL='openai/gpt-oss-120b';
-    function groqStatus(message){
-      const el=document.getElementById('proxyStatus');if(el)el.textContent=message;
-    }
-    function groqError(data,status,endpoint){
-      const detail=String(data?.error?.message||data?.message||'Request rejected').slice(0,320);
-      if(status===401)return '401 invalid API key. Create a key in the same Groq project as the Playground. '+detail;
-      if(status===403)return '403 from Groq on '+endpoint+'. The request reached Groq but was rejected. Check with TEST_GROQ_LINUX.sh using the SAME key; if it also returns 403, this is not caused by the game. '+detail;
-      if(status===429)return '429 limit exceeded: '+detail;
-      return 'Groq HTTP '+status+' on '+endpoint+': '+detail;
-    }
-    async function groqChat(messages, jsonMode=false){
-      const key=document.getElementById('apiKeyInput')?.value.trim();
-      // The local server can securely supply GROQ_API_KEY from its environment.
-      const model=document.getElementById('groqModelSelect')?.value||GROQ_VERIFIED_MODEL;
-      const payload={model,messages,temperature:0.25,max_tokens:1100};
-      if(jsonMode)payload.response_format={type:'json_object'};
+    // The AI coach runs through Leader Hub (POST /api/academy/coach). The Claude API key stays on the server.
+    async function askCoach(prompt,kind='text'){
       let res,data;
       try{
-        res=await fetch('/groq/chat/completions',{
-          method:'POST',headers:{'Content-Type':'application/json',...(key?{'Authorization':'Bearer '+key}:{})},body:JSON.stringify(payload)
-        });
-        data=await res.json();
-      }catch(e){throw new Error('Local bridge unreachable: '+e.message+' — launch with START_GAME_LINUX.sh');}
-      if(!res.ok)throw new Error(groqError(data,res.status,'chat '+model));
-      const answer=data.choices?.[0]?.message?.content;
-      if(!answer)throw new Error('Groq returned no text.');
-      groqStatus('✓ Connected: '+model);
-      return answer;
-    }
-    async function testGroqKey(){
-      groqStatus('Testing exactly '+(document.getElementById('groqModelSelect')?.value||GROQ_VERIFIED_MODEL)+'…');
-      const panel=document.getElementById('coachPanel');
-      if(panel)panel.hidden=false;
-      try{
-        const answer=await groqChat([{role:'user',content:'Reply with the single word CONNECTED.'}]);
-        const msg='✓ Groq chat API works with this key: '+answer.slice(0,120);
-        groqStatus(msg);if(panel){panel.textContent=msg;panel.style.whiteSpace='pre-wrap';}
-      }catch(e){
-        groqStatus('✕ API rejected request — see details below');
-        if(panel){panel.textContent='GROQ API KEY TEST FAILED\n'+e.message+'\n\nRun TEST_GROQ_LINUX.sh to test the SAME key outside this game. Never share API keys.';panel.style.whiteSpace='pre-wrap';}
-      }
-    }
-    async function askGroq(prompt,jsonMode=false){
-      return groqChat([
-        {role:'system',content:'You are an educational coach in a fictional leadership training game. Use only supplied game facts. Do not invent actions or claim to know official Škoda policy.'},
-        {role:'user',content:prompt}
-      ],jsonMode);
+        res=await fetch('/api/academy/coach',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,kind})});
+        data=await res.json().catch(()=>({}));
+      }catch(e){throw new Error('Leader Hub is not reachable.');}
+      if(!res.ok)throw new Error(data&&data.error?data.error:'AI coach error '+res.status);
+      if(!data.content)throw new Error('The AI coach returned no text.');
+      return data.content;
     }
 
     async function enrichExamWithGemini(lvl, rt, examObj) {
-      const keyEl = document.getElementById("apiKeyInput");
-      const key = keyEl ? keyEl.value.trim() : "";
-      if (!key && !window.STA_SERVER_KEY_AVAILABLE) return examObj;
+      if (!window.STA_SERVER_KEY_AVAILABLE) return examObj;
 
       const langLabel = state.lang === "cz" ? "Czech" : state.lang === "ar" ? "Arabic" : "English";
       const recentSteps = rt.stepsTaken.slice(-4);
@@ -833,7 +525,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
           "'. Recent steps: " + JSON.stringify(recentSteps) +
           ". Respond strictly in " + langLabel + " as JSON with keys: trainingSummary (3 concise coaching lines) and questions (array of 2 questions, each with q, opts array of 3 strings, and correct index 0..2).";
 
-        const raw = await askGroq(prompt, true);
+        const raw = await askCoach(prompt, 'exam');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.trainingSummary && Array.isArray(parsed.questions) && parsed.questions.length >= 2) {
@@ -910,9 +602,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
 
     async function generateAiDebrief(lvl, rt) {
       const fallback = buildLocalAiEvaluation(lvl, rt, "");
-      const keyEl = document.getElementById("apiKeyInput");
-      const key = keyEl ? keyEl.value.trim() : "";
-      if (!key && !window.STA_SERVER_KEY_AVAILABLE) return fallback;
+      if (!window.STA_SERVER_KEY_AVAILABLE) return fallback;
 
       const langLabel = state.lang === "cz" ? "Czech" : state.lang === "ar" ? "Arabic" : "English";
       const choices = rt.stepsTaken.map(s => ({
@@ -930,7 +620,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
           " Choices: " + JSON.stringify(choices) +
           ". Give 4 concise bullet points on budget/savings, health/team sustainability, strong choices, and next-level tip.";
 
-        const text = await askGroq(prompt);
+        const text = await askCoach(prompt);
         return text ? safeText(String(text).trim()).split("\n").join("<br>") : fallback;
       } catch (e) {
         return fallback;
@@ -1124,14 +814,14 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
                   "<div style='font-weight:700;font-size:13px;'>" + q.q + "</div>" +
                   q.opts.map((optText, oIdx) =>
                     "<label class='exam-opt'>" +
-                      "<input type='radio' name='exam_q_" + qIdx + "' " + (ex.userAnswers[qIdx] === oIdx ? "checked" : "") + " onchange='setExamAnswer(" + qIdx + "," + oIdx + ")' />" +
+                      "<input type='radio' name='exam_q_" + qIdx + "' " + (ex.userAnswers[qIdx] === oIdx ? "checked" : "") + " data-change='setExamAnswer(" + qIdx + "," + oIdx + ")' />" +
                       "<span>" + optText + "</span>" +
                     "</label>"
                   ).join("") +
                 "</div>"
               ).join("") +
               (ex.failedMsg ? "<div class='neg' style='font-size:13px;'>" + ex.failedMsg + "</div>" : "") +
-              "<div><button class='btn-primary' onclick='submitCrashExam()'>" +
+              "<div><button class='btn-primary' data-click='submitCrashExam()'>" +
                 (state.lang === "cz" ? "Odeslat Crash Exam (+1 Warning)"
                   : state.lang === "ar" ? "تسليم الاختبار (+١ Warning واستكمال)"
                   : "Submit Crash Exam (+1 Warning & Continue)") +
@@ -1152,9 +842,9 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
               "</div>" +
               "<div style='font-size:13px;line-height:1.55;'>" + rt.aiEvaluation + "</div>" +
               "<div style='display:flex;gap:8px;flex-wrap:wrap;'>" +
-                "<button class='btn-warn' onclick='retryCurrentLevel()'>" + ui.retryBtn(lvl.num) + "</button>" +
+                "<button class='btn-warn' data-click='retryCurrentLevel()'>" + ui.retryBtn(lvl.num) + "</button>" +
                 (!rt.busted && state.currentLevelIdx < LEVELS.length - 1
-                  ? "<button class='btn-primary' onclick='nextLevel()'>" + ui.nextBtn(lvl.num + 1) + "</button>"
+                  ? "<button class='btn-primary' data-click='nextLevel()'>" + ui.nextBtn(lvl.num + 1) + "</button>"
                   : (!rt.busted ? "<span class='topic-tag'>" + ui.allDone + "</span>" : "")) +
               "</div>" +
             "</div>";
@@ -1170,7 +860,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
             "<div class='choices'>" +
               node.options.map((opt, idx) => {
                 const skObj = SKILL_BANK[opt.skillKey] || SKILL_BANK.cost_discipline;
-                return "<button class='choice' onclick='chooseOption(" + idx + ")'>" +
+                return "<button class='choice' data-click='chooseOption(" + idx + ")'>" +
                   "<div class='choice-top'>" +
                     "<span>" + tr(opt.label, state.lang) + "</span>" +
                     "<span class='" + (opt.budgetDelta >= 0 ? "pos" : "neg") + "'>" + (opt.budgetDelta >= 0 ? "+" : "") + "€" + opt.budgetDelta + "</span>" +
@@ -1250,14 +940,16 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
     });
     const ACADEMY_SAVE_KEY = 'sta_2d_field_missions_v1';
     const field = {selected:0,completed:[],responses:{},xp:0};
+    function restoreField(){
     try {
-      const saved = JSON.parse(localStorage.getItem(ACADEMY_SAVE_KEY)||'null');
+      const saved = JSON.parse(academyStore.getItem(ACADEMY_SAVE_KEY)||'null');
       if(saved && Array.isArray(saved.completed)) {
         field.completed=saved.completed.filter(n=>Number.isInteger(n)&&n>=0&&n<12);
         field.responses=(saved.responses&&typeof saved.responses==='object')?saved.responses:{};
         field.xp=field.completed.reduce((a,n)=>a+(MISSIONS[n].choices[field.responses[n]]?.[1]===3?150:70),0);
       }
     } catch(e){ console.warn('Campaign save unavailable:',e.message); }
+    }
     let displayMode='field';
     function switchMode(mode){
       displayMode=mode==='routine'?'routine':'field';
@@ -1277,7 +969,7 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
       field.responses[n]=i;
       field.completed.push(n);
       field.xp+=m.choices[i][1]===3?150:70;
-      try{localStorage.setItem(ACADEMY_SAVE_KEY,JSON.stringify(field));}catch(e){console.warn('Save failed',e)}
+      try{academyStore.setItem(ACADEMY_SAVE_KEY,JSON.stringify(field));}catch(e){console.warn('Save failed',e)}
       renderField();
     }
     function nextField(){
@@ -1292,16 +984,16 @@ body{background:radial-gradient(ellipse at 85% -25%,#174b3a 0%,transparent 55%),
       document.getElementById('academyProgress').style.width=(field.completed.length/12*100)+'%';
       document.getElementById('academyNav').innerHTML=MISSIONS.map((x,i)=>{
         const done=field.completed.includes(i),active=i===field.selected,locked=!fieldUnlocked(i);
-        return `<button type="button" ${locked?'disabled':''} class="${active?'active':''}" onclick="selectField(${i})"><span class="academyNum">${String(i+1).padStart(2,'0')}</span><span class="navTitle">${safeText(x.short)}<small>${safeText(x.type)} · ${done?'✓ Completed':locked?'🔒 Locked':'Ready'}</small></span><span>${done?'🏅':active?'➜':''}</span></button>`;
+        return `<button type="button" ${locked?'disabled':''} class="${active?'active':''}" data-click="selectField(${i})"><span class="academyNum">${String(i+1).padStart(2,'0')}</span><span class="navTitle">${safeText(x.short)}<small>${safeText(x.type)} · ${done?'✓ Completed':locked?'🔒 Locked':'Ready'}</small></span><span>${done?'🏅':active?'➜':''}</span></button>`;
       }).join('');
       let out=`<div class="sceneHero"><div><div class="eyebrow">LEVEL ${String(field.selected+1).padStart(2,'0')} · ${safeText(m.type.toUpperCase())}</div><h2>${safeText(m.title)}</h2><p>FIELD MISSION · LEADERSHIP DECISION</p></div><div class="heroArt"><span aria-hidden="true">${m.icon}</span></div></div>
         <p class="storyBox">${safeText(m.scenario)}</p><div class="academyKicker">WHAT WOULD YOU DO?</div>`;
-      out+=m.choices.map((c,i)=>`<button type="button" class="academyChoice ${finished&&i===best?'best':''} ${finished&&picked===i?'picked':''}" ${finished?'disabled':''} onclick="answerField(${i})"><b>${'ABC'[i]}</b><span>${safeText(c[0])}</span></button>`).join('');
+      out+=m.choices.map((c,i)=>`<button type="button" class="academyChoice ${finished&&i===best?'best':''} ${finished&&picked===i?'picked':''}" ${finished?'disabled':''} data-click="answerField(${i})"><b>${'ABC'[i]}</b><span>${safeText(c[0])}</span></button>`).join('');
       if(finished){
         const chosen=m.choices[picked];
         out+=`<div class="feedbackBox"><h3>${score===3?'✅ Excellent leadership decision':score===1?'⚠️ Partly effective':'⚠️ Review your decision'}</h3><p>${safeText(chosen[2])}</p><p><strong>Mentor guidance:</strong> ${safeText(m.guide)}</p></div>
           <div class="awardStrip"><span class="awardIcon">🏅</span><div><strong>${safeText(m.badge)}</strong><small>${score===3?'GOLD DISTINCTION · +150 XP':'PARTICIPATION AWARD · +70 XP'}</small></div></div>
-          <div class="academyActions">${field.selected<11?'<button class="btn-primary" type="button" onclick="nextField()">CONTINUE TO NEXT MISSION →</button>':'<button class="btn-primary" type="button" onclick=\"switchMode(\'routine\')\">OPEN MANAGEMENT SIMULATIONS →</button>'}<button class="btn" type="button" onclick="switchMode('routine')">Budget simulation</button></div>`;
+          <div class="academyActions">${field.selected<11?'<button class="btn-primary" type="button" data-click="nextField()">CONTINUE TO NEXT MISSION →</button>':'<button class="btn-primary" type="button" data-click=\"switchMode(\'routine\')\">OPEN MANAGEMENT SIMULATIONS →</button>'}<button class="btn" type="button" data-click="switchMode('routine')">Budget simulation</button></div>`;
       } else {
         out+=`<div class="feedbackBox"><strong>🧭 Mentor briefing</strong><p>${safeText(m.guide)}</p></div>`;
       }
@@ -1356,10 +1048,10 @@ function tripStep(){return state.currentLevelIdx*10+Math.min(10,state.runtimes[s
 function targetIndex(){const idx=state.currentLevelIdx,rt=state.runtimes[idx];return LEVEL_ROUTES[idx][Math.min(9,rt.stepsTaken.length)]}
 function isCurrentDone(){const rt=state.runtimes[state.currentLevelIdx];return !!(rt.completed||rt.busted)}
 function saveJourney(){
- try{localStorage.setItem(CAMPUS_SAVE,JSON.stringify({state:{currentLevelIdx:state.currentLevelIdx,budget:state.budget,totalSaved:state.totalSaved,totalSmart:state.totalSmart,totalWrong:state.totalWrong,wrongSinceLastWarning:state.wrongSinceLastWarning,health:state.health,team:state.team,warnings:state.warnings,warningLog:state.warningLog,runtimes:state.runtimes.map(r=>({...r,aiEvaluation:typeof r.aiEvaluation==='string'?r.aiEvaluation:''}))},car:{x:world.x,y:world.y,angle:world.angle}}))}catch(e){console.warn('Progress not saved',e.message)}
+ try{academyStore.setItem(CAMPUS_SAVE,JSON.stringify({state:{currentLevelIdx:state.currentLevelIdx,budget:state.budget,totalSaved:state.totalSaved,totalSmart:state.totalSmart,totalWrong:state.totalWrong,wrongSinceLastWarning:state.wrongSinceLastWarning,health:state.health,team:state.team,warnings:state.warnings,warningLog:state.warningLog,runtimes:state.runtimes.map(r=>({...r,aiEvaluation:typeof r.aiEvaluation==='string'?r.aiEvaluation:''}))},car:{x:world.x,y:world.y,angle:world.angle}}))}catch(e){console.warn('Progress not saved',e.message)}
 }
 function loadJourney(){
- try{const item=JSON.parse(localStorage.getItem(CAMPUS_SAVE)||'null');if(!item?.state||!Array.isArray(item.state.runtimes)||item.state.runtimes.length!==10)return;const data=item.state;Object.keys(data).forEach(k=>{if(k!=='runtimes'&&k in state)state[k]=data[k]});state.runtimes=data.runtimes.map((r,i)=>({...createLevelRuntime(i),...r}));if(item.car){world.x=+item.car.x||80;world.y=+item.car.y||180;world.angle=+item.car.angle||0}}catch(e){console.warn('Progress restore skipped',e.message)}
+ try{const item=JSON.parse(academyStore.getItem(CAMPUS_SAVE)||'null');if(!item?.state||!Array.isArray(item.state.runtimes)||item.state.runtimes.length!==10)return;const data=item.state;Object.keys(data).forEach(k=>{if(k!=='runtimes'&&k in state)state[k]=data[k]});state.runtimes=data.runtimes.map((r,i)=>({...createLevelRuntime(i),...r}));if(item.car){world.x=+item.car.x||80;world.y=+item.car.y||180;world.angle=+item.car.angle||0}}catch(e){console.warn('Progress restore skipped',e.message)}
 }
 const originalChoose=chooseOption;
 chooseOption=async function(idx){
@@ -1394,7 +1086,7 @@ render=function(){originalRender();updateJourneyUI();
   document.querySelectorAll('#levelStrip .lvl-chip').forEach((el,i)=>{const locked=i>0&&!state.runtimes[i-1].completed;el.disabled=locked;el.title=locked?'Complete the previous chapter first':'';});
 };
 const originalReset=resetAll;
-resetAll=function(){if(!confirm('Restart your 100-task journey and clear budget progress?'))return;localStorage.removeItem(CAMPUS_SAVE);originalReset();world.x=80;world.y=180;world.angle=0;world.speed=0;world.arrived=false;world.taskOpen=false;world.autopilot=false;world.destination=-1;world.route=[];updateJourneyUI()};
+resetAll=function(){if(!confirm('Restart your 100-task journey and clear budget progress?'))return;academyStore.removeItem(CAMPUS_SAVE);originalReset();world.x=80;world.y=180;world.angle=0;world.speed=0;world.arrived=false;world.taskOpen=false;world.autopilot=false;world.destination=-1;world.route=[];updateJourneyUI()};
 function showTravelMessage(message,good=false){let el=document.getElementById('travelAlert');el.textContent=message;el.classList.toggle('good',good)}
 function updateJourneyUI(){
  const dest=targetIndex(),place=DISTRICTS[dest],done=isCurrentDone(),r=state.runtimes[state.currentLevelIdx],step=Math.min(10,r.stepsTaken.length+1),level=state.currentLevelIdx+1;
@@ -1480,7 +1172,7 @@ function localCoachReport(current){
  const steps=current.history||[];const bad=steps.filter(x=>x.wrongSpend>0||x.healthDelta<0||x.teamDelta<0);
  const good=steps.filter(x=>x.wrongSpend===0&&x.healthDelta>=0&&x.teamDelta>=0);
  const m=current.metrics;
- return 'OFFLINE LEADERSHIP COACH (rule-based, not Groq)\n'+
+ return 'OFFLINE LEADERSHIP COACH (rule-based, no AI)\n'+
  'CURRENT: '+(current.taskTitle||'')+' — '+(current.scenario||'')+'\n'+
  'DECISIONS REVIEWED: '+steps.length+' | constructive: '+good.length+' | risk-bearing: '+bad.length+'\n'+
  'STATUS: budget €'+m.budget+', health '+m.health+'%, team '+m.team+'%, warnings '+m.warnings+'.\n'+
@@ -1491,15 +1183,15 @@ function localCoachReport(current){
  'NEXT: compare the choices against safety, people impact, policy verification and cost before deciding.\n'+
  'Training simulation only; not official Škoda policy.';
 }
-async function probeGroqProxy(){
+// Leader Hub says whether Claude is configured (assistant_mode "ai").
+function setCoachAvailable(available){
+ window.STA_SERVER_KEY_AVAILABLE=available;
  const el=document.getElementById('proxyStatus');
- try{const res=await fetch('/health',{cache:'no-store'});if(!res.ok)throw Error();
- const health=await res.json();window.STA_SERVER_KEY_AVAILABLE=!!health.api_key_configured;el.textContent='● Local bridge ready · '+(health.api_key_configured?'Groq key configured':'Offline mode; enter key or configure server');el.style.color='var(--pos)';}
- catch(e){el.textContent='● Open via START_GAME_LINUX.sh / START_GAME_WINDOWS.bat for AI';el.style.color='var(--warn)';}
+ el.textContent=available?'● AI coach ready (Claude via Leader Hub)':'● Built-in coach (AI is off on this server)';
+ el.style.color=available?'var(--pos)':'var(--warn)';
 }
 async function requestCoach(){
  const panel=document.getElementById('coachPanel');
- const key=document.getElementById('apiKeyInput').value.trim();
  const lvl=LEVELS[state.currentLevelIdx],rt=state.runtimes[state.currentLevelIdx];
  const node=lvl.nodes[rt.nodeId];
  const steps=rt.stepsTaken.map((a,i)=>({
@@ -1519,11 +1211,11 @@ async function requestCoach(){
    location:DISTRICTS[targetIndex()]?.name||'Campus'
  };
  panel.hidden=false;
- if(!key && !window.STA_SERVER_KEY_AVAILABLE){
-   panel.textContent=localCoachReport(current)+'\n\nTo enable real AI, set GROQ_API_KEY in terminal before starting, or enter a Groq key above.';panel.style.whiteSpace='pre-wrap';
+ if(!window.STA_SERVER_KEY_AVAILABLE){
+   panel.textContent=localCoachReport(current)+'\n\nThe AI coach is off on this server, so this is the built-in coach.';panel.style.whiteSpace='pre-wrap';
    return;
  }
- panel.textContent='Groq is reviewing the current task and '+steps.length+' previous decisions…';
+ panel.textContent='The AI coach is reviewing the current task and '+steps.length+' previous decisions…';
  try{
    const prompt='You are a supportive leadership training coach for a fictional Škoda onboarding game. '+
     'Use ONLY the supplied game state; do not claim access to real company HR policy. '+
@@ -1532,11 +1224,11 @@ async function requestCoach(){
     'and give 2-4 specific coaching suggestions. Do not invent actions or scores. '+
     'For an unanswered multiple-choice question, discuss trade-offs without claiming the player chose an option. '+
     'GAME STATE: '+JSON.stringify(current);
-   const answer=await askGroq(prompt);
-   panel.textContent='✨ GROQ COACH — Current task '+current.taskNumber+'/10\n\n'+answer;
+   const answer=await askCoach(prompt);
+   panel.textContent='✨ AI COACH — Current task '+current.taskNumber+'/10\n\n'+answer;
    panel.style.whiteSpace='pre-wrap';
  }catch(err){
-   panel.textContent='Groq unavailable: '+err.message+'\n\n'+localCoachReport(current);
+   panel.textContent='AI coach unavailable: '+err.message+'\n\n'+localCoachReport(current);
    panel.style.whiteSpace='pre-wrap';
  }
 }
@@ -1602,14 +1294,77 @@ window.addEventListener('keydown',e=>{if(!['w','a','s','d',' ','ArrowUp','ArrowD
 window.addEventListener('keyup',e=>{world.keys[e.key]=false});window.addEventListener('blur',()=>{world.keys={};world.speed=0});
 mapCanvas.addEventListener('click',e=>{if(isCurrentDone())return;const r=mapCanvas.getBoundingClientRect();const u=(e.clientX-r.left)/r.width*1200,v=(e.clientY-r.top)/r.height*690,camera=cameraTransform();const xx=camera.cx+(u-camera.screenX)/camera.scale,yy=camera.cy+(v-camera.screenY)/camera.scale;const p=DISTRICTS[targetIndex()];if(Math.hypot(xx-p.x,yy-p.y)<120)autoDrive()});
 // No need for a server: all map graphics are procedural 2D canvas.
-loadJourney();
-world.arrived=false;world.taskOpen=isCurrentDone()||!!state.activeExam;
-requestAnimationFrame(worldLoop);
-// Open the driving game by default, while preserving all bonus missions.
 
-    render();
-    renderField();
-    switchMode('routine');
-  </script>
-</body>
-</html>
+    // ---------------------------------------------------------------- Leader Hub
+    // The game runs inside Leader Hub (#/academy). It uses the hub login, saves progress on the
+    // hub server and follows the hub language. Opened alone, it sends you to the hub to sign in.
+    const IN_HUB = window.parent !== window;
+    const HUB_LANG = {en: 'en', cs: 'cz'};
+    const academyStore = (() => {
+      const KEYS = {sta_living_campus_v1: 'campus', sta_2d_field_missions_v1: 'field'};
+      let data = {}, timer = null;
+      function flush(keepalive = false) {
+        clearTimeout(timer); timer = null;
+        fetch('/api/academy/progress', {method: 'PUT', credentials: 'same-origin', keepalive,
+          headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status);
+            if (IN_HUB) window.parent.postMessage({type: 'academy-progress'}, window.location.origin); })
+          .catch(e => console.warn('Progress not saved:', e.message));
+      }
+      function later() { clearTimeout(timer); timer = setTimeout(flush, 400); }
+      window.addEventListener('pagehide', () => { if (timer) flush(true); });
+      return {
+        async load() {
+          const r = await fetch('/api/academy/progress', {credentials: 'same-origin'});
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          data = (await r.json()) || {};
+        },
+        getItem(key) { const v = data[KEYS[key]]; return v == null ? null : JSON.stringify(v); },
+        setItem(key, value) { if (KEYS[key]) { data[KEYS[key]] = JSON.parse(value); later(); } },
+        removeItem(key) { if (KEYS[key]) { delete data[KEYS[key]]; later(); } },
+      };
+    })();
+
+    // Buttons call game functions through data-click / data-change (no inline script).
+    const ACTIONS = new Set(['setLang', 'toggleArabic', 'toggleTheme', 'resetAll', 'autoDrive', 'brakeCar', 'toggleMapZoom',
+      'openTask', 'honk', 'requestCoach', 'selectField', 'answerField', 'nextField', 'switchMode', 'setExamAnswer',
+      'submitCrashExam', 'retryCurrentLevel', 'nextLevel', 'chooseOption']);
+    function runAction(code) {
+      const m = /^\s*(\w+)\((.*)\)\s*;?\s*$/.exec(code || '');
+      if (!m || !ACTIONS.has(m[1]) || typeof window[m[1]] !== 'function') return;
+      const args = m[2].trim() ? m[2].split(',').map(a => { a = a.trim(); return /^-?\d+$/.test(a) ? Number(a) : a.replace(/^['"]|['"]$/g, ''); }) : [];
+      window[m[1]](...args);
+    }
+    document.addEventListener('click', e => { const el = e.target.closest('[data-click]'); if (el && !el.disabled) runAction(el.dataset.click); });
+    document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el) runAction(el.dataset.change); });
+
+    async function hubStart() {
+      if (IN_HUB) document.body.classList.add('in-hub');
+      const lang = HUB_LANG[new URLSearchParams(window.location.search).get('lang')];
+      if (lang) state.lang = lang;
+      let session = null;
+      try {
+        const r = await fetch('/api/session', {credentials: 'same-origin'});
+        if (r.ok) session = await r.json();
+      } catch (e) { /* handled below */ }
+      if (!session) { window.top.location.href = '/web/'; return false; }
+      setCoachAvailable(session.assistant_mode === 'ai');
+      try { await academyStore.load(); } catch (e) { console.warn('Saved progress not loaded:', e.message); }
+      return true;
+    }
+    window.addEventListener('message', e => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      if (e.data && e.data.type === 'lang' && HUB_LANG[e.data.lang]) setLang(HUB_LANG[e.data.lang]);
+    });
+
+    async function startAcademy() {
+      if (!(await hubStart())) return;
+      restoreField();
+      loadJourney();
+      world.arrived = false; world.taskOpen = isCurrentDone() || !!state.activeExam;
+      requestAnimationFrame(worldLoop);
+      render();
+      renderField();
+      switchMode('routine');
+    }
+    startAcademy();
