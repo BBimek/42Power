@@ -41,7 +41,7 @@ real-life actions, discovery tasks and questions to the knowledge library. The a
    ```sh
    cp .env.example .env
    ```
-3. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
+3. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged. They are not in Git, so a fresh clone has an empty `data/raw/`: `make ingest` then stops with a note and the library stays empty, but the app still runs.
 4. Install dependencies:
    ```sh
    make setup
@@ -77,7 +77,7 @@ make run
 ```
 
 - URL: http://127.0.0.1:8000/web/ (library: http://127.0.0.1:8000/web/#/library). `make run` opens it in your browser (from WSL: the Windows browser); skip that with `make run WEB_OPEN=0`.
-- Run the commands in this order: `make setup`, `make ingest`, `make run`. `make run` stops with a message when `.venv` (from `make setup`) or `data/processed/` (from `make ingest`) is missing.
+- Run the commands in this order: `make setup`, `make ingest`, `make run`. `make run` stops with a message when `.venv` (from `make setup`) is missing. Without `data/processed/` (from `make ingest`) it starts anyway with a note: the journey, games, people and admin work, only the library and the assistant have no documents.
 - Use another port: `make run WEB_PORT=8080`
 - Start the app with the `.venv` Python (`make run`). Another Python can serve pages, but uploaded PDFs, Office files, images and audio then fail with "package is not installed". On Windows, run it through WSL; the Claude preview config `leader-hub-wsl` does this.
 - A file whose extraction failed is tried again on the next ingest or upload.

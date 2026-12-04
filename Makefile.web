@@ -17,13 +17,10 @@ web-help:
 	@echo "  make web-serve WEB_OPEN=0      Do not open the browser"
 	@echo "  make run                       Use this if run depends on web-serve"
 
-# The app needs make setup (.venv) and make ingest (data/processed) first; stop with a clear message otherwise.
+# The app needs make setup (.venv) first. Without make ingest it still starts; only the library is empty.
 web-check:
 	@if [ ! -x .venv/bin/python ]; then \
 		echo "ERROR: .venv is missing. Run 'make setup', then 'make ingest', then 'make run'." >&2; exit 1; \
-	fi
-	@if [ ! -f data/processed/documents.json ]; then \
-		echo "ERROR: data/processed is empty. Run 'make ingest', then 'make run'." >&2; exit 1; \
 	fi
 
 web-serve: web-check

@@ -86,7 +86,9 @@ ingest-setup: ingest-check
 ingest: ingest-setup
 	@mkdir -p data/raw data/processed data/uploads
 	@if ! find data/raw data/uploads -type f ! -name '.gitkeep' ! -name '.topics.json' -print -quit | grep -q .; then \
-		echo "ERROR: data/raw and data/uploads are empty. Add source files before running ingestion." >&2; exit 1; \
+		echo "Nothing to ingest: data/raw/ is empty. The Slack source files are not in Git." >&2; \
+		echo "Download them into data/raw/ (README, Setup step 3), then run 'make ingest' again." >&2; \
+		echo "'make run' works without them; only the library and the assistant are empty." >&2; exit 1; \
 	fi
 	@"$(INGESTION_PYTHON)" -m pipelines.ingest $(INGESTION_ARGS)
 

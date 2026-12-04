@@ -1017,7 +1017,8 @@ def main(argv: list[str] | None = None) -> int:
         print("WARNING: .env not found, using the dummy values from .env.example.")
     print(f"Assistant mode: {'Claude (LLM_API_KEY set)' if settings.llm_enabled else 'search only'}")
     if not (settings.processed_dir / "documents.json").exists():
-        print("WARNING: data/processed is empty. Run 'make ingest' for the library and the assistant.")
+        print("NOTE: data/processed is empty, so the library and the assistant have no documents; everything else works.\n"
+              "      For the library: put the Slack files in data/raw/ (they are not in Git), then run 'make ingest'.")
     if args.open:  # the server is already listening, so the page loads straight away
         local = "localhost" if args.host in LOOPBACK_HOSTS else args.host
         opened = open_browser(f"http://{local}:{server.server_address[1]}/web/")
