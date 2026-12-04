@@ -1,0 +1,37 @@
+/* Leaders (web/js/leaders.js): the admin's overview of every leader and the leader detail page. */
+
+.leaders-page { display: grid; gap: var(--space-5); max-width: 1180px; margin: 0 auto; }
+.leaders-page h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
+
+.ld-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); }
+.ld-stat { display: grid; gap: 0.2rem; }
+.ld-stat strong { font-size: 1.6rem; color: var(--brand-emerald); }
+
+.ld-table-wrap { overflow-x: auto; }
+.ld-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.ld-table th { text-align: left; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
+.ld-table th, .ld-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.ld-progress { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 700; }
+.ld-bar { display: inline-block; width: 90px; height: 8px; border-radius: 99px; background: var(--color-surface-soft); overflow: hidden; }
+.ld-bar span { display: block; height: 100%; background: var(--palette-viridian); }
+
+.ld-add summary { cursor: pointer; font-weight: 800; }
+.ld-form { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.ld-inline { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.ld-field { display: grid; gap: 0.3rem; font-weight: 700; font-size: var(--text-sm); border: 0; padding: 0; margin: 0; }
+.ld-field legend { margin-bottom: 0.3rem; }
+.ld-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.3rem var(--space-3); font-weight: 500; }
+.ld-topic { display: flex; gap: 0.4rem; align-items: center; }
+
+.ld-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.ld-levels, .ld-missions, .ld-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.ld-missions { margin: 0.3rem 0 var(--space-2); gap: 0.2rem; font-size: var(--text-sm); }
+.ld-completed { color: var(--color-success); }
+.ld-locked { color: var(--color-text-muted); }
+.ld-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
+.ld-stars { color: #d39b00; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .ld-columns { grid-template-columns: 1fr; }
+  .ld-inline { grid-template-columns: 1fr; }
+}

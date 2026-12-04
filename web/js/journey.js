@@ -205,6 +205,7 @@
     if (S.session) {
       document.body.classList.remove("guest");
       document.getElementById("adminLink").hidden = S.session.role !== "admin";
+    document.getElementById("leadersLink").hidden = S.session.role !== "admin";
       updateShell("journey");
     }
     show(h("div", { class: "state-panel", role: "alert" },
@@ -217,6 +218,8 @@
     const [journeys, categories] = await Promise.all([api("GET", "/api/journeys"), api("GET", "/api/categories")]);
     S.journeys = journeys;
     S.categories = categories;
+    const assigned = S.session && S.session.journey; // set by the admin on the Leaders page
+    if (assigned && journeys.some((j) => j.id === assigned)) S.journeyId = assigned;
     if (!journeys.some((j) => j.id === S.journeyId)) S.journeyId = (journeys.find((j) => j.id === "new-leader") || journeys[0] || {}).id || "";
     if (!S.journeyId) { S.journey = null; S.summary = null; return; }
     const id = encodeURIComponent(S.journeyId);
@@ -237,6 +240,7 @@
     document.dispatchEvent(new Event("leaderhub:render")); // e.g. the challenge case-file dock
     if (!S.session) return renderLogin();
     document.getElementById("adminLink").hidden = S.session.role !== "admin";
+    document.getElementById("leadersLink").hidden = S.session.role !== "admin";
     updateShell(name);
     updateHud();
     if (name !== "admin" && S.admin.dirty) { /* keep draft; user can come back */ }
@@ -266,14 +270,14 @@
 
   function updateShell(name) {
     const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play",
-      challenges: "play", challenge: "play", daily: "play", library: "library" }[name] || "journey";
+      challenges: "play", challenge: "play", daily: "play", leaders: "leaders", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = location.hash.startsWith("#/library/ask") ? "assistant" : { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay", daily: "navPlay",
+      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay", daily: "navPlay", leaders: "navLeaders",
       library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;

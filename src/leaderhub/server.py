@@ -20,6 +20,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from . import academy, assistant, challenges, daily, duty, game, people, prototypes
+from .accounts import AccountError, AccountStore
 from .ai_jobs import AiUpgrader
 from .uploads import MAX_UPLOAD_BYTES, SUPPORTED_EXTENSIONS, UploadError, UploadManager
 from .config import Settings, load_settings
@@ -69,6 +70,7 @@ class App:
         self.journeys = JourneyStore(settings.journeys_dir, settings.state_dir / "journeys")
         self.progress = ProgressStore(settings.state_dir / "progress")
         self.players = PlayerStore(settings.state_dir / "players")
+        self.accounts = AccountStore(settings.state_dir / "accounts.json")
         self._content: tuple[tuple, dict[str, Any]] | None = None
         self._challenges: tuple[tuple, list[dict[str, Any]]] | None = None
         self._daily: tuple[Any, list[dict[str, Any]]] | None = None
@@ -99,6 +101,8 @@ class App:
             user_id = safe_id(username)
         except ValueError:
             user_id = ""
+        if not record and user_id == username and self.accounts.verify(user_id, str(password)):
+            record = (str(password), "leader")  # an account created by the admin
         if not record or not user_id or not hmac.compare_digest(record[0].encode(), str(password).encode()):
             time.sleep(0.5)  # slow down guessing
             raise ApiError(HTTPStatus.UNAUTHORIZED, "Wrong username or password.")
@@ -217,6 +221,65 @@ class App:
             return self.journeys.get(journey_id)
         except (KeyError, ValueError):
             raise ApiError(HTTPStatus.NOT_FOUND, "Journey not found.") from None
+
+    # ---------------------------------------------------------------- leaders (admin oversight)
+    def leader_ids(self) -> dict[str, str]:
+        """Every leader login: the .env demo leader and the accounts created by the admin. {id: name}"""
+        ids = {self.settings.demo_user: self.settings.demo_user}
+        ids.update({uid: r["name"] for uid, r in self.accounts.leaders().items()})
+        ids.pop(self.settings.admin_user, None)
+        return ids
+
+    def leader_journey(self, user: str) -> str:
+        """The assigned journey, else the default one (as the app picks it)."""
+        assigned = self.accounts.assigned(user)
+        ids = [j["id"] for j in self.journeys.list()]
+        if assigned in ids:
+            return assigned
+        return "new-leader" if "new-leader" in ids else (ids[0] if ids else "")
+
+    def leader_report(self, user: str, name: str, detail: bool = False) -> dict[str, Any]:
+        today = date.today()
+        journey_id = self.leader_journey(user)
+        report: dict[str, Any] = {"user": user, "name": name, "journey": journey_id,
+                                  "assigned": self.accounts.assigned(user), "account": user != self.settings.demo_user}
+        if journey_id:
+            journey = self.get_journey(journey_id)
+            progress = self.progress.get(user, journey_id)
+            info = game.summary(journey, progress, today)
+            days = progress.get("activity_days", [])
+            report.update(xp=info["xp"], missions_done=info["missions_done"], missions_total=info["missions_total"],
+                          badges=len(info["badges"]), streak=info["streak"], profile=info["profile"],
+                          last_active=days[-1] if days else None, journey_title=journey.get("title"))
+            if detail:
+                titles = {m["id"]: (m.get("title"), lv.get("title")) for _, lv, m in game.iter_missions(journey)}
+                report["levels"] = [{"id": lv["id"], "unlocked": lv["unlocked"], "completed": lv["completed"],
+                                     "missions": [{**m, "title": titles.get(m["id"], (None, None))[0]} for m in lv["missions"]]}
+                                    for lv in info["levels"]]
+                report["level_titles"] = {lv["id"]: lv.get("title") for lv in journey.get("levels", [])}
+        player = self.players.get(user)
+        ch = challenges.list_view(self.challenge_content(), player, self.settings.llm_enabled)
+        report["challenges"] = {"done": ch["done"], "stars": ch["stars"], "max_stars": ch["max_stars"]}
+        entry = player.get("daily", {}).get(today.isoformat()) or {}
+        report["daily"] = {"streak": daily.streak(player, today), "today": "won" if entry.get("finished") and len(entry.get("found", [])) == 4
+                           else "lost" if entry.get("finished") else "playing" if entry else None}
+        report["people"] = len(player.get("people", {}))
+        if detail:
+            report["challenge_list"] = [{"title": c["title"], "icon": c["icon"], "stars": c["stars"], "attempts": c["attempts"]}
+                                        for c in ch["challenges"]]
+            report["daily_days"] = [{"date": d, "won": len(e.get("found", [])) == 4, "mistakes": e.get("mistakes", 0)}
+                                    for d, e in sorted(player.get("daily", {}).items())[-14:] if e.get("finished")]
+        return report
+
+    def clean_profile(self, body: dict[str, Any]) -> dict[str, Any]:
+        experience = body.get("experience")
+        if not isinstance(experience, str) or experience not in game.EXPERIENCE_LEVELS:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Choose your leadership experience.")
+        known = {c["id"] for c in self.categories}
+        raw_priorities = body.get("priorities", [])
+        if not isinstance(raw_priorities, list):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Priorities must be a list.")
+        return {"experience": experience, "priorities": [p for p in raw_priorities if isinstance(p, str) and p in known][:5]}
 
     def stats(self, journey_id: str) -> dict[str, Any]:
         journey = self.get_journey(journey_id)
@@ -517,6 +580,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["session"] and method == "GET":
             session = self.require_user()
             return self.send_json({"user": session["user"], "role": session["role"],
+                                   "journey": app.accounts.assigned(session["user"]),
                                    "assistant_mode": "ai" if app.settings.llm_enabled else "search",
                                    "documents_available": app.documents.available})
 
@@ -570,15 +634,7 @@ class Handler(BaseHTTPRequestHandler):
                 if rest == ["progress"] and method == "GET":
                     return self.send_json(game.summary(journey, progress, today))
                 if rest == ["profile"] and method == "PUT":
-                    experience = body.get("experience")
-                    if not isinstance(experience, str) or experience not in game.EXPERIENCE_LEVELS:
-                        raise ApiError(HTTPStatus.BAD_REQUEST, "Choose your leadership experience.")
-                    known = {c["id"] for c in app.categories}
-                    raw_priorities = body.get("priorities", [])
-                    if not isinstance(raw_priorities, list):
-                        raise ApiError(HTTPStatus.BAD_REQUEST, "Priorities must be a list.")
-                    priorities = [p for p in raw_priorities if isinstance(p, str) and p in known][:5]
-                    progress["profile"] = {"experience": experience, "priorities": priorities}
+                    progress["profile"] = app.clean_profile(body)
                     app.progress.save(progress)
                     return self.send_json(game.summary(journey, progress, today))
                 if rest == ["steps"] and method == "POST":
@@ -855,8 +911,49 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(app.journey_payload(parts[1]))
             if len(parts) == 3 and parts[0] == "journeys" and parts[2] == "stats" and method == "GET":
                 return self.send_json(app.stats(parts[1]))
+            if parts and parts[0] == "leaders":
+                return self.route_leaders(method, parts[1:])
         except ValueError as error:
             raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from None
+        raise ApiError(HTTPStatus.NOT_FOUND, "Unknown admin endpoint.")
+
+
+    def route_leaders(self, method: str, parts: list[str]) -> None:
+        """Admin oversight: every leader's progress, new accounts, passwords and a personalised journey."""
+        app = self.app
+        leaders = app.leader_ids()
+        try:
+            if not parts and method == "GET":
+                return self.send_json({"leaders": [app.leader_report(uid, name) for uid, name in sorted(leaders.items())],
+                                       "journeys": [{"id": j["id"], "title": j["title"]} for j in app.journeys.list()]})
+            if not parts and method == "POST":
+                body = self.read_json()
+                reserved = {app.settings.admin_user, app.settings.demo_user}
+                app.accounts.create(str(body.get("user", "")), str(body.get("name", "")), body.get("password"), reserved)
+                return self.send_json(app.leader_report(str(body["user"]), app.leader_ids()[str(body["user"])]), HTTPStatus.CREATED)
+            if not parts or parts[0] not in leaders:
+                raise ApiError(HTTPStatus.NOT_FOUND, "Unknown leader.")
+            user = parts[0]
+            if len(parts) == 1 and method == "GET":
+                return self.send_json(app.leader_report(user, leaders[user], detail=True))
+            if len(parts) == 1 and method == "PUT":
+                body = self.read_json()
+                journey = body.get("journey")
+                if journey:
+                    app.get_journey(str(journey))  # 404 when unknown
+                app.accounts.update(user, name=body.get("name"), journey=None if journey is None else str(journey))
+                if body.get("experience") is not None:  # personalise: the same profile the leader sets
+                    profile = app.clean_profile(body)
+                    with app._progress_lock:
+                        progress = app.progress.get(user, app.leader_journey(user))
+                        progress["profile"] = profile
+                        app.progress.save(progress)
+                return self.send_json(app.leader_report(user, app.leader_ids()[user], detail=True))
+            if parts[1:] == ["password"] and method == "POST":
+                app.accounts.set_password(user, self.read_json().get("password"))
+                return self.send_json({"ok": True})
+        except AccountError as error:
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, str(error)) from None
         raise ApiError(HTTPStatus.NOT_FOUND, "Unknown admin endpoint.")
 
 
