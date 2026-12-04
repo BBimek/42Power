@@ -558,8 +558,13 @@ export class LevelSession {
       <p>${esc(tc(this.level.intro))}</p>
       <ol class="small">${t('howTo').map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
       <p class="muted small">🕗 ${this.level.start}–${this.level.end} · ⌨️ Space = ${t('pause')}, 1/2/3 = speed</p>
-      <div class="modal-actions"><button class="btn primary" id="go">${t('start')}</button></div>`, (card) => {
-      card.querySelector('#go').onclick = () => { closeModal(); this.start(); };
+      <div class="modal-actions"><button class="btn ghost" id="brief-back">← ${t('back')}</button>
+        <button class="btn primary" id="go">${t('start')}</button></div>`, (card) => {
+      // Back (or Esc) returns to the level list without starting the shift.
+      const back = () => { card.onkeydown = null; closeModal(); this.stop(); this.onEnd(null); };
+      card.querySelector('#brief-back').onclick = back;
+      card.onkeydown = (e) => { if (e.key === 'Escape') back(); };
+      card.querySelector('#go').onclick = () => { card.onkeydown = null; closeModal(); this.start(); };
     });
   }
 
