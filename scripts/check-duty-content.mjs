@@ -20,7 +20,11 @@ const policies = new Set(pol.policies.map((p) => p.id));
 const modules = new Set(read('modules.json').modules.map((m) => m.id));
 const quiz = read('quiz.json');
 const topics = new Set(Object.keys(pol.topics));
-const TYPES = new Set(['incident', 'meeting', 'task', 'request', 'social', 'desk', 'event', 'email']);
+const TYPES = new Set(['incident', 'meeting', 'task', 'request', 'social', 'desk', 'event', 'email', 'conflict']);
+// Major conflicts open an open challenge (config/challenges/*.json) by its id.
+const CH_DIR = path.join(DIR, '..', 'challenges');
+const challengeIds = new Set(fs.readdirSync(CH_DIR).filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(CH_DIR, f), 'utf8')).id));
 const TIME = /^\d{2}:\d{2}$/;
 
 // Skills do not add up in the game: each needed skill must be covered by one person.
@@ -93,6 +97,11 @@ for (const file of journey.levels) {
       if (!solvable(lv, ev, min, max)) errors.push(`${at}: no team of ${min}-${max} people from this level covers the needed skills`);
     }
     if (!ev.title?.en || !ev.title?.cs) errors.push(`${at}: title needs en and cs`);
+    if (ev.challenge) {
+      if (!challengeIds.has(ev.challenge)) errors.push(`${at}: unknown challenge "${ev.challenge}"`);
+      if (ev.leader !== 'required') errors.push(`${at}: a major conflict (challenge) needs leader "required"`);
+      if (ev.decision || ev.type === 'email') errors.push(`${at}: a major conflict has no decision and is not an email`);
+    }
     if (ev.decision) {
       if (!policies.has(ev.decision.policy)) errors.push(`${at}: unknown policy "${ev.decision.policy}"`);
       if (!ev.decision.options?.some((o) => o.correct)) errors.push(`${at}: decision needs a correct option`);

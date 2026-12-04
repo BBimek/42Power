@@ -416,3 +416,10 @@
 @media (prefers-reduced-motion: reduce) {
   .duty-app *, .duty-app *::before, .duty-app *::after { animation: none !important; transition: none !important; }
 }
+
+/* Major conflicts: an open-challenge case inside the shift (game-ui.js showCase). */
+.duty-app .case-scenario { display: grid; gap: 0.5rem; margin: 0.6rem 0; padding: 0.8rem 1rem; border-radius: var(--radius-md); background: var(--color-surface-soft); }
+.duty-app .case-scenario p { margin: 0; }
+.duty-app .case-goal { font-weight: 700; }
+.duty-app .case-result { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.5rem; }
+.duty-app .case-result li.bad { color: var(--color-text); }

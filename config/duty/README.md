@@ -13,6 +13,7 @@ You learn by playing:
 - **Map tasks and emails** — send people to markers on the map, and answer 📧 emails in the inbox before they expire. A wrong reply counts as a failed quest.
 - **Dilemmas with consequences** — a good decision can open a 🎁 bonus activity (a map task or an email), a bad one can come back later as a ↪ follow-up.
 - **Knowledge test** — a full test is always open; a shorter test unlocks with stars or XP. A failed test recommends study notes and opens the levels that practise the weak topics.
+- **Minor and major conflicts** — minor conflicts are normal tasks with one call. A 🔥 major conflict opens a case from the open challenges (`config/challenges/`) when you arrive: the shift pauses, you pick up to four moves, and the stars decide the result (2–3 ★ settled, 0–1 ★ costs trust and the conflict comes back once, 30 game minutes later). In a level file: `"type": "conflict", "challenge": "<challenge id>", "leader": "required"` and no `decision`; `make check` validates the id.
 - **Delegation** — some events need you (⭐), most can be delegated. You cannot be everywhere.
 - **The right people** — every team member has skills (0–5). Skills do not add up: a task that needs 🔧5 needs one person with 🔧5. Without the right people the task fails. You are a generalist (1 in every skill), so specialists matter.
 - **No wasted people** — each task takes a range of people (for example 👥 1–2). You cannot send more than the maximum.

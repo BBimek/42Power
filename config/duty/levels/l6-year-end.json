@@ -41,6 +41,22 @@
         ] },
       "success": { "xp": 45, "trust": 4 }, "failure": {} },
 
+    { "id": "holiday-swap", "at": "08:10", "location": "assemblyA", "type": "incident", "topic": "leadership",
+      "title": { "en": "Minor conflict: who works on 27 December?", "cs": "Malý konflikt: kdo bude pracovat 27. prosince?" },
+      "text": { "en": "Jana and Martin both want 27 December off. They are arguing at the line in front of the others.", "cs": "Jana i Martin chtějí 27. prosince volno. Hádají se u linky před ostatními." },
+      "expires": 30, "duration": 15, "needs": { "people": 1, "skills": { "people": 2 } },
+      "decision": { "policy": "conflict",
+        "prompt": { "en": "What do you do?", "cs": "Co uděláte?" },
+        "options": [
+          { "text": { "en": "Take them aside, check the vacation plan and the rules, and agree a fair swap with both", "cs": "Vzít je stranou, ověřit plán dovolených a pravidla a s oběma dohodnout férovou výměnu" }, "correct": true,
+            "feedback": { "en": "Right. In private, by the plan and the rules, with both of them – not in front of the line.", "cs": "Správně. V soukromí, podle plánu a pravidel, s oběma – ne před celou linkou." } },
+          { "text": { "en": "Give it to Jana, she asked first", "cs": "Dát volno Janě, ptala se první" }, "correct": false,
+            "feedback": { "en": "First come is not a rule here. Check the vacation plan and talk to both.", "cs": "Kdo dřív přijde, tady neplatí. Ověřte plán dovolených a mluvte s oběma." }, "effects": { "trust": -3 } },
+          { "text": { "en": "Tell them both to work, then nobody can complain", "cs": "Říct, ať pracují oba, aby si nikdo nestěžoval" }, "correct": false,
+            "feedback": { "en": "That punishes both and solves nothing. Agree a fair solution instead.", "cs": "Tím potrestáte oba a nic nevyřešíte. Dohodněte férové řešení." }, "effects": { "trust": -5 } }
+        ] },
+      "success": { "xp": 30, "trust": 3 }, "failure": { "trust": -4 } },
+
     { "id": "xmas-prep", "at": "08:30", "location": "office", "type": "task", "topic": "culture", "leader": "required",
       "title": { "en": "Prepare the thank-yous", "cs": "Připravte poděkování" },
       "text": { "en": "The breakfast is soon. You want to say thank you properly.", "cs": "Snídaně bude brzy. Chcete pořádně poděkovat." },
@@ -120,6 +136,12 @@
             "feedback": { "en": "The employer sets when leave is taken, and the rules decide what can move.", "cs": "Dobu čerpání určuje zaměstnavatel a co lze převést, určují pravidla." } }
         ] },
       "success": { "xp": 35, "trust": 3 }, "failure": { "trust": -3 } },
+
+    { "id": "major-rumours", "at": "11:20", "location": "canteen", "type": "conflict", "topic": "comms", "challenge": "rumours", "leader": "required",
+      "title": { "en": "Major conflict: “Are they cutting the night shift?”", "cs": "Velký konflikt: „Ruší noční směnu?“" },
+      "text": { "en": "A rumour is spreading in the canteen before Christmas. People want an answer from you.", "cs": "Před Vánoci se v jídelně šíří fáma. Lidé chtějí odpověď od vás." },
+      "expires": 40, "duration": 30, "needs": { "people": 1, "maxPeople": 1, "skills": {} },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -6, "reputation": -4 } },
 
     { "id": "newcomer", "at": "11:50", "location": "office", "type": "meeting", "topic": "development",
       "title": { "en": "A new colleague in January", "cs": "Nový kolega v lednu" },

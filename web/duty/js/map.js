@@ -2,7 +2,7 @@
 import { tc } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const TYPE_ICON = { incident: '🚨', meeting: '📅', task: '📋', request: '🙋', social: '☕', desk: '🗂️', event: '⭐', email: '📧' };
+const TYPE_ICON = { incident: '🚨', meeting: '📅', task: '📋', request: '🙋', social: '☕', desk: '🗂️', event: '⭐', email: '📧', conflict: '🔥' };
 export const typeIcon = (type) => TYPE_ICON[type] || '📌';
 
 const el = (tag, attrs = {}, parent) => {

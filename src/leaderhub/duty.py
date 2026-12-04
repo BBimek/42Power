@@ -80,6 +80,20 @@ def clean_progress(raw: Any) -> dict[str, Any]:
             "certified": bool(raw.get("certified")), "voucher": voucher}
 
 
+def challenge_ids(duty_dir: Path) -> set[str]:
+    """Ids of the open challenges that levels use as major conflicts ("challenge" in an event or follow-up)."""
+    ids: set[str] = set()
+    for path in sorted((duty_dir / "levels").glob("*.json")):
+        try:
+            level = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for event in [*level.get("events", []), *level.get("followups", [])]:
+            if isinstance(event, dict) and isinstance(event.get("challenge"), str):
+                ids.add(event["challenge"])
+    return ids
+
+
 def summary(duty_dir: Path, progress: dict[str, Any]) -> dict[str, Any]:
     """XP, stars and badges for the Leader Hub Games tile."""
     journey = json.loads((duty_dir / "journey.json").read_text(encoding="utf-8"))

@@ -36,6 +36,12 @@ class DutyRulesTest(unittest.TestCase):
         self.assertNotIn("hack", cleaned)
         self.assertEqual(duty.clean_progress(None)["levels"], {})
 
+    def test_levels_name_their_major_conflicts(self) -> None:
+        ids = duty.challenge_ids(ROOT / "config" / "duty")
+        self.assertIn("same-mistake", ids)
+        known = {json.loads(f.read_text(encoding="utf-8"))["id"] for f in (ROOT / "config" / "challenges").glob("*.json")}
+        self.assertLessEqual(ids, known)
+
     def test_content_paths(self) -> None:
         base = Path("x")
         self.assertEqual(duty.content_file(base, "levels/l1-first-day.json"), base / "levels" / "l1-first-day.json")
@@ -49,7 +55,8 @@ class DutyApiTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
         # Plain copies, so read-only attributes (for example from OneDrive) do not block clean-up.
-        for folder, pattern in ((("web", "duty"), "*"), (("config", "duty"), "*.json")):
+        for folder, pattern in ((("web", "duty"), "*"), (("config", "duty"), "*.json"), (("config", "challenges"), "*.json"),
+                                (("config", "game"), "*.json")):
             for source in ROOT.joinpath(*folder).rglob(pattern):
                 if source.is_file():
                     target = cls.tmp.joinpath(*folder) / source.relative_to(ROOT.joinpath(*folder))
@@ -93,6 +100,16 @@ class DutyApiTest(unittest.TestCase):
         self.assertTrue(journey["levels"])
         self.assertEqual(self.call(leader, "GET", "/api/duty/content/" + journey["levels"][0])[0], 200)
         self.assertEqual(self.call(leader, "GET", "/api/duty/content/README.md")[0], 404)
+
+    def test_major_conflicts_open_their_challenge_in_a_shift(self) -> None:
+        leader = self.login()
+        self.assertEqual(self.call(leader, "GET", "/api/challenges/alcohol")[0], 403)  # locked, not used in a shift
+        status, case = self.call(leader, "GET", "/api/challenges/same-mistake")  # locked on the page, but a shift opens it
+        self.assertEqual(status, 200)
+        status, verdict = self.call(leader, "POST", "/api/challenges/same-mistake/submit",
+                                    {"actions": [case["actions"][0]["id"]], "pins": [], "plan": ""})
+        self.assertEqual(status, 200)
+        self.assertIn(verdict["stars"], range(4))
 
     def test_only_admins_edit_content(self) -> None:
         leader = self.login()

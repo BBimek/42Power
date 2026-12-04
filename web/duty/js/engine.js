@@ -12,6 +12,9 @@ const DECISION_XP = 15;
 // game minutes to answer; after that the question counts as missed.
 const MIN_DECISION_TIME = 15;
 const MISSED_DECISION = { xp: -15, trust: -5 };
+// Major conflicts ("challenge" in the event) are settled with an open-challenge case: stars decide the result.
+const CASE_EFFECTS = { 3: { trust: 8, reputation: 4 }, 2: { trust: 3 }, 1: { trust: -8 }, 0: { trust: -8, reputation: -3 } };
+const REOPEN_DELAY = 30;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Two kinds of quests: dispatch quests on the map (send people) and email quests
 // in the inbox (answer the dilemma, nobody is sent).
@@ -138,6 +141,27 @@ export class Game {
     return { option: opt, policy, isNew, next };
   }
 
+  // Major conflict: the player worked the case (an open challenge) and got 0-3 stars.
+  // 2+ stars settle it; fewer cost trust and the conflict comes back once later in the shift.
+  settleCase(eventId, stars) {
+    const ev = this.event(eventId);
+    if (!ev?.def.challenge || ev.status !== 'decision') return null;
+    ev.caseStars = stars;
+    this.stats.xp += stars * DECISION_XP;
+    if (stars >= 2) this.decisionsRight++;
+    this.applyEffects(CASE_EFFECTS[stars] || CASE_EFFECTS[0]);
+    let next = [];
+    if (stars < 2 && !ev.def.reopened) {
+      const again = { ...ev.def, id: `${ev.def.id}-again`, reopened: true, delay: REOPEN_DELAY };
+      delete again.at;
+      this.followups[again.id] = again;
+      next = this.trigger(again.id, ev);
+    }
+    ev.status = 'onsite';
+    this.emit('change', ev);
+    return { stars, next };
+  }
+
   // Email quests: the reply is the decision and decides the result at once.
   // A wrong reply counts as a failed quest, like a failed mission on the map.
   reply(eventId, optionIndex) {
@@ -206,7 +230,8 @@ export class Game {
   resolve(ev) {
     const hasLeader = ev.team.includes('you');
     // Without the needed skills the team cannot do the job, whatever was decided.
-    const p = ev.missing?.length ? 0 : clamp(ev.baseChance + (ev.chanceMod || 0), 0.05, 0.98);
+    const p = ev.missing?.length ? 0 : ev.caseStars != null ? Number(ev.caseStars >= 2)
+      : clamp(ev.baseChance + (ev.chanceMod || 0), 0.05, 0.98);
     const ok = Math.random() < p;
     ev.status = ok ? 'done' : 'failed';
     let contact = null;
@@ -266,7 +291,7 @@ export class Game {
         this.emit('expire', ev);
         this.trigger(ev.def.next?.failure, ev);
       } else if (ev.status === 'enroute' && this.clock >= ev.arriveAt) {
-        if (ev.def.decision) {
+        if (ev.def.decision || ev.def.challenge) {
           // Work starts at once while the marker flashes. The player answers by clicking it
           // before decideBy; otherwise the question is missed and points are taken.
           const work = ev.def.duration || 20;
@@ -306,7 +331,7 @@ export class Game {
       missed: this.events.filter((e) => e.status !== 'done').length,
       // Scheduled events plus every follow-up that was triggered, even if the shift ended first.
       total: this.level.events.length + this.triggered.size, decisionsRight: this.decisionsRight,
-      decisionsTotal: [...this.level.events, ...[...this.triggered].map((id) => this.followups[id])].filter((e) => e.decision).length,
+      decisionsTotal: [...this.level.events, ...[...this.triggered].map((id) => this.followups[id])].filter((e) => e.decision || e.challenge).length,
       bonusFound: bonusDefs.filter((f) => this.triggered.has(f.id)).length, bonusTotal: bonusDefs.length,
       emailsRight: emails.filter((e) => e.status === 'done').length, emailsTotal: emails.length,
       contacts: [...this.learned.contacts], policies: [...this.learned.policies],

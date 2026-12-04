@@ -9,8 +9,10 @@
 
   L.addText({
     en: { dutyTitle: "Leader on Duty", dutyLead: "Run real shifts on a plant map: send the right people, answer emails and make calls by company rules.",
+      dutyTileLead: "Run a shift on the plant map: send the right people, and handle minor and major conflicts as they come.",
       dutyStars: "stars", dutyDesktop: "Best on a computer: the plant map needs a wide screen.", dutyLoading: "Opening the plant…" },
     cs: { dutyTitle: "Lídr ve službě", dutyLead: "Odřiďte skutečné směny na mapě závodu: pošlete správné lidi, odpovězte na e-maily a rozhodujte podle firemních pravidel.",
+      dutyTileLead: "Odřiďte směnu na mapě závodu: pošlete správné lidi a řešte malé i velké konflikty, jak přicházejí.",
       dutyStars: "hvězd", dutyDesktop: "Nejlépe na počítači: mapa závodu potřebuje širokou obrazovku.", dutyLoading: "Otevírám závod…" },
   });
 

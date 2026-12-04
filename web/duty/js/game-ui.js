@@ -1,5 +1,5 @@
 // In-level UI: HUD, team panel, map tasks and inbox, dispatch panel and decision dialogs.
-import { t, tc, esc } from './i18n.js';
+import { t, tc, esc, getLang } from './i18n.js';
 import { Game, fmtClock, isEmail } from './engine.js';
 import { PlantMap, typeIcon } from './map.js';
 import { openModal, closeModal, toast } from './ui-common.js';
@@ -313,6 +313,7 @@ export class LevelSession {
         <h3>${esc(tc(d.title))}</h3><div class="ev-loc">📍 ${esc(tc(loc.name))}</div></div>
         <button class="btn ghost icon" id="close-detail" aria-label="Close">✕</button></div>
       ${this.chainTag(d) ? `<p class="small chain-note">${this.chainTag(d)}${t(d.bonus ? 'bonusNote' : 'followupNote')}</p>` : ''}
+      ${d.challenge ? `<p class="small chain-note">🔥 ${t(d.reopened ? 'majorAgain' : 'majorNote')}</p>` : ''}
       <p class="small">${esc(tc(d.text))}</p>
       <div class="ev-needs">${lead}${needs}<span class="chip">⏱ ${d.duration} ${t('min')}</span></div>${body}`;
     $('#close-detail').onclick = () => this.select(null);
@@ -382,6 +383,7 @@ export class LevelSession {
   // Opened by the player from the flashing marker, the feed or the HUD button.
   // The clock stops while the dialog is open and resumes at the same speed afterwards.
   showDecision(ev) {
+    if (ev.def.challenge) return this.showCase(ev);
     const d = ev.def.decision;
     const g = this.game;
     if (!$('#modal').hidden) return;
@@ -398,6 +400,84 @@ export class LevelSession {
   }
 
   resume() { this.setSpeed(this.resumeSpeed ?? 1); }
+
+  // Major conflict: the case from the open challenges (who said what, the goal, the moves) inside the shift.
+  // The clock stops. The verdict is saved with the challenges too; its stars decide how the conflict ends here.
+  async showCase(ev) {
+    const g = this.game;
+    if (!$('#modal').hidden) return;
+    this.resumeSpeed = g.paused ? 0 : g.speed;
+    this.setSpeed(0);
+    const url = `/api/challenges/${encodeURIComponent(ev.def.challenge)}`;
+    const call = async (method, path, body) => {
+      const res = await fetch(path, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      return data;
+    };
+    const later = (card) => { card.querySelector('#later').onclick = () => { closeModal(); this.resume(); }; };
+    openModal(`<p>${t('caseLoading')}</p><div class="modal-actions"><button class="btn ghost small" id="later">${t('later')}</button></div>`, later);
+    let c;
+    try { c = await call('GET', url); } catch (err) {
+      openModal(`<p class="warn-text">${esc(err.message)}</p><div class="modal-actions"><button class="btn ghost small" id="later">${t('close')}</button></div>`, later);
+      return;
+    }
+    if ($('#modal').hidden) return; // closed with "Decide later" while loading
+    const started = Date.now();
+    const chosen = new Set();
+    const loc = g.locs[ev.def.location];
+    openModal(`<span class="tag">🔥 ${t('majorConflict')} · 📍 ${esc(tc(loc.name))}</span>
+      <h2>${esc(c.icon)} ${esc(tc(c.title))}</h2>
+      <div class="case-scenario">${c.scenario.map((line) => `<p><b>${esc(line.from.name)}</b> <span class="muted small">· ${esc(tc(line.from.role))}</span><br>${esc(tc(line.text))}</p>`).join('')}</div>
+      <p class="case-goal">🎯 ${esc(tc(c.objective))}</p>
+      <h3>${t('caseMoves', { n: c.limits.actions })} <span class="muted small" id="case-count"></span></h3>
+      <div class="options">${c.actions.map((a) => `<button class="option" data-id="${esc(a.id)}" aria-pressed="false">${esc(tc(a.text))}</button>`).join('')}</div>
+      <p class="small warn-text" id="case-msg" aria-live="polite"></p>
+      <div class="modal-actions"><button class="btn ghost small" id="later">${t('later')}</button>
+        <button class="btn primary" id="case-go">${t('caseSettle')}</button></div>`, (card) => {
+      later(card);
+      const msg = card.querySelector('#case-msg');
+      const count = card.querySelector('#case-count');
+      const paint = () => { count.textContent = `${chosen.size}/${c.limits.actions}`; };
+      paint();
+      card.querySelectorAll('.option').forEach((b) => { b.onclick = () => {
+        const id = b.dataset.id;
+        if (chosen.has(id)) chosen.delete(id);
+        else if (chosen.size >= c.limits.actions) { msg.textContent = t('caseFull', { n: c.limits.actions }); return; }
+        else chosen.add(id);
+        b.classList.toggle('selected', chosen.has(id));
+        b.setAttribute('aria-pressed', String(chosen.has(id)));
+        msg.textContent = '';
+        paint();
+      }; });
+      card.querySelector('#case-go').onclick = async (e) => {
+        if (!chosen.size) { msg.textContent = t('casePick'); return; }
+        e.target.disabled = true;
+        try {
+          const r = await call('POST', `${url}/submit`, { pins: [], actions: [...chosen], plan: '',
+            seconds: Math.round((Date.now() - started) / 1000), language: getLang() });
+          this.showCaseResult(ev, r);
+        } catch (err) { msg.textContent = err.message; e.target.disabled = false; }
+      };
+    });
+  }
+
+  showCaseResult(ev, r) {
+    const res = this.game.settleCase(ev.id, r.stars);
+    const good = r.stars >= 2;
+    openModal(`<span class="tag">🔥 ${t('majorConflict')}</span>
+      <div class="feedback ${good ? 'good' : 'bad'}"><b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)} · ${t(good ? 'caseSettled' : 'caseNotSettled')}</b><br>
+        ${r.met}/${r.total} ${t('caseMet')}</div>
+      <ul class="case-result">${r.criteria.map((k) => `<li class="${k.met ? 'ok' : 'bad'}">${k.met ? '✅' : '❌'} <b>${esc(tc(k.title))}</b>${k.met ? '' : `<br><span class="small">${esc(tc(k.good))}</span>`}</li>`).join('')}</ul>
+      ${r.moves.filter((m) => m.bad).map((m) => `<div class="feedback bad"><b>⚠️ ${esc(tc(m.text))}</b><br>${esc(tc(m.feedback))}</div>`).join('')}
+      ${res?.next.length ? `<div class="feedback bad chain"><b>↪ ${t('followupComing')}</b><br>${t('caseReopens')}</div>` : ''}
+      <p class="muted small">${t('caseSaved')}</p>
+      <div class="modal-actions"><button class="btn primary" id="cont">${t('continue')}</button></div>`, (card) => {
+      card.querySelector('#cont').onclick = () => { closeModal(); this.resume(); };
+    });
+    this.renderStats(); this.renderAttention(); this.renderFeed();
+  }
 
   // Email quests open as a letter with reply options. The clock stops while it is open.
   // An answered or missed email opens read-only, with the right reply marked.

@@ -26,7 +26,11 @@
     "reputation": 50,
     "budget": 8000
   },
-  "stars": [320, 480, 620],
+  "stars": [
+    320,
+    480,
+    620
+  ],
   "badge": {
     "id": "shift-runner",
     "icon": "⚙️",
@@ -260,6 +264,38 @@
       },
       "failure": {
         "reputation": -8
+      }
+    },
+    {
+      "id": "major-same-mistake",
+      "at": "07:40",
+      "location": "body",
+      "type": "conflict",
+      "topic": "leadership",
+      "challenge": "same-mistake",
+      "leader": "required",
+      "title": {
+        "en": "Major conflict: the same mistake again",
+        "cs": "Velký konflikt: zase ta samá chyba"
+      },
+      "text": {
+        "en": "Quality is back with the same defect for the third time. The team is pointing at one person.",
+        "cs": "Kvalita je zpátky se stejnou vadou potřetí. Tým ukazuje na jednoho člověka."
+      },
+      "expires": 40,
+      "duration": 30,
+      "needs": {
+        "people": 1,
+        "maxPeople": 1,
+        "skills": {}
+      },
+      "success": {
+        "xp": 40,
+        "trust": 4
+      },
+      "failure": {
+        "trust": -6,
+        "reputation": -4
       }
     },
     {

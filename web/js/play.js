@@ -274,9 +274,10 @@
   // ------------------------------------------------------------------ Game hub
   VIEWS.play = async () => {
     loading();
-    // Leader on Duty (#/duty) still works, but the Games page leads with the short open challenges.
-    const [drive, ch, day] = await Promise.all([L.driveProgress ? L.driveProgress().catch(() => null) : null,
-      L.challengeSummary ? L.challengeSummary().catch(() => null) : null, L.dailySummary ? L.dailySummary().catch(() => null) : null]);
+    // Leader on Duty runs whole shifts; its major conflicts open the open challenges (also playable on their own).
+    const [drive, ch, day, duty] = await Promise.all([L.driveProgress ? L.driveProgress().catch(() => null) : null,
+      L.challengeSummary ? L.challengeSummary().catch(() => null) : null, L.dailySummary ? L.dailySummary().catch(() => null) : null,
+      L.dutySummary ? L.dutySummary().catch(() => null) : null]);
     show(h("div", { class: "play-hub" },
       h("header", { class: "people-head" }, h("div", null, h("h1", null, "🎮 ", t("playTitle")), h("p", { class: "muted" }, t("playLead")))),
       h("div", { class: "hub-grid" },
@@ -286,6 +287,13 @@
           h("span", { class: "hub-meta" },
             day.done ? h("span", null, day.won ? `✓ ${t("dyWon")} · ${t("dyMiss")}: ${day.mistakes}` : `✗ ${t("dyPlayed")}`) : h("span", { class: "muted" }, t("dyNotPlayed")),
             h("span", { class: "muted" }, `🔥 ${day.streak} · ${day.finished_today} ${t("dyFinishedBy")}`)),
+          h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null,
+        duty ? h("a", { class: "hub-tile hub-duty", href: "#/duty" },
+          h("span", { class: "hub-number", "aria-hidden": "true" }, "🏭"),
+          h("span", { class: "hub-body" }, h("strong", null, t("dutyTitle")), h("span", { class: "muted" }, t("dutyTileLead"))),
+          h("span", { class: "hub-meta" },
+            duty.played ? h("span", null, `★ ${duty.stars}/${duty.max_stars} ${t("dutyStars")}`) : h("span", { class: "muted" }, t("notPlayed")),
+            h("span", { class: "muted" }, `${duty.xp}${duty.xp_goal ? `/${duty.xp_goal}` : ""} XP · 💻`)),
           h("span", { class: "btn btn-small hub-play", "aria-hidden": "true" }, "▶ ", t("playNow"))) : null,
         ch ? h("a", { class: "hub-tile hub-duty", href: "#/challenges" },
           h("span", { class: "hub-number", "aria-hidden": "true" }, "🎯"),

@@ -73,6 +73,12 @@
         ] },
       "success": { "xp": 45, "reputation": 5 }, "failure": { "reputation": -5 } },
 
+    { "id": "major-pay", "at": "09:20", "location": "office", "type": "conflict", "topic": "hr", "challenge": "pay", "leader": "required",
+      "title": { "en": "Major conflict: “Why does he earn more?”", "cs": "Velký konflikt: „Proč bere víc?“" },
+      "text": { "en": "Someone saw a payslip. A team member is at your door and is not happy.", "cs": "Někdo viděl cizí výplatní pásku. Člen týmu stojí u vašich dveří a není spokojený." },
+      "expires": 40, "duration": 30, "needs": { "people": 1, "maxPeople": 1, "skills": {} },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -6, "reputation": -4 } },
+
     { "id": "self-assessment", "at": "09:40", "type": "email", "topic": "development", "from": "hrbp",
       "title": { "en": "Your requirement profile self-assessment", "cs": "Vaše sebehodnocení požadavkového profilu" },
       "text": { "en": "Hello, before your appraisal next month, please fill in the requirement profile self-assessment. It takes about 10 minutes. The workbook is attached. Eva", "cs": "Dobrý den, před hodnoticím pohovorem příští měsíc prosím vyplňte sebehodnocení požadavkového profilu. Zabere asi 10 minut. Sešit je v příloze. Eva" },

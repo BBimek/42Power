@@ -89,6 +89,12 @@
         ] },
       "success": { "xp": 40, "reputation": 3 }, "failure": { "reputation": -3 } },
 
+    { "id": "major-hygiene", "at": "09:40", "location": "paint", "type": "conflict", "topic": "culture", "challenge": "hygiene", "leader": "required",
+      "title": { "en": "Major conflict: the conversation nobody wants", "cs": "Velký konflikt: rozhovor, který nikdo nechce" },
+      "text": { "en": "It is hot in the paint shop. Two people asked not to work next to a colleague any more.", "cs": "V lakovně je horko. Dva lidé požádali, aby už nemuseli pracovat vedle jednoho kolegy." },
+      "expires": 40, "duration": 30, "needs": { "people": 1, "maxPeople": 1, "skills": {} },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -6, "reputation": -4 } },
+
     { "id": "quiet-conflict", "at": "10:00", "location": "canteen", "type": "request", "topic": "leadership",
       "title": { "en": "\"They stopped talking\"", "cs": "„Přestali spolu mluvit“" },
       "text": { "en": "Lucie, the team coordinator, tells you Martin and Petra argued last week. Work is not affected yet.", "cs": "Lucie, koordinátorka týmu, vám říká, že se Martin a Petra minulý týden pohádali. Práce zatím ovlivněná není." },

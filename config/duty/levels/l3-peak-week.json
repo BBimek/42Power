@@ -102,6 +102,12 @@
         ] },
       "success": { "xp": 55, "reputation": 6 }, "failure": { "reputation": -10 } },
 
+    { "id": "major-not-ok", "at": "09:40", "location": "office", "type": "conflict", "topic": "leadership", "challenge": "not-ok", "leader": "required",
+      "title": { "en": "Major conflict: “I'm not OK”", "cs": "Velký konflikt: „Není mi dobře“" },
+      "text": { "en": "In the middle of peak week, a reliable team member asks to talk to you. Now.", "cs": "Uprostřed špičkového týdne vás spolehlivý člen týmu žádá o rozhovor. Hned." },
+      "expires": 40, "duration": 30, "needs": { "people": 1, "maxPeople": 1, "skills": {} },
+      "success": { "xp": 40, "trust": 4 }, "failure": { "trust": -6, "reputation": -4 } },
+
     { "id": "succession", "at": "10:00", "location": "training", "type": "meeting", "topic": "development", "leader": "preferred", "contact": "trainer",
       "title": { "en": "Talent review: who could lead next?", "cs": "Revize talentů: kdo by mohl vést?" },
       "text": { "en": "HR asks each leader to name people with potential.", "cs": "HR žádá vedoucí, aby jmenovali lidi s potenciálem." },

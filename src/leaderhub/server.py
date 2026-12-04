@@ -157,6 +157,11 @@ class App:
             self._challenges = (stamp, challenges.load_content(folder))
         return self._challenges[1]
 
+    def shift_challenges(self) -> set[str]:
+        """Challenges that Leader on Duty levels open as major conflicts. They can be played in a shift
+        before they are unlocked on the Challenges page."""
+        return duty.challenge_ids(self.settings.duty_dir)
+
     def people_by_id(self) -> dict[str, dict[str, Any]]:
         """Everyone a challenge can mention or the player can pin: My people and the company directory."""
         content = self.game_content()
@@ -747,7 +752,7 @@ class Handler(BaseHTTPRequestHandler):
             if not parts:
                 raise ApiError(HTTPStatus.NOT_FOUND, "Unknown challenge endpoint.")
             challenge = challenges.find(items, parts[0])
-            if parts[0] not in challenges.unlocked(items, challenges.progress_of(app.players.get(user))):
+            if parts[0] not in challenges.unlocked(items, challenges.progress_of(app.players.get(user)))                     and parts[0] not in app.shift_challenges():
                 raise ApiError(HTTPStatus.FORBIDDEN, "Finish the previous challenge first.")
             if len(parts) == 1 and method == "GET":
                 return self.send_json(challenges.public(challenge, app.people_by_id(), ai, app.library_has))
