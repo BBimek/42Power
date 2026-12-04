@@ -9,17 +9,19 @@ INGESTION_PYTHON := $(INGESTION_VENV)/bin/python
 INGESTION_ARGS ?= --verbose
 INGESTION_REQUIREMENTS := requirements.txt requirements-media.txt requirements-ocr.txt
 
-.PHONY: ingest-help ingest-system-deps ingest-venv ingest-python-deps ingest-setup \
-        ingestion-requirements-check ingest-check ingest ingest-ai ingest-test ingest-clean ingest-legacy-doc-deps
+.PHONY: ingest-help ingest-system-deps ingest-venv ingest-python-deps ingest-full-deps ingest-setup ingest-setup-full \
+        ingestion-requirements-check ingest-check ingest-check-full ingest ingest-ai ingest-test ingest-clean ingest-legacy-doc-deps
 
 ingest-help:
 	@echo "Leader Hub ingestion commands:"
-	@echo "  make ingest-setup       Install/check system tools, create .venv and install Python dependencies"
-	@echo "  make ingest             Set up dependencies, then incrementally process data/raw"
+	@echo "  make ingest-setup       Light setup: create .venv with the readers for documents, slides, PDFs and sheets (~180 MB)"
+	@echo "  make ingest-setup-full  Also speech-to-text and OCR for audio, video and images (~1 GB, uses apt on Ubuntu/WSL)"
+	@echo "  make ingest             Process data/raw incrementally with the tools installed; files that need"
+	@echo "                          speech-to-text or OCR are skipped until make ingest-setup-full"
 	@echo "                          (new and changed files also by AI when LLM_API_KEY is set)"
 	@echo "  make ingest-ai          Process every document still done by Python with AI, one by one (needs LLM_API_KEY)"
 	@echo "  make ingest-test        Set up dependencies and run the ingestion unit tests"
-	@echo "  make ingest-check       Check installed Python and system dependencies (also installs missing dependencies)"
+	@echo "  make ingest-check       Check the light setup and show which optional tools are installed"
 	@echo "  make ingest-clean       Delete generated data/processed contents (keeps data/raw unchanged)"
 	@echo "  make ingest-legacy-doc-deps  Install LibreOffice support for legacy .doc files"
 	@echo ""
@@ -32,7 +34,7 @@ ingest-help:
 ingest-system-deps:
 	@bash scripts/check_ingestion_system_deps.sh --install
 
-ingest-venv: ingest-system-deps
+ingest-venv:
 	@if ! command -v python3 >/dev/null 2>&1; then \
 		echo "ERROR: python3 is not installed or not on PATH." >&2; exit 1; \
 	fi
@@ -59,19 +61,25 @@ ingestion-requirements-check:
 		fi; \
 	done
 
+# Light: the app and the readers for documents, slides, PDFs and sheets (requirements.txt).
 ingest-python-deps: ingestion-requirements-check ingest-venv
 	@"$(INGESTION_PYTHON)" -m ensurepip --upgrade >/dev/null 2>&1 || true
-	@"$(INGESTION_PYTHON)" -m pip install --disable-pip-version-check --upgrade pip
-	@"$(INGESTION_PYTHON)" -m pip install --disable-pip-version-check \
-		-r requirements.txt -r requirements-media.txt -r requirements-ocr.txt
+	@"$(INGESTION_PYTHON)" -m pip install --quiet --disable-pip-version-check --upgrade pip
+	@"$(INGESTION_PYTHON)" -m pip install --quiet --disable-pip-version-check -r requirements.txt
+
+# Full: also speech-to-text (audio, video) and OCR (images, scanned PDFs), with FFmpeg and Tesseract.
+ingest-full-deps: ingest-system-deps ingest-python-deps
+	@"$(INGESTION_PYTHON)" -m pip install --quiet --disable-pip-version-check \
+		-r requirements-media.txt -r requirements-ocr.txt
 
 ingest-check: ingest-python-deps
-	@"$(INGESTION_PYTHON)" -c 'import docx, fitz, pptx, openpyxl, langdetect, faster_whisper, PIL, pytesseract; print("Python dependencies: OK")'
-	@command -v ffmpeg >/dev/null 2>&1 || { echo "ERROR: ffmpeg is missing." >&2; exit 1; }
-	@command -v tesseract >/dev/null 2>&1 || { echo "ERROR: tesseract is missing." >&2; exit 1; }
-	@tesseract --list-langs 2>/dev/null | grep -Fxq eng || { echo "ERROR: Tesseract English language pack (eng) is missing." >&2; exit 1; }
-	@tesseract --list-langs 2>/dev/null | grep -Fxq ces || { echo "ERROR: Tesseract Czech language pack (ces) is missing." >&2; exit 1; }
-	@echo "All ingestion dependencies: OK"
+	@"$(INGESTION_PYTHON)" -c 'import docx, fitz, pptx, openpyxl, langdetect; print("Document readers: OK")'
+	@if "$(INGESTION_PYTHON)" -c 'import faster_whisper' >/dev/null 2>&1 && command -v ffmpeg >/dev/null 2>&1; then \
+		echo "Speech-to-text (audio, video): OK"; \
+	else echo "Speech-to-text (audio, video): not installed. Optional: make setup-full"; fi
+	@if "$(INGESTION_PYTHON)" -c 'import PIL, pytesseract' >/dev/null 2>&1 && command -v tesseract >/dev/null 2>&1; then \
+		echo "OCR (images, scanned PDFs): OK"; \
+	else echo "OCR (images, scanned PDFs): not installed. Optional: make setup-full"; fi
 	@if find data/raw -type f -iname '*.doc' -print -quit 2>/dev/null | grep -q .; then \
 		if command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1; then \
 			echo "Legacy .doc support: OK"; \
@@ -81,7 +89,18 @@ ingest-check: ingest-python-deps
 	fi
 
 ingest-setup: ingest-check
-	@echo "Leader Hub ingestion setup complete."
+	@echo "Leader Hub setup complete."
+
+ingest-check-full: ingest-full-deps
+	@"$(INGESTION_PYTHON)" -c 'import docx, fitz, pptx, openpyxl, langdetect, faster_whisper, PIL, pytesseract; print("Python dependencies: OK")'
+	@command -v ffmpeg >/dev/null 2>&1 || { echo "ERROR: ffmpeg is missing." >&2; exit 1; }
+	@command -v tesseract >/dev/null 2>&1 || { echo "ERROR: tesseract is missing." >&2; exit 1; }
+	@tesseract --list-langs 2>/dev/null | grep -Fxq eng || { echo "ERROR: Tesseract English language pack (eng) is missing." >&2; exit 1; }
+	@tesseract --list-langs 2>/dev/null | grep -Fxq ces || { echo "ERROR: Tesseract Czech language pack (ces) is missing." >&2; exit 1; }
+	@echo "All ingestion dependencies: OK"
+
+ingest-setup-full: ingest-check-full ingest-check
+	@echo "Leader Hub full setup complete (speech-to-text and OCR included)."
 
 ingest: ingest-setup
 	@mkdir -p data/raw data/processed data/uploads

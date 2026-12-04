@@ -57,6 +57,8 @@ Linux / macOS:
 source .venv/bin/activate
 ```
 
+`make setup` installs the core dependencies below; `make setup-full` also installs the transcription and OCR parts. Files that need a missing tool are skipped and tried again on the next run.
+
 Install core dependencies:
 
 ```bash

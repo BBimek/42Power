@@ -62,6 +62,13 @@ FILE_TYPE_LABELS = {
 _WHISPER_MODEL: Any = None
 
 
+class MissingTool(RuntimeError):
+    """The file needs speech-to-text or OCR, which only 'make setup-full' installs.
+
+    The file is marked as failed, so the next run tries it again once the tools are there.
+    """
+
+
 class TextOnlyHTMLParser(HTMLParser):
     """Minimal HTML-to-text converter using the standard library."""
 
@@ -261,8 +268,8 @@ def get_whisper_model() -> Any:
         try:
             from faster_whisper import WhisperModel  # type: ignore[import-not-found]
         except ImportError as exc:
-            raise RuntimeError(
-                "Audio/video transcription requires faster-whisper. Install requirements-media.txt."
+            raise MissingTool(
+                "Audio and video need speech-to-text (faster-whisper): run 'make setup-full', then 'make ingest' again."
             ) from exc
         model_size = os.getenv("LEADER_HUB_WHISPER_MODEL", "base")
         device = os.getenv("LEADER_HUB_WHISPER_DEVICE", "cpu")
@@ -288,7 +295,7 @@ def transcribe_media(path: Path) -> tuple[str, list[str], dict[str, Any]]:
     if path.suffix.lower() in VIDEO_EXTENSIONS:
         ffmpeg = shutil.which("ffmpeg")
         if not ffmpeg:
-            return "", ["Video transcription requires FFmpeg installed and available on PATH."], metadata
+            raise MissingTool("Video needs FFmpeg: run 'make setup-full', then 'make ingest' again.")
         with tempfile.TemporaryDirectory(prefix="leaderhub_video_") as temporary:
             wav_path = Path(temporary) / "audio.wav"
             command = [
@@ -330,13 +337,15 @@ def extract_image(path: Path) -> tuple[str, list[str]]:
     try:
         from PIL import Image  # type: ignore[import-not-found]
         import pytesseract  # type: ignore[import-not-found]
-    except ImportError:
-        return "", ["Image OCR requires requirements-ocr.txt and the Tesseract application."]
+    except ImportError as exc:
+        raise MissingTool("Images need OCR (Tesseract): run 'make setup-full', then 'make ingest' again.") from exc
     try:
         with Image.open(path) as image_file:
             text = pytesseract.image_to_string(image_file, lang=os.getenv("LEADER_HUB_OCR_LANG", "ces+eng"))
         return text, [] if text.strip() else ["OCR did not detect readable text in this image."]
     except Exception as exc:
+        if type(exc).__name__ == "TesseractNotFoundError":
+            raise MissingTool("Images need the Tesseract application: run 'make setup-full', then 'make ingest' again.") from exc
         return "", [f"Image OCR failed: {type(exc).__name__}: {exc}"]
 
 
@@ -607,11 +616,17 @@ def build_document_record(
     stable_id = hashlib.sha256(f"{relative_path}:{file_hash}".encode("utf-8")).hexdigest()[:16]
     warnings: list[str] = []
     media_metadata: dict[str, Any] = {"media_language": None, "media_duration_seconds": None}
+    missing_tool = False
     try:
         content, warnings, media_metadata = extract_document(path)
         extraction_status = "processed" if content else "needs_attention"
         if not content and not warnings:
             warnings.append("No text was extracted from this file.")
+    except MissingTool as exc:
+        content = ""
+        extraction_status = "failed"
+        missing_tool = True
+        warnings.append(str(exc))
     except ModuleNotFoundError as exc:
         # The Python that runs the pipeline lacks a reader library: say how to fix it.
         content = ""
@@ -683,6 +698,7 @@ def build_document_record(
             "duration_seconds": media_metadata.get("media_duration_seconds"),
         },
         "extraction_status": extraction_status,
+        "missing_tool": missing_tool,
         "processing_status": processing_status,
         "warnings": warnings,
     }
@@ -1130,6 +1146,7 @@ def run_pipeline(
         "documents_needing_review": counts.get("needs_review", 0),
         "documents_needing_attention": counts.get("needs_attention", 0),
         "documents_with_extraction_errors": extraction_errors,
+        "documents_missing_tools": sum(1 for doc in documents if doc.get("missing_tool")),
         "documents_needing_classification_review": sum(1 for doc in documents if doc.get("review_required")),
         "documents_new_this_run": new_count,
         "documents_changed_this_run": changed_count,
@@ -1264,6 +1281,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Processed by AI / Python:   {manifest['documents_ai'] + manifest['documents_ai_outdated']} / {manifest['documents_python']}")
     print(f"AI this run (failed):       {manifest['ai_processed_this_run']} ({manifest['ai_failed_this_run']})")
     print(f"Output:                     {args.output}")
+    if manifest["documents_missing_tools"]:
+        print(f"\nSkipped {manifest['documents_missing_tools']} image, audio or video file(s): they need speech-to-text or OCR.\n"
+              "The rest of the library works. To read them too, run 'make setup-full', then 'make ingest'.")
     return 0
 
 

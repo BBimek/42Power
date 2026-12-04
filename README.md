@@ -31,7 +31,7 @@ real-life actions, discovery tasks and questions to the knowledge library. The a
 ## Prerequisites
 
 - Linux, macOS or WSL (Ubuntu) with `make`, `bash` and Python 3.10+.
-- For full ingestion: FFmpeg and Tesseract (with `eng` and `ces`). `make setup` installs them on Debian/Ubuntu/WSL with `sudo apt-get`.
+- Only for images and recordings in the library: FFmpeg and Tesseract (with `eng` and `ces`). `make setup-full` installs them on Debian/Ubuntu/WSL with `sudo apt-get`.
 - The app itself only needs Python 3.10+ (standard library). The optional AI answers need the `anthropic` package (installed by `make setup`).
 - Or only Docker: see "Run with Docker" below.
 
@@ -47,6 +47,10 @@ real-life actions, discovery tasks and questions to the knowledge library. The a
    ```sh
    make setup
    ```
+   This is the light setup (about 180 MB, no `sudo`): the app and the readers for Word, PowerPoint, PDF and Excel files. Only whoever needs the images and recordings in the library runs the full setup as well (about 1 GB more: speech-to-text, OCR, FFmpeg and Tesseract):
+   ```sh
+   make setup-full
+   ```
 
 Use synthetic or mock data only. Keep secrets in `.env`, never in Git.
 
@@ -56,9 +60,10 @@ Use synthetic or mock data only. Keep secrets in `.env`, never in Git.
 make ingest
 ```
 
-Reads every file in `data/raw/` and `data/uploads/` (documents, slides, PDFs, images with OCR, audio and video with speech-to-text),
+Reads every file in `data/raw/` and `data/uploads/` (documents, slides, PDFs, and after `make setup-full` also images with OCR, audio and video with speech-to-text),
 detects language and topics, and writes the index to `data/processed/` (`documents.json`, `filters.json`, `manifest.json`).
 Unchanged files are reused, so later runs are fast. Do not edit generated data by hand. Details: `docs/ingestion.md`.
+With the light setup, images, audio and video are skipped: `make ingest` says how many at the end, and the rest of the library works. After `make setup-full`, the next `make ingest` reads them (skipped files are always tried again).
 
 There are two ways to process documents:
 
@@ -95,7 +100,7 @@ make docker-run             # or: docker compose up --build
 - Open http://localhost:8000/web/ and log in with the test login below. Stop with Ctrl+C, or `make docker-stop` (`docker compose down`).
 - `.env` must exist; it is mounted read-only and never copied into the image. The port is open on this computer only.
 - `data/` and `config/` are mounted from the repository, so progress, accounts, the ingested library and admin edits stay on your computer, as with `make run`.
-- The image has the web app and the PDF and Office readers, but not the OCR and audio tools. For scans, images and recordings, run `make setup` and `make ingest` on your computer; the container then uses the result in `data/processed/`.
+- The image has the web app and the PDF and Office readers, but not the OCR and audio tools. For scans, images and recordings, run `make setup-full` and `make ingest` on your computer; the container then uses the result in `data/processed/`.
 - Linux: `make docker-run` writes files as your own user. With plain `docker compose up` it uses user 1000; set `LEADERHUB_UID` and `LEADERHUB_GID` if yours differ.
 
 ### Test login

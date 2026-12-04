@@ -1,12 +1,15 @@
 # Run in this order: make setup, make ingest, make run.
+# make setup is light (~180 MB); make setup-full adds speech-to-text and OCR (~1 GB) for images and recordings.
 # No built-in rules: make would otherwise treat Makefile.web as a WEB (tangle) source and fail.
 MAKEFLAGS += --no-builtin-rules
 .SUFFIXES:
 Makefile Makefile.ingestion Makefile.web: ;
 
-.PHONY: setup ingest run test check docker-run docker-stop
+.PHONY: setup setup-full ingest run test check docker-run docker-stop
 
 setup: ingest-setup
+
+setup-full: ingest-setup-full
 
 ingest:
 
