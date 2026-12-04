@@ -3,7 +3,7 @@
 One JSON file per challenge, played in `order`. Synthetic content only. Every text field has `cs` and `en`.
 
 - `id`, `order`, `icon`, `minutes`, `title`, `teaser` (shown in the list).
-- `why`: `text` (why this situation matters, from research) and `link` (https source, shown as "Source ↗"). The current set is based on the Center for Creative Leadership's 12 most common challenges of first-time managers, Gallup's manager research, everyday situations of production supervisors and the conversations managers dread most (CMI, SHRM): mental health, alcohol, harassment, pay, ending employment, rumours, hygiene and owning your own mistakes.
+- `why`: `text` (why this situation matters, from research) and `link` (https source, shown as "Source ↗").
 - `clues`: hints for the Investigate step, each with `text` and either `search` (opens the library with this search typed in) or `people: true` (links to My people).
 - `scenario`: chat lines, each `{"from": <person id>, "text": {...}}`. Person ids come from `config/game/people.json` or `directory.json`.
 - `objective`: what the player must achieve.
