@@ -1,0 +1,23 @@
+# Start Leader Hub with Docker: create .env first (cp .env.example .env), then docker compose up --build.
+# Open http://localhost:8000/web/ and stop with Ctrl+C (or docker compose down).
+services:
+  leaderhub:
+    build: .
+    image: leaderhub
+    ports:
+      - "127.0.0.1:8000:8000"   # reachable from this computer only
+    # Linux: write files in data/ and config/ as your own user (Docker Desktop ignores this).
+    user: "${LEADERHUB_UID:-1000}:${LEADERHUB_GID:-1000}"
+    volumes:
+      # Logins and the optional API key. Must exist; Docker will not create it.
+      - type: bind
+        source: ./.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+      # Progress, accounts and the ingested library stay on your computer.
+      - ./data:/app/data
+      # Content edited in the admin views is saved in the repository, as with make run.
+      - ./config:/app/config
+    restart: unless-stopped

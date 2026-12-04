@@ -1010,9 +1010,11 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: create .env with your own passwords before listening on a non-local address.")
         return 2
     server = make_server(settings, args.host, args.port)
+    # 0.0.0.0 (all addresses, for example in Docker) is not an address a browser can open.
+    shown = "localhost" if args.host in ("0.0.0.0", "::") else args.host
     print("Leader Hub is running.")
-    print(f"App:     http://{args.host}:{args.port}/web/")
-    print(f"Library: http://{args.host}:{args.port}/web/#/library")
+    print(f"App:     http://{shown}:{args.port}/web/")
+    print(f"Library: http://{shown}:{args.port}/web/#/library")
     if settings.using_example_env:
         print("WARNING: .env not found, using the dummy values from .env.example.")
     print(f"Assistant mode: {'Claude (LLM_API_KEY set)' if settings.llm_enabled else 'search only'}")

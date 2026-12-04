@@ -33,6 +33,7 @@ real-life actions, discovery tasks and questions to the knowledge library. The a
 - Linux, macOS or WSL (Ubuntu) with `make`, `bash` and Python 3.10+.
 - For full ingestion: FFmpeg and Tesseract (with `eng` and `ces`). `make setup` installs them on Debian/Ubuntu/WSL with `sudo apt-get`.
 - The app itself only needs Python 3.10+ (standard library). The optional AI answers need the `anthropic` package (installed by `make setup`).
+- Or only Docker: see "Run with Docker" below.
 
 ## Setup
 
@@ -81,6 +82,21 @@ make run
 - Use another port: `make run WEB_PORT=8080`
 - Start the app with the `.venv` Python (`make run`). Another Python can serve pages, but uploaded PDFs, Office files, images and audio then fail with "package is not installed". On Windows, run it through WSL; the Claude preview config `leader-hub-wsl` does this.
 - A file whose extraction failed is tried again on the next ingest or upload.
+
+### Run with Docker (instead of setup and run)
+
+Needs only Docker (Docker Desktop on Windows and Mac), no Python, `.venv` or WSL.
+
+```sh
+cp .env.example .env        # once; change the passwords
+make docker-run             # or: docker compose up --build
+```
+
+- Open http://localhost:8000/web/ and log in with the test login below. Stop with Ctrl+C, or `make docker-stop` (`docker compose down`).
+- `.env` must exist; it is mounted read-only and never copied into the image. The port is open on this computer only.
+- `data/` and `config/` are mounted from the repository, so progress, accounts, the ingested library and admin edits stay on your computer, as with `make run`.
+- The image has the web app and the PDF and Office readers, but not the OCR and audio tools. For scans, images and recordings, run `make setup` and `make ingest` on your computer; the container then uses the result in `data/processed/`.
+- Linux: `make docker-run` writes files as your own user. With plain `docker compose up` it uses user 1000; set `LEADERHUB_UID` and `LEADERHUB_GID` if yours differ.
 
 ### Test login
 

@@ -1,0 +1,18 @@
+# Keep the image small and free of secrets and data. data/ and config/ are mounted by docker-compose.yml.
+.git
+.gitignore
+.venv
+venv
+.env
+.env.*
+!.env.example
+data
+materials
+docs
+lighthouse-reports
+tests
+scripts
+**/__pycache__
+**/*.pyc
+node_modules
+.claude
