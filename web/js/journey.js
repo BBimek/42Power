@@ -228,7 +228,7 @@
 
   function route() {
     const [name, arg] = location.hash.replace(/^#\/?/, "").split("/");
-    return { name: name || "journey", arg: arg ? decodeURIComponent(arg) : "" };
+    return { name: name || "duty", arg: arg ? decodeURIComponent(arg) : "" }; // Leader on Duty is the start page
   }
 
   function render() {
@@ -254,7 +254,9 @@
         h("strong", null, t("noJourney")), h("span", { class: "muted" }, t("noJourneyHint"))));
     }
     if (name === "admin") return renderAdmin();
-    if (!S.summary.profile || !S.summary.profile.experience || name === "welcome") return renderWelcome();
+    // The "tailor your journey" questions show on the journey pages only, not before the game or the library.
+    const onJourney = !VIEWS[name] && !["library", "assistant"].includes(name);
+    if (onJourney && (!S.summary.profile || !S.summary.profile.experience || name === "welcome")) return renderWelcome();
     if (name === "mission" && arg) return renderMission(arg);
     if (name === "assistant") { location.replace("#/library/ask"); return; } // old address
     if (name === "library" && arg === "ask") return renderAssistant();
@@ -269,7 +271,7 @@
   }
 
   function updateShell(name) {
-    const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "play", academy: "play",
+    const section = { assistant: "library", admin: "admin", people: "people", play: "play", drive: "play", duty: "duty", academy: "play",
       challenges: "play", challenge: "play", daily: "play", leaders: "leaders", library: "library" }[name] || "journey";
     document.querySelectorAll(".nav-link[data-route]").forEach((link) => {
       const active = link.dataset.route === section;
@@ -277,7 +279,7 @@
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     const crumbKey = location.hash.startsWith("#/library/ask") ? "assistant" : { assistant: "assistant", admin: "admin", welcome: "welcomeCrumb", mission: "missionCrumb",
-      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "navPlay", academy: "navPlay", challenges: "navPlay", challenge: "navPlay", daily: "navPlay", leaders: "navLeaders",
+      people: "navPeople", play: "navPlay", drive: "navPlay", duty: "dutyTitle", academy: "navPlay", challenges: "navPlay", challenge: "navPlay", daily: "navPlay", leaders: "navLeaders",
       library: "library" }[name] || "navJourney";
     document.getElementById("crumb").textContent = t(crumbKey);
     document.getElementById("userName").textContent = S.session.user;
@@ -305,7 +307,7 @@
         S.session = await api("POST", "/api/login", { username: user.value, password: pass.value });
         S.session = await api("GET", "/api/session");
         await loadJourney();
-        location.hash = "#/journey";
+        location.hash = "#/duty";
         render();
       } catch (err) { error.textContent = err.message; }
     } },
