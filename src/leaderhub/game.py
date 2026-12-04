@@ -292,7 +292,10 @@ def complete_step(journey: dict[str, Any], progress: dict[str, Any], mission_id:
 
 def summary(journey: dict[str, Any], progress: dict[str, Any], today: date) -> dict[str, Any]:
     levels = level_states(journey, progress)
-    visible = [m for l in levels for m in l["missions"]]
+    # Progress counts the core path only: required missions outside the always-open "anytime" level.
+    core = {m["id"] for lv in journey.get("levels", []) if not lv.get("anytime")
+            for m in lv.get("missions", []) if m.get("required", True)}
+    visible = [m for l in levels for m in l["missions"] if m["id"] in core]
     return {
         "xp": progress["xp"],
         "rank": rank_for(progress["xp"]),

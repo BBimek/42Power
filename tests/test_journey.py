@@ -90,6 +90,15 @@ class GameRulesTest(unittest.TestCase):
         states = game.level_states(self.journey, self.progress)
         self.assertIn("m-exp", [m["id"] for m in states[0]["missions"]])
 
+    def test_progress_counts_the_core_path_only(self) -> None:
+        self.journey["levels"].append({"id": "any", "anytime": True, "title": T("Any time"), "missions": [
+            {"id": "m-any", "title": T("Any"), "category": "communication", "audience": "all", "required": False,
+             "steps": [{"id": "z", "type": "article", "xp": 5, "title": T("Z")}]}]})
+        info = game.summary(self.journey, self.progress, self.today)
+        self.assertEqual((info["missions_done"], info["missions_total"]), (0, 2))  # m1 and m2: no optional, anytime or hidden ones
+        self.complete("m-opt", "r", {"text": "Because it helps."})
+        self.assertEqual(game.summary(self.journey, self.progress, self.today)["missions_done"], 0)
+
     def test_next_level_unlocks_after_required_missions_only(self) -> None:
         with self.assertRaises(game.StepError):
             self.complete("m2", "s", {"choice": 1})
