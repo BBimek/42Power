@@ -63,7 +63,6 @@
 
 /* Journey */
 .duty-app .journey-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem; padding: 1.25rem 0 0; }
-.duty-app #journey-title { font-size: var(--text-xl); color: var(--brand-emerald); }
 .duty-app .level-path { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.4rem; position: relative; }
 .duty-app .level-path::before { content: ""; position: absolute; left: 38px; top: 20px; bottom: 20px; width: 4px; border-radius: 2px;
   background: repeating-linear-gradient(to bottom, var(--palette-ashy) 0 10px, transparent 10px 18px); }
@@ -104,23 +103,11 @@
 @keyframes duty-flash { 0% { box-shadow: 0 0 0 0 rgba(39, 135, 111, 0.6); } 100% { box-shadow: 0 0 0 14px rgba(39, 135, 111, 0); } }
 
 /* Onboarding XP goal */
-.duty-app .xp-goal { margin-top: 1rem; display: grid; gap: 0.5rem; }
-.duty-app .xp-goal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
-.duty-app .xp-goal-head h2 { font-size: var(--text-base); margin: 0; color: var(--brand-emerald); }
-.duty-app .xp-goal-num { font-size: 1.6rem; font-weight: 800; color: var(--brand-emerald); font-variant-numeric: tabular-nums; }
-.duty-app .xp-goal-num small { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 400; }
-.duty-app .xp-gain { margin-left: 0.4em; padding: 0.1em 0.55em; border-radius: var(--radius-pill); background: var(--brand-electric); color: var(--brand-night); font-size: var(--text-xs); }
-.duty-app .xp-track { position: relative; height: 18px; border-radius: 9px; background: var(--color-surface-soft); border: 1px solid var(--duty-line); }
-.duty-app .xp-fill { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: linear-gradient(90deg, var(--palette-viridian), var(--brand-electric));
-  transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
-.duty-app .xp-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-border-strong); }
-.duty-app .xp-tick.reached { background: var(--brand-emerald); }
-.duty-app .xp-ranks { display: flex; justify-content: space-between; gap: 0.3rem; list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: var(--color-text-muted); }
-.duty-app .xp-ranks li { text-align: center; flex: 1; }
-.duty-app .xp-ranks li.reached { color: var(--duty-accent); }
-.duty-app .xp-ranks li.current { font-weight: 700; color: var(--brand-emerald); }
-.duty-app .xp-goal.complete { border-color: var(--duty-star); }
-.duty-app .xp-goal.complete .xp-fill { background: linear-gradient(90deg, var(--duty-star), #ffe08a); }
+/* Journey hero: the dark card of the learning journey (journey.css), with the XP towards the next rank */
+.duty-app .journey-hero h1 { margin-top: 0; }
+.duty-app .journey-hero .eyebrow { margin: 0 0 0.4rem; }
+.duty-app .xp-gain { margin-left: 0.5em; padding: 0.1em 0.55em; border-radius: var(--radius-pill); background: var(--brand-electric); color: var(--brand-night); font-size: var(--text-xs); font-weight: 700; }
+.duty-app .xp-goal.complete .rank-bar > span { background: var(--duty-star); }
 
 /* Knowledge test strip and card */
 .duty-app .test-strip { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; padding: 0.6rem 0.9rem;
@@ -397,7 +384,6 @@
   .duty-app .level-orb { width: 64px; height: 64px; font-size: 1.6rem; }
   .duty-app .level-path::before { left: 30px; }
   .duty-app .brand h1 { font-size: var(--text-xl); }
-  .duty-app .xp-ranks li:not(.current):not(:last-child) span.rank-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .duty-app *, .duty-app *::before, .duty-app *::after { animation: none !important; transition: none !important; }

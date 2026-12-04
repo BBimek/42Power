@@ -47,8 +47,6 @@ function translateStatic() {
 
 function renderJourney() {
   const progress = loadProgress(session.user);
-  $('#journey-title').textContent = tc(content.journey.title);
-  $('#journey-subtitle').textContent = tc(content.journey.subtitle);
   $('#admin-link').hidden = session.role !== 'admin';
   $('#level-path').innerHTML = content.levels.map((lv, i) => {
     const rec = progress.levels[lv.id];
@@ -172,29 +170,33 @@ function renderXpGoal(progress) {
   const ranks = (content.journey.ranks || []).filter((r) => r.xp <= goal).sort((a, b) => a.xp - b.xp);
   const current = [...ranks].reverse().find((r) => xp >= r.xp);
   const next = ranks.find((r) => xp < r.xp);
-  const pct = (v) => Math.min(100, (v / goal) * 100);
+  // The bar fills towards the next rank, like the learning journey.
+  const from = current?.xp || 0;
+  const to = next?.xp || goal;
+  const pct = (v) => (next ? Math.max(0, Math.min(100, ((v - from) / (to - from)) * 100)) : 100);
   const seenKey = `lod.xpSeen.${session.user}`;
   const seen = Number(sessionStorage.getItem(seenKey) ?? xp);
   sessionStorage.setItem(seenKey, String(xp));
   const gain = xp - seen;
   const done = xp >= goal;
+  const levelsDone = content.levels.filter((lv) => progress.levels[lv.id]?.stars).length;
+  const rankName = current ? esc(tc(current.name)) : '';
   const box = $('#xp-goal');
   box.classList.toggle('complete', done);
   box.innerHTML = `
-    <div class="xp-goal-head">
-      <h2 id="xp-goal-title">${current ? `${current.icon} ` : ''}${t('xpGoalTitle')}${current ? ` · ${esc(tc(current.name))}` : ''}</h2>
-      <span class="xp-goal-num">${xp.toLocaleString()} <small>/ ${goal.toLocaleString()} XP</small>${gain > 0 ? `<span class="xp-gain">+${gain} XP</span>` : ''}</span>
+    <p class="eyebrow">${t('heroEyebrow')}</p>
+    <h1 id="xp-goal-title">${esc(tc(content.journey.title))}${current ? `<span class="accent"> · ${rankName}</span>` : ''}</h1>
+    <p class="hero-copy">${esc(tc(content.journey.description || content.journey.subtitle))}</p>
+    <div class="rank-row">
+      <strong>${t('heroRank')}: ${current ? `${current.icon} ${rankName}` : '–'}</strong>
+      <span>${next ? `${xp.toLocaleString()} / ${to.toLocaleString()} XP → ${next.icon} ${esc(tc(next.name))}` : `${xp.toLocaleString()} XP`}${gain > 0 ? `<span class="xp-gain">+${gain} XP</span>` : ''}</span>
     </div>
-    <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(xp, goal)}"
-      aria-label="${esc(t('xpOnboarding', { xp, goal }))}">
-      <div class="xp-fill" style="width:${pct(seen)}%"></div>
-      ${ranks.filter((r) => r.xp > 0 && r.xp < goal).map((r) => `<span class="xp-tick ${xp >= r.xp ? 'reached' : ''}" style="left:${pct(r.xp)}%"></span>`).join('')}
-    </div>
-    <ol class="xp-ranks">${ranks.map((r) => `<li class="${xp >= r.xp ? 'reached' : ''} ${r === current ? 'current' : ''}" title="${r.xp} XP">${r.icon} <span class="rank-name">${esc(tc(r.name))}</span></li>`).join('')}</ol>
-    <p class="small ${done ? '' : 'muted'}" style="margin:0">${done ? `🎉 ${t('xpDone', { goal })}`
-      : `${t('xpExplain', { goal })}${next ? ` ${t('xpNextRank', { rank: `${next.icon} ${esc(tc(next.name))}`, xp: next.xp })}` : ''}`}</p>`;
+    <div class="rank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(xp, goal)}"
+      aria-label="${esc(t('xpOnboarding', { xp, goal }))}"><span style="width:${pct(seen)}%"></span></div>
+    <span class="hero-meta">${t('heroLevels', { n: levelsDone, total: content.levels.length })} · ★ ${totalStars(progress)}/${content.levels.length * 3}
+      · ${done ? `🎉 ${t('xpDone', { goal })}` : `🏁 ${t('heroGoal', { goal: goal.toLocaleString() })}`}</span>`;
   // Next frame: grow the bar to the current value so the gain is animated.
-  requestAnimationFrame(() => requestAnimationFrame(() => { box.querySelector('.xp-fill').style.width = `${pct(xp)}%`; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { box.querySelector('.rank-bar > span').style.width = `${pct(xp)}%`; }));
 }
 
 // Knowledge test card: full test always open, short test unlocked by stars or XP.

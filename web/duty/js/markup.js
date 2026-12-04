@@ -14,9 +14,7 @@ export const MARKUP = `
     </header>
     <main class="journey-wrap">
       <div class="journey-main">
-        <h2 id="journey-title"></h2>
-        <p class="muted" id="journey-subtitle"></p>
-        <section class="card xp-goal" id="xp-goal" aria-labelledby="xp-goal-title"></section>
+        <section class="journey-hero xp-goal" id="xp-goal" aria-labelledby="xp-goal-title"></section>
         <div class="test-strip">
           <span data-t="testStrip"></span>
           <a class="btn small" href="#test-card" data-t="goToTest"></a>

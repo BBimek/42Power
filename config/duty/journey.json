@@ -8,6 +8,10 @@
     "en": "Your first year as a leader in a fictional car plant",
     "cs": "Váš první rok ve vedoucí roli ve fiktivní automobilce"
   },
+  "description": {
+    "en": "Run real shifts on a plant map: send the right people, answer emails, settle conflicts and make calls by company rules. Every decision teaches a rule, and good and bad calls come back later in the shift.",
+    "cs": "Řiďte směny na mapě závodu: posílejte správné lidi, odpovídejte na e-maily, řešte konflikty a rozhodujte podle firemních pravidel. Každé rozhodnutí naučí jedno pravidlo a dobrá i špatná rozhodnutí se během směny vrátí."
+  },
   "levels": [
     "levels/l1-first-day.json",
     "levels/l2-running-the-shift.json",

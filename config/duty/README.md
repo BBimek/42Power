@@ -18,7 +18,7 @@ You learn by playing:
 - **The right people** — every team member has skills (0–5). Skills do not add up: a task that needs 🔧5 needs one person with 🔧5. Without the right people the task fails. You are a generalist (1 in every skill), so specialists matter.
 - **No wasted people** — each task takes a range of people (for example 👥 1–2). You cannot send more than the maximum.
 - **Clickable progress** — click a badge to see how to earn it (with a shortcut to the level or the test); click an XP, ★, Who's who or Handbook tile to jump there.
-- **Onboarding goal** — instead of a long presentation, the journey screen shows an XP bar. Collect the goal (2 400 XP by default) across the levels to finish onboarding and earn the 🏁 Onboarded badge.
+- **Onboarding goal** — instead of a long presentation, the journey screen opens with a dark card showing your rank, XP towards the next rank, levels done and stars. Collect the goal (2 400 XP by default) across the levels to finish onboarding and earn the 🏁 Onboarded badge.
 - **Limited resources** — time, staff energy, team trust, reputation and budget.
 - **Progress** — XP, 3 stars per level, badges, and the next level unlocks after you earn a star.
 - **Third star by quiz** — every level card shows a 🎓 quiz button so players know it exists. It stays locked until the level has 2 ★. Pass the short quiz about that level and you get the third star without replaying it.
@@ -67,7 +67,7 @@ Validates every level file (times, locations, skills, contacts, policies, topics
 
 ```
 config/duty/             Game content (JSON, editable without code)
-  journey.json           Level order, onboarding XP goal (xpGoal), and ranks
+  journey.json           Title, description, level order, onboarding XP goal (xpGoal) and ranks
   levels/*.json          One file per level: time window, team, events, decisions
   locations.json         Plant map: buildings, roads, coordinates
   team.json              Skills, the leader and team members
