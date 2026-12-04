@@ -108,8 +108,8 @@ class PeopleApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
-        (cls.tmp / "web").mkdir()
-        (cls.tmp / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
+        (cls.tmp / "src" / "web").mkdir(parents=True)
+        (cls.tmp / "src" / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
         for source in (ROOT / "config" / "game").rglob("*.json"):  # plain copies (no read-only attributes)
             target = cls.tmp / "config" / "game" / source.relative_to(ROOT / "config" / "game")
             target.parent.mkdir(parents=True, exist_ok=True)

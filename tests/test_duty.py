@@ -55,14 +55,14 @@ class DutyApiTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
         # Plain copies, so read-only attributes (for example from OneDrive) do not block clean-up.
-        for folder, pattern in ((("web", "duty"), "*"), (("config", "duty"), "*.json"), (("config", "challenges"), "*.json"),
+        for folder, pattern in ((("src", "web", "duty"), "*"), (("config", "duty"), "*.json"), (("config", "challenges"), "*.json"),
                                 (("config", "game"), "*.json")):
             for source in ROOT.joinpath(*folder).rglob(pattern):
                 if source.is_file():
                     target = cls.tmp.joinpath(*folder) / source.relative_to(ROOT.joinpath(*folder))
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(source.read_bytes())
-        (cls.tmp / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
+        (cls.tmp / "src" / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
         (cls.tmp / "config" / "journeys").mkdir(parents=True)
         shutil.copy(ROOT / "config" / "categories.json", cls.tmp / "config" / "categories.json")
         settings = Settings(root=cls.tmp, admin_user="admin", admin_password="admin-pass", demo_user="leader",

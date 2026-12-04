@@ -10,6 +10,8 @@ A hackathon prototype by team 42Power. New team leaders learn the job by playing
 
 The app also has a learning journey, more games and admin pages; their content is in `config/`.
 
+The app is in `src/`: the Python server in `src/leaderhub/`, the pages and games in `src/web/`. The ingestion pipeline is in `pipelines/`.
+
 ## Setup
 
 Needs Linux, macOS or WSL (Ubuntu) with `make` and Python 3.10+. Or only Docker (see below).

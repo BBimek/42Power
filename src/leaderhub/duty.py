@@ -1,6 +1,6 @@
 """Leader on Duty (Alex's plant-map game) inside Leader Hub: content files and per-user progress.
 
-The game itself runs in the browser (web/duty/). Content lives in config/duty/ and progress is
+The game itself runs in the browser (src/web/duty/). Content lives in config/duty/ and progress is
 stored in the player file under "duty". The simulation runs on the client, so progress is
 cleaned and capped here rather than re-computed.
 """

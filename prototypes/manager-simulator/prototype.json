@@ -1,6 +1,0 @@
-{
-  "title": { "en": "Manager Simulator", "cs": "Simulátor manažera" },
-  "author": "Denis",
-  "description": { "en": "Dialogue game: a new manager's first week.", "cs": "Dialogová hra: první týden nového manažera." },
-  "entry": "index.html"
-}

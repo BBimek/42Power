@@ -5,7 +5,7 @@
       "name": "leader-hub",
       "runtimeExecutable": "python",
       "runtimeArgs": [
-        "web/server.py",
+        "src/server.py",
         "--port",
         "8000"
       ],
@@ -17,7 +17,7 @@
       "runtimeArgs": [
         "--",
         ".venv/bin/python",
-        "web/server.py",
+        "src/server.py",
         "--port",
         "8000"
       ],

@@ -10,8 +10,8 @@ It turns the scattered Slack materials into one journey of levels, missions and 
 ## What we already have
 
 - `pipelines/ingest.py` – extracts, tags and indexes `data/raw/` into `data/processed/documents.json`.
-- `web/` – a static knowledge library that browses the processed index.
-- `web/server.py` – a local Python server (standard library only).
+- `src/web/` – a static knowledge library that browses the processed index.
+- `src/server.py` – a local Python server (standard library only).
 
 ## Architecture decisions
 

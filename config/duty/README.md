@@ -1,6 +1,6 @@
 # Leader on Duty
 
-A shift game for new team leaders in a fictional car plant, by Alex and Denis. It is the start page of Leader Hub (`#/duty`). This folder holds the game content; the code is in `web/duty/`.
+A shift game for new team leaders in a fictional car plant, by Alex and Denis. It is the start page of Leader Hub (`#/duty`). This folder holds the game content; the code is in `src/web/duty/`.
 
 ## How it works
 

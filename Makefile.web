@@ -24,4 +24,4 @@ web-check:
 	fi
 
 web-serve: web-check
-	@$(WEB_PYTHON) web/server.py --host "$(WEB_HOST)" --port "$(WEB_PORT)" $(if $(filter 1,$(WEB_OPEN)),--open)
+	@$(WEB_PYTHON) src/server.py --host "$(WEB_HOST)" --port "$(WEB_PORT)" $(if $(filter 1,$(WEB_OPEN)),--open)

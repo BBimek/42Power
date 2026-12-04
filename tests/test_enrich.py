@@ -238,7 +238,7 @@ class AiApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
-        (cls.tmp / "web").mkdir()
+        (cls.tmp / "src" / "web").mkdir(parents=True)
         (cls.tmp / "config" / "journeys").mkdir(parents=True)
         for name in ("categories.json", "segments.json"):
             shutil.copy(ROOT / "config" / name, cls.tmp / "config" / name)

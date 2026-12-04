@@ -1,6 +1,6 @@
 """Škoda Training Academy (johtadro's driving campus game) inside Leader Hub.
 
-The game runs in the browser (web/academy/). This module stores each player's progress in the
+The game runs in the browser (src/web/academy/). This module stores each player's progress in the
 player file under "academy" and runs the game's AI coach through Claude, so the API key stays on
 the server. The browser sends a prompt built from game state; the system prompt is fixed here.
 """
@@ -23,7 +23,7 @@ COACH_PROMPT = ("You are a supportive coach in a fictional leadership training g
                 "Use only the game facts you are given. Do not invent actions or scores, and do not claim to know "
                 "official Škoda policy. Keep answers short and practical, in plain text without Markdown.")
 
-# The game's Crash Exam expects this shape (see enrichExamWithGemini in web/academy/js/academy.js).
+# The game's Crash Exam expects this shape (see enrichExamWithGemini in src/web/academy/js/academy.js).
 EXAM_SCHEMA = {
     "type": "object",
     "properties": {

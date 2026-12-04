@@ -76,12 +76,12 @@ class AcademyApiTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
         # Plain copies, so read-only attributes (for example from OneDrive) do not block clean-up.
-        for source in (ROOT / "web" / "academy").rglob("*"):
+        for source in (ROOT / "src" / "web" / "academy").rglob("*"):
             if source.is_file():
-                target = cls.tmp / "web" / "academy" / source.relative_to(ROOT / "web" / "academy")
+                target = cls.tmp / "src" / "web" / "academy" / source.relative_to(ROOT / "src" / "web" / "academy")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(source.read_bytes())
-        (cls.tmp / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
+        (cls.tmp / "src" / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
         (cls.tmp / "config" / "journeys").mkdir(parents=True)
         shutil.copy(ROOT / "config" / "categories.json", cls.tmp / "config" / "categories.json")
         settings = Settings(root=cls.tmp, admin_user="admin", admin_password="admin-pass", demo_user="leader",

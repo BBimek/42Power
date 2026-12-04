@@ -37,7 +37,7 @@ class Settings:
 
     @property
     def web_dir(self) -> Path:
-        return self.root / "web"
+        return self.root / "src" / "web"
 
     @property
     def processed_dir(self) -> Path:
@@ -83,10 +83,6 @@ class Settings:
     def challenges_dir(self) -> Path:
         """Open challenges: scenarios, judging criteria and moves (config/challenges)."""
         return self.root / "config" / "challenges"
-
-    @property
-    def prototypes_dir(self) -> Path:
-        return self.root / "prototypes"
 
     @property
     def state_dir(self) -> Path:

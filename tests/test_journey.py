@@ -238,8 +238,8 @@ class ApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp())
-        (cls.tmp / "web").mkdir()
-        (cls.tmp / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
+        (cls.tmp / "src" / "web").mkdir(parents=True)
+        (cls.tmp / "src" / "web" / "index.html").write_text("<h1>ok</h1>", encoding="utf-8")
         (cls.tmp / "config" / "journeys").mkdir(parents=True)
         (cls.tmp / "config" / "journeys" / "test.json").write_text(json.dumps(sample_journey()), encoding="utf-8")
         shutil.copy(ROOT / "config" / "categories.json", cls.tmp / "config" / "categories.json")
@@ -256,15 +256,6 @@ class ApiTest(unittest.TestCase):
             "id": "doc_fedcba9876543210", "title": "Page", "file_format": "HTML", "file_type": "WEB",
             "languages": ["EN"], "content": "page", "source": {"relative_path": "page.html"}}]}), encoding="utf-8")
         (raw / "page.html").write_text("<script>alert(1)</script>", encoding="utf-8")
-        protos = cls.tmp / "prototypes"
-        (protos / "demo").mkdir(parents=True)
-        (protos / "demo" / "index.html").write_text("<p>demo</p>", encoding="utf-8")
-        (protos / "demo" / "prototype.json").write_text(json.dumps({"title": T("Demo"), "author": "A", "entry": "index.html"}), encoding="utf-8")
-        (protos / "game").mkdir()
-        (protos / "game" / "prototype.json").write_text(json.dumps({"title": T("Game"), "url": "http://localhost:8080/", "run": "make run-duty"}), encoding="utf-8")
-        (protos / "game" / "server.js").write_text("// not served", encoding="utf-8")
-        (protos / "broken").mkdir()
-        (protos / "broken" / "prototype.json").write_text("{oops", encoding="utf-8")
         settings = Settings(root=cls.tmp, admin_user="admin", admin_password="admin-pass", demo_user="leader",
                             demo_password="leader-pass", llm_api_key="", llm_model="x", using_example_env=False)
         cls.server = make_server(settings, "127.0.0.1", 0)
@@ -376,20 +367,6 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(headers["Content-Disposition"].startswith("attachment;"))
         self.assertEqual(headers["Content-Security-Policy"], "sandbox")
-
-    def test_prototypes_are_listed_and_sandboxed(self) -> None:
-        opener = self.client()
-        self.assertEqual(self.call(opener, "GET", "/prototypes/demo/index.html")[0], 401)
-        opener = self.login()
-        listed = {p["id"]: p for p in json.loads(self.call(opener, "GET", "/api/prototypes")[1])}
-        self.assertEqual(set(listed), {"demo", "game"})  # the broken manifest is skipped
-        self.assertEqual(listed["demo"]["href"], "/prototypes/demo/index.html")
-        self.assertTrue(listed["game"]["external"])
-        status, body, headers = self.call(opener, "GET", "/prototypes/demo/index.html")
-        self.assertEqual((status, body), (200, b"<p>demo</p>"))
-        self.assertTrue(headers["Content-Security-Policy"].startswith("sandbox allow-scripts"))
-        for path in ("/prototypes/game/server.js", "/prototypes/demo/prototype.json", "/prototypes/demo/../game/server.js"):
-            self.assertEqual(self.call(opener, "GET", path)[0], 404, path)
 
     def test_assistant_has_a_cooldown(self) -> None:
         opener = self.login("admin", "admin-pass")

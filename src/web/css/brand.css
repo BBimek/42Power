@@ -1806,9 +1806,6 @@ dialog::backdrop,
 .menu-button,
 .topbar-brand { display: none; }
 .sidebar-label { text-transform: uppercase; }
-.nav-link-prototype { align-items: flex-start; padding-block: 0.55rem; }
-.nav-link-prototype .nav-text { display: grid; min-width: 0; }
-.nav-link-prototype small { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 400; overflow-wrap: anywhere; }
 .shell-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(11, 34, 28, 0.5); }
 
 @media (max-width: 820px) {
