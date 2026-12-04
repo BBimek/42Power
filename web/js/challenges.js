@@ -130,12 +130,13 @@
   let dock = null;
   function updateDock() {
     const c = S.session ? getCase() : null;
-    const onChallenge = location.hash.startsWith("#/challenge/");
+    // Only where you collect evidence for the case (the library and My people), never over the games.
+    const collecting = /^#\/(library|people)(\/|$)/.test(location.hash) && !location.hash.startsWith("#/library/ask");
     if (!dock) {
       dock = h("div", { class: "case-dock", role: "region", "aria-label": t("chActive") });
       document.body.append(dock);
     }
-    const visible = !!c && !onChallenge;
+    const visible = !!c && collecting;
     dock.hidden = !visible;
     document.body.classList.toggle("has-case-dock", visible);
     if (!visible) return;
