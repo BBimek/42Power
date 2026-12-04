@@ -32,7 +32,7 @@ class DutyRulesTest(unittest.TestCase):
         self.assertEqual(cleaned["badges"], ["first-day"])
         self.assertEqual(len(cleaned["tests"]), 20)
         self.assertEqual(cleaned["tests"][0], {"mode": "full", "percent": 100, "passed": False, "date": ""})
-        self.assertEqual(cleaned["voucher"]["code"], "ABC")
+        self.assertNotIn("voucher", cleaned)
         self.assertNotIn("hack", cleaned)
         self.assertEqual(duty.clean_progress(None)["levels"], {})
 

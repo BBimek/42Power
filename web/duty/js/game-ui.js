@@ -595,7 +595,6 @@ export class LevelSession {
       <h3>📘 ${t('newPolicies')} (${policies.length})</h3>
       <p class="small">${policies.map((p) => esc(tc(p.title))).join(' · ') || '–'}</p>
       ${quiz ? `<div class="quiz-offer"><p class="small">🎓 ${t('quizOffer')}</p><button class="btn primary" id="quiz">${t('quizForStar')}</button></div>` : ''}
-      ${best < 3 ? `<p class="center-text small muted">🎁 ${t('voucherHint')}</p>` : ''}
       <div class="modal-actions">
         <button class="btn ghost" id="again">${t('tryAgain')}</button>
         <button class="btn ${quiz ? '' : 'primary'}" id="back">${t('toJourney')}</button>

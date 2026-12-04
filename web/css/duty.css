@@ -130,20 +130,6 @@
 .duty-app .btn.quiz-locked { background: transparent; border: 1px dashed var(--color-border-strong); color: var(--color-text-muted); cursor: not-allowed; }
 .duty-app .btn.quiz-locked:hover { transform: none; border-color: var(--color-text-muted); }
 
-/* Škoda Shop voucher: a dark emerald card */
-.duty-app .voucher-card h3 { margin-top: 0; }
-.duty-app .voucher-card.won { border-color: var(--duty-star); }
-.duty-app .voucher-progress { display: flex; align-items: center; gap: 0.6rem; }
-.duty-app .voucher-progress .track { flex: 1; height: 10px; border-radius: var(--radius-pill); background: var(--color-surface-soft); overflow: hidden; }
-.duty-app .voucher-progress .track i { display: block; height: 100%; background: linear-gradient(90deg, var(--duty-star), var(--brand-electric)); }
-.duty-app .voucher { position: relative; margin-top: 0.6rem; padding: 0.9rem 1rem; border: 2px dashed var(--brand-electric); border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--brand-emerald), #1c5c4b); color: var(--brand-white); }
-.duty-app .voucher-brand { font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-electric); }
-.duty-app .voucher-value { margin: 0.2rem 0; font-size: 1.8rem; font-weight: 800; }
-.duty-app .voucher p { margin: 0.2rem 0 0.6rem; }
-.duty-app .voucher-code { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); background: var(--brand-night); }
-.duty-app .voucher-code b { font-family: var(--font-mono); letter-spacing: 0.08em; color: var(--brand-electric); overflow-wrap: anywhere; }
-
 /* Contacts and handbook */
 .duty-app .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; padding: 1.25rem 0 0; }
 .duty-app .lib-card { display: flex; gap: 0.8rem; }

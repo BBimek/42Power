@@ -356,19 +356,6 @@ button.badge:hover, .stats-mini button:hover { border-color: var(--electric); fi
 .big-stars .new-star { display: inline-block; animation: star-pop .7s ease-out; }
 @keyframes star-pop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1); } }
 
-/* ----- Škoda Shop voucher for all stars ----- */
-.voucher-card h3 { margin-top: 0; }
-.voucher-progress { display: flex; align-items: center; gap: .6rem; }
-.voucher-progress .track { flex: 1; height: 10px; border-radius: 999px; background: #0a2c23; overflow: hidden; }
-.voucher-progress .track i { display: block; height: 100%; background: linear-gradient(90deg, #f6c344, var(--electric)); }
-.voucher { position: relative; border: 2px dashed var(--electric); border-radius: 12px; padding: .9rem 1rem; margin-top: .6rem;
-  background: linear-gradient(135deg, #0e3a2f, #1c5c4b); }
-.voucher-brand { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--electric); }
-.voucher-value { font-size: 1.8rem; font-weight: 800; margin: .2rem 0; }
-.voucher p { margin: .2rem 0 .6rem; }
-.voucher-code { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; background: #082920; border-radius: 8px; padding: .4rem .6rem; }
-.voucher-code b { font-family: ui-monospace, monospace; letter-spacing: .08em; color: #f6c344; overflow-wrap: anywhere; }
-.voucher-card.won { border-color: #f6c344; }
 /* Locked quiz button: visible from the start so players know the option exists. */
 .btn.quiz-locked { background: transparent; border: 1px dashed #ffffff4d; color: var(--muted); cursor: not-allowed; }
 .btn.quiz-locked:hover { border-color: #ffffff80; }

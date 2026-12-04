@@ -70,14 +70,9 @@ def clean_progress(raw: Any) -> dict[str, Any]:
         if isinstance(test, dict):
             tests.append({"mode": "short" if test.get("mode") == "short" else "full", "percent": _int(test.get("percent"), 0, 100),
                           "passed": bool(test.get("passed")), "date": str(test.get("date", ""))[:40]})
-    voucher = raw.get("voucher")
-    if isinstance(voucher, dict) and isinstance(voucher.get("code"), str):
-        voucher = {"code": voucher["code"][:40], "date": str(voucher.get("date", ""))[:40]}
-    else:
-        voucher = None
     return {"levels": levels, "contacts": _ids(raw.get("contacts")), "policies": _ids(raw.get("policies")),
             "badges": _ids(raw.get("badges"), 50), "tests": tests, "unlocked": _ids(raw.get("unlocked"), 50),
-            "certified": bool(raw.get("certified")), "voucher": voucher}
+            "certified": bool(raw.get("certified"))}
 
 
 def challenge_ids(duty_dir: Path) -> set[str]:

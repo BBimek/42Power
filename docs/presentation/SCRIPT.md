@@ -38,7 +38,7 @@ In PowerPoint, click the video to start it.
 | 4 | Our idea | 0:55–1:10 | 15 s |
 | 5 | **Demo video** | 1:10–2:30 | 80 s |
 | 6 | Why the AI shortcut stops paying off | 2:30–3:00 | 30 s |
-| 7 | Motivation: stars, quiz, voucher | 3:00–3:20 | 20 s |
+| 7 | Motivation: stars, quiz, test | 3:00–3:20 | 20 s |
 | 8 | Ready for HR, next steps | 3:20–3:45 | 25 s |
 | 9 | Thank you | 3:45–3:55 | 10 s |
 
@@ -85,7 +85,6 @@ The video has captions, so the speech can be short. Say each line when its scene
 | 0:52 | ★★★ | Third star. |
 | 0:56 | Knowledge test | Already know the material? Take the test. |
 | 1:04 | Test result, recommendations | Fail it, and you get study notes and the levels to practise. |
-| 1:08 | Voucher | All 18 stars win a Škoda Shop voucher. |
 | 1:12 | Czech version | And it all works in Czech and English. |
 
 When the video ends (about 2:26), press →.
@@ -96,7 +95,7 @@ When the video ends (about 2:26), press →.
 
 ### 7. Motivation (3:00–3:20)
 
-> XP and ranks replace the long presentation. Each level has three stars. With two stars, a short quiz gives the third, and the button is visible from the start. All 18 stars win a Škoda Shop voucher. Experienced leaders can take the test and, if they fail, get the exact levels to practise.
+> XP and ranks replace the long presentation. Each level has three stars. With two stars, a short quiz gives the third, and the button is visible from the start. Experienced leaders can take the test and, if they fail, get the exact levels to practise.
 
 ### 8. Ready for HR (3:20–3:45)
 
@@ -112,7 +111,6 @@ When the video ends (about 2:26), press →.
 |---|---|
 | Can people still use AI? | Yes, we can't block it. But most of the score comes from playing the map, mistakes are explained at once, and the pass mark is 80 %, so there is little reason to cheat. |
 | Is the content real? | The dilemmas and the test are short summaries of the onboarding materials in our own words. People, places and incidents are fictional. |
-| Is the voucher real? | It is a demo reward. The code is generated per user and is not a real voucher. |
 | How does HR add content? | In the admin view (`/admin.html`) or by editing JSON in `config/content/`. `make check` validates it. |
 | How long is a level? | 5–15 minutes. Six levels cover the first year. |
 
@@ -124,7 +122,7 @@ When the video ends (about 2:26), press →.
 - [ ] Have a backup on a USB stick: `leader-on-duty.pdf` and `assets/demo.mp4`.
 
 **If the video does not play in the deck,** open `assets/demo.mp4` in a video player and narrate from the table above.
-**If you want a live demo instead,** run `make run`, open http://127.0.0.1:8000/web/, sign in as `leader` / `leader123` (dummy test login from `.env.example`) and open **Games → Leader on Duty**. (`tools/record-demo.mjs` still expects the old standalone game on port 8080.) A live demo takes longer than the video; keep it to the email, the quiz and the voucher.
+**If you want a live demo instead,** run `make run`, open http://127.0.0.1:8000/web/, sign in as `leader` / `leader123` (dummy test login from `.env.example`) and open **Games → Leader on Duty**. (`tools/record-demo.mjs` still expects the old standalone game on port 8080.) A live demo takes longer than the video; keep it to the email, the quiz and the knowledge test.
 
 ## Rebuilding the video and the deck
 

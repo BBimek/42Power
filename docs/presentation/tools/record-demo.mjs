@@ -208,10 +208,10 @@ const date = new Date().toISOString();
 const allBadges = levels.map((l) => l.badge?.id).filter(Boolean);
 // Part 1: a leader on day 1 who already has 2 stars in level 1.
 const seedPlay = { levels: { l1: { stars: 2, xp: 360, done: true } }, contacts: ['hrbp', 'safety'], policies: ['access', 'intranet', 'accounts', 'safety-report'],
-  badges: ['first-day'], tests: [], unlocked: [], certified: false, voucher: null };
-// Part 2: every level at 3 stars, voucher not shown yet.
+  badges: ['first-day'], tests: [], unlocked: [], certified: false };
+// Part 2: every level at 3 stars.
 const seedPerfect = { levels: Object.fromEntries(levels.map((l, i) => [l.id, { stars: 3, xp: [420, 640, 740, 560, 560, 500][i] || 500, done: true }])),
-  contacts: [], policies: [], badges: [...allBadges, 'certified'], tests: [{ mode: 'full', percent: 90, passed: true, date }], unlocked: [], certified: true, voucher: null };
+  contacts: [], policies: [], badges: [...allBadges, 'certified'], tests: [{ mode: 'full', percent: 90, passed: true, date }], unlocked: [], certified: true };
 
 // ---------- Part 1: play a shift, answer an email, earn the 3rd star with the quiz, take the test ----------
 async function partPlay(browser) {
@@ -305,8 +305,8 @@ async function partPlay(browser) {
   return out;
 }
 
-// ---------- Part 2: all stars win the voucher, and the game speaks Czech too ----------
-async function partVoucher(browser) {
+// ---------- Part 2: a finished journey, and the game speaks Czech too ----------
+async function partFinished(browser) {
   const ctx = await newSession(browser, seedPerfect);
   await page.locator('[name=user]').fill(USER);
   await page.locator('[name=password]').fill(PASS);
@@ -314,16 +314,14 @@ async function partVoucher(browser) {
   await rec.start();
   await wait(300);
   await page.locator('#login-form button[type=submit]').click();
-  await page.waitForSelector('#modal-card .voucher');
+  await page.waitForSelector('#screen-journey');
   await wait(200);
   rec.mark('cut');
-  await caption('All 18 ★ win a Škoda Shop voucher');
+  await caption('All 18 ★ collected');
   await wait(3000);
-  await shot('voucher', true);
-  await click('#modal-card [data-close]', 500);
+  await shot('finished', true);
   await caption('Czech and English');
   await click('#screen-journey .lang-toggle', 1200);
-  await page.evaluate(() => document.querySelector('#voucher-card').scrollIntoView({ behavior: 'smooth', block: 'center' }));
   await wait(2200);
   await caption('');
   await wait(300);
@@ -362,7 +360,7 @@ function edit(parts, file) {
 
 const browser = await chromium.launch();
 try {
-  const parts = [await partPlay(browser), await partVoucher(browser)];
+  const parts = [await partPlay(browser), await partFinished(browser)];
   fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify(parts, null, 2));
   const file = path.join(ASSETS, 'demo.mp4');
   edit(parts, file);

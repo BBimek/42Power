@@ -22,7 +22,6 @@ You learn by playing:
 - **Limited resources** — time, staff energy, team trust, reputation and budget.
 - **Progress** — XP, 3 stars per level, badges, and the next level unlocks after you earn a star.
 - **Third star by quiz** — every level card shows a 🎓 quiz button so players know it exists. It stays locked until the level has 2 ★. Pass the short quiz about that level and you get the third star without replaying it.
-- **Škoda Shop voucher** — collect all stars (3 in every level) and win a demo voucher for the Škoda Shop. The journey screen shows how many stars are missing. The code is generated per user and is not a real voucher.
 
 Available in English and Czech. People, places and plant incidents are synthetic. The study modules are short summaries in our own words of the onboarding materials provided for the hackathon; rules without a module are fictional practice rules.
 
@@ -30,7 +29,7 @@ Available in English and Czech. People, places and plant incidents are synthetic
 
 - Start Leader Hub with `make run` and log in (test accounts: see the main README). There is no separate game login or server.
 - Open **Games → Leader on Duty**. The game follows the Leader Hub language switch (English and Czech).
-- Progress (stars, XP, badges, tests, voucher) is saved on the Leader Hub server for your account (`data/state/players/<user>.json`, under `duty`).
+- Progress (stars, XP, badges, tests) is saved on the Leader Hub server for your account (`data/state/players/<user>.json`, under `duty`).
 - Admins see an **Admin** button in the game that opens the content editor at `/web/duty/admin.html`. Saving writes the JSON file in `config/duty/`.
 
 ## How to play
@@ -43,10 +42,9 @@ Available in English and Czech. People, places and plant incidents are synthetic
 6. Emails arrive in the 📧 Inbox tab; the HUD shows how many are unanswered. Open one, read it and pick a reply. The game pauses while it is open. A right reply gives XP and the task's reward at once; a wrong one counts as a failed quest. An email left unanswered until its timer runs out counts as missed. Answered emails stay in the inbox with the right reply marked.
 7. Look for 🎁 bonus activities (opened by good decisions) and ↪ follow-ups (consequences of bad ones). The shift report shows how many bonuses you found and how many emails you answered well.
 
-## Third star and the voucher
+## Third star
 
 - The **Quiz for the 3rd ★** button is on every level card below 3 ★. Below 2 ★ it is locked (dashed outline) and a click explains how to open it. When your best result is 2 ★, the level card and the shift report offer the quiz: 5 questions picked at random from the level's own dilemmas and from the knowledge-test questions of the modules the level teaches. Pass with 80 % (`level` in `quiz.json`) to get the third star. You can retry with new questions, or replay the level instead.
-- With 3 ★ in every level the 🎁 Škoda Shop voucher card on the journey screen shows a demo voucher (value and items in `reward.voucher` in `journey.json`).
 
 ## Knowledge test
 
@@ -63,13 +61,13 @@ make check
 
 Needs Node.js 18+ (`node scripts/check-duty-content.mjs`).
 
-Validates every level file (times, locations, skills, contacts, policies, topics, follow-up links, email senders, and that some team of the allowed size from the level can cover each task's skills), the onboarding goal and voucher in `journey.json`, the module links in `policies.json`, the questions in `quiz.json` and that every level has enough decisions for its quiz. Run it after editing content.
+Validates every level file (times, locations, skills, contacts, policies, topics, follow-up links, email senders, and that some team of the allowed size from the level can cover each task's skills), the onboarding goal in `journey.json`, the module links in `policies.json`, the questions in `quiz.json` and that every level has enough decisions for its quiz. Run it after editing content.
 
 ## Architecture
 
 ```
 config/duty/             Game content (JSON, editable without code)
-  journey.json           Level order, onboarding XP goal (xpGoal), ranks and the voucher reward
+  journey.json           Level order, onboarding XP goal (xpGoal), and ranks
   levels/*.json          One file per level: time window, team, events, decisions
   locations.json         Plant map: buildings, roads, coordinates
   team.json              Skills, the leader and team members
@@ -82,7 +80,7 @@ web/duty/                Front end (ES modules, no build step), put into the Lea
   js/engine.js           Simulation: clock, travel, success chance, scoring (no DOM)
   js/map.js              SVG plant map, markers and staff tokens
   js/game-ui.js          In-level UI: HUD, map tasks and inbox, dispatch panel, emails, decisions, report
-  js/main.js             Journey, voucher, Who's who, Handbook and test screens; mount()/unmount() for Leader Hub
+  js/main.js             Journey, Who's who, Handbook and test screens; mount()/unmount() for Leader Hub
   js/markup.js           The game's screens (HTML) that main.js puts into the page
   js/study.js            Study modules, knowledge test, level quiz, grading and recommendations
   js/admin.js            Content admin (edit JSON, add events, create and reorder levels)

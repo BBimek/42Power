@@ -32,7 +32,6 @@ export const MARKUP = `
           </div>
         </div>
         <div class="card test-card" id="test-card"></div>
-        <div class="card voucher-card" id="voucher-card"></div>
         <div class="card"><h3 data-t="badges"></h3><div id="badge-list" class="badge-list"></div></div>
         <div class="card stats-mini" id="progress-mini"></div>
       </aside>

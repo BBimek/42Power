@@ -29,8 +29,7 @@ export async function currentSession() {
 
 // Progress is kept in memory while playing and saved to the hub server after each change.
 // "unlocked" holds level ids opened early by a test recommendation.
-// "voucher" is set once all stars are collected.
-const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [], tests: [], unlocked: [], certified: false, voucher: null });
+const empty = () => ({ levels: {}, contacts: [], policies: [], badges: [], tests: [], unlocked: [], certified: false });
 let cache = empty();
 
 export async function initProgress() {
@@ -90,12 +89,6 @@ export function saveLevelQuiz(user, levelId, passed) {
   return p;
 }
 
-// Stores the reward voucher the first time all stars are collected.
-export function claimVoucher(user, code) {
-  const p = loadProgress();
-  if (!p.voucher) { p.voucher = { code, date: new Date().toISOString() }; save(p); }
-  return p;
-}
 
 export const totalStars = (p) => Object.values(p.levels).reduce((s, r) => s + (r.stars || 0), 0);
 export const totalXp = (p) => Object.values(p.levels).reduce((s, r) => s + (r.xp || 0), 0);

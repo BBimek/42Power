@@ -138,9 +138,6 @@ else journey.levels.forEach((file) => {
   if (n < lq.questions) errors.push(`${file}: the level quiz needs at least ${lq.questions} decisions, found ${n}`);
 });
 
-// Reward for collecting every star.
-const v = journey.reward?.voucher;
-if (v && (!v.value?.en || !v.value?.cs || !v.items?.en || !v.items?.cs)) errors.push('journey.json: reward.voucher needs "value" and "items" in en and cs');
 
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n- ${errors.join('\n- ')}`);

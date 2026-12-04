@@ -1,7 +1,7 @@
 // App shell: journey map of levels, contacts and handbook, and level start.
 // Leader Hub puts the game into its page at #/duty with mount() and removes it with unmount() (web/js/duty-view.js).
 import { t, tc, esc, setLang, getLang } from './i18n.js';
-import { loadContent, currentSession, initProgress, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, claimVoucher, isUnlocked, totalStars, totalXp } from './data.js';
+import { loadContent, currentSession, initProgress, loadProgress, saveLevelResult, saveTestResult, saveLevelQuiz, isUnlocked, totalStars, totalXp } from './data.js';
 import { LevelSession } from './game-ui.js';
 import { openModal, closeModal, toast } from './ui-common.js';
 import { MARKUP } from './markup.js';
@@ -75,7 +75,6 @@ function renderJourney() {
 
   renderXpGoal(progress);
   renderTestCard(progress);
-  renderVoucher(progress);
 
   const tips = t('duckTips');
   $('#duck-tip').textContent = tips[Math.floor(Math.random() * tips.length)];
@@ -227,51 +226,6 @@ function startTest(mode) {
     onPlay: (index) => { currentTest = null; startLevel(index); },
     isOpen: (index) => isUnlocked(loadProgress(session.user), content.levels, index),
   });
-}
-
-// Demo voucher code, the same for a user every time. Not a real code.
-function voucherCode(user) {
-  const { prefix = 'DEMO' } = content.journey.reward.voucher;
-  let h = 2166136261;
-  for (const ch of `${user}|${prefix}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const s = h.toString(36).toUpperCase().padStart(8, '0').slice(-8);
-  return `${prefix}-${s.slice(0, 4)}-${s.slice(4)}`;
-}
-
-// Reward for a perfect journey: 3 stars in every level win a Škoda Shop voucher.
-// Before that, the card shows how many stars are still missing.
-function renderVoucher(progress) {
-  const box = $('#voucher-card');
-  const v = content.journey.reward?.voucher;
-  box.hidden = !v;
-  if (!v) return;
-  const total = content.levels.length * 3;
-  const have = totalStars(progress);
-  const won = have >= total || !!progress.voucher;
-  const isNew = have >= total && !progress.voucher;
-  if (isNew) progress = claimVoucher(session.user, voucherCode(session.user));
-  box.classList.toggle('won', won);
-  const voucher = () => `<div class="voucher">
-      <span class="voucher-brand">Škoda Shop</span>
-      <div class="voucher-value">${esc(tc(v.value))}</div>
-      <p class="small">${t('voucherValid')}: ${esc(tc(v.items))}</p>
-      <div class="voucher-code"><span class="small">${t('voucherCode')}</span> <b>${esc(progress.voucher.code)}</b></div>
-    </div>
-    <p class="muted small">${t('voucherDemo')}</p>`;
-  box.innerHTML = won
-    ? `<h3>🎁 ${t('voucherTitle')}</h3><p class="small">${t('voucherWon')}</p>${voucher()}`
-    : `<h3>🎁 ${t('voucherTitle')}</h3>
-      <p class="small">${t('voucherLocked', { total, value: tc(v.value) })}</p>
-      <div class="voucher-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${have}" aria-label="${have}/${total} ★">
-        <span class="track"><i style="width:${(have / total) * 100}%"></i></span><b>${have}/${total} ★</b></div>
-      <p class="muted small">${t('voucherNeed', { n: total - have })}</p>`;
-  if (isNew) {
-    openModal(`<div class="badge-detail earned"><div class="badge-big" aria-hidden="true">🎁</div>
-        <h2>${t('voucherTitle')}</h2><p>${t('voucherWon')}</p></div>${voucher()}
-      <div class="modal-actions"><button class="btn primary" data-close>${t('close')}</button></div>`, (card) => {
-      card.querySelector('[data-close]').onclick = closeModal;
-    });
-  }
 }
 
 const toMinutes = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
