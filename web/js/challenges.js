@@ -110,9 +110,21 @@
     return at < 0;
   }
 
-  // A "📌 Pin" button for the library and My people. Null when no challenge is open.
+  // Collecting evidence: you went from the open challenge to the library or My people.
+  // Coming from anywhere else (for example Leader on Duty) shows no case file.
+  const COLLECT = /^#\/(library|people)(\/|$)/;
+  function collecting() {
+    const hash = location.hash;
+    try {
+      if (hash.startsWith("#/challenge/")) sessionStorage.setItem("lh-case-trail", "1");
+      else if (!COLLECT.test(hash)) sessionStorage.removeItem("lh-case-trail");
+      return COLLECT.test(hash) && !hash.startsWith("#/library/ask") && sessionStorage.getItem("lh-case-trail") === "1";
+    } catch { return false; }
+  }
+
+  // A "📌 Pin" button for the library and My people. Null unless you came here from an open challenge.
   L.casePinButton = (kind, id, label) => {
-    if (!getCase()) return null;
+    if (!getCase() || !collecting()) return null;
     const button = h("button", { class: "pin-btn", type: "button" });
     const paint = () => {
       const on = isPinned(kind, id);
@@ -130,13 +142,12 @@
   let dock = null;
   function updateDock() {
     const c = S.session ? getCase() : null;
-    // Only where you collect evidence for the case (the library and My people), never over the games.
-    const collecting = /^#\/(library|people)(\/|$)/.test(location.hash) && !location.hash.startsWith("#/library/ask");
     if (!dock) {
       dock = h("div", { class: "case-dock", role: "region", "aria-label": t("chActive") });
       document.body.append(dock);
     }
-    const visible = !!c && collecting;
+    // Only while you collect evidence for the case, never over the games.
+    const visible = !!c && collecting();
     dock.hidden = !visible;
     document.body.classList.toggle("has-case-dock", visible);
     if (!visible) return;
