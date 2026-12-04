@@ -8,23 +8,20 @@ Present `leader-hub.pptx` (PowerPoint, Škoda look; rebuild with `.venv/bin/pyth
 | 2 | Struggles | 0:15–0:30 | We found three struggles: scattered information, many new people at once, and unfamiliar systems and situations. |
 | 3 | Solution | 0:30–1:10 | One answer for each: the knowledge library for scattered information, My people for the new people, and the Leader on Duty game for unfamiliar systems. (PowerPoint slide 4 shows how the game works.) |
 | 4 | Why it works | 1:10–1:30 | Conflicts in the game are real cases solved with the real library and contacts. AI can't play the map for you. Experienced leaders take a test and skip. HR edits everything without code. |
-| 5 | Demo video | 1:30–4:30 | Talk over the video (plan below). |
+| 5 | Demo video | 1:30–4:30 | Click the video (40 s, no sound) and talk over it (below). Then show the Knowledge library and My people live, or move on early. |
 | 6 | What's next | 4:30–5:00 | Real materials and company sign-in, a 90-day pilot with five new leaders, and an HR view of weak topics. |
 | 7 | Questions | — | Thank you. |
 
-## Recording the demo (3 minutes)
+## The demo video
 
-Record the screen (Windows: Win+Alt+R with Xbox Game Bar, or OBS) and save it as `assets/demo.mp4`. Log in as `leader` / `leader123`.
+`assets/demo.mp4` (40 s, no sound) is a sped-up screen recording of Leader on Duty: log in, the journey card, a shift with a line stop, the call and the overtime email. Say over it:
 
-1. **0:00** Log in: Leader on Duty opens with the journey card (rank, XP, levels).
-2. **0:15** Start a level: send people with the right skills to a marker, answer a decision, reply to an email.
-3. **1:00** A 🔥 major conflict: the case opens, pick the moves, see the stars.
-4. **1:40** Shift report and the quiz for the third star.
-5. **2:00** Knowledge library: filter by topic, open a document, ask a question in *Ask the library* and show the sources.
-6. **2:30** My people: who is at work now, mark someone as met, add a note.
-7. **2:50** Log in as `admin`: the Leaders overview.
+1. You send the people with the right skills to the incident.
+2. You make the call by company rules, and the game tells you why it was right and unlocks the handbook rule.
+3. Emails like this one arrive at the same time, just as in real life.
 
-## Likely questions
+Live after the video (optional): the Knowledge library with *Ask the library* and its sources, then My people. Log in as `leader` / `leader123`.
+
 
 | Question | Short answer |
 |---|---|

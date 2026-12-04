@@ -236,12 +236,19 @@ notes(s, "15 s. AI can't play the map for you, the game and the tools are connec
 # 6. Demo -------------------------------------------------------------------
 s = prs.slides.add_slide(BLANK)
 background(s, EMERALD)
-kicker(s, "Demo · 3 minutes", dark=True)
-frame = rect(s, 0.8, 1.15, 11.73, 5.6, DARK_CARD, line=ELECTRIC, radius=0.03, name="Demo video")
-text(s, 0.8, 1.15, 11.73, 5.6, [[("▶  Demo video", {"bold": True, "color": WHITE, "size": 28})],
-                                [("Insert the recording here: Insert → Video → This Device", {"color": ON_DARK, "size": 14})]],
-     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.6)
-notes(s, "3 min. Talk over the video: log in and land on Leader on Duty → a shift: send people, a decision, an email → a 🔥 conflict opens a case → stars and the quiz → the library: filter and Ask the library with sources → My people: who is at work, notes → admin: the Leaders overview.")
+kicker(s, "Demo · Leader on Duty", dark=True)
+ASSETS = OUT.parent / "assets"
+if (ASSETS / "demo.mp4").is_file():
+    # 16:9 video, centred; click it in the slide show to play.
+    vw, vh = 5.6 * 16 / 9, 5.6
+    s.shapes.add_movie(str(ASSETS / "demo.mp4"), Inches((13.333 - vw) / 2), Inches(1.15), Inches(vw), Inches(vh),
+                       poster_frame_image=str(ASSETS / "demo-poster.jpg"), mime_type="video/mp4")
+else:
+    rect(s, 0.8, 1.15, 11.73, 5.6, DARK_CARD, line=ELECTRIC, radius=0.03, name="Demo video")
+    text(s, 0.8, 1.15, 11.73, 5.6, [[("▶  Demo video", {"bold": True, "color": WHITE, "size": 28})],
+                                    [("Save the recording as docs/presentation/assets/demo.mp4 and rebuild", {"color": ON_DARK, "size": 14})]],
+         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.6)
+notes(s, "40 s video, no sound: click it to play and talk over it. 1) You send the people with the right skills to the incident. 2) You make the call by company rules, and the game tells you why it was right and unlocks the handbook rule. 3) Emails like this one arrive at the same time, just as in real life. Then mention that the library and My people are one click away in the same app.")
 
 # 7. What's next ------------------------------------------------------------
 s = prs.slides.add_slide(BLANK)
