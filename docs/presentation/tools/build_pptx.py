@@ -248,7 +248,7 @@ else:
     text(s, 0.8, 1.15, 11.73, 5.6, [[("▶  Demo video", {"bold": True, "color": WHITE, "size": 28})],
                                     [("Save the recording as docs/presentation/assets/demo.mp4 and rebuild", {"color": ON_DARK, "size": 14})]],
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=1.6)
-notes(s, "40 s video, no sound: click it to play and talk over it. 1) You send the people with the right skills to the incident. 2) You make the call by company rules, and the game tells you why it was right and unlocks the handbook rule. 3) Emails like this one arrive at the same time, just as in real life. Then mention that the library and My people are one click away in the same app.")
+notes(s, "68 s video, no sound: click it to play and talk over it. 1) You send the people with the right skills to the incident. 2) You make the call by company rules, and the game tells you why it was right and unlocks the handbook rule. 3) Emails like this one arrive at the same time, just as in real life. Then the video shows the learning journey, My people and the Knowledge library: say they are one click away in the same app.")
 
 # 7. What's next ------------------------------------------------------------
 s = prs.slides.add_slide(BLANK)

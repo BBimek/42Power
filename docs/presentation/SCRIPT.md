@@ -8,13 +8,13 @@ Present `leader-hub.pptx` (PowerPoint, Škoda look; rebuild with `.venv/bin/pyth
 | 2 | Struggles | 0:15–0:30 | We found three struggles: scattered information, many new people at once, and unfamiliar systems and situations. |
 | 3 | Solution | 0:30–1:10 | One answer for each: the knowledge library for scattered information, My people for the new people, and the Leader on Duty game for unfamiliar systems. (PowerPoint slide 4 shows how the game works.) |
 | 4 | Why it works | 1:10–1:30 | Conflicts in the game are real cases solved with the real library and contacts. AI can't play the map for you. Experienced leaders take a test and skip. HR edits everything without code. |
-| 5 | Demo video | 1:30–4:30 | Click the video (40 s, no sound) and talk over it (below). Then show the Knowledge library and My people live, or move on early. |
+| 5 | Demo video | 1:30–4:30 | Click the video (68 s, no sound) and talk over it (below). Then show the Knowledge library and My people live, or move on early. |
 | 6 | What's next | 4:30–5:00 | Real materials and company sign-in, a 90-day pilot with five new leaders, and an HR view of weak topics. |
 | 7 | Questions | — | Thank you. |
 
 ## The demo video
 
-`assets/demo.mp4` (40 s, no sound) is a sped-up screen recording of Leader on Duty: log in, the journey card, a shift with a line stop, the call and the overtime email. Say over it:
+`assets/demo.mp4` (68 s, no sound) is a sped-up screen recording of Leader on Duty: log in, the journey card, a shift with a line stop, the call and the overtime email, then the learning journey, My people and the Knowledge library. Say over it:
 
 1. You send the people with the right skills to the incident.
 2. You make the call by company rules, and the game tells you why it was right and unlocks the handbook rule.
